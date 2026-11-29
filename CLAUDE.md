@@ -143,6 +143,12 @@ Posts for X/Telegram: always give EN + RU versions.
   holder answering token0()/token1(); LP burned share via balanceOf(0x0/dead) on the pair, LP holders from the
   explorer. The Quai RPC refuses addresses without a valid EIP-55 checksum, hence the small keccak in the file.
   Texts EN/RU live in the page (T.en/T.ru, by check id). Links: main nav (desktop) and a line under the wallet check.
+  v2 (Nov 29): score 0–100 (100 − 30·risk − 10·warning); sells check (latest 50 transfers: wallets selling into the
+  pool vs buying — honeypot hint); linked wallets (top-10 wallets + creator, their last 100 QUAI txs and token
+  transfers → union-find groups); fresh wallets (first seen after the token); creator activity (got / sold / sent away);
+  launchpad template (TEMPLATES: bytecode fingerprint with ≥20-byte constants blanked, or EIP-1167 clone target;
+  survey of the top-150 tokens — re-run it when a new launchpad appears). X card: /r?a=&l=&t=<hour> (api/rshare.js,
+  rewrite in vercel.json) → og:image /api/rcard (Edge, @vercel/og, numbers re-read from /api/rug, never from the URL).
 - Mobile layout: `@media (max-width:767px)` block in index.html helmet styles.
 
 ## Links

@@ -37,8 +37,13 @@ This repo is public: never write secrets, keys or private data here.
   Verdict rules: a dangerous power (mint, pause, blacklist, upgrade, burning others' tokens) with a live owner/roles,
   extreme concentration (top wallet > 25 %, top-10 > 70 %,
   creator > 15 %), liquidity < $300 or one wallet able to pull > 50 % of the pool (creator > 20 %) → red. Wrapped
-  QUAI/Qi and bridged USDT are capped at yellow with an explanation. Ideas for later: a dynamic X card per token,
-  "can I sell" simulation (honeypot), creator's previous tokens.
+  QUAI/Qi and bridged USDT are capped at yellow with an explanation.
+  v2 the same day after a survey of RugCheck, Token Sniffer, Honeypot.is, GoPlus, Bubblemaps, GMGN (owner: "взять все
+  лучшее"): score 0–100, "can people sell" (real sells in the latest transfers), linked wallets (Bubblemaps-style,
+  creator's group is the main worry), brand-new wallets in the top, creator got/sold/sent away, launchpad template
+  check (most Quai tokens are launchpad templates; the QOGE template = Quainance, 46+ tokens — owner confirmed QOGE was
+  launched on Quainance), per-token X card. Live v1 check: /api/rug answers in ~1 s, Quainance data works from Vercel.
+  Next (not done): 24h volume/trades, Telegram alert when a creator sells or pulls liquidity, creator's previous tokens.
 
 ### Research section (research/)
 - Hub research/index.html; reports: QUAI tokenomics, NEAR, Starknet, INJ, Chainlink, Noah's Ark, THORChain, ZEC.

@@ -15,6 +15,10 @@
     {
       "source": "/q",
       "destination": "/api/qshare"
+    },
+    {
+      "source": "/r",
+      "destination": "/api/rshare"
     }
   ],
   "functions": {

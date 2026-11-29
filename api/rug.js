@@ -31,7 +31,7 @@ const KNOWN = { '0x006c3e2aaae5db1bcd11a1a097ce572312eaddbb': 'wrapped', '0x002b
 const json = (o, status = 200, cache = 'public, max-age=60, s-maxage=600, stale-while-revalidate=1800') =>
   new Response(JSON.stringify(o), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': cache, 'access-control-allow-origin': '*' } });
 
-// Keccak-256 (Ethereum) on BigInt lanes, for EIP-55 checksums (the Quai RPC refuses addresses with a wrong one).
+// Keccak-256 (Ethereum) on BigInt lanes: EIP-55 checksums (the Quai RPC refuses addresses with a wrong one) and code fingerprints.
 const RC = ['0x1','0x8082','0x800000000000808a','0x8000000080008000','0x808b','0x80000001','0x8000000080008081','0x8000000000008009','0x8a','0x88','0x80008009','0x8000000a','0x8000808b','0x800000000000008b','0x8000000000008089','0x8000000000008003','0x8000000000008002','0x8000000000000080','0x800a','0x800000008000000a','0x8000000080008081','0x8000000000008080','0x80000001','0x8000000080008008'].map(BigInt);
 const ROT = [[0,36,3,41,18],[1,44,10,45,2],[62,6,43,15,61],[28,55,25,21,56],[27,20,39,8,14]];
 const M64 = (1n << 64n) - 1n;
@@ -81,6 +81,26 @@ const RULES = [
   ['W', /withdraw|rescue|recover|stuck|sweep|^manual(swap|send)$/i],
   ['O', /owner/i],
 ];
+// Launchpad templates (survey of the 150 biggest ERC-20s on Quai, 2026-11-29). Key = fingerprint of the bytecode with
+// long constants (addresses, hashes, metadata) blanked, so tokens made from one template match; clones = EIP-1167 implementation.
+const TEMPLATES = {
+  'a432d7f6f8b792f7': { lp: 'Quainance', n: 46, ex: ['QOGE', 'QMON', 'BDELTA'] },
+  'c664b3c0d8a0e403': { lp: null, n: 32, ex: ['BOSS', 'TRUMP', 'QPEPE'] },
+  'b314bf166f84005b': { lp: null, n: 19, ex: ['SY', 'SAILOR', 'HADOUQI'] },
+  '2f053ee33e98ebcd': { lp: null, n: 5, ex: ['POOP', 'QSWAP', 'JOULE'] },
+  'clone:0x0059af4b7441e15e06e4686bd2f4cc5dff5aaa0a': { lp: null, n: 13, ex: ['QAXE', 'HRT', 'KISHORE'] },
+  'clone:0x007a8fc000eb5d353b1f3c5c7019efeaaa3d5d03': { lp: null, n: 2, ex: ['HBOME', 'CAMEL'] },
+};
+function fingerprint(hex) {
+  const b = String(hex || '').replace(/^0x/, ''); let o = '';
+  for (let i = 0; i < b.length;) {
+    const op = parseInt(b.substr(i, 2), 16); o += b.substr(i, 2); i += 2;
+    if (op >= 0x60 && op <= 0x7f) { const n = op - 0x5f, d = b.substr(i, n * 2); o += n >= 20 ? '0'.repeat(d.length) : d; i += n * 2; }
+  }
+  if (o.length % 2) o += '0';
+  const bytes = []; for (let i = 0; i < o.length; i += 2) bytes.push(parseInt(o.substr(i, 2), 16));
+  return keccak256(bytes).slice(0, 16);
+}
 const isGetter = n => /^(is|get|has|view|_?is)[A-Z_]/.test(n) || /^[A-Z0-9_]+$/.test(n) || /^(minted|mintable|totalMinted|mintCount|mintPrice|mintedBy|max|min|total)/i.test(n);
 
 async function get(url, ms = 7000) {
@@ -199,8 +219,10 @@ export default async function handler(req) {
       named[id] = (rule && !isGetter(name) && (hasArgs || /^(pause|unpause|enableTrading|openTrading|launch|removeLimits|withdraw|renounceOwnership|disableTrading)/i.test(name)) ? rule[0] : 'S') + ':' + name;
     }
   }
+  const tpl = TEMPLATES[impl ? 'clone:' + impl : fingerprint(hex)] || null;
   const fns = Object.values(named).map(s => ({ cat: s[0], name: s.slice(2) }));
   const byCat = c => [...new Set(fns.filter(x => x.cat === c).map(x => x.name))];
+  out.template = tpl;
   out.functions = { total: ids.length, unknown: ids.filter(id => !named[id]).length, risky: fns.filter(x => !'SOX'.includes(x.cat)), clone: impl };
 
   // 3) control
@@ -287,7 +309,76 @@ export default async function handler(req) {
     }
   }
 
-  // 6) age and source
+  // 6) trading: real sells in the latest 50 transfers (honeypots let people buy but not sell)
+  const poolSet = new Set([...pairs.map(p => p.pair), marketAddr].filter(Boolean));
+  const trs = (tk.transfers || []).map(x => ({ f: lc(x.from_addr), t: lc(x.to_addr), ts: x.timestamp }));
+  const buys = trs.filter(x => poolSet.has(x.f) && !poolSet.has(x.t)), sells = trs.filter(x => poolSet.has(x.t) && !poolSet.has(x.f) && !BURN.has(x.f));
+  const sellers = new Set(sells.map(x => x.f)), buyers = new Set(buys.map(x => x.t));
+  const since = trs.length ? trs[trs.length - 1].ts : null;
+  out.trading = { buys: buys.length, sells: sells.length, buyers: buyers.size, sellers: sellers.size, since };
+  if (poolSet.size) {
+    if (sellers.size >= 2) add('sells', 'ok', { sellers: sellers.size, buyers: buyers.size, since });
+    else if (buyers.size >= 5 && sellers.size === 0) add('sells', 'bad', { sellers: 0, buyers: buyers.size, since });
+    else if (buyers.size >= 3 && sellers.size <= 1) add('sells', 'warn', { sellers: sellers.size, buyers: buyers.size, since });
+    else add('sells', 'info', { sellers: sellers.size, buyers: buyers.size, since });
+  }
+
+  // 7) people: links between the biggest wallets and the creator, fresh wallets, what the creator did with the tokens
+  const big10 = wallets.filter(h => h.kind === 'wallet').slice(0, 10);
+  const people = [...new Set([...big10.map(h => h.a), out.token.creator].filter(Boolean))];
+  const [infos, txs, tts] = await Promise.all([
+    Promise.all(people.map(p => get(`${EXP}/address/${p}?includeTransactions=false`, 5000).then(j => j.info || null).catch(() => null))),
+    Promise.all(people.map(p => get(`${EXP}/address/${p}/transactions?limit=100`, 6000).then(j => j.items || []).catch(() => null))),
+    Promise.all(people.map(p => get(`${EXP}/address/${p}/token-transfers?limit=100`, 6000).then(j => (j.items || []).filter(x => lc(x.token_address) === a)).catch(() => null))),
+  ]);
+  const idx = new Map(people.map((p, i) => [p, i])), parent = people.map((_, i) => i);
+  const find = i => parent[i] === i ? i : (parent[i] = find(parent[i]));
+  const links = [];
+  const link = (x, y, kind) => { if (!idx.has(x) || !idx.has(y) || x === y) return; links.push({ x, y, kind }); parent[find(idx.get(x))] = find(idx.get(y)); };
+  people.forEach((p, i) => {
+    for (const tx of txs[i] || []) if (Number(tx.value) > 0) link(lc(tx.from_addr), lc(tx.to_addr), 'quai');
+    for (const tr of tts[i] || []) link(lc(tr.from_addr), lc(tr.to_addr), 'token');
+  });
+  const pctOf = p => (out.holders.find(h => h.a === p) || {}).pct || (p === out.token.creator ? crPct : 0);
+  const groups = {};
+  people.forEach((p, i) => { const r = find(i); (groups[r] = groups[r] || []).push(p); });
+  const clusters = Object.values(groups).filter(g => g.length > 1).map(g => ({ members: g, pct: Math.round(g.reduce((s, p) => s + pctOf(p), 0) * 100) / 100, creator: g.includes(out.token.creator) }))
+    .sort((x, y) => y.pct - x.pct);
+  const seenLinks = new Set();
+  out.links = links.filter(l => { const k = [l.x, l.y].sort().join() + l.kind; if (seenLinks.has(k)) return false; seenLinks.add(k); return true; }).slice(0, 20);
+  out.clusters = clusters;
+  const cl = clusters[0];
+  if (!people.length) { /* no wallets among the top holders */ }
+  else if (!cl) add('links', 'ok', { n: people.length });
+  // linked wallets act as one holder: the creator's group is the main worry
+  else add('links', cl.creator ? (cl.pct > 20 ? 'bad' : cl.pct > 10 ? 'warn' : 'info') : cl.pct > 20 ? 'warn' : 'info',
+    { pct: cl.pct, members: cl.members.length, creator: cl.creator, n: people.length, groups: clusters.length });
+  // fresh wallets: appeared on Quai after the token was created
+  const born = out.token.firstSeen ? Date.parse(out.token.firstSeen) : null;
+  const fresh = born ? big10.filter(h => { const inf = infos[people.indexOf(h.a)]; return inf && inf.first_seen && Date.parse(inf.first_seen) >= born; }) : [];
+  for (const h of out.holders) { const i = people.indexOf(h.a); if (i >= 0) { h.fresh = fresh.includes(h); h.linked = clusters.some(c => c.members.includes(h.a)); } }
+  if (big10.length >= 3 && born) {
+    const fpct = Math.round(fresh.reduce((s, h) => s + h.pct, 0) * 100) / 100;
+    add('fresh', fresh.length >= big10.length / 2 && fpct > 20 ? 'warn' : 'ok', { n: fresh.length, of: big10.length, pct: fpct });
+  }
+  // creator: received at launch, sold into the pool, sent to other wallets (from its latest 100 transfers of this token)
+  const ci = out.token.creator ? people.indexOf(out.token.creator) : -1;
+  if (ci >= 0 && tts[ci]) {
+    let got = 0, sold = 0, gave = 0;
+    for (const tr of tts[ci]) {
+      const v = units(tr.value, dec), f = lc(tr.from_addr), to = lc(tr.to_addr);
+      if (to === out.token.creator) got += v;
+      else if (f === out.token.creator) { if (poolSet.has(to)) sold += v; else if (!BURN.has(to)) gave += v; }
+    }
+    const sup = out.token.supply || 1, p = v => Math.round(v / sup * 10000) / 100;
+    out.creatorActivity = { got: p(got), sold: p(sold), gave: p(gave), now: crPct };
+    add('dev', p(gave) > 5 ? 'warn' : 'info', { got: p(got), sold: p(sold), gave: p(gave), now: Math.round(crPct * 100) / 100 });
+  }
+
+  // 8) code template: standard launchpad contract vs hand-made code
+  add('template', tpl ? 'ok' : 'info', tpl ? { lp: tpl.lp, n: tpl.n, ex: tpl.ex } : {});
+
+  // 9) age and source
   const ageDays = out.token.firstSeen ? (Date.now() - Date.parse(out.token.firstSeen)) / 864e5 : null;
   if (ageDays != null) add('age', ageDays < 1 ? 'warn' : 'ok', { days: Math.floor(ageDays) });
   add('source', out.token.verified ? 'ok' : 'info');
@@ -297,5 +388,7 @@ export default async function handler(req) {
   const n = l => out.checks.filter(c => c.level === l).length;
   out.verdict = n('bad') ? 'red' : n('warn') ? 'yellow' : 'green';
   out.counts = { bad: n('bad'), warn: n('warn'), ok: n('ok') };
+  // 0-100 like other scanners: every risk costs 30, every warning 10
+  out.score = Math.max(0, Math.min(100, 100 - 30 * n('bad') - 10 * n('warn')));
   return json(out);
 }

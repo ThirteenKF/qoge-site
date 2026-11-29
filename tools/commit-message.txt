@@ -1,4 +1,4 @@
-Add Rug Radar: token safety check for Quai
+Rug Radar v2: score, sells, linked wallets, templates, X card
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01K147gCJvatrcQ7zCd5Mvvq

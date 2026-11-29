@@ -64,7 +64,8 @@ form.f button:hover{background:var(--paper);color:var(--ink)}
 #out:empty{display:none}
 #out{scroll-margin-top:72px}
 .verdict{margin-top:28px;display:grid;grid-template-columns:auto 1fr;gap:20px;align-items:center;padding:24px;border:1px solid #2a2a2a;background:var(--card)}
-.verdict .lamp{width:84px;height:84px;border-radius:50%;display:grid;place-items:center;font:800 34px 'Unbounded',sans-serif;color:#0b0b0b}
+.verdict .lamp{width:96px;height:96px;border-radius:50%;display:grid;place-items:center;font:800 32px 'Unbounded',sans-serif;color:#0b0b0b;text-align:center;line-height:1}
+.verdict .lamp small{display:block;font:600 11px 'JetBrains Mono',monospace;margin-top:2px;opacity:.75}
 .v-green .lamp{background:var(--ok);box-shadow:0 0 40px rgba(91,209,106,.45)}
 .v-yellow .lamp{background:var(--warn);box-shadow:0 0 40px rgba(232,185,49,.45)}
 .v-red .lamp{background:var(--bad);box-shadow:0 0 40px rgba(255,77,79,.5)}
@@ -95,13 +96,14 @@ table.h td.r,table.h th.r{text-align:right}
 table.h .bar{height:6px;background:#1f1f1f;margin-top:6px}
 table.h .bar i{display:block;height:100%;background:var(--red)}
 .kd{display:inline-block;font:600 11px 'JetBrains Mono',monospace;padding:2px 6px;border:1px solid #333;color:var(--txt2);text-transform:uppercase;letter-spacing:.05em}
-.kd.pool{border-color:#2e97ca;color:#7cc4e8} .kd.burn{border-color:#555;color:#999} .kd.creator{border-color:var(--warn);color:var(--warn)} .kd.exchange{border-color:#7a5cff;color:#b3a2ff}
+.kd.pool{border-color:#2e97ca;color:#7cc4e8} .kd.link{border-color:#ff4d4f;color:#ff8a8c} .kd.fresh{border-color:#e8b931;color:#e8b931} .kd.burn{border-color:#555;color:#999} .kd.creator{border-color:var(--warn);color:var(--warn)} .kd.exchange{border-color:#7a5cff;color:#b3a2ff}
 .acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
 .acts a,.acts button{display:inline-flex;align-items:center;gap:8px;height:46px;padding:0 18px;font:700 14px 'Bai Jamjuree',sans-serif;text-transform:uppercase;letter-spacing:.04em;border:1px solid #3a3a3a;background:transparent;color:var(--paper);text-decoration:none;cursor:pointer}
 .acts .x{background:var(--paper);color:var(--ink);border-color:var(--paper)}
 .acts a:hover,.acts button:hover{border-color:var(--red)}
 .note{margin-top:28px;padding:16px 18px;border:1px dashed #333;color:var(--mute);font-size:14px;line-height:1.55}
-.how{margin-top:14px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.how{margin-top:14px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+@media (max-width:1000px){.how{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .how div{border:1px solid #1f1f1f;background:var(--card);padding:16px}
 .how b{display:block;font-family:'Unbounded',sans-serif;font-size:14px;text-transform:uppercase;letter-spacing:.04em}
 .how p{margin:8px 0 0;color:var(--txt2);font-size:14px;line-height:1.5}
@@ -113,7 +115,7 @@ footer.q .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12p
   .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
   .how{grid-template-columns:1fr}
   .verdict{grid-template-columns:1fr;text-align:left}
-  .verdict .lamp{width:64px;height:64px;font-size:26px}
+  .verdict .lamp{width:80px;height:80px;font-size:26px}
   table.h .hide-m{display:none}
   form.f button{flex:1 1 100%}
 }
@@ -131,7 +133,7 @@ footer.q .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12p
 <section style="padding-top:40px">
   <span class="tag" data-en="Quai Network · free token check" data-ru="Quai Network · бесплатная проверка токена">Quai Network · free token check</span>
   <h1>Rug <span>Radar</span></h1>
-  <p class="lead" data-en="Paste a token address or ticker. In a few seconds you see what the creator can still do with the contract, who holds the supply and whether the liquidity can be pulled. No wallet needed." data-ru="Вставьте адрес или тикер токена. За несколько секунд увидите, что создатель ещё может сделать с контрактом, у кого монеты и можно ли вытащить ликвидность. Кошелёк не нужен.">Paste a token address or ticker.</p>
+  <p class="lead" data-en="Paste a token address or ticker. In a few seconds you get a 0–100 score: what the creator can still do with the contract, who really holds the supply (including linked and brand-new wallets), whether people manage to sell and whether the liquidity can be pulled. No wallet needed." data-ru="Вставьте адрес или тикер токена. За несколько секунд получите оценку 0–100: что создатель ещё может сделать с контрактом, у кого на самом деле монеты (включая связанные и новые кошельки), удаётся ли людям продавать и можно ли вытащить ликвидность. Кошелёк не нужен.">Paste a token address or ticker.</p>
   <form class="f" id="f"><input id="in" type="text" spellcheck="false" autocomplete="off" placeholder="0x… or ticker"><button type="submit" id="go">Check</button></form>
   <div class="chips mono" id="chips"></div>
   <div id="msg" aria-live="polite"></div>
@@ -141,7 +143,8 @@ footer.q .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12p
   <div class="how">
     <div><b data-en="Contract powers" data-ru="Права в контракте">Contract powers</b><p data-en="We read the function list straight from the deployed code (works without verified source): minting, pause, blacklist, taxes, limits, trading switch, upgrades. And whether someone still owns these buttons." data-ru="Читаем список функций прямо из кода в сети (работает и без опубликованного исходника): выпуск, пауза, чёрный список, налоги, лимиты, включение торговли, обновление контракта. И есть ли ещё владелец у этих кнопок.">…</p></div>
     <div><b data-en="Holders" data-ru="Держатели">Holders</b><p data-en="How much the biggest wallets and the creator hold. Pools, burn addresses, exchanges and contracts are shown separately and are not counted as whales." data-ru="Сколько держат крупнейшие кошельки и создатель. Пулы, адреса сжигания, биржи и контракты показаны отдельно и не считаются китами.">…</p></div>
-    <div><b data-en="Liquidity" data-ru="Ликвидность">Liquidity</b><p data-en="Pool size and who owns the LP tokens: burned liquidity cannot be withdrawn, otherwise we show how much one wallet can pull at once." data-ru="Размер пула и кому принадлежат LP-токены: сожжённую ликвидность забрать нельзя, иначе показываем, сколько может вытащить один кошелёк за раз.">…</p></div>
+    <div><b data-en="People" data-ru="Люди">People</b><p data-en="Whether the biggest wallets sent coins to each other or got them from the creator (one person behind many wallets), brand-new wallets in the top, and what the creator did with the tokens." data-ru="Переводили ли крупные кошельки монеты друг другу или получали их от создателя (один человек за многими кошельками), есть ли в топе совсем новые кошельки и что создатель сделал с токенами.">…</p></div>
+    <div><b data-en="Liquidity and selling" data-ru="Ликвидность и продажа">Liquidity</b><p data-en="Pool size and who owns the LP tokens (burned liquidity cannot be withdrawn), and whether people actually manage to sell: a honeypot lets you buy but not sell." data-ru="Размер пула и кому принадлежат LP-токены (сожжённую ликвидность забрать нельзя), и удаётся ли людям реально продавать: ловушка даёт купить, но не продать.">…</p></div>
   </div>
   <div class="note" data-en="Rug Radar is an automatic hint, not a guarantee and not financial advice. A contract can hide risks we do not detect (for example a custom sell block). Data: explorer.qu.ai, Quai RPC, Quainance, openchain.xyz signature database. Always DYOR." data-ru="Rug Radar — автоматическая подсказка, а не гарантия и не финансовый совет. Контракт может скрывать риски, которые мы не видим (например, свой запрет продажи). Данные: explorer.qu.ai, RPC Quai, Quainance, база сигнатур openchain.xyz. Всегда проверяйте сами.">…</div>
 </section>
@@ -161,8 +164,8 @@ var T={
   cnt:function(c){return c.bad+' '+(c.bad===1?'risk':'risks')+' · '+c.warn+' '+(c.warn===1?'warning':'warnings')+' · '+c.ok+' OK';},
   checked:'Checked', scan:'Token in explorer', known:{wrapped:'This is a system token (wrapped QUAI/Qi): it is backed 1:1 by the network coin, so a central contract is normal.',bridged:'This is a bridged stablecoin: the bridge issues and burns it, so mint/burn powers are by design. Trust here means trust in the bridge.'},
   st:{holders:'Holders',age:'Age',liq:'Liquidity',price:'Price'}, days:function(n){return n+(n===1?' day':' days')}, na:'—',
-  g:{contract:'Contract',holders:'Holders',liq:'Liquidity',other:'Other'},
-  tops:'Top holders', th:['#','Address','Share','Type'], kind:{pool:'pool',burn:'burned',creator:'creator',exchange:'exchange',contract:'contract',self:'token itself',wallet:'wallet'},
+  g:{contract:'Contract',holders:'Holders and creator',liq:'Liquidity and trading',other:'Other'},
+  tops:'Top holders', th:['#','Address','Share','Type'], kind:{pool:'pool',burn:'burned',creator:'creator',exchange:'exchange',contract:'contract',self:'token itself',wallet:'wallet'}, fresh:'new', linked:'linked',
   share:'Share on X', copy:'Copy link', copied:'Link copied', again:'Check another',
   tw:function(d){var e={green:'🟢',yellow:'🟡',red:'🔴'}[d.verdict];return e+' $'+d.token.symbol+' checked with Rug Radar: '+T.en.v[d.verdict].toLowerCase()+' ('+T.en.cnt(d.counts)+')\n\nCheck any Quai token for free 👇';},
   c:{
@@ -182,7 +185,20 @@ var T={
    liq_lock:{t:function(c){return c.pct>=90?c.pct+'% of the liquidity is burned':c.top>0?'One wallet can pull '+c.top+'% of the liquidity':c.pct+'% of the liquidity is burned';},
      x:function(c){return 'Burned LP tokens: '+c.pct+'%. '+(c.pct>=90?'Burned liquidity cannot be withdrawn.':(c.creator?'The creator is among the liquidity providers. ':'')+(c.providers?c.providers+' wallet(s) provide the rest; ':'')+'they can withdraw their part at any time.');}},
    age:['Token age: {days}','Brand-new tokens are the riskiest: most rugs happen in the first day.'],
-   source:{ok:['Source code verified','Anyone can read the contract code in the explorer.'],info:['Source code not published','Normal on Quai. We read the functions from the deployed bytecode instead.']}
+   source:{ok:['Source code verified','Anyone can read the contract code in the explorer.'],info:['Source code not published','Normal on Quai. We read the functions from the deployed bytecode instead.']},
+   sells:{ok:['Selling works: {sellers} wallets sold recently','In the latest transfers {sellers} different wallets sold into the pool and {buyers} bought. A honeypot lets people buy but not sell.'],
+     bad:['People buy, nobody sells: possible honeypot','{buyers} wallets bought in the latest transfers and none sold. The contract may block selling: do not buy before you see real sells.'],
+     warn:['Almost no sells','{buyers} wallets bought and only {sellers} sold in the latest transfers. Test selling with a tiny amount first.'],
+     info:['Little trading','Too few recent trades to tell whether selling works.']},
+   links:{ok:['No links between the biggest wallets','We read the last 100 transactions of the top {n} wallets and the creator: none of them sent QUAI or this token to each other.'],
+     t:function(c){ return c.creator?c.members+' wallets linked to the creator hold '+num(c.pct,2)+'%':c.members+' linked wallets hold '+num(c.pct,2)+'%'; },
+     x:function(c){ return 'These wallets sent QUAI or this token to each other, so they may belong to one person and act as one big holder. A link is not proof: friends and teams send coins too.'+(c.groups>1?' Groups found: '+c.groups+'.':''); }},
+   fresh:{ok:['The top wallets are not brand-new','{n} of the top {of} wallets appeared after the token was created.'],
+     warn:['{n} of the top {of} wallets are brand-new','They appeared on Quai only after this token was created and hold {pct}% together. Fresh wallets in the top are a classic way to hide an insider share.']},
+   dev:{t:function(c){ return c.gave>5?'The creator sent '+num(c.gave,2)+'% of the supply to other wallets':'What the creator did with the tokens'; },
+     x:function(c){ return 'Received '+num(c.got,2)+'%, sold '+num(c.sold,2)+'%, sent to other wallets '+num(c.gave,2)+'%, holds now '+num(c.now,2)+'% (from the creator\u2019s latest 100 transfers of this token).'; }},
+   template:{ok:function(c){ return ['Standard launchpad contract','Same code as '+c.n+'+ Quai tokens'+(c.lp?' made on '+c.lp:'')+' (for example '+c.ex.map(function(s){return '$'+s;}).join(', ')+'): a launchpad template, the creator could not add hidden functions.']; },
+     info:['Custom contract','The code does not match a known launchpad template. Hand-written code deserves a closer look; the function check above still applies.']}
   }},
  ru:{loc:'ru-RU', go:'Проверить', ph:'0x… адрес токена или тикер', try:'Например:', wait:'Проверяем контракт, держателей и ликвидность…', search:'Ищем…',
   bad:'Вставьте адрес токена (0x и 40 символов) или тикер.', none:'Токены не найдены. Вставьте адрес контракта.', pick:'Подходит несколько токенов, выберите:',
@@ -191,8 +207,8 @@ var T={
   cnt:function(c){return 'рисков: '+c.bad+' · предупреждений: '+c.warn+' · в порядке: '+c.ok;},
   checked:'Проверено', scan:'Токен в эксплорере', known:{wrapped:'Это системный токен (обёрнутый QUAI/Qi): он обеспечен монетой сети 1:1, центральный контракт тут нормален.',bridged:'Это стейблкоин через мост: мост выпускает и сжигает его, поэтому права на выпуск и сжигание тут по замыслу. Доверие к токену — это доверие к мосту.'},
   st:{holders:'Держателей',age:'Возраст',liq:'Ликвидность',price:'Цена'}, days:function(n){var m=n%10,c=n%100;return n+' '+(m===1&&c!==11?'день':m>=2&&m<=4&&(c<10||c>=20)?'дня':'дней');}, na:'—',
-  g:{contract:'Контракт',holders:'Держатели',liq:'Ликвидность',other:'Прочее'},
-  tops:'Крупнейшие держатели', th:['#','Адрес','Доля','Тип'], kind:{pool:'пул',burn:'сожжено',creator:'создатель',exchange:'биржа',contract:'контракт',self:'сам токен',wallet:'кошелёк'},
+  g:{contract:'Контракт',holders:'Держатели и создатель',liq:'Ликвидность и торги',other:'Прочее'},
+  tops:'Крупнейшие держатели', th:['#','Адрес','Доля','Тип'], kind:{pool:'пул',burn:'сожжено',creator:'создатель',exchange:'биржа',contract:'контракт',self:'сам токен',wallet:'кошелёк'}, fresh:'новый', linked:'связан',
   share:'Поделиться в X', copy:'Скопировать ссылку', copied:'Ссылка скопирована', again:'Проверить другой',
   tw:function(d){var e={green:'🟢',yellow:'🟡',red:'🔴'}[d.verdict];return e+' $'+d.token.symbol+' — проверка Rug Radar: '+T.ru.v[d.verdict].toLowerCase()+' ('+T.ru.cnt(d.counts)+')\n\nПроверь любой токен Quai бесплатно 👇';},
   c:{
@@ -212,7 +228,20 @@ var T={
    liq_lock:{t:function(c){return c.pct>=90?'Сожжено '+c.pct+'% ликвидности':c.top>0?'Один кошелёк может забрать '+c.top+'% ликвидности':'Сожжено '+c.pct+'% ликвидности';},
      x:function(c){return 'Сожжено LP-токенов: '+c.pct+'%. '+(c.pct>=90?'Сожжённую ликвидность забрать нельзя.':(c.creator?'Создатель — среди поставщиков ликвидности. ':'')+(c.providers?'Остальное внесли кошельков: '+c.providers+'; ':'')+'свою часть они могут забрать в любой момент.');}},
    age:['Возраст токена: {days}','Самые рискованные — совсем новые токены: большинство «рагов» случается в первый день.'],
-   source:{ok:['Исходный код опубликован','Код контракта можно прочитать в эксплорере.'],info:['Исходный код не опубликован','Для Quai это нормально. Функции мы прочитали из кода в сети (байткода).']}
+   source:{ok:['Исходный код опубликован','Код контракта можно прочитать в эксплорере.'],info:['Исходный код не опубликован','Для Quai это нормально. Функции мы прочитали из кода в сети (байткода).']},
+   sells:{ok:['Продажи проходят: продавали {sellers} кошельков','В последних переводах {sellers} разных кошельков продавали в пул, {buyers} покупали. Ловушка (honeypot) даёт купить, но не даёт продать.'],
+     bad:['Покупают, но никто не продаёт: возможная ловушка','В последних переводах купили {buyers} кошельков и не продал ни один. Контракт может блокировать продажу: не покупайте, пока не увидите настоящих продаж.'],
+     warn:['Продаж почти нет','В последних переводах купили {buyers} кошельков, продали только {sellers}. Сначала проверьте продажу на маленькой сумме.'],
+     info:['Мало торгов','Слишком мало сделок, чтобы понять, работает ли продажа.']},
+   links:{ok:['Связей между крупными кошельками нет','Мы прочитали последние 100 транзакций топ-{n} кошельков и создателя: никто из них не переводил друг другу QUAI или этот токен.'],
+     t:function(c){ return c.creator?'Кошельков, связанных с создателем: '+c.members+', у них '+num(c.pct,2)+'%':'Связанных кошельков: '+c.members+', у них '+num(c.pct,2)+'%'; },
+     x:function(c){ return 'Эти кошельки переводили друг другу QUAI или этот токен, поэтому могут принадлежать одному человеку и вести себя как один крупный держатель. Связь — не доказательство: друзья и команды тоже переводят монеты.'+(c.groups>1?' Групп найдено: '+c.groups+'.':''); }},
+   fresh:{ok:['Крупные кошельки не новые','Из топ-{of} кошельков после создания токена появилось {n}.'],
+     warn:['{n} из топ-{of} кошельков — совсем новые','Они появились в сети Quai только после создания токена и вместе держат {pct}%. Новые кошельки в топе — классический способ спрятать долю инсайдера.']},
+   dev:{t:function(c){ return c.gave>5?'Создатель раздал на другие кошельки '+num(c.gave,2)+'% токенов':'Что создатель сделал с токенами'; },
+     x:function(c){ return 'Получил '+num(c.got,2)+'%, продал '+num(c.sold,2)+'%, отправил на другие кошельки '+num(c.gave,2)+'%, сейчас держит '+num(c.now,2)+'% (по последним 100 переводам этого токена у создателя).'; }},
+   template:{ok:function(c){ return ['Стандартный контракт лаунчпада','Такой же код у '+c.n+'+ токенов Quai'+(c.lp?', выпущенных на '+c.lp:'')+' (например, '+c.ex.map(function(s){return '$'+s;}).join(', ')+'): это шаблон лаунчпада, создатель не мог добавить скрытые функции.']; },
+     info:['Свой контракт','Код не совпадает ни с одним известным шаблоном лаунчпада. Написанный вручную код стоит проверить внимательнее; проверка функций выше всё равно действует.']}
   }}
 };
 function esc(x){ return String(x==null?'':x).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]}); }
@@ -222,7 +251,7 @@ function num(v,d){ return v==null?T[L].na:Number(v).toLocaleString(T[L].loc,{max
 function money(v){ if(v==null) return T[L].na; return '$'+Number(v).toLocaleString(T[L].loc,{maximumFractionDigits:v<10?2:0}); }
 function price(v){ if(v==null) return T[L].na; if(v>=0.01) return '$'+num(v,4); var s=v.toExponential(2).split('e'); return '$'+Number(v).toFixed(Math.min(12,-Number(s[1])+3)); }
 function fill(s,c){ return s.replace(/\{(\w+)\}/g,function(_,k){ return k==='usd'?money(c.usd):k==='days'?T[L].days(c.days):k==='a'?alink(c.a):k==='pct'?num(c.pct,2):esc(c[k]); }); }
-function group(id){ return /^power_|^proxy$|^owner$|^powers$/.test(id)?'contract':/^top|^creator$|^burned$|^holders$/.test(id)?'holders':/^liq_/.test(id)?'liq':'other'; }
+function group(id){ return /^power_|^proxy$|^owner$|^powers$|^template$/.test(id)?'contract':/^top|^creator$|^burned$|^holders$|^links$|^fresh$|^dev$/.test(id)?'holders':/^liq_|^sells$/.test(id)?'liq':'other'; }
 function text(c){
   var C=T[L].c, t='', x='';
   if(c.id==='powers'){ t=C.powers[0]; x=C.powers[1]; }
@@ -231,6 +260,11 @@ function text(c){
   else if(c.id==='owner'){ var o=C.owner[c.status]; t=o[0]; x=typeof o[1]==='function'?o[1]({owner:alink(c.owner)}):o[1]; }
   else if(c.id==='liq_size'){ t=fill(C.liq_size[c.level],c); x=C.liq_size.x; }
   else if(c.id==='liq_lock'){ t=C.liq_lock.t(c); x=C.liq_lock.x(c); }
+  else if(c.id==='sells'){ var s=C.sells[c.level]; t=fill(s[0],c); x=fill(s[1],c); }
+  else if(c.id==='links'){ if(c.level==='ok'){ t=C.links.ok[0]; x=fill(C.links.ok[1],c); } else { t=C.links.t(c); x=C.links.x(c); } }
+  else if(c.id==='fresh'){ var fr=C.fresh[c.level]||C.fresh.ok; t=fill(fr[0],c); x=fill(fr[1],c); }
+  else if(c.id==='dev'){ t=C.dev.t(c); x=C.dev.x(c); }
+  else if(c.id==='template'){ var tp=c.level==='ok'?C.template.ok(c):C.template.info; t=tp[0]; x=tp[1]; }
   else if(c.id==='holders'){ t=fill(C.holders[0],c); x=c.level==='ok'?C.holders[2]:C.holders[1]; }
   else if(c.id==='source'){ t=C.source[c.level][0]; x=C.source[c.level][1]; }
   else if(C[c.id]){ t=fill(C[c.id][0],c); x=fill(C[c.id][1],c); }
@@ -239,7 +273,7 @@ function text(c){
 function render(){
   var out=document.getElementById('out'); if(!DATA){ out.innerHTML=''; return; }
   var d=DATA, t=T[L], k=d.token, age=null; for(var i=0;i<d.checks.length;i++) if(d.checks[i].id==='age') age=d.checks[i].days;
-  var h='<div class="verdict v-'+d.verdict+'"><div class="lamp">'+t.vI[d.verdict]+'</div><div><div class="t">'+t.v[d.verdict]+'</div>'+
+  var h='<div class="verdict v-'+d.verdict+'"><div class="lamp">'+(d.score!=null?'<span>'+d.score+'<small>/100</small></span>':t.vI[d.verdict])+'</div><div><div class="t">'+t.v[d.verdict]+'</div>'+
     '<div class="n"><b>'+esc(k.name)+'</b> · $'+esc(k.symbol)+'</div>'+
     '<div class="sub mono">'+t.cnt(d.counts)+' · <a href="'+EXPL+'/token/'+d.address+'" target="_blank" rel="noopener">'+short(d.address)+' ↗</a></div></div></div>';
   if(d.known) h+='<div class="known">'+t.known[d.known]+'</div>';
@@ -255,13 +289,24 @@ function render(){
   });
   if(d.holders&&d.holders.length){
     h+='<h2>'+t.tops+'</h2><table class="h"><thead><tr><th class="hide-m">'+t.th[0]+'</th><th>'+t.th[1]+'</th><th class="r">'+t.th[2]+'</th><th>'+t.th[3]+'</th></tr></thead><tbody>'+
-      d.holders.map(function(x,i){ return '<tr><td class="hide-m mono">'+(i+1)+'</td><td>'+alink(x.a)+'</td><td class="r mono">'+num(x.pct,2)+'%<div class="bar"><i style="width:'+Math.min(100,x.pct)+'%"></i></div></td><td><span class="kd '+x.kind+'">'+t.kind[x.kind]+'</span></td></tr>'; }).join('')+'</tbody></table>';
+      d.holders.map(function(x,i){ return '<tr><td class="hide-m mono">'+(i+1)+'</td><td>'+alink(x.a)+'</td><td class="r mono">'+num(x.pct,2)+'%<div class="bar"><i style="width:'+Math.min(100,x.pct)+'%"></i></div></td><td><span class="kd '+x.kind+'">'+t.kind[x.kind]+'</span>'+(x.linked?' <span class="kd link">'+t.linked+'</span>':'')+(x.fresh?' <span class="kd fresh">'+t.fresh+'</span>':'')+'</td></tr>'; }).join('')+'</tbody></table>';
   }
-  var url=location.origin+'/radar/?t='+d.address;
-  h+='<div class="acts"><a class="x" target="_blank" rel="noopener" href="https://x.com/intent/post?text='+encodeURIComponent(t.tw(d))+'&url='+encodeURIComponent(url)+'">'+t.share+'</a>'+
+  var hour=Math.floor(Date.now()/36e5), url=location.origin+'/r?a='+d.address+'&l='+L+'&t='+hour;
+  var intent='https://x.com/intent/post?text='+encodeURIComponent(t.tw(d))+'&url='+encodeURIComponent(url);
+  h+='<div class="acts"><a class="x" id="shX" target="_blank" rel="noopener" href="'+intent+'">'+t.share+'</a>'+
     '<button type="button" id="cp">'+t.copy+'</button><a href="'+EXPL+'/token/'+d.address+'" target="_blank" rel="noopener">'+t.scan+' ↗</a></div>'+
     '<div class="sub mono" style="margin-top:14px;font-size:12px;color:var(--mute)">'+t.checked+': '+new Date(d.updatedAt).toLocaleString(t.loc)+'</div>';
   out.innerHTML=h;
+  // one click: open X at once (no popup blocker), make sure the card picture is ready on our CDN, then load the post form.
+  // X reads the picture once per link and gives up on a slow one, so it must never meet a cold image.
+  var img=location.origin+'/api/rcard?a='+d.address+'&l='+L+'&v='+hour;
+  try{ new Image().src=img; }catch(e){}
+  var sx=document.getElementById('shX'); if(sx) sx.onclick=function(e){
+    e.preventDefault(); var w=window.open('about:blank','_blank'); if(!w){ location.href=intent; return; }
+    try{ w.opener=null; w.document.write('<body style="background:#000;color:#aaa;font:16px sans-serif;display:grid;place-items:center;height:90vh">Rug Radar…</body>'); }catch(x){}
+    var go=function(){ try{ w.location.replace(intent); }catch(x){ w.location=intent; } }, tm=setTimeout(go,9000);
+    Promise.all([fetch(img).then(function(r){return r.blob()}), fetch(url,{mode:'no-cors'})]).then(function(){ clearTimeout(tm); setTimeout(go,300); }, function(){ clearTimeout(tm); go(); });
+  };
   var cp=document.getElementById('cp'); if(cp) cp.onclick=function(){ try{ navigator.clipboard.writeText(url).then(function(){ cp.textContent=T[L].copied; }); }catch(e){} };
 }
 function msg(s){ document.getElementById('msg').innerHTML=s||''; }
