@@ -46,6 +46,8 @@ This repo is public: never write secrets, keys or private data here.
   Design (owner chose B of 3 mockups: A Breaking News, B retro radar, C Doge inspector): green CRT screen with
   scanlines, rotating radar with the score and blips, checks as a log [OK]/[WARN]/[RUG?]/[INFO] (tap = explanation),
   rubber-stamp verdict; the X card uses the same look.
+  Background (owner chose 1 of 3 demos: code rain / synthwave grid / wallet network): radar/bg.js, a dim rain of
+  hex digits and tickers with a rare red RUG?, canvas ~30 fps, off for prefers-reduced-motion.
   Next (not done): 24h volume/trades, Telegram alert when a creator sells or pulls liquidity, creator's previous tokens.
 
 ### Research section (research/)
