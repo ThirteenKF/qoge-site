@@ -6,8 +6,10 @@ import { ImageResponse } from '@vercel/og';
 
 export const config = { runtime: 'edge' };
 
-const BG = '#050505', PAPER = '#f2f2f2', TXT2 = '#c9c9c9', MUTE = '#8f8f8f', RED = '#e3262b';
-const COL = { green: '#5bd16a', yellow: '#e8b931', red: '#ff4d4f' }, DOT = { bad: '#ff4d4f', warn: '#e8b931', ok: '#5bd16a', info: '#6fa8dc' };
+// retro radar screen, same look as radar/index.html
+const BG = '#020a04', PAPER = '#d8ffdd', TXT2 = '#9fe6aa', MUTE = '#4fa25e', G = '#39ff6a', RED = '#e3262b';
+const COL = { green: '#39ff6a', yellow: '#e8ff3a', red: '#ff4d4f' }, DOT = { bad: '#ff4d4f', warn: '#e8ff3a', ok: '#39ff6a', info: '#59b8ff' };
+const TAG = { bad: '[RUG?]', warn: '[WARN]', ok: '[OK]' };
 
 const T = {
   en: {
@@ -17,7 +19,7 @@ const T = {
     c: {
       power_M: 'Creator can mint new tokens', power_K: "Can burn others' tokens", power_P: 'Transfers can be paused', power_B: 'Has a blacklist',
       power_F: 'Taxes can be changed', power_L: 'Trade limits can be set', power_T: 'Trading switch', power_U: 'Code can be replaced', power_W: 'Can withdraw from contract',
-      proxy: 'Upgradeable proxy', owner: 'Contract has an owner', powers: 'No dangerous functions', top1: c => 'Top wallet holds ' + c.pct + '%',
+      proxy: 'Upgradeable proxy', owner: c => ({ owner: 'Contract has an owner', renounced: 'Ownership renounced', none: 'No owner', roles: 'Admin roles' })[c.status], powers: 'No dangerous functions', top1: c => 'Top wallet holds ' + c.pct + '%',
       top10: c => 'Top 10 wallets hold ' + c.pct + '%', creator: c => 'Creator holds ' + c.pct + '%', holders: c => c.n + ' holders',
       liq_size: c => 'Liquidity ≈ $' + Math.round(c.usd || 0).toLocaleString('en-US'), liq_lock: c => c.pct >= 90 ? c.pct + '% of liquidity burned' : 'One wallet can pull ' + c.top + '% of liquidity',
       liq_curve: 'Liquidity locked in the curve', liq_none: 'No liquidity pool found', sells: c => c.sellers >= 2 ? c.sellers + ' wallets sold recently' : 'Few or no recent sells',
@@ -32,7 +34,7 @@ const T = {
     c: {
       power_M: 'Создатель может печатать токены', power_K: 'Может сжигать чужие токены', power_P: 'Переводы можно остановить', power_B: 'Есть чёрный список',
       power_F: 'Налоги можно менять', power_L: 'Можно ставить лимиты', power_T: 'Есть выключатель торговли', power_U: 'Код можно подменить', power_W: 'Можно выводить с контракта',
-      proxy: 'Обновляемый прокси', owner: 'У контракта есть владелец', powers: 'Опасных функций нет', top1: c => 'Крупнейший кошелёк: ' + c.pct + '%',
+      proxy: 'Обновляемый прокси', owner: c => ({ owner: 'У контракта есть владелец', renounced: 'Владелец отказался от прав', none: 'Владельца нет', roles: 'Есть админские роли' })[c.status], powers: 'Опасных функций нет', top1: c => 'Крупнейший кошелёк: ' + c.pct + '%',
       top10: c => 'Топ-10 кошельков: ' + c.pct + '%', creator: c => 'У создателя ' + c.pct + '%', holders: c => 'Держателей: ' + c.n,
       liq_size: c => 'Ликвидность ≈ $' + Math.round(c.usd || 0).toLocaleString('ru-RU').replace(/ /g, ' '), liq_lock: c => c.pct >= 90 ? 'Сожжено ' + c.pct + '% ликвидности' : 'Один кошелёк может забрать ' + c.top + '% ликвидности',
       liq_curve: 'Ликвидность заперта в кривой', liq_none: 'Пул ликвидности не найден', sells: c => c.sellers >= 2 ? 'Продажи проходят: ' + c.sellers + ' кошельков' : 'Почти нет продаж',
@@ -77,7 +79,7 @@ export default async function handler(req) {
   const name = ('$' + (D.token.symbol || '?')).slice(0, 16), full = String(D.token.name || '').slice(0, 34);
   const at = t.at + ' ' + new Date(D.updatedAt || Date.now()).toLocaleDateString(L === 'ru' ? 'ru-RU' : 'en-US', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
 
-  const allText = [t.tag, t.sub, name, full, score, '/100', t.v[D.verdict], t.cnt(D.counts), ...rows.map(r => r.text), t.site, at, '$QOGE', '0123456789·%'].join('');
+  const allText = ['[RUG?][WARN][OK] RUG-SCORE', t.tag, t.sub, name, full, score, '/100', t.v[D.verdict], t.cnt(D.counts), ...rows.map(r => r.text), t.site, at, '$QOGE', '0123456789·%'].join('');
   const fonts = [];
   try {
     const [black, bold, num, mono] = await Promise.all([font('Inter:wght@900', allText), font('Inter:wght@700', allText), font('Unbounded:wght@700', allText), font('IBM+Plex+Mono:wght@500', allText)]);
@@ -87,22 +89,22 @@ export default async function handler(req) {
 
   const nSize = name.length <= 8 ? 76 : name.length <= 12 ? 60 : 46;
   const tree = el('div', { width: 1200, height: 675, position: 'relative', backgroundColor: BG, color: PAPER, fontFamily: 'Inter', flexDirection: 'column', padding: '44px 64px 0 64px' },
-    el('div', { position: 'absolute', left: 0, top: 0, width: 14, height: 675, backgroundColor: RED }),
+    el('div', { position: 'absolute', left: 0, top: 0, width: 14, height: 675, backgroundColor: G }),
     el('div', { alignItems: 'center' },
-      el('div', { backgroundColor: RED, color: '#ffffff', padding: '6px 16px', fontSize: 22, fontWeight: 900 }, t.tag),
+      el('div', { backgroundColor: G, color: '#001a06', padding: '6px 16px', fontSize: 22, fontWeight: 900 }, t.tag),
       el('div', { marginLeft: 20, fontFamily: 'Mono', fontSize: 19, color: MUTE }, t.sub)),
     el('div', { marginTop: 30, alignItems: 'flex-start', justifyContent: 'space-between', width: 1072 },
       el('div', { flexDirection: 'column', width: 560 },
-        el('div', { fontFamily: 'Num', fontSize: nSize, fontWeight: 700, lineHeight: 1.05 }, name),
+        el('div', { fontFamily: 'Num', fontSize: nSize, fontWeight: 700, lineHeight: 1.05, color: G }, name),
         el('div', { marginTop: 8, fontSize: 26, fontWeight: 700, color: TXT2 }, full),
-        el('div', { marginTop: 26, fontSize: 38, fontWeight: 900, color: col }, t.v[D.verdict]),
+        el('div', { marginTop: 26, alignSelf: 'flex-start', border: '5px solid ' + col, padding: '4px 16px', fontSize: t.v[D.verdict].length > 20 ? 24 : 34, fontWeight: 900, color: col, transform: 'rotate(-3deg)' }, t.v[D.verdict].toUpperCase()),
         el('div', { marginTop: 10, fontFamily: 'Mono', fontSize: 20, color: MUTE }, t.cnt(D.counts))),
-      el('div', { width: 300, height: 300, borderRadius: 150, border: '14px solid ' + col, alignItems: 'center', justifyContent: 'center', flexDirection: 'column' },
+      el('div', { width: 300, height: 300, borderRadius: 150, border: '3px solid ' + G, backgroundImage: 'radial-gradient(circle, #063d12 0%, #021006 72%)', boxShadow: '0 0 40px rgba(57,255,106,0.35)', alignItems: 'center', justifyContent: 'center', flexDirection: 'column' },
         el('div', { fontFamily: 'Num', fontSize: 110, fontWeight: 700, color: col, lineHeight: 1 }, score),
-        el('div', { fontFamily: 'Mono', fontSize: 24, color: MUTE, marginTop: 6 }, '/100'))),
+        el('div', { fontFamily: 'Mono', fontSize: 22, color: TXT2, marginTop: 6 }, '/100 · RUG-SCORE'))),
     el('div', { position: 'absolute', left: 64, top: 418, width: 1072, flexWrap: 'wrap' },
       ...rows.map(r => el('div', { width: 536, paddingRight: 16, alignItems: 'center', marginBottom: 14, fontSize: 22, fontWeight: 700, color: TXT2 },
-        el('div', { width: 16, height: 16, flexShrink: 0, borderRadius: 8, backgroundColor: DOT[r.level], marginRight: 14 }), r.text))),
+        el('div', { width: 86, flexShrink: 0, fontFamily: 'Mono', fontSize: 20, color: DOT[r.level] }, TAG[r.level]), r.text))),
     el('div', { position: 'absolute', left: 64, right: 64, bottom: 28, justifyContent: 'space-between', alignItems: 'center', fontFamily: 'Mono', fontSize: 20, color: MUTE },
       el('div', {}, t.site + ' · ' + at),
       el('div', { fontFamily: 'Inter', fontSize: 30, fontWeight: 900, color: RED }, '$QOGE')));

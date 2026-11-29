@@ -43,6 +43,9 @@ This repo is public: never write secrets, keys or private data here.
   creator's group is the main worry), brand-new wallets in the top, creator got/sold/sent away, launchpad template
   check (most Quai tokens are launchpad templates; the QOGE template = Quainance, 46+ tokens — owner confirmed QOGE was
   launched on Quainance), per-token X card. Live v1 check: /api/rug answers in ~1 s, Quainance data works from Vercel.
+  Design (owner chose B of 3 mockups: A Breaking News, B retro radar, C Doge inspector): green CRT screen with
+  scanlines, rotating radar with the score and blips, checks as a log [OK]/[WARN]/[RUG?]/[INFO] (tap = explanation),
+  rubber-stamp verdict; the X card uses the same look.
   Next (not done): 24h volume/trades, Telegram alert when a creator sells or pulls liquidity, creator's previous tokens.
 
 ### Research section (research/)
