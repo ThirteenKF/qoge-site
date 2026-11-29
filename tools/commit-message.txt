@@ -1,0 +1,4 @@
+Header: Rug Radar link in radar green
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01K147gCJvatrcQ7zCd5Mvvq
