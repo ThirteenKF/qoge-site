@@ -1,0 +1,104 @@
+# QOGE site — work history, decisions and state (for any Claude account)
+
+Read `CLAUDE.md` first (project map, how we work), then this file: it is the memory of what was built, why, what the
+owner liked or rejected, and what is open. Task guides: `tools/quai-dashboard.md` (QUAI Live dashboard),
+`tools/qnn-weekly.md` (weekly digest), `tools/mars-saga.md` (daily video series for X).
+This repo is public: never write secrets, keys or private data here.
+
+## Owner and working style
+- Owner writes Russian (sometimes on an English layout: "'nj yflj" = «это надо»). Answer in Russian, short, practical.
+- Posts for X/Telegram: ALWAYS give EN + RU versions. Do not mention "series/episode" in posts unless asked.
+- The owner is not a developer. Claude writes and tests the code, puts files into the local folder, writes
+  `tools/commit-message.txt`; the owner runs `tools/publish.bat`. After a publish, verify on the live site.
+- The owner wants things checked deeply before handover ("ты каждый раз находишь мелочи"): run
+  `python3 tools/quai-deep-test.py <repo>` (84 renders: 6 scenarios × RU/EN × 7 widths, must be all OK) and real-data
+  checks; do not hand over untested changes.
+- The owner does not want to handle other people's money: no custody, no deposits, no real-money betting.
+- When the owner asks "what else is useful", many generic ideas were rejected (see "Rejected ideas"). Ask what result
+  matters before brainstorming; research real pain points instead of guessing.
+- Be honest about limits and risks (e.g. regional bans of AI providers); do not help hide a user's country from providers.
+
+## What exists (by area)
+
+### Main site (index.html, "Breaking News" design, EN/RU)
+- Live $QOGE metrics, 7-day chart, news ticker (assets/news.js), ship's log of the day (assets/journal.js, 365 entries,
+  day 1 = 2026-10-04, day 365 = liftoff), visit streak with ranks and X share cards (/m → api/share.js, api/og.js),
+  NFT banner (QOGE Mars Gum, mint for holders), roadmap and rocket tracker tied to holder counts.
+- Header (Nov 2026): dark floating glass bar (variant "J") with $QOGE price + holders in green and the QUAI price
+  (#qstat/#qstatm scripts). The 4 anchor nav links (scandal, rocket, numbers, Q&A) are hidden, not deleted.
+  Tracker rail shows section marks; the rocket is drawn above the dots.
+- QOGE calculator in #buy; **wallet check** under it (#qwal, `api/wallet.js`): QUAI (explorer, backup RPC),
+  $QOGE and Mars Gum via balanceOf (RPC quai_call), other tokens; last address in localStorage 'qoge-wallet'.
+- Footer link to the weekly archive https://www.qoge.fun/weekly.
+
+### Research section (research/)
+- Hub research/index.html; reports: QUAI tokenomics, NEAR, Starknet, INJ, Chainlink, Noah's Ark, THORChain, ZEC.
+  Slides as webp (en/ru) + PDFs. On mobile the hub shows full report covers (owner chose covers over icon variants).
+- ZEC YouTube script was written as a Claude Doc (not in the repo).
+
+### QUAI Live dashboard (research/quai-live/, api/quai.js) — details in tools/quai-dashboard.md
+- Data: SOAP revenue (soap.qu.ai), burns (explorer), supply (supply.qu.ai), market (CoinGecko → CoinPaprika →
+  explorer price), order books, Quainance DEX, Hashference (demand series = official numbers), x402, Redis history.
+- Resilience: retries/timeouts, 7-day Redis cache per source, Hashference day archive, browser `quai-last` fallback,
+  `health()` + `sanity()` cross-checks → daily Telegram alert to the owner.
+- Sections: Feed (events incl. burns, unlocks, leaks, Hashference records, price days, forks, whale moves), Pulse,
+  Hashference, Supply, SOAP audit, Liquidity, **Whales**, History, Ecosystem, Method; glossary (compact "3rd look").
+- SOAP audit summary (Nov 28): one block — "SOAP earned $X" + "burned N%" + breakdown bar with 4 labelled parts
+  (burned / via gas / other wallets → link to table / untraced). The owner chose variant B (bar) over cards.
+- X share cards: `.shr` buttons → menu (Post on X one click with card warm-up / download / copy link).
+  /q?k=&l=&t=<hour> (api/qshare.js) → og:image /api/qcard (Edge, @vercel/og). Lesson: X fetches the card once per
+  link and gives up on a slow image; hence the warm-up, time limits and the hour param in the link.
+- **Tokenomics passport + watch** (Nov 27): rules in `api/_tokenomics.js` (unlock schedule after Singularity and
+  Polaris forks, FORKS, AFFECTS, UPDATED_AT); `api/quai-watch.js` watches the qu.ai blog sitemap, docs.qu.ai
+  tokenomics pages, go-quai releases and an on-chain check (chainCheck: scheduled unlocks must appear in supply).
+  Findings → Telegram with buttons «Это важно» / «Ложная тревога» (api/telegram.mjs) and a yellow/red banner on the
+  dashboard. Procedure "обнови паспорт токеномики" is in tools/quai-dashboard.md.
+- **Whale moves** (Nov 28): `api/quai-whales.js` watches top-200 holders (Quaiscan) + Gate/MEXC/Kraken; balance-change
+  detection → large native transfers, kinds toEx/fromEx/move/exex, "address from the network launch" flag;
+  thresholds tied to order-book depth; feed lines ≥ ~$6k; Telegram ≥ $20k. Wording rule: "sent to Gate", never
+  "whale sells". Section #whales (tab «Киты»).
+- Scheduling: scripts/fetch-metrics.mjs (GitHub Actions every 30 min) also pokes /api/quai-watch?run=1 and
+  /api/quai-whales?run=1. `.github/workflows/pages.yml` cannot be edited through the device bridge (protected).
+  Vercel crons: /api/quai?save=1 23:50 UTC, /api/quai-watch?run=1 12:10 UTC.
+
+### QNN Weekly (Telegram digest) — tools/qnn-weekly.md
+- Scheduled Claude task «QNN Weekly черновик» (old account, id trig_011RsR6vSTj1fynzScrWU1tF) every Monday 07:30
+  Europe/Samara: fetches tools/qnn-weekly.md from GitHub raw, writes the issue, POSTs it to
+  /api/telegram?action=draft (Bearer DIGEST_SECRET) → the bot sends the owner a draft with «Опубликовать / Отклонить».
+  Archive /weekly; memory via /api/telegram?action=issues. Structure includes «Слух недели».
+- **Scheduled tasks belong to a Claude account and do not move.** A new account must create its own weekly task
+  (same prompt; ask the owner for DIGEST_SECRET from Vercel — it is never stored in the repo) and the old one should
+  be switched off to avoid double drafts.
+
+### Discord bot (api/discord.mjs)
+- /whitelist for Mars Gum (holders only, Quai Cyprus-1 addresses), giveaways. Env names: DISCORD_APP_ID,
+  DISCORD_BOT_TOKEN, DISCORD_GUILD_ID, DISCORD_PUBLIC_KEY, HOLDER_ROLE_NAME.
+
+### Env variables (names only; values live in Vercel)
+KV_REST_API_URL / KV_REST_API_TOKEN (or UPSTASH_REDIS_REST_*), TELEGRAM_BOT_TOKEN, TELEGRAM_OWNER_ID,
+TELEGRAM_CHANNEL, TELEGRAM_WEBHOOK_SECRET, TELEGRAM_AUTOPUBLISH, DIGEST_SECRET, COINGECKO_API_KEY (optional),
+Discord ones above.
+
+## Decisions and lessons
+- Quaiscan works from Vercel for /addresses (whales); some endpoints may 403 → explorer.qu.ai fallbacks everywhere.
+- Hashference: use `demand.*` (received requests) — `summary/daily` are measured-only and undercount.
+- Week-over-week numbers use complete days only (partial today flipped verdicts).
+- Explorer `totalTransactions` can be null → hide the tile instead of showing 0.
+- Feed dates: use T12:00Z to avoid timezone shifts.
+- Edge OG images cannot be rendered locally (no satori): stub-test the handler, verify live with `?debug`.
+- Kling AI video text often has typos → fix overlays with ffmpeg drawtext (Inter Black), keep Kling watermark.
+
+## Rejected ideas (do not re-propose without a new reason)
+Generic tools: best-price calculator across exchanges, open data API page, Qi↔QUAI rate tracker, miner profitability,
+onboarding quest, bounty board, RU hub, builder of the month, ecosystem directory, public alert bot, embeddable
+widget (all "не интересно" / "это все есть"). Own Windows AI app — Hashference already has a chat
+(hashference.com/chat, installable as an app); the owner liked the idea of an official "Hashference Desktop" by the
+Quai team; a proposal to the team was offered, not written yet.
+
+## Open / next
+- Mars saga daily videos: see tools/mars-saga.md (offer: weekly pack of 7 prompts + EN/RU posts).
+- Prediction game: owner wants SPORTS, points only (no money); waiting for his choice of sports/leagues and who can
+  play (all Discord vs holders). Free sports data API key must be registered by the owner (Vercel env).
+- Flop Labs testnet (Arthur Hayes, AI agents): owner interested in mining; needs NVIDIA GPU ≥ 23,774 MiB (24 GB),
+  Ubuntu, Docker, public DNS with 80/443; agent role is free. Docs: docs.flop.network. Beware scam sites.
+- Optional: make the dashboard header sticky (a parent has overflow-x:hidden); reorder dashboard sections.

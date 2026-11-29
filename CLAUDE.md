@@ -6,14 +6,18 @@ Context for picking this project up in a new chat.
 Everything needed lives in this repo; nothing depends on a particular Claude account or chat.
 1. Give Claude the project: in the Claude desktop app add the folder `C:\Users\0x13kf\Desktop\qoge-site-main`
    (or let it read the public repo https://github.com/ThirteenKF/qoge-site).
-2. Claude reads this file first, then the guide for the task:
+2. Claude reads this file first, then **`tools/HISTORY.md`** (what was built, decisions, owner's preferences,
+   rejected ideas, open tasks), then the guide for the task:
    - QUAI Live dashboard → `tools/quai-dashboard.md` (sources, formulas, Redis history, design and EN/RU rules, backlog);
-   - QNN Weekly digest → `tools/qnn-weekly.md`.
+   - QNN Weekly digest → `tools/qnn-weekly.md`;
+   - daily Mars videos for X/Telegram (dog + Soviet robot → NAVI, tied to the ship's log) → `tools/mars-saga.md`.
+   Keep HISTORY.md up to date at the end of every working session (what changed, what the owner decided).
 3. Secrets (Vercel env: Discord/Telegram tokens, Upstash Redis, DIGEST_SECRET) are only in Vercel, never in the repo;
    the new account does not need them to edit the site.
 4. Not transferable: chats and artifacts of the old account (e.g. the dashboard design canvas). The chosen design is
    written down in `tools/quai-dashboard.md`, so nothing is lost.
 Owner speaks Russian (sometimes types Russian on an English layout); answer in Russian.
+Posts for X/Telegram: always give EN + RU versions.
 
 ## Project
 - Landing page for the $QOGE memecoin (doge that colonized Mars).
