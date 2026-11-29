@@ -6,14 +6,71 @@ Every day a short AI video (5–10 s, Kling AI) shows the ship's log entry of th
 Video and log tell one story: people who see the clip on X read the same scene on qoge.fun.
 Tone = the site: "Breaking News", funny, self-ironic; Mars red, yellow and black, bold captions.
 
-## Characters (keep identical in every clip)
-- **QOGE** — the shiba inu doge (reference image: the "cool doge" photo the owner uses; also assets/logo.jpg).
-  Always in a slightly too big white retro spacesuit with a glass helmet.
-- **The Soviet robot → NAVI.** An old 1970s Soviet rover robot found inside an abandoned Soviet ship on Mars:
-  boxy rusty body, six wheels like Lunokhod, one round lamp eye, small screen with green letters, bent antenna,
-  "CCCP" and "7" painted on the side. In the log its brain becomes the navigation computer that names itself NAVI
-  (day 78) and stays the dog's friend until liftoff. Once a good frame of the robot exists, upload it with the dog
-  via "+" (Omni reference) in every clip.
+## Characters (keep identical in every clip) — reference images in tools/saga/
+Upload the matching reference image(s) via "+" (Omni reference) in every clip where the character is visible
+(not in POV shots of the dog). Paste the matching description below into the prompt as well.
+
+- **QOGE the dog** — `tools/saga/ref-dog.png`. A small shiba inu with cream-and-tan fur, white muzzle and chest,
+  fluffy curled tail sticking out of the suit; a slightly too big white puffy retro spacesuit with a silver neck ring,
+  a small grey rectangular patch on the side, a small chest control box with red and black buttons, white boots,
+  and a round clear glass bubble helmet.
+- **The robot (future NAVI)** — `tools/saga/ref-robot.png` (full body) and `tools/saga/ref-robot-head.png` (head).
+  Purely mechanical humanoid, NO human facial features: a smooth elongated weathered-steel dome head with two round
+  camera-like glass lenses on the front (only one of them lights up red) and a small round disc on the side;
+  open skeletal chest frame with two rusty shoulder plates and a tangle of colorful old wires inside, a visible
+  segmented metal spine, a curved pelvis plate, cylindrical segmented steel arms and legs with round joints,
+  five-fingered mechanical hands; worn silver-grey steel with rust on the edges. Small riveted nameplate on the upper
+  arm (engraved "CCCP" + serial number). Never a big "CCCP"/star on the chest, never big numbers.
+
+## Workflow that keeps the characters identical: sheet → keyframe image → video (USE THIS)
+Text alone never gives the same robot twice: Kling redraws the characters on every generation. Since 2026-11-29:
+1. **Character sheets (done once):** `tools/saga/robot-sheet.png` (robot from part 2: full body, torso, head) and
+   `tools/saga/dog-sheet.png` (dog from part 1: side, front, close-up). They are real frames from the published
+   videos, cut and put side by side (not generated) — they are the master references.
+2. **Every clip, step A — keyframe image:** Kling → Image generation, attach BOTH sheets (dog first, robot second),
+   paste the scene prompt with the DOG/ROBOT blocks below, 16:9, 4 variants. The owner picks the variant where both
+   characters match the sheets (Claude can compare details). Images are cheap: iterate here, not on video.
+3. **Step B — animate:** Kling → Image to Video, the approved keyframe as the FIRST frame + a short motion prompt.
+   Kling then moves the characters that are already in the picture instead of redrawing them.
+Part 3 (dog drags the robot on a steel sheet across Mars, 2026-11-29) was made this way and the owner approved it:
+"Теперь хорошо". Small drift left there: the robot head was rounder and the lit lens sat mid-head.
+
+Part 3 keyframe prompt (for reference): "The dog from the first reference image and the robot from the second
+reference image, both exactly as in the references. Wide cinematic shot on the red sand of Mars, rocky horizon, dusty
+orange sky, low sun. The small shiba inu dog in the white puffy retro spacesuit with the round transparent glass
+bubble helmet walks forward toward the camera, leaning into the pull. The dog wears a simple sled-dog chest harness
+over the suit, around its chest and front legs, not around the neck. From the back of the harness a thick old rope
+runs to the front edge of a flat, rusty, bent sheet of steel lying on the sand behind the dog. On the steel sheet the
+broken robot lies on its back: [ROBOT short]. One lens of the robot glows faint red, the other is dark. Drag marks in
+the sand behind the sheet, footprints of the dog. Realistic, cinematic, highly detailed, no text."
+
+Published so far: part 1 (dog finds the Soviet ship, opens the hatch), part 2 (POV inside the ship: broken robot in a
+chair, one lens lights up red), part 3 (dog drags the robot on a steel sheet). Next by plan: the dog brings the robot
+to a "lab" and starts repairing it (→ log days 61–80, NAVI).
+
+## Paste-in character blocks (copy word for word into EVERY prompt where the character appears)
+Part 3 (2026-11-29) showed the drift when the description is short: the robot became bulky, dark and armored with a
+closed chest and two red eyes, and the rope went to the dog's back instead of a chest harness. Use these blocks:
+
+DOG: "QOGE, the small shiba inu dog from the first reference image, exactly as in the reference: cream-and-tan fur,
+white muzzle and white chest, small pointed ears, dark eyes, a fluffy curled tail sticking out of the back of the suit;
+a slightly too big white puffy retro spacesuit, a silver metal neck ring, a large round fully transparent glass bubble
+helmet sitting on the neck ring, a small grey rectangular patch on the side of the suit, a small chest control box with
+two red buttons and one black button, white boots on all four paws; no backpack, no antenna, no visor tint."
+
+ROBOT: "the broken robot from the second reference image, exactly as in the reference: a thin, light, skeletal
+humanoid robot, not bulky and not armored; worn light silver-grey steel with brown rust on the edges, not dark, not
+black; a smooth elongated egg-shaped dome head with no face, no mouth, no antenna on top; two small round camera-like
+glass lenses side by side on the lower front of the head and one flat round disc on the side of the head; a thin neck
+of two metal rods; an OPEN skeletal chest: two curved rusty shoulder plates and a thin collar bar with a dense tangle of
+thin red, blue, white and yellow wires visible inside, no chest armor; a visible segmented metal spine; a small curved
+pelvis plate; thin cylindrical segmented arms and legs with round ball joints; five-fingered mechanical hands; a small
+riveted nameplate on the upper arm. Only ONE lens glows red, the other lens stays dark."
+
+Also add at the end of every prompt: "Keep both characters exactly as in the reference images in every frame."
+Upload in this order: 1) tools/saga/ref-dog.png 2) tools/saga/ref-robot.png 3) tools/saga/ref-robot-head.png.
+If Kling offers saved characters (Elements / Subject library), create "QOGE" and "NAVI" there from these images once
+and pick them every time — most stable option.
 
 ## Canon tie-ins from the log (RU text in journal.js)
 - 56 (2026-11-28): first night inside the hull → **published clip: dog finds the Soviet ship, opens the hatch**.
@@ -23,6 +80,20 @@ Tone = the site: "Breaking News", funny, self-ironic; Mars red, yellow and black
 - 92: four rover struts become the landing legs ("Четыре ноги. Как у меня"). 113: legs named «Сидеть», «Лежать»…
 - Later: 100, 124 (NAVI on re-entry heat), 129 (storm), 350 ("NAVI спросил, страшно ли мне"), 365 liftoff.
 Date of day N = 2026-10-04 + (N − 1) days.
+
+## Prompt checklist (owner: «учитывай все мелочи»)
+- Soviet realism: cabins like real Soyuz/Vostok — dark green floor, pale yellow walls, green fabric seats, simple panels
+  with many round indicators and few toggle switches, small ENGRAVED light Cyrillic labels, the "Globus" navigation
+  instrument; symbols small (plaques, pennants, sleeve patches), never giant logos.
+- The dog BREATHES LIKE A DOG: write "soft rapid dog panting" / "quiet nervous dog whimper", never just "heavy
+  breathing" (Kling makes it human). If the audio is wrong, replace it (part 2 got a synthesized track: panting
+  bursts, low cabin drone, electric hum + click when the eye lights).
+- POV shots: no reference image upload (it puts the dog in frame); helmet lamp instead of a paw holding a flashlight.
+- Robot: "no human facial features, no face, no mouth"; add "no large logos, no big letters, no numbers on the body".
+- No text in the prompt unless needed; captions are added afterwards with ffmpeg.
+- NEVER add a "To be continued" end card or text (owner's rule, 2026-11-29) — not in prompts, not in edits.
+- One clear action per few seconds; give the timeline explicitly; end on the hook frame.
+- Settings with the paid plan: 1080p, 10s, 2 variants per generation.
 
 ## Daily routine
 1. Read the log entry of the day (RU + EN). Turn it into ONE scene with one joke.
@@ -37,7 +108,7 @@ Date of day N = 2026-10-04 + (N − 1) days.
    (adding `$QUAI` makes X show a QUAI price card). Engagement trick that works: "What's inside? Wrong answers only 👇".
 4. When the owner sends the clip, check frames (ffmpeg); if Kling misspelled captions, cover them:
    `drawbox` yellow 0xF2E600 over the banner rows + `drawtext` Inter Black (fontsize ~41 for 1280 px width) dark text;
-   end card = black box + yellow "TO BE CONTINUED..." (fontsize ~96). Keep the Kling watermark. Re-encoding drops
+   Keep the Kling watermark. No "To be continued" cards. Re-encoding drops
    Kling's AI metadata, so X will not auto-label it; the post may add "🎬 AI-generated".
 
 ## Costs

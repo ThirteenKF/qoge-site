@@ -135,6 +135,14 @@ Posts for X/Telegram: always give EN + RU versions.
   (blog/docs/go-quai releases + on-chain check, Telegram buttons), warning banner on the dashboard. Details and the
   "update the passport" procedure: tools/quai-dashboard.md, "Tokenomics passport and watch".
 - Whale moves on the QUAI dashboard (#whales + feed): `api/quai-whales.js`, details in tools/quai-dashboard.md, "Whale moves".
+- Rug Radar (www.qoge.fun/radar/, `radar/index.html` + `api/rug.js` Edge): safety check of any Quai ERC-20.
+  GET /api/rug?a=0x… → checks[] {id, level ok/warn/bad/info, data} + verdict green/yellow/red; ?q=TICKER → search
+  (explorer.qu.ai /api/tokens?q=, backup Quaiscan). Function list is read from the deployed bytecode (PUSH4…EQ in the
+  dispatcher; EIP-1167 clones followed), names from a built-in table + openchain.xyz signature DB; owner() decides
+  whether the powers are live. Holders + creator from explorer.qu.ai /api/token/<a>; pools = Quainance market or any
+  holder answering token0()/token1(); LP burned share via balanceOf(0x0/dead) on the pair, LP holders from the
+  explorer. The Quai RPC refuses addresses without a valid EIP-55 checksum, hence the small keccak in the file.
+  Texts EN/RU live in the page (T.en/T.ru, by check id). Links: main nav (desktop) and a line under the wallet check.
 - Mobile layout: `@media (max-width:767px)` block in index.html helmet styles.
 
 ## Links

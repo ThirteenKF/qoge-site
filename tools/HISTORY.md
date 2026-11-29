@@ -30,6 +30,15 @@ This repo is public: never write secrets, keys or private data here.
 - QOGE calculator in #buy; **wallet check** under it (#qwal, `api/wallet.js`): QUAI (explorer, backup RPC),
   $QOGE and Mars Gum via balanceOf (RPC quai_call), other tokens; last address in localStorage 'qoge-wallet'.
 - Footer link to the weekly archive https://www.qoge.fun/weekly.
+- **Rug Radar** (Nov 29, www.qoge.fun/radar/): paste a token address or ticker → traffic-light verdict with checks
+  (contract powers from bytecode + owner, top holders/creator share, pool size, burned LP / how much one wallet can
+  pull, age, source). `api/rug.js` + `radar/index.html`, og image radar/og.jpg. Chosen by the owner as the first of
+  three ideas (1 Rug Radar → 2 names `.qoge` + wallet "passport" page qoge.fun/@name → 3 pay links qoge.fun/pay/name).
+  Verdict rules: a dangerous power (mint, pause, blacklist, upgrade, burning others' tokens) with a live owner/roles,
+  extreme concentration (top wallet > 25 %, top-10 > 70 %,
+  creator > 15 %), liquidity < $300 or one wallet able to pull > 50 % of the pool (creator > 20 %) → red. Wrapped
+  QUAI/Qi and bridged USDT are capped at yellow with an explanation. Ideas for later: a dynamic X card per token,
+  "can I sell" simulation (honeypot), creator's previous tokens.
 
 ### Research section (research/)
 - Hub research/index.html; reports: QUAI tokenomics, NEAR, Starknet, INJ, Chainlink, Noah's Ark, THORChain, ZEC.
@@ -96,7 +105,16 @@ widget (all "не интересно" / "это все есть"). Own Windows A
 Quai team; a proposal to the team was offered, not written yet.
 
 ## Open / next
-- Mars saga daily videos: see tools/mars-saga.md (offer: weekly pack of 7 prompts + EN/RU posts).
+- Names `.qoge` (owner chose the ending .qoge, Nov 29): smart contract name → address, 1 name per wallet, free (only
+  network fee), optional burn in $QOGE; profile page qoge.fun/@name with wallet stats/badges; then pay links. Not
+  started — after Rug Radar. Before building, ask in the Quai Discord whether someone already builds a name service
+  (an old Quai Link / Bproto ".quai domains" announcement exists from testnet times; nothing live found on mainnet).
+- Mars saga daily videos: see tools/mars-saga.md — use the sheet → keyframe → video workflow there. Parts 1–3 are
+  out (part 2 posted on X 29 Nov with the text "Dead ship. Dead silence. Dead robot. …or not."). Next: the lab.
+  The owner bought a Kling subscription; Google Flow is not available on his account. Offer: weekly pack of prompts.
+- Posts written in the chat (not in the repo): Monero support posts (cypherpunk tone, several variants), a post about
+  the ZEC research. X posts: owner schedules them on x.com (calendar icon in the composer); $QUAI cashtag picked from
+  the suggestion list adds a live price card.
 - Prediction game: owner wants SPORTS, points only (no money); waiting for his choice of sports/leagues and who can
   play (all Discord vs holders). Free sports data API key must be registered by the owner (Vercel env).
 - Flop Labs testnet (Arthur Hayes, AI agents): owner interested in mining; needs NVIDIA GPU ≥ 23,774 MiB (24 GB),

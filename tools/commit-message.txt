@@ -1,4 +1,4 @@
-Docs: work history and Mars video guide for any Claude account
+Add Rug Radar: token safety check for Quai
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01K147gCJvatrcQ7zCd5Mvvq
