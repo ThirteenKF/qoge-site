@@ -149,6 +149,25 @@ Posts for X/Telegram: always give EN + RU versions.
   launchpad template (TEMPLATES: bytecode fingerprint with ≥20-byte constants blanked, or EIP-1167 clone target;
   survey of the top-150 tokens — re-run it when a new launchpad appears). X card: /r?a=&l=&t=<hour> (api/rshare.js,
   rewrite in vercel.json) → og:image /api/rcard (Edge, @vercel/og, numbers re-read from /api/rug, never from the URL).
+- Gift postcards (www.qoge.fun/gift/, `gift/index.html`, static, works on GitHub Pages too): give QUAI or $QOGE
+  with a QR code. No contract, no server: the page makes a one-time "envelope" wallet in the browser (key ground until
+  the address is QUAI ledger + Cyprus-1, ~1 in 512 tries), the key goes ONLY into the link fragment
+  `#k=<base64url 32 bytes>&t=m|e|n&m=<wish>` (never sent to a server). Giver funds it with Pelagus (QOGE: token
+  transfer + QUAI for fees = 2 confirmations) or by hand from any wallet (page polls the balance). Recipient opens the
+  link, pastes a Blip/Pelagus Cyprus-1 QUAI address → page signs locally (quais) and sends: QOGE transfer first, then
+  sweeps the QUAI. Fee reserve = (gas 95k QOGE + 60k QUAI) × gasPrice × 1.5, leftover goes to the friend; a dust of
+  ~0.3 QUAI stays in the envelope (claimed = no QOGE and QUAI below 60k×gasPrice×1.2 and nonce>0).
+  Measured 30 Nov: gasPrice ~30 000 gwei, QUAI send to a new address ~55k gas, QOGE transfer ~76k (≈4 QUAI ≈ $0.03).
+  "My gifts" = localStorage 'qoge-gifts' (keys stay in that browser; lets the giver take back an unclaimed gift by
+  opening its link). Blip shows only QUAI/Qi/USDT (no QRC-20 yet) → page says where to see QOGE. Blip Android = old
+  version. Libraries are self-hosted on purpose (the key is in the page): `gift/quais.min.js` = esbuild bundle of
+  quais 1.0.0-alpha.53 (the official UMD needs google-protobuf/buffer/secp256k1 globals, so it does not run alone) —
+  rebuild: entry exporting Wallet, JsonRpcProvider, BrowserProvider, Contract, QuaiTransaction, Interface,
+  getZoneForAddress, isQuaiAddress, getAddress, Zone, formatQuai, parseQuai, formatUnits, parseUnits, hexlify, getBytes,
+  version; `npx esbuild entry.js --bundle --minify --platform=browser --format=iife --global-name=quais
+  --define:global=globalThis`. `gift/qrcode.js` = qrcode-generator (MIT). No analytics/third-party scripts on /gift.
+  Tested end-to-end on a mock chain (create → fund → claim → reopen → My gifts); first real test = owner, tiny amount.
+  Link: main nav (desktop, yellow "Gift/Подарок", key navGift).
 - Mobile layout: `@media (max-width:767px)` block in index.html helmet styles.
 
 ## Links

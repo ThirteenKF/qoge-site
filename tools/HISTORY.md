@@ -126,6 +126,21 @@ Quai team; a proposal to the team was offered, not written yet.
   with AI"; he does not want boasting or a request for the ecosystem page). Matt (Quai) answered: the team has a
   proof-of-concept name service but deprioritized it; Alan (Quai) has details; Matt "not sure what's possible right
   now", waiting for Alan. NOT started — wait for Alan; aim to be compatible with / build on the team's PoC.
+- Pay links (step 3, discussed 30 Nov, NOT started): feasible on Quai without a contract — page qoge.fun/pay?to=&amount=
+  &token=QUAI|QOGE&note= → "Pay with Pelagus" (window.pelagus, quai_requestAccounts, quais BrowserProvider →
+  sendTransaction; QOGE via transfer() on the token) + QR with the address for phones; Cyprus-1 addresses only;
+  money goes wallet to wallet, the site holds nothing. Pelagus is desktop-only (browser extension).
+  Finding: BlipPay (official mobile Quai wallet, iOS) already has "send and receive by name or QR" and "payment links
+  anyone can pay with a tap" (App Store text) — so QUAI pay links and in-app names already exist there. Our niche:
+  $QOGE payments, desktop/Pelagus, open .qoge names readable by any wallet. Blip deep-link format is not public.
+  Idea for later (owner: "пока нет"): write to the Blip team — add $QOGE / support .qoge names.
+- Gift postcards /gift (built 30 Nov, owner: "делай"): QUAI or $QOGE in a QR postcard with the dog and the robot
+  (cut out from the clean Kling sheets), 3 backgrounds (Mars, Earth, New Year). Idea: onboard non-crypto friends via
+  Blip, X giveaways (first to scan wins), QR easter eggs in saga videos, New Year series, Discord rewards, printed cards.
+  Rule told to the owner: a gift is like cash — personal gifts only in DMs; a QR in a public post is a giveaway.
+  Blip limits found: only QUAI/Qi/USDT shown (QOGE arrives but is invisible in Blip), current app iOS only, deep-link
+  format not public. Owner asked why write to Blip → explained (show QRC-20 tokens + one-tap "Take in Blip"); not now.
+  Next: owner publishes, then a real test with a tiny amount (e.g. 1 QUAI + 100 QOGE) created on PC, claimed in Blip.
 - Mars saga daily videos: see tools/mars-saga.md — use the sheet → keyframe → video workflow there. Parts 1–3 are
   out (part 2 posted on X 29 Nov with the text "Dead ship. Dead silence. Dead robot. …or not."). Next: the lab.
   The owner bought a Kling subscription; Google Flow is not available on his account. Offer: weekly pack of prompts.
