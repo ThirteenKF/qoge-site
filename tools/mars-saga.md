@@ -23,6 +23,11 @@ Upload the matching reference image(s) via "+" (Omni reference) in every clip wh
   arm (engraved "CCCP" + serial number). Never a big "CCCP"/star on the chest, never big numbers.
 
 ## Workflow that keeps the characters identical: sheet → keyframe image → video (USE THIS)
+**Clean master sheets (2026-11-30, use these first):** `tools/saga/robot-clean.png` (front / side / back + head,
+grey studio background) and `tools/saga/dog-clean.png` (front + side, helmet on in both, grey background). Made in
+Kling Image from the old frame sheets; the grey background stops Kling from copying the Mars desert or the dark ship
+into every scene. The robot sheet has a bit less rust than part 2 — add "more brown rust on the edges" in scene prompts.
+Old frame sheets (robot-sheet.png, dog-sheet.png) stay as a backup.
 Text alone never gives the same robot twice: Kling redraws the characters on every generation. Since 2026-11-29:
 1. **Character sheets (done once):** `tools/saga/robot-sheet.png` (robot from part 2: full body, torso, head) and
    `tools/saga/dog-sheet.png` (dog from part 1: side, front, close-up). They are real frames from the published
@@ -56,7 +61,7 @@ DOG: "QOGE, the small shiba inu dog from the first reference image, exactly as i
 white muzzle and white chest, small pointed ears, dark eyes, a fluffy curled tail sticking out of the back of the suit;
 a slightly too big white puffy retro spacesuit, a silver metal neck ring, a large round fully transparent glass bubble
 helmet sitting on the neck ring, a small grey rectangular patch on the side of the suit, a small chest control box with
-two red buttons and one black button, white boots on all four paws; no backpack, no antenna, no visor tint."
+two rows of small red and black buttons, white boots on all four paws; no backpack, no antenna, no visor tint."
 
 ROBOT: "the broken robot from the second reference image, exactly as in the reference: a thin, light, skeletal
 humanoid robot, not bulky and not armored; worn light silver-grey steel with brown rust on the edges, not dark, not
@@ -81,7 +86,35 @@ and pick them every time — most stable option.
 - Later: 100, 124 (NAVI on re-entry heat), 129 (storm), 350 ("NAVI спросил, страшно ли мне"), 365 liftoff.
 Date of day N = 2026-10-04 + (N − 1) days.
 
+## Locations (canon) — describe EVERY location in full detail, never just "a workshop"
+Owner's rule (2026-11-30): "сразу продумывай такие детали". A one-word place gives a generic Earth room (a plain
+"workshop" came out as an ordinary Earth garage). Always paste the full location block.
+- **The dog's home = an abandoned human colony on Mars** (the owner's canon: an American-style colony, think the big
+  space agency + the rocket company, left in a hurry when something went wrong; the reason is a future mystery).
+  NEVER write real brand names (NASA, SpaceX) in prompts: generators refuse or draw broken logos; write "abandoned
+  human colony on Mars, no logos".
+- COLONY WORKSHOP block: "inside a closed cylindrical habitat module of an abandoned human colony on Mars, like the
+  inside of a space station: curved walls and ceiling with metal ribs, white padded quilted insulation panels, rivets,
+  bundles of colored cables and silver life-support pipes along the curve, a round hatch with a hand wheel, one small
+  round porthole glowing with dim red-orange Mars light, empty colonist spacesuits hanging on the wall, oxygen tanks
+  strapped to the wall, dark monitors, a folded robotic arm, a dusty 3D printer, tool racks, LED strips half dead and
+  one flickering, a red emergency light; thin red Mars dust everywhere; abandoned, quiet, high-tech but dusty; no
+  logos, no flags, no readable text." Negative: "garage, wooden shelves, plain flat ceiling tiles, earth workshop,
+  brick, outdoors, desert, sky, horizon".
+- SOVIET SHIP (where the robot was found): see the Soviet realism line below.
+- MARS SURFACE: red sand, rocky horizon, dusty orange sky, low sun.
+- Indoors scenes: start the prompt with "INDOORS" and add "Take ONLY the dog from the reference image, NOT the
+  background" — dog-sheet.png is three frames on Mars sand, so Kling copies the desert unless told not to
+  (part 4, 2026-11-30: a video run without an approved start frame ended up outdoors).
+
 ## Prompt checklist (owner: «учитывай все мелочи»)
+- Before writing a prompt list: place (full location block), light, camera angle, each character's pose and props,
+  what must NOT appear (negative prompt), timeline. The owner wants it right with ONE try — credits are limited
+  (660 per month ≈ 4 videos of 10 s in 1080p; 720p is cheaper; daily free credits expire at night).
+- Always: image first (cheap) → owner sends it → Claude checks details → only then the video in START FRAME mode
+  (not Omni reference, which redraws the scene).
+- Dog's chest box: two rows of small red and black buttons (as on dog-clean.png). Do not ask for an exact count:
+  Kling always draws two rows, and the published clips have a row of red/black squares too.
 - Soviet realism: cabins like real Soyuz/Vostok — dark green floor, pale yellow walls, green fabric seats, simple panels
   with many round indicators and few toggle switches, small ENGRAVED light Cyrillic labels, the "Globus" navigation
   instrument; symbols small (plaques, pennants, sleeve patches), never giant logos.
@@ -93,7 +126,19 @@ Date of day N = 2026-10-04 + (N − 1) days.
 - No text in the prompt unless needed; captions are added afterwards with ffmpeg.
 - NEVER add a "To be continued" end card or text (owner's rule, 2026-11-29) — not in prompts, not in edits.
 - One clear action per few seconds; give the timeline explicitly; end on the hook frame.
-- Settings with the paid plan: 1080p, 10s, 2 variants per generation.
+- Settings with the paid plan: 1080p, 10s, 1 variant (150 credits) — or 720p to save credits.
+
+## Episode log
+- Part 1 (published): dog finds the Soviet ship, opens the hatch.
+- Part 2 (published 29 Nov): POV inside the ship, broken robot, one lens lights up red.
+- Part 3 (published 30 Nov): dog drags the robot on a steel sheet across Mars (made with the sheet → keyframe flow).
+- Part 4 (in work, 30 Nov): one 10-s clip in the colony workshop, robot POV: the dog plugs in the last cable →
+  spark → vision upside down (flip done in post) → dog tilts head → taps the lens, image flips upright → licks its
+  helmet glass. In post: red tint, glitches, Soviet-style HUD captions ЗАГРУЗКА… / СИСТЕМА АКТИВНА / ОБЪЕКТ: СОБАКА /
+  УГРОЗА: 0% / МИЛОТА: 100% (EN version for X), synthesized sounds.
+- Ideas for later scenes in the workshop: mixer-whisk hand, manual read upside down + wrench knock, sausage after
+  scanning, legs doing the splits, shower then oil drop, robot scared of its reflection, workout copycat,
+  antenna catching a Soviet march; storm; "ДОМ?"; the robot names itself NAVI (log day 78).
 
 ## Daily routine
 1. Read the log entry of the day (RU + EN). Turn it into ONE scene with one joke.

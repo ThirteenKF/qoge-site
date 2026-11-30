@@ -115,10 +115,17 @@ widget (all "не интересно" / "это все есть"). Own Windows A
 Quai team; a proposal to the team was offered, not written yet.
 
 ## Open / next
-- Names `.qoge` (owner chose the ending .qoge, Nov 29): smart contract name → address, 1 name per wallet, free (only
-  network fee), optional burn in $QOGE; profile page qoge.fun/@name with wallet stats/badges; then pay links. Not
-  started — after Rug Radar. Before building, ask in the Quai Discord whether someone already builds a name service
-  (an old Quai Link / Bproto ".quai domains" announcement exists from testnet times; nothing live found on mainnet).
+- Names `.qoge` (owner chose the ending .qoge, Nov 29; ONLY .qoge — the owner rejected a neutral `.quai`).
+  Plan: open contract name → address and address → name (ENS-style), no admin keys, testnet first; paid names
+  (price by length, paid in QUAI) — the QUAI goes straight to a public "burn treasury" wallet and the OWNER buys back
+  and burns $QOGE by hand (no auto-buyback, owner's decision); optional pay in QOGE = burned at once; reserved names
+  (quai, qoge, pelagus, exchanges, admin…); 1 name per wallet; one-time fee; Mars Gum holders discount; burn counter
+  on the site; profile qoge.fun/@name; pay links qoge.fun/pay/name; later ask Pelagus to support .qoge in "send to"
+  (prepare the integration for them). Idea to check demand first: poll + free pre-reservation list.
+  Status 30 Nov: asked in Quai Discord + support ticket (owner writes as "community member, not a developer, builds
+  with AI"; he does not want boasting or a request for the ecosystem page). Matt (Quai) answered: the team has a
+  proof-of-concept name service but deprioritized it; Alan (Quai) has details; Matt "not sure what's possible right
+  now", waiting for Alan. NOT started — wait for Alan; aim to be compatible with / build on the team's PoC.
 - Mars saga daily videos: see tools/mars-saga.md — use the sheet → keyframe → video workflow there. Parts 1–3 are
   out (part 2 posted on X 29 Nov with the text "Dead ship. Dead silence. Dead robot. …or not."). Next: the lab.
   The owner bought a Kling subscription; Google Flow is not available on his account. Offer: weekly pack of prompts.
