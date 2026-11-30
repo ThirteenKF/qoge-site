@@ -111,7 +111,17 @@ h1 em{background:linear-gradient(90deg,#ff5a3c,#ffcf4a);-webkit-background-clip:
 .sum.tot b{color:var(--gold)}
 @media (prefers-reduced-motion:reduce){.garland i{animation:none}}
 /* step panel after creation */
-.made{display:grid;grid-template-columns:minmax(0,560px) 1fr;gap:32px;align-items:start;padding:36px 0 50px}
+.made{display:grid;grid-template-columns:1fr;gap:28px;padding:30px 0 50px;max-width:1000px;margin:0 auto}
+.made .cardbox{cursor:zoom-in}
+.made .steps3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;align-items:start}
+.made .steps3 .stp{margin-top:0}
+.zoomh{font:500 12px 'IBM Plex Mono',monospace;letter-spacing:.12em;color:var(--mut);text-align:center;margin-top:10px;text-transform:uppercase}
+.lb{position:fixed;inset:0;z-index:50;background:rgba(5,6,14,.98);display:flex;flex-direction:column;gap:18px;align-items:center;justify-content:center;padding:16px;cursor:zoom-out}
+.lb .bigqr{background:#fff;border-radius:18px;padding:14px;width:min(78vw,46vh);height:auto}
+.lb p{color:#cfc8c1;font-size:14px;text-align:center}
+.lb canvas{max-width:100%;max-height:100%;border-radius:20px;box-shadow:0 30px 90px rgba(0,0,0,.7)}
+.lb .x{position:absolute;top:14px;right:18px;font:700 30px Archivo,sans-serif;color:#fff;background:none;border:0;cursor:pointer}
+@media (max-width:900px){.made .steps3{grid-template-columns:1fr}}
 .made h2{font-size:34px;font-weight:900;line-height:1.1;margin-bottom:10px}
 .stp{border:1px solid var(--line);border-radius:18px;padding:20px;margin-top:14px;background:var(--card)}
 .stp.off{opacity:.45;pointer-events:none}
@@ -231,10 +241,10 @@ details.man summary{cursor:pointer;color:#cfc8c1}
 
 <main id="vMade" class="hide">
  <div class="wrap made">
-  <div class="cardbox"><canvas id="cv2" width="1200" height="800"></canvas></div>
-  <div>
-   <h2 data-t="madeH"></h2>
-   <p style="color:#cfc8c1" data-t="madeP"></p>
+  <div><h2 data-t="madeH"></h2>
+   <p style="color:#cfc8c1" data-t="madeP"></p></div>
+  <div><div class="cardbox" id="cb2"><canvas id="cv2" width="1200" height="800"></canvas></div><div class="zoomh" data-t="zoomH"></div></div>
+  <div class="steps3">
    <div class="stp" id="st1">
     <h4><i>1</i><span data-t="m1h"></span></h4>
     <p data-t="m1p"></p>
@@ -243,7 +253,7 @@ details.man summary{cursor:pointer;color:#cfc8c1}
    </div>
    <div class="stp off" id="st2">
     <h4><i>2</i><span data-t="m2h"></span></h4>
-    <p id="m2p"></p>
+    <div id="m2p"></div>
     <div class="row"><button class="btn or" id="bFund"></button></div>
     <details class="man"><summary data-t="manS"></summary>
      <p style="margin-top:8px" id="manP"></p>
@@ -255,8 +265,8 @@ details.man summary{cursor:pointer;color:#cfc8c1}
     <h4><i>3</i><span data-t="m3h"></span></h4>
     <p data-t="m3p"></p>
    </div>
-   <div class="row"><button class="btn gh sm" id="bNew"></button></div>
   </div>
+  <div class="row" style="justify-content:center"><button class="btn gh sm" id="bNew"></button></div>
  </div>
 </main>
 
@@ -323,13 +333,13 @@ connect:'Connect Pelagus',make:'🎁 Create the postcard',noPel:'No Pelagus? You
 youHave:'you have',
 cash:'<b>A gift is like cash.</b> Whoever opens the link first takes it. Send a personal gift only in a private message; a QR in a public post is a giveaway. Until it is claimed you can take it back from “My gifts”.',
 how:'How it works',s1h:'Make the gift',s1p:'Pick QUAI or $QOGE, the amount and a postcard.',s2h:'Save the postcard',s2p:'The key to the gift lives only in its link and QR. Save it before you put the coins in.',s3h:'Put the coins in',s3p:'Confirm in Pelagus or send from any wallet to the gift address.',s4h:'Send it to a friend',s4p:'They scan the QR, paste their Blip address and the coins are theirs.',
-madeH:'Your postcard is ready',madeP:'Three steps left. Do not close this tab until the gift is filled.',
-m1h:'Save the postcard',m1p:'The link and the QR are the only key to the gift. If you lose them before your friend claims, the coins are stuck. A copy is also kept in “My gifts” in this browser.',
-dl:'⬇ Download picture',copy:'Copy link',copied:'Copied ✓',m1c:'I saved the picture or the link',
-m2h:'Put the coins in',fundP:'Pelagus will ask you to confirm {n}. Total: <b>{tot}</b>.',fund:'Send with Pelagus',fund1:'one transaction',fund2:'two transactions (QOGE, then QUAI for the fee)',
-manS:'Send from another wallet (Blip, an exchange) instead',manP:'Send exactly <b>{tot}</b> to this gift address (Quai, Cyprus-1). The page will notice the coins by itself.',manQ:' $QOGE can only be sent from a wallet that supports tokens, for example Pelagus; Blip sends QUAI only.',cpA:'Copy address',
-w1:'Confirm in Pelagus…',w2:'Waiting for the coins to arrive…',wOk:'The gift is filled ✓',wErr:'Something went wrong: ',
-m3h:'Send it to your friend',m3p:'Send the picture or the link in a private message. Your friend scans the QR with the phone camera and follows the hints on the page.',
+madeH:'Your postcard is ready! 2 more steps',zoomH:'Tap the postcard to open it full screen',madeP:'First save the postcard, then put the coins in it. Keep this tab open until you see “The gift is ready”.',
+m1h:'Download the postcard',m1p:'The picture with the QR is the gift itself: whoever scans it gets the coins. Save it before you put the money in.',
+dl:'⬇ Download picture',copy:'Copy link',copied:'Copied ✓',m1c:'I downloaded the picture (or copied the link)',
+m2h:'Put the coins into the postcard',fundP:'{brk}<p style="margin-top:12px">{how}</p>',fund:'Send with Pelagus',fund1:'one transaction',how1:'Press the button below. Pelagus opens, press “Confirm” there.',how2:'Press the button below. Pelagus opens twice: first for the $QOGE, then for the QUAI for fees. Confirm both.',bGift:'Gift',bFee:'Reserve for network fees (what is left goes to your friend)',bTot:'From your wallet',fund2:'two transactions (QOGE, then QUAI for the fee)',
+manS:'No Pelagus? Send from Blip or an exchange',manP:'Send exactly <b>{tot}</b> to this address. The page will see the coins by itself, nothing else to press.',manQ:' Note: Blip sends QUAI only; $QOGE can be put in with Pelagus only.',cpA:'Copy address',
+w1:'Pelagus is open — press “Confirm” there…',w2:'The coins are on their way, usually 10–30 seconds…',wOk:'The gift is ready! 🎁 Now send the postcard to your friend.',wErr:'Something went wrong: ',
+m3h:'Send the postcard to your friend',m3p:'Send the downloaded picture or the link to your friend in a private message. They point the phone camera at the QR and take the gift; the page explains everything.',
 newG:'Make another gift',
 cTitle:'You got a gift from Mars!',cLead:'Paste the address of your Blip wallet below and press “Take the gift”.',toPh:'Your Quai address from Blip: 0x00…',paste:'Paste',pel:'Use Pelagus',take:'🎁 Take the gift',
 cLoad:'Opening the gift…',cBad:'This link is broken: the key is missing or damaged. Ask the sender for the picture or the full link.',
@@ -355,13 +365,13 @@ connect:'Подключить Pelagus',make:'🎁 Создать открытк�
 youHave:'у тебя',
 cash:'<b>Подарок как наличные.</b> Кто первым открыл ссылку, тот и забрал. Личный подарок отправляй только в личку, а QR в публичном посте — это розыгрыш. Пока подарок не забрали, его можно вернуть себе в «Моих подарках».',
 how:'Как это работает',s1h:'Собери подарок',s1p:'Выбери QUAI или $QOGE, сумму и открытку.',s2h:'Сохрани открытку',s2p:'Ключ от подарка есть только в ссылке и QR. Сохрани их до того, как положишь монеты.',s3h:'Положи монеты',s3p:'Подтверди в Pelagus или отправь с любого кошелька на адрес подарка.',s4h:'Отправь другу',s4p:'Он сканирует QR, вставляет адрес из Blip, и монеты у него.',
-madeH:'Открытка готова',madeP:'Осталось три шага. Не закрывай вкладку, пока подарок не пополнен.',
-m1h:'Сохрани открытку',m1p:'Ссылка и QR — единственный ключ от подарка. Если потерять их до того, как друг заберёт, монеты зависнут. Копия также лежит в «Моих подарках» в этом браузере.',
-dl:'⬇ Скачать картинку',copy:'Скопировать ссылку',copied:'Скопировано ✓',m1c:'Я сохранил картинку или ссылку',
-m2h:'Положи монеты',fundP:'Pelagus попросит подтвердить {n}. Всего: <b>{tot}</b>.',fund:'Отправить через Pelagus',fund1:'одну транзакцию',fund2:'две транзакции (QOGE, потом QUAI на комиссию)',
-manS:'Отправить с другого кошелька (Blip, биржа)',manP:'Отправь ровно <b>{tot}</b> на адрес подарка (Quai, Cyprus-1). Страница сама заметит монеты.',manQ:' $QOGE можно отправить только с кошелька, который умеет токены, например Pelagus; Blip отправляет только QUAI.',cpA:'Скопировать адрес',
-w1:'Подтверди в Pelagus…',w2:'Ждём, пока монеты дойдут…',wOk:'Подарок пополнен ✓',wErr:'Что-то пошло не так: ',
-m3h:'Отправь другу',m3p:'Отправь картинку или ссылку в личку. Друг сканирует QR камерой телефона и дальше идёт по подсказкам на странице.',
+madeH:'Открытка готова! Ещё 2 шага',zoomH:'Нажми на открытку, чтобы открыть её на весь экран',madeP:'Сначала сохрани открытку, потом положи в неё монеты. Не закрывай эту вкладку, пока не увидишь «Подарок готов».',
+m1h:'Скачай открытку',m1p:'Картинка с QR — это и есть подарок: кто её отсканирует, тот и получит монеты. Сохрани её у себя, прежде чем класть деньги.',
+dl:'⬇ Скачать картинку',copy:'Скопировать ссылку',copied:'Скопировано ✓',m1c:'Я скачал картинку (или скопировал ссылку)',
+m2h:'Положи монеты в открытку',fundP:'{brk}<p style="margin-top:12px">{how}</p>',fund:'Отправить через Pelagus',fund1:'одну транзакцию',how1:'Нажми кнопку ниже. Откроется Pelagus, нажми там «Подтвердить».',how2:'Нажми кнопку ниже. Pelagus откроется два раза: сначала для $QOGE, потом для QUAI на комиссию. Подтверди оба.',bGift:'Подарок',bFee:'Запас на комиссию сети (что останется, получит друг)',bTot:'Спишется с твоего кошелька',fund2:'две транзакции (QOGE, потом QUAI на комиссию)',
+manS:'Нет Pelagus? Отправь с Blip или с биржи',manP:'Отправь ровно <b>{tot}</b> на этот адрес. Страница сама увидит монеты, ничего нажимать не нужно.',manQ:' Важно: Blip умеет отправлять только QUAI, а $QOGE можно положить только через Pelagus.',cpA:'Скопировать адрес',
+w1:'Открылся Pelagus — нажми там «Подтвердить»…',w2:'Монеты в пути, обычно это 10–30 секунд…',wOk:'Подарок готов! 🎁 Осталось отправить открытку другу.',wErr:'Что-то пошло не так: ',
+m3h:'Отправь открытку другу',m3p:'Отправь скачанную картинку или ссылку другу в личку. Он наведёт камеру телефона на QR и заберёт подарок, на странице всё подсказано.',
 newG:'Сделать ещё подарок',
 cTitle:'Тебе подарок с Марса!',cLead:'Вставь ниже адрес своего кошелька Blip и нажми «Забрать подарок».',toPh:'Твой адрес Quai из Blip: 0x00…',paste:'Вставить',pel:'Через Pelagus',take:'🎁 Забрать подарок',
 cLoad:'Открываем подарок…',cBad:'Ссылка повреждена: нет ключа или он испорчен. Попроси у дарителя картинку или полную ссылку.',
@@ -437,7 +447,7 @@ var fontsReady=(document.fonts&&document.fonts.load)?Promise.all([document.fonts
 function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
 function wrapText(c,t,x,y,maxW,lh,maxL){var w=t.split(/\s+/),lines=[],line='';for(var i=0;i<w.length;i++){var test=line?line+' '+w[i]:w[i];if(c.measureText(test).width>maxW&&line){lines.push(line);line=w[i]}else line=test}if(line)lines.push(line);if(lines.length>maxL){lines=lines.slice(0,maxL);var l=lines[maxL-1];while(c.measureText(l+'…').width>maxW&&l.length)l=l.slice(0,-1);lines[maxL-1]=l+'…'}lines.forEach(function(L,i){c.fillText(L,x,y+i*lh)});return lines.length}
 function seeded(s){return function(){s=(s*16807)%2147483647;return s/2147483647}}
-var HAT={w:128,cx:.53,ax:.40,dy:-44};
+var HAT={w:150,tx:30,ty:33,hx:119,hy:25};
 function scarf(c,x,y,w,h){ // red knitted scarf over the neck ring of the suited dog
  var cy=y+h*.405,cx=x+w*.5,rx=w*.40,ry=h*.035;c.save();c.shadowColor='rgba(0,0,0,.4)';c.shadowBlur=8;c.shadowOffsetY=3;
  var g=c.createLinearGradient(0,cy-ry,0,cy+ry*2);g.addColorStop(0,'#e0342a');g.addColorStop(1,'#9e1a14');c.fillStyle=g;
@@ -468,7 +478,7 @@ function drawCard(cv,o){ // o:{t,amount,sym,extra,msg,link}
    var gl=c.createRadialGradient(925,H-40,10,925,H-40,260);gl.addColorStop(0,'rgba(255,200,90,.35)');gl.addColorStop(1,'rgba(255,200,90,0)');c.fillStyle=gl;c.fillRect(600,H-320,600,320)}
   var rh=640,rx=620,ry=H-rh+20,rw=0;
   if(rob){rw=rob.width*rh/rob.height;c.drawImage(rob,rx,ry,rw,rh)}
-  if(ny&&hat&&rob){c.save();c.shadowColor='rgba(0,0,0,.45)';c.shadowBlur=10;c.shadowOffsetY=4;var hw=HAT.w,hh=hat.height*hw/hat.width;c.drawImage(hat,rx+rw*HAT.cx-hw*HAT.ax,ry+HAT.dy,hw,hh);c.restore()}
+  if(ny&&hat&&rob){c.save();c.shadowColor='rgba(0,0,0,.45)';c.shadowBlur=10;c.shadowOffsetY=4;var hw=HAT.w,hs=hw/hat.width,hh=hat.height*hs,k=rh/rob.height;c.drawImage(hat,rx+HAT.hx*k-HAT.tx*hs,ry+HAT.hy*k-HAT.ty*hs,hw,hh);c.restore()}
   var dh=310,dx=ny?905:870,dy=H-dh+10;
   if(dog){var dw=dog.width*dh/dog.height;c.drawImage(dog,dx,dy,dw,dh);if(ny)scarf(c,dx,dy,dw,dh)}
   // gift box
@@ -500,7 +510,7 @@ function drawCard(cv,o){ // o:{t,amount,sym,extra,msg,link}
 /* ---------------- create view ---------------- */
 var S={sym:'QUAI',t:'n',gp:null,acct:null,balQ:null,balT:null,gift:null,saved:false,timer:null};
 var CHIPS={QUAI:['10','50','100','500'],QOGE:['10000','100000','500000','1000000']};
-function feeFor(sym,gp){return gp==null?null:(sym==='QOGE'?(GAS_T+GAS_Q):GAS_Q)*gp*3n/2n}
+function feeFor(sym,gp){if(gp==null)return null;var f=(sym==='QOGE'?(GAS_T+GAS_Q):GAS_Q)*gp*3n/2n,st=10n**17n;return (f+st-1n)/st*st}
 function curForm(){var a=parseAmt($('amt').value),x=S.sym==='QOGE'?(parseAmt($('extra').value)||0n):0n,f=feeFor(S.sym,S.gp);return{a:a,x:x,f:f,msg:$('msg').value.trim().slice(0,80)}}
 function renderForm(){
  document.querySelectorAll('#seg button').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-s')===S.sym)});
@@ -509,7 +519,7 @@ function renderForm(){
  $('extraBox').classList.toggle('hide',S.sym!=='QOGE');$('sExRow').classList.toggle('hide',S.sym!=='QOGE');
  var F=curForm(),u=S.sym==='QOGE'?' QOGE':' QUAI';
  $('sGift').textContent=F.a?fmt(F.a)+u:'–';$('sEx').textContent=F.x?fmt(F.x)+' QUAI':'0 QUAI';
- $('sGas').textContent=F.f==null?T('gasUnk'):'≈ '+fmt(F.f)+' QUAI';
+ $('sGas').textContent=F.f==null?T('gasUnk'):fmt(F.f,2)+' QUAI';
  var qTot=(S.sym==='QUAI'?(F.a||0n):F.x)+(F.f||0n);
  $('sTot').textContent=(S.sym==='QOGE'&&F.a?fmt(F.a)+' QOGE + ':'')+fmt(qTot)+' QUAI';
  $('msgN').textContent=$('msg').value.length+'/80';
@@ -543,12 +553,16 @@ $('bMake').onclick=function(){
   show('made');window.scrollTo(0,0);renderMade();
  })};
 function giftQTotal(g){return (g.sym==='QUAI'?BigInt(g.amt):BigInt(g.x))+BigInt(g.fee)}
-function giftTotTxt(g){return (g.sym==='QOGE'?fmt(BigInt(g.amt))+' QOGE + ':'')+fmt(giftQTotal(g),6)+' QUAI'}
+function giftTotTxt(g){return (g.sym==='QOGE'?fmt(BigInt(g.amt))+' $QOGE + ':'')+fmt(giftQTotal(g),2)+' QUAI'}
 function renderMade(){
  var g=S.gift;if(!g)return;var link=giftLink(g);
  drawCard($('cv2'),{t:g.t,sym:g.sym,amount:fmt(BigInt(g.amt)),extra:BigInt(g.x)?fmt(BigInt(g.x)):'',msg:g.m,link:link});
  $('st2').classList.toggle('off',!S.saved);$('st1').classList.toggle('done',S.saved);
- $('m2p').innerHTML=T('fundP').replace('{n}',g.sym==='QOGE'?T('fund2'):T('fund1')).replace('{tot}',giftTotTxt(g));
+ var fq=BigInt(g.fee)+(g.sym==='QOGE'?BigInt(g.x):0n),gq=g.sym==='QUAI'?BigInt(g.amt):0n;
+ var brk='<div class="sum"><span>'+T('bGift')+'</span><b>'+fmt(BigInt(g.amt))+(g.sym==='QOGE'?' $QOGE':' QUAI')+(g.sym==='QOGE'&&BigInt(g.x)?' + '+fmt(BigInt(g.x))+' QUAI':'')+'</b></div>'+
+  '<div class="sum"><span>'+T('bFee')+'</span><b>'+fmt(BigInt(g.fee),2)+' QUAI</b></div>'+
+  '<div class="sum tot"><span>'+T('bTot')+'</span><b>'+giftTotTxt(g)+'</b></div>';
+ $('m2p').innerHTML=T('fundP').replace('{brk}',brk).replace('{how}',window.pelagus?T(g.sym==='QOGE'?'how2':'how1'):'');
  $('manP').innerHTML=T('manP').replace('{tot}',giftTotTxt(g))+(g.sym==='QOGE'?T('manQ'):'');
  $('envA').textContent=g.a;
  $('bFund').classList.toggle('hide',!window.pelagus);
@@ -702,6 +716,18 @@ window.addEventListener('hashchange',route);
  if(on)loopB();
  addEventListener('resize',rs);rs();if(on)f();else{f=null;fl.forEach(function(p){c.globalAlpha=p.o;c.fillStyle='#fff';c.beginPath();c.arc(p.x,p.y,p.r,0,7);c.fill()})}
 })();
+
+/* ---------------- full screen postcard ---------------- */
+document.querySelectorAll('.cardbox').forEach(function(bx){bx.style.cursor='zoom-in';bx.addEventListener('click',function(){
+ var src=bx.querySelector('canvas:not(.fx)');if(!src)return;var lb=document.createElement('div');lb.className='lb';
+ var k=document.createElement('canvas');k.width=src.width;k.height=src.height;k.getContext('2d').drawImage(src,0,0);
+ var x=document.createElement('button');x.className='x';x.textContent='×';x.setAttribute('aria-label','close');
+ lb.appendChild(k);
+ if(bx.id==='cb2'&&S.gift){var qr=qrcode(0,'M');qr.addData(giftLink(S.gift));qr.make();var n=qr.getModuleCount(),cs=12,q=document.createElement('canvas');q.className='bigqr';q.width=q.height=n*cs;var qc=q.getContext('2d');qc.fillStyle='#fff';qc.fillRect(0,0,q.width,q.height);qc.fillStyle='#141110';for(var yy=0;yy<n;yy++)for(var xx=0;xx<n;xx++)if(qr.isDark(yy,xx))qc.fillRect(xx*cs,yy*cs,cs,cs);
+  if(innerHeight>innerWidth){k.style.maxHeight='30vh'}lb.appendChild(q);var p=document.createElement('p');p.textContent=T('cardScan');lb.appendChild(p)}
+ lb.appendChild(x);document.body.appendChild(lb);
+ var close=function(){lb.remove();document.removeEventListener('keydown',esc)};var esc=function(e){if(e.key==='Escape')close()};
+ lb.onclick=close;document.addEventListener('keydown',esc)})});
 $('amt').value=CHIPS.QUAI[1];
 applyLang();route();loadGas();setInterval(loadGas,60000);
 if(window.pelagus)window.pelagus.request({method:'quai_accounts'}).then(function(a){if(a&&a[0]){S.acct=a[0];refreshBal().then(function(){if(vis('create'))renderForm()})}}).catch(function(){});
