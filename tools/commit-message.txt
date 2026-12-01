@@ -1,4 +1,4 @@
-Gift counter: show from the first gift, count gifts made earlier
+Gift page: Share button on phones only
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01K147gCJvatrcQ7zCd5Mvvq

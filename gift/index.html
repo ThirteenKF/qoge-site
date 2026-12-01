@@ -662,7 +662,7 @@ function renderMade(){
 $('saved').onchange=function(){S.saved=this.checked;renderMade();if(S.saved)watchFund()};
 $('bDl').onclick=function(){var g=S.gift;$('cv2').toBlob(function(b){var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='qoge-gift-'+g.a.slice(2,8)+'.png';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1000)},'image/png')};
 function copyTxt(t,btn,lbl){(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).catch(function(){var x=document.createElement('textarea');x.value=t;document.body.appendChild(x);x.select();document.execCommand('copy');x.remove()}).then(function(){btn.textContent=T('copied');setTimeout(function(){btn.textContent=T(lbl)},1600)})}
-if(navigator.share){$('bShare').classList.remove('hide')}
+if(navigator.share&&IS_MOB){$('bShare').classList.remove('hide')}
 $('bShare').onclick=function(){var g=S.gift;if(!g)return;var link=giftLink(g),txt=T('shareTxt');
  $('cv2').toBlob(function(b){var f=null;try{f=new File([b],'qoge-gift.png',{type:'image/png'})}catch(e){}
   var data={title:'QOGE Gift',text:txt+' '+link};if(f&&navigator.canShare&&navigator.canShare({files:[f]}))data.files=[f];
