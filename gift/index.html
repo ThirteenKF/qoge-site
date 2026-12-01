@@ -786,8 +786,17 @@ function markClaimed(a){var all=loadG();all.forEach(function(g){if(g.a===a)g.don
 /* ---------------- counter (only on qoge.fun, where /api exists) ---------------- */
 var API_OK=!/github\.io$/.test(location.hostname);
 function report(e,a){if(!API_OK)return;try{fetch('/api/gift-stats',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({e:e,a:a}),keepalive:true}).catch(function(){})}catch(x){}}
-function loadStats(){if(!API_OK)return;fetch('/api/gift-stats').then(function(r){return r.json()}).then(function(j){if(!j||j.created==null||j.created<CNT_MIN)return;$('cntA').textContent=Number(j.created).toLocaleString(lang==='ru'?'ru-RU':'en-US');$('cntB').textContent=Number(j.claimed).toLocaleString(lang==='ru'?'ru-RU':'en-US');$('cnt').classList.remove('hide')}).catch(function(){})}
-var CNT_MIN=10;
+function loadStats(){if(!API_OK)return;fetch('/api/gift-stats?m='+Math.floor(Date.now()/6e4)).then(function(r){return r.json()}).then(function(j){if(!j||j.created==null||j.created<CNT_MIN)return;$('cntA').textContent=Number(j.created).toLocaleString(lang==='ru'?'ru-RU':'en-US');$('cntB').textContent=Number(j.claimed).toLocaleString(lang==='ru'?'ru-RU':'en-US');$('cnt').classList.remove('hide')}).catch(function(){})}
+var CNT_MIN=1;
+/* count gifts made before the counter existed (and any missed reports): once per gift, checked on chain by the server */
+function backfill(){if(!API_OK)return;var all=loadG().filter(function(g){return !g.rep2}).slice(0,20);if(!all.length)return Promise.resolve();
+ return Promise.all(all.map(function(g){return Promise.all([qBal(g.a),tBal(g.a),nonceOf(g.a)]).then(function(r){
+  if(r[0]===0n&&r[1]===0n&&r[2]===0)return null;
+  return fetch('/api/gift-stats',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({e:'created',a:g.a})}).then(function(x){return x.json()}).then(function(j){
+   var p=j&&j.ok?Promise.resolve(j):Promise.resolve(null);
+   if(j&&j.ok&&r[2]>0)p=fetch('/api/gift-stats',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({e:'claimed',a:g.a})}).then(function(x){return x.json()});
+   return p.then(function(){return g.a})})}).catch(function(){return null})}))
+ .then(function(done){var set={};done.forEach(function(a){if(a)set[a]=1});var a2=loadG();a2.forEach(function(x){if(set[x.a])x.rep2=1});saveG(a2)})}
 /* ---------------- share on X (never the gift link: it holds the key) ---------------- */
 function xShare(k){var u='https://x.com/intent/post?text='+encodeURIComponent(T(k))+'&url='+encodeURIComponent('https://www.qoge.fun/gift/');window.open(u,'_blank','noopener')}
 $('bX1').onclick=function(){xShare('xSent')};$('bX2').onclick=function(){xShare('xGot')};
@@ -859,7 +868,7 @@ document.querySelectorAll('.cardbox').forEach(function(bx){bx.style.cursor='zoom
  var close=function(){lb.remove();document.removeEventListener('keydown',esc)};var esc=function(e){if(e.key==='Escape')close()};
  lb.onclick=close;document.addEventListener('keydown',esc)})});
 $('amt').value=CHIPS.QUAI[1];
-applyLang();route();loadGas();loadStats();checkOld();setInterval(loadGas,60000);
+applyLang();route();loadGas();checkOld();(backfill()||Promise.resolve()).then(loadStats,loadStats);setInterval(loadGas,60000);
 if(window.pelagus&&!blipP())window.pelagus.request({method:'quai_accounts'}).then(function(a){if(a&&a[0]){S.acct=a[0];refreshBal().then(function(){if(vis('create'))renderForm()})}}).catch(function(){});
 })();
 </script>
