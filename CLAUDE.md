@@ -189,6 +189,17 @@ Posts for X/Telegram: always give EN + RU versions.
   re-read the page; a plain /gift/?p=… link got no card at all in X. So "Brag on X" shares the light share page
   https://www.qoge.fun/g?v=N(&l=ru) (api/gshare.js, Edge, rewrite /g in vercel.json: OG tags + redirect to /gift/,
   same pattern as /r for Rug Radar). When og.jpg changes, bump ?v= in the meta tags of gift/index.html AND in xShare().
+  More (Dec 1): theme p "Mars Post" (drawPost: airmail border, big stamp with the scene, Soviet-style space stamps,
+  postmark); branded QR drawQR() (level Q, square modules, round logo.jpg = 20% in the center; verify with jsQR, not
+  OpenCV); "Скрыть из списка" in My gifts; counter CNT_MIN=1 + backfill of older gifts; Share button on phones only.
+  Thank-you notes (Dec 1): after claiming, the friend can send the sender a note (emoji + up to 140 chars). The note is
+  ENCRYPTED in the browser (AES-GCM, key = sha256("qoge-thanks-v1" + gift key)), so only holders of the postcard link
+  can read it. POST /api/gift-stats {e:"thanks", a, c, p, s}: s = envelope-key signature of
+  sha256("qoge-thanks-v1:"+a+":"+c), checked on the server (pure-JS keccak + node crypto secp256k1), only after the
+  gift was claimed (nonce > 0), one note per gift (Redis gift:thx:<addr>, SET NX, 1 year). GET ?thx=a,b (max 40)
+  returns the encrypted notes. The sender sees them in My gifts (decrypted with the stored key) and a green banner
+  "Тебе сказали спасибо: N" on the create page until My gifts is opened (flag g.tk). Kept inside gift-stats.js on
+  purpose: no new serverless function.
 - Mobile layout: `@media (max-width:767px)` block in index.html helmet styles.
 
 ## Links

@@ -155,6 +155,17 @@ body{background:transparent!important}
 .remind{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:22px;padding:14px 18px;border-radius:16px;background:rgba(255,207,74,.12);border:1px solid rgba(255,207,74,.55);color:#ffe9b0;font-size:15px}
 .gi.old{border-color:rgba(255,207,74,.7)!important;box-shadow:0 0 0 1px rgba(255,207,74,.3)}
 .gi .oldn{display:block;margin-top:6px;font-size:13px;color:#ffd75e}
+.remind.tk{background:rgba(31,154,85,.16);border-color:rgba(120,220,160,.55);color:#dcffe8}
+.thx h3{margin:0 0 6px;font:800 18px Unbounded,Archivo,sans-serif;color:#ffe08a}
+.thx .note{margin:0 0 12px}
+.thx .chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.thx .chip{font-size:20px;padding:6px 12px;line-height:1}
+.thx textarea{resize:vertical;min-height:64px;font-family:Archivo,sans-serif}
+.thx .tkn{font-size:12px;color:var(--mut);margin-left:auto}
+.tkq{margin:0 0 10px;padding:12px 14px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid rgba(240,197,90,.35);font-size:16px;color:#f4efe8;white-space:pre-wrap;word-break:break-word}
+.tkq .tke{font-size:22px;margin-right:6px;vertical-align:-3px}
+.gi .tk{display:block;margin-top:8px;padding:8px 11px;border-radius:10px;background:rgba(31,154,85,.14);border:1px solid rgba(120,220,160,.4);color:#dcffe8;font-size:14px;white-space:pre-wrap;word-break:break-word}
+.gi.thk{border-color:rgba(120,220,160,.6)!important}
 .btn.x{background:#000!important;color:#fff!important;border:1.5px solid rgba(255,255,255,.35)!important;box-shadow:0 4px 0 rgba(0,0,0,.4)}
 .btn.x:hover{border-color:#fff!important}
 .qg{margin-top:16px}
@@ -258,6 +269,7 @@ details.man summary{cursor:pointer;color:#cfc8c1}
     <div class="pills"><span class="pill" data-t="p1"></span><span class="pill" data-t="p2"></span><span class="pill" data-t="p3"></span></div>
     <div class="cnt hide" id="cnt"><b id="cntA">0</b><span data-t="cntA"></span><i></i><b id="cntB">0</b><span data-t="cntB"></span></div>
     <div class="remind hide" id="remind"><span id="remindT"></span><a class="btn gh sm" href="#my" data-t="my"></a></div>
+    <div class="remind tk hide" id="tkBan"><span id="tkBanT"></span><a class="btn gh sm" href="#my" data-t="my"></a></div>
    </div>
    <div class="cardbox"><canvas id="cv" width="1200" height="800"></canvas></div>
   </section>
@@ -353,6 +365,17 @@ details.man summary{cursor:pointer;color:#cfc8c1}
   </div>
   <div class="stat hide" id="cStat"></div>
   <div class="row hide" id="xRow2" style="justify-content:center;margin-top:14px"><button class="btn x sm" id="bX2"></button></div>
+  <div class="box thx hide" style="margin-top:20px" id="thx">
+   <h3 data-t="tkH"></h3>
+   <div id="tkForm">
+    <p class="note" data-t="tkP"></p>
+    <div class="chips" id="tkE"></div>
+    <textarea class="inp t" id="tkM" maxlength="140" rows="2"></textarea>
+    <div class="row" style="margin-top:10px;align-items:center"><button class="btn or" id="bTk"></button><span class="tkn" id="tkN">0/140</span></div>
+   </div>
+   <div id="tkDone" class="hide"><p class="tkq" id="tkQ"></p><p class="note" style="margin:0" id="tkDN"></p></div>
+   <div class="stat hide" id="tkS"></div>
+  </div>
   <div class="box hide" style="margin-top:20px" id="qGuide">
    <details class="qg" id="qgD"><summary data-t="qgH"></summary>
     <ol>
@@ -434,7 +457,7 @@ cAddr:'This is not a QUAI address in the Cyprus-1 zone. In Blip press Receive an
 c1:'Sending $QOGE to you…',c2:'Sending QUAI to you…',cOk:'Done! The coins are on your address ✓',cOkQ:'$QOGE is on your address. Blip shows only QUAI, Qi and USDT for now, so you will not see $QOGE there yet: check it in Pelagus or on <a href="{u}" target="_blank" rel="noopener">Quaiscan</a>.',
 cFee:'The gift does not have enough QUAI to pay the network fee. Ask the sender to add a little QUAI to the gift address: ',
 cErr:'Could not send: ',tx:'transaction',
-hH:'First time in crypto? It is simple',cntA:'gifts<br>sent',cntB:'already<br>taken',xBtn:'𝕏 Brag on X',xSent:'I just sent a crypto gift from Mars 🎁 $QUAI or $QOGE in a QR postcard, no sign-up. Make one for a friend:',xGot:'I just got a crypto gift from Mars 🎁 Scanned a QR, pasted my Blip address and the coins are mine. Send one to a friend:',remindT:'⏰ Gifts waiting for more than a week: {n}.',oldN:'Waiting {d} days. Remind your friend or open it and take the coins back.',qgH:'How to see your $QOGE',qg1:'The $QOGE is already on your address. Blip shows only QUAI, Qi and USDT for now, so it does not show tokens yet.',qg2:'Check the balance by address:',qgBtn:'Check',qg3:'To see $QOGE in a wallet, use Pelagus on a computer (pelaguswallet.io): install it, choose “Import wallet” and enter the secret words of your Blip wallet. It is the same wallet, so the coins are there.',qg4:'If Pelagus does not show $QOGE, add the token by its address:',qgCopy:'Copy',qgW:'Type your secret words only into the Pelagus or Blip app itself. Never on websites, never in chats. qoge.fun will never ask for them.',qgBal:'Balance: {v} $QOGE',stA:'Download on the',stG:'GET IT ON',trust:'Blip is the official mobile wallet of Quai Network (listed on qu.ai). The buttons open the official App Store and Google Play pages.',hp1:'Install Blip, the official Quai wallet for phones.',hp2:'Create a wallet. Write the secret words on paper and never show them to anyone.',hp3:'In Blip press Receive and copy your address.',hp4:'Come back here, paste it and press “Take the gift”.',
+hH:'First time in crypto? It is simple',cntA:'gifts<br>sent',cntB:'already<br>taken',xBtn:'𝕏 Brag on X',xSent:'I just sent a crypto gift from Mars 🎁 $QUAI or $QOGE in a QR postcard, no sign-up. Make one for a friend:',xGot:'I just got a crypto gift from Mars 🎁 Scanned a QR, pasted my Blip address and the coins are mine. Send one to a friend:',remindT:'⏰ Gifts waiting for more than a week: {n}.',oldN:'Waiting {d} days. Remind your friend or open it and take the coins back.',qgH:'How to see your $QOGE',qg1:'The $QOGE is already on your address. Blip shows only QUAI, Qi and USDT for now, so it does not show tokens yet.',qg2:'Check the balance by address:',qgBtn:'Check',qg3:'To see $QOGE in a wallet, use Pelagus on a computer (pelaguswallet.io): install it, choose “Import wallet” and enter the secret words of your Blip wallet. It is the same wallet, so the coins are there.',qg4:'If Pelagus does not show $QOGE, add the token by its address:',qgCopy:'Copy',qgW:'Type your secret words only into the Pelagus or Blip app itself. Never on websites, never in chats. qoge.fun will never ask for them.',qgBal:'Balance: {v} $QOGE',tkH:'💌 Say thanks to the one who sent it',tkP:'A short note and an emoji. Only the sender can read it: it is locked with the key from this postcard.',tkPh:'Thank you! My first crypto gift 🙂',tkB:'Send thanks',tkOk:'Sent! The sender will see it in “My gifts” in the browser where the gift was made.',tkWas:'Thanks already sent for this gift:',tkErr:'Could not send. Try again in a minute.',tkBan:'💌 Your friends said thanks: {n}',tkFrom:'💌 Thanks: ',stA:'Download on the',stG:'GET IT ON',trust:'Blip is the official mobile wallet of Quai Network (listed on qu.ai). The buttons open the official App Store and Google Play pages.',hp1:'Install Blip, the official Quai wallet for phones.',hp2:'Create a wallet. Write the secret words on paper and never show them to anyone.',hp3:'In Blip press Receive and copy your address.',hp4:'Come back here, paste it and press “Take the gift”.',
 hAnd:'On Android, Blip on Google Play is an older version for now. On a computer you can use Pelagus.',
 cWarn:'Whoever opens the link first gets the gift. qoge.fun never holds the money and will never ask for your secret words.',cMake:'Make your own gift',
 myH:'My gifts',myP:'Gifts made in this browser. Open a gift that has not been claimed to take it back: paste your own address. If you clear the browser data, this list is gone, so keep the pictures.',
@@ -466,7 +489,7 @@ cAddr:'Это не адрес QUAI в зоне Cyprus-1. В Blip нажми «П
 c1:'Отправляем тебе $QOGE…',c2:'Отправляем тебе QUAI…',cOk:'Готово! Монеты на твоём адресе ✓',cOkQ:'$QOGE на твоём адресе. Blip пока показывает только QUAI, Qi и USDT, поэтому QOGE ты там не увидишь: смотри в Pelagus или на <a href="{u}" target="_blank" rel="noopener">Quaiscan</a>.',
 cFee:'В подарке не хватает QUAI на комиссию сети. Попроси дарителя докинуть немного QUAI на адрес подарка: ',
 cErr:'Не получилось отправить: ',tx:'транзакция',
-hH:'Первый раз в крипте? Это просто',cntA:'подарков<br>отправлено',cntB:'уже<br>забрали',xBtn:'𝕏 Похвастаться в X',xSent:'Я только что подарил крипту с Марса 🎁 $QUAI или $QOGE в открытке с QR, без регистрации. Сделай подарок другу:',xGot:'Мне только что пришёл подарок с Марса 🎁 Отсканировал QR, вставил адрес Blip, и монеты мои. Подари другу:',remindT:'⏰ Подарков ждут больше недели: {n}.',oldN:'Ждёт {d} дн. Напомни другу или открой и верни монеты себе.',qgH:'Как увидеть свои $QOGE',qg1:'$QOGE уже на твоём адресе. Blip пока показывает только QUAI, Qi и USDT, токены он ещё не умеет.',qg2:'Проверь баланс по адресу:',qgBtn:'Проверить',qg3:'Чтобы видеть $QOGE в кошельке, используй Pelagus на компьютере (pelaguswallet.io): установи, выбери «Импорт кошелька» и введи секретные слова своего кошелька Blip. Это тот же кошелёк, монеты будут на месте.',qg4:'Если Pelagus не покажет $QOGE, добавь токен по адресу:',qgCopy:'Скопировать',qgW:'Секретные слова вводи только в само приложение Pelagus или Blip. Никогда на сайтах и в чатах. qoge.fun никогда их не спросит.',qgBal:'Баланс: {v} $QOGE',stA:'Загрузите в',stG:'Доступно в',trust:'Blip — официальный мобильный кошелёк Quai Network (есть на сайте qu.ai). Кнопки ведут на официальные страницы App Store и Google Play.',hp1:'Скачай Blip — официальный кошелёк Quai для телефона.',hp2:'Создай кошелёк. Запиши секретные слова на бумагу и никому их не показывай.',hp3:'В Blip нажми «Получить» и скопируй свой адрес.',hp4:'Вернись сюда, вставь адрес и нажми «Забрать подарок».',
+hH:'Первый раз в крипте? Это просто',cntA:'подарков<br>отправлено',cntB:'уже<br>забрали',xBtn:'𝕏 Похвастаться в X',xSent:'Я только что подарил крипту с Марса 🎁 $QUAI или $QOGE в открытке с QR, без регистрации. Сделай подарок другу:',xGot:'Мне только что пришёл подарок с Марса 🎁 Отсканировал QR, вставил адрес Blip, и монеты мои. Подари другу:',remindT:'⏰ Подарков ждут больше недели: {n}.',oldN:'Ждёт {d} дн. Напомни другу или открой и верни монеты себе.',qgH:'Как увидеть свои $QOGE',qg1:'$QOGE уже на твоём адресе. Blip пока показывает только QUAI, Qi и USDT, токены он ещё не умеет.',qg2:'Проверь баланс по адресу:',qgBtn:'Проверить',qg3:'Чтобы видеть $QOGE в кошельке, используй Pelagus на компьютере (pelaguswallet.io): установи, выбери «Импорт кошелька» и введи секретные слова своего кошелька Blip. Это тот же кошелёк, монеты будут на месте.',qg4:'Если Pelagus не покажет $QOGE, добавь токен по адресу:',qgCopy:'Скопировать',qgW:'Секретные слова вводи только в само приложение Pelagus или Blip. Никогда на сайтах и в чатах. qoge.fun никогда их не спросит.',qgBal:'Баланс: {v} $QOGE',tkH:'💌 Скажи спасибо тому, кто подарил',tkP:'Короткая записка и эмодзи. Прочитать её сможет только отправитель: она закрыта ключом из этой открытки.',tkPh:'Спасибо! Мой первый крипто-подарок 🙂',tkB:'Отправить спасибо',tkOk:'Отправлено! Отправитель увидит это в «Моих подарках» в том браузере, где делал подарок.',tkWas:'Спасибо за этот подарок уже отправлено:',tkErr:'Не получилось отправить. Попробуй ещё раз через минуту.',tkBan:'💌 Тебе сказали спасибо: {n}',tkFrom:'💌 Спасибо: ',stA:'Загрузите в',stG:'Доступно в',trust:'Blip — официальный мобильный кошелёк Quai Network (есть на сайте qu.ai). Кнопки ведут на официальные страницы App Store и Google Play.',hp1:'Скачай Blip — официальный кошелёк Quai для телефона.',hp2:'Создай кошелёк. Запиши секретные слова на бумагу и никому их не показывай.',hp3:'В Blip нажми «Получить» и скопируй свой адрес.',hp4:'Вернись сюда, вставь адрес и нажми «Забрать подарок».',
 hAnd:'На Android в Google Play пока старая версия Blip. На компьютере можно использовать Pelagus.',
 cWarn:'Подарок получает тот, кто первым открыл ссылку. qoge.fun не хранит деньги и никогда не спросит твои секретные слова.',cMake:'Сделать свой подарок',
 myH:'Мои подарки',myP:'Подарки, созданные в этом браузере. Открой незабранный подарок, чтобы вернуть его себе: вставь свой адрес. Если очистить данные браузера, список пропадёт, поэтому храни картинки.',
@@ -810,7 +833,7 @@ function refreshClaim(){
   clearTimeout(C.timer);
   var gs=giftState(C.bq,C.bt,C.nonce,C.gp);
   if(gs!=='ready'){$('cForm').classList.add('hide');$('cLead').textContent='';
-   if(gs==='gone'){stat('cStat','',T('cGone'));$('cHelp').classList.add('hide')}else{stat('cStat','wait',T('cEmpty'));C.timer=setTimeout(refreshClaim,8000)}
+   if(gs==='gone'){stat('cStat','',T('cGone'));$('cHelp').classList.add('hide');thxInit()}else{stat('cStat','wait',T('cEmpty'));C.timer=setTimeout(refreshClaim,8000)}
   }else{$('cLead').textContent=T('cLead');$('cForm').classList.remove('hide');$('cStat').className='stat hide'}
  }).catch(function(e){stat('cStat','bad',T('cErr')+esc(shortErr(e)));C.timer=setTimeout(refreshClaim,10000)})}
 $('bPaste').onclick=function(){if(navigator.clipboard&&navigator.clipboard.readText)navigator.clipboard.readText().then(function(t){$('to').value=t.trim();$('to').classList.remove('err')}).catch(function(){$('to').focus()});else $('to').focus()};
@@ -844,7 +867,7 @@ $('bClaim').onclick=function(){
  }).then(function(bt){
   C.busy=false;$('cForm').classList.add('hide');$('cLead').textContent='';$('cHelp').classList.add('hide');
   var html=T('cOk')+hs.map(function(h,i){return txLink(h,hs.length>1?i:null)}).join('');
-  stat('cStat','ok',html);confetti();markClaimed(a);report('claimed',a);$('xRow2').classList.remove('hide');if(bt>0n){$('qGuide').classList.remove('hide');$('qgD').open=true;$('qgA').value=to;checkQ()}setTimeout(refreshClaimSilent,4000);
+  stat('cStat','ok',html);confetti();markClaimed(a);report('claimed',a);$('xRow2').classList.remove('hide');thxInit();if(bt>0n){$('qGuide').classList.remove('hide');$('qgD').open=true;$('qgA').value=to;checkQ()}setTimeout(refreshClaimSilent,4000);
  }).catch(function(e){
   C.busy=false;$('bClaim').disabled=false;$('to').disabled=false;
   if(e&&e.fee)stat('cStat','bad',T('cFee')+'<div class="copy"><code>'+a+'</code></div>'+hs.map(function(h,i){return txLink(h,hs.length>1?i:null)}).join(''));
@@ -885,6 +908,41 @@ var WEEK=7*864e5;
 function checkOld(){var all=loadG(),old=all.filter(function(g){return !g.done&&Date.now()-g.c>WEEK});if(!old.length)return;
  Promise.all(old.map(function(g){return Promise.all([qBal(g.a),tBal(g.a),nonceOf(g.a),gasPrice()]).then(function(r){return giftState(r[0],r[1],r[2],r[3])==='ready'}).catch(function(){return false})}))
  .then(function(rs){var n=rs.filter(Boolean).length;if(n){$('remindT').textContent=T('remindT').replace('{n}',n);$('remind').classList.remove('hide')}})}
+/* ---------------- thank-you notes (friend -> sender) ----------------
+   The note is encrypted in the browser with a key made from the gift key, so only people who have the
+   postcard link (the sender and the friend) can read it. The server stores only the encrypted text and
+   accepts it only with a signature of the envelope key, after the gift was claimed. One note per gift. */
+var TK_E=['❤️','🚀','🐶','🎄','🙏'],TK={e:'❤️',on:false};
+function hexOf(buf){return Array.prototype.map.call(new Uint8Array(buf),function(b){return ('0'+b.toString(16)).slice(-2)}).join('')}
+function thxKey(kb){var t=new TextEncoder().encode('qoge-thanks-v1'),u=new Uint8Array(t.length+kb.length);u.set(t);u.set(kb,t.length);return crypto.subtle.digest('SHA-256',u).then(function(h){return crypto.subtle.importKey('raw',h,'AES-GCM',false,['encrypt','decrypt'])})}
+function thxEnc(kb,o){var iv=crypto.getRandomValues(new Uint8Array(12));return thxKey(kb).then(function(k){return crypto.subtle.encrypt({name:'AES-GCM',iv:iv},k,new TextEncoder().encode(JSON.stringify(o)))}).then(function(ct){var u=new Uint8Array(12+ct.byteLength);u.set(iv);u.set(new Uint8Array(ct),12);return b64u(u)})}
+function thxDec(kb,c){var u=unb64u(c);return thxKey(kb).then(function(k){return crypto.subtle.decrypt({name:'AES-GCM',iv:u.slice(0,12)},k,u.slice(12))}).then(function(pt){var o=JSON.parse(new TextDecoder().decode(pt));return {e:TK_E.indexOf(o.e)>=0?o.e:'',m:String(o.m||'').slice(0,140)}})}
+function thxGet(addrs){if(!API_OK||!addrs.length||!window.crypto||!crypto.subtle)return Promise.resolve({});return fetch('/api/gift-stats?thx='+addrs.map(function(a){return a.toLowerCase()}).join(',')).then(function(r){return r.json()}).then(function(j){return j&&j.thx||{}}).catch(function(){return {}})}
+function thxQ(o){return (o.e?'<span class="tke">'+o.e+'</span>':'')+esc(o.m)}
+function thxDone(o,msg){$('tkForm').classList.add('hide');$('tkQ').innerHTML=thxQ(o);$('tkDN').textContent=msg;$('tkDone').classList.remove('hide');$('tkS').className='stat hide'}
+function thxInit(){
+ if(!API_OK||!C.w||!C.o||!window.crypto||!crypto.subtle||TK.on)return;TK.on=true;
+ var kb=unb64u(C.o.k),a=C.w.address;
+ thxGet([a]).then(function(m){var c=m[a.toLowerCase()];
+  if(c)return thxDec(kb,c).then(function(o){thxDone(o,'');$('tkDN').classList.add('hide');$('thx').querySelector('h3').textContent=T('tkWas');$('thx').classList.remove('hide')});
+  var box=$('tkE');box.innerHTML='';TK_E.forEach(function(e){var b=document.createElement('button');b.type='button';b.className='chip'+(e===TK.e?' on':'');b.textContent=e;b.onclick=function(){TK.e=e;Array.prototype.forEach.call(box.children,function(x){x.classList.toggle('on',x===b)})};box.appendChild(b)});
+  $('tkM').placeholder=T('tkPh');$('bTk').textContent=T('tkB');$('thx').classList.remove('hide');
+ }).catch(function(){TK.on=false})}
+$('tkM').oninput=function(){$('tkN').textContent=$('tkM').value.length+'/140'};
+$('bTk').onclick=function(){
+ var kb=unb64u(C.o.k),w=C.w,a=w.address,o={e:TK.e,m:$('tkM').value.trim().slice(0,140)};
+ if(!o.m)o.m=T('tkPh').replace(/ 🙂$/,'');
+ $('bTk').disabled=true;stat('tkS','wait','<span class="spin"></span>');
+ thxEnc(kb,o).then(function(c){var msg='qoge-thanks-v1:'+a.toLowerCase()+':'+c;
+  return crypto.subtle.digest('SHA-256',new TextEncoder().encode(msg)).then(function(d){var sg=w.signingKey.sign('0x'+hexOf(d));
+   return fetch('/api/gift-stats',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({e:'thanks',a:a,c:c,p:w.signingKey.publicKey,s:sg.r+sg.s.slice(2)})})})
+ }).then(function(r){return r.json()}).then(function(j){
+  if(j&&j.ok){thxDone(o,T('tkOk'));if(!matchMedia('(prefers-reduced-motion: reduce)').matches)confetti();return}
+  if(j&&j.error==='exists'){TK.on=false;$('thx').classList.add('hide');$('tkForm').classList.remove('hide');thxInit();return}
+  throw 0}).catch(function(){$('bTk').disabled=false;stat('tkS','bad',T('tkErr'))})};
+function checkThx(){var all=loadG().filter(function(g){return !g.tk&&g.k&&Date.now()-g.c<180*864e5}).slice(-40);if(!all.length)return;
+ thxGet(all.map(function(g){return g.a})).then(function(m){var n=all.filter(function(g){return m[g.a.toLowerCase()]}).length;
+  if(n){$('tkBanT').textContent=T('tkBan').replace('{n}',n);$('tkBan').classList.remove('hide')}})}
 /* ---------------- my gifts ---------------- */
 function renderMy(){
  var all=loadG(),gl=$('gl');gl.innerHTML='';
@@ -899,8 +957,14 @@ function renderMy(){
   Promise.all([qBal(g.a),tBal(g.a),nonceOf(g.a),S.gp!=null?S.gp:gasPrice()]).then(function(r){var tg=$('tg'+i);if(!tg)return;var gs=giftState(r[0],r[1],r[2],r[3]);d.dataset.st=gs;
    if(gs==='ready'){tg.className='tag ready';tg.textContent=T('stReady');var age=Date.now()-g.c;if(age>WEEK){d.classList.add('old');var sm=d.querySelector('small');var on=document.createElement('span');on.className='oldn';on.textContent=T('oldN').replace('{d}',Math.floor(age/864e5));sm.appendChild(on)}}else if(gs==='gone'){tg.className='tag gone';tg.textContent=T('stGone');if(!g.done){var a2=loadG();a2.forEach(function(x){if(x.a===g.a)x.done=1});saveG(a2);report('claimed',g.a)}}else{tg.className='tag empty';tg.textContent=T('stEmpty')}}).catch(function(){});
  });
+ renderMyThx(all);
 }
 $('bMy').onclick=function(){location.hash='my'};
+function renderMyThx(all){var list=all.slice(-40);thxGet(list.map(function(g){return g.a})).then(function(m){var seen=[];
+ all.forEach(function(g,i){var c=m[g.a.toLowerCase()];if(!c)return;var d=$('tg'+i);d=d&&d.closest('.gi');if(!d)return;
+  thxDec(unb64u(g.k),c).then(function(o){if(d.querySelector('.tk'))return;var t=document.createElement('span');t.className='tk';t.innerHTML=esc(T('tkFrom'))+thxQ(o);d.querySelector('small').appendChild(t);d.classList.add('thk')}).catch(function(){});
+  if(!g.tk)seen.push(g.a)});
+ if(seen.length){var a=loadG();a.forEach(function(x){if(seen.indexOf(x.a)>=0)x.tk=1});saveG(a);$('tkBan').classList.add('hide')}})}
 
 /* ---------------- router ---------------- */
 var VIEWS={create:'vCreate',made:'vMade',claim:'vClaim',my:'vMy'};
@@ -948,7 +1012,7 @@ document.querySelectorAll('.cardbox').forEach(function(bx){bx.style.cursor='zoom
  var close=function(){lb.remove();document.removeEventListener('keydown',esc)};var esc=function(e){if(e.key==='Escape')close()};
  lb.onclick=close;document.addEventListener('keydown',esc)})});
 $('amt').value=CHIPS.QUAI[1];
-applyLang();route();loadGas();checkOld();(backfill()||Promise.resolve()).then(loadStats,loadStats);setInterval(loadGas,60000);
+applyLang();route();loadGas();checkOld();checkThx();(backfill()||Promise.resolve()).then(loadStats,loadStats);setInterval(loadGas,60000);
 if(window.pelagus&&!blipP())window.pelagus.request({method:'quai_accounts'}).then(function(a){if(a&&a[0]){S.acct=a[0];refreshBal().then(function(){if(vis('create'))renderForm()})}}).catch(function(){});
 })();
 </script>
