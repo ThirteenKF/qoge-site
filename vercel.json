@@ -19,6 +19,10 @@
     {
       "source": "/r",
       "destination": "/api/rshare"
+    },
+    {
+      "source": "/g",
+      "destination": "/api/gshare"
     }
   ],
   "functions": {

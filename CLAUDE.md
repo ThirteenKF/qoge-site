@@ -186,8 +186,9 @@ Posts for X/Telegram: always give EN + RU versions.
   ground), emerald buttons with gold glitter (owner: red buttons "бесят"), official App Store / Google Play badges.
   Link preview gift/og.jpg = "Mars Post" design (airmail envelope, the card fully visible, 3 original Soviet-style
   space stamps "ПОЧТА МАРСА"), og:image URL carries ?v=N. X caches the preview per SHARED URL for days and does not
-  re-read the page, so the "Brag on X" button shares https://www.qoge.fun/gift/?p=postN: when og.jpg changes, bump
-  BOTH ?v= in the meta tags and ?p= in xShare().
+  re-read the page; a plain /gift/?p=… link got no card at all in X. So "Brag on X" shares the light share page
+  https://www.qoge.fun/g?v=N(&l=ru) (api/gshare.js, Edge, rewrite /g in vercel.json: OG tags + redirect to /gift/,
+  same pattern as /r for Rug Radar). When og.jpg changes, bump ?v= in the meta tags of gift/index.html AND in xShare().
 - Mobile layout: `@media (max-width:767px)` block in index.html helmet styles.
 
 ## Links

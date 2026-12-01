@@ -1,4 +1,4 @@
-Gift page: new link preview, fresh URL for X posts
+Gift page: light /g share page so X shows the card
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01K147gCJvatrcQ7zCd5Mvvq

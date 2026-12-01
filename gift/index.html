@@ -798,7 +798,7 @@ function backfill(){if(!API_OK)return;var all=loadG().filter(function(g){return 
    return p.then(function(){return g.a})})}).catch(function(){return null})}))
  .then(function(done){var set={};done.forEach(function(a){if(a)set[a]=1});var a2=loadG();a2.forEach(function(x){if(set[x.a])x.rep2=1});saveG(a2)})}
 /* ---------------- share on X (never the gift link: it holds the key) ---------------- */
-function xShare(k){var u='https://x.com/intent/post?text='+encodeURIComponent(T(k))+'&url='+encodeURIComponent('https://www.qoge.fun/gift/?p=post4');window.open(u,'_blank','noopener')}
+function xShare(k){var u='https://x.com/intent/post?text='+encodeURIComponent(T(k))+'&url='+encodeURIComponent('https://www.qoge.fun/g?v=4'+(lang==='ru'?'&l=ru':''));window.open(u,'_blank','noopener')}
 $('bX1').onclick=function(){xShare('xSent')};$('bX2').onclick=function(){xShare('xGot')};
 /* ---------------- unclaimed gifts older than a week ---------------- */
 var WEEK=7*864e5;
