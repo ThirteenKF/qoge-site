@@ -148,6 +148,11 @@ Quai team; a proposal to the team was offered, not written yet.
   is filled/claimed, name+wish in the link as base64url UTF-8 (N/M, old n/m still read) so the QR stays light.
   No "Happy New Year" greetings anywhere yet (owner) — wording is "New Year gift / Новогодний подарок".
   X post written (EN + RU, hero text style) with qoge-gift-card.png / og banner. Header button simplified (tree + garland).
+  Dec 1 (later): Mars sky background, emerald glitter buttons (owner picked green "A" after rejecting red), store
+  badges (old dark pills looked like a scam to the owner), Rug Radar link removed from /gift, full star on the tree.
+  Design mockups rejected by the owner: A party on Mars, B wrapping paper, C Mars post, D Soviet poster, E 60s
+  postcard, F magazine cover ("все не то"): he likes the card itself, disliked only background and buttons.
+  Then: gift counter (api/gift-stats.js), "Brag on X", unclaimed-gift reminder, "How to see $QOGE" guide.
   Other ideas offered, not done: gift packs for giveaways, unclaimed-gift reminder, "how to see $QOGE" guide,
   animated video postcard, mobile layout (form higher), NFT postcard as a souvenir (later).
 - Mars saga daily videos: see tools/mars-saga.md — use the sheet → keyframe → video workflow there. Parts 1–3 are

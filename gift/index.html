@@ -145,6 +145,25 @@ body{background:transparent!important}
 .th.on{border-color:#f0c55a!important}
 .inp:focus{border-color:#f0c55a!important}
 .stp h4 i,.help li i{background:radial-gradient(120% 140% at 30% 10%,#43c97e,#178a4a 55%,#0b5530)!important;box-shadow:inset 0 0 0 1.5px #f0c55a}
+/* ===== counter, reminder, x share, qoge guide ===== */
+.cnt{display:inline-flex;align-items:center;gap:14px;margin-top:20px;padding:12px 18px;border-radius:16px;background:rgba(10,10,30,.55);border:1px solid rgba(240,197,90,.35)}
+.cnt b{font:800 26px Unbounded,Archivo,sans-serif;color:#ffe08a}
+.cnt span{font-size:13px;color:#cfc8c1;line-height:1.25}
+.cnt i{width:1px;align-self:stretch;background:rgba(255,255,255,.14)}
+.remind{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:22px;padding:14px 18px;border-radius:16px;background:rgba(255,207,74,.12);border:1px solid rgba(255,207,74,.55);color:#ffe9b0;font-size:15px}
+.gi.old{border-color:rgba(255,207,74,.7)!important;box-shadow:0 0 0 1px rgba(255,207,74,.3)}
+.gi .oldn{display:block;margin-top:6px;font-size:13px;color:#ffd75e}
+.btn.x{background:#000!important;color:#fff!important;border:1.5px solid rgba(255,255,255,.35)!important;box-shadow:0 4px 0 rgba(0,0,0,.4)}
+.btn.x:hover{border-color:#fff!important}
+.qg{margin-top:16px}
+.qg summary{cursor:pointer;font:700 15px Unbounded,Archivo,sans-serif;color:#ffe08a;list-style:none}
+.qg summary::-webkit-details-marker{display:none}
+.qg summary:before{content:'▸ '}
+.qg[open] summary:before{content:'▾ '}
+.qg ol{margin:14px 0 0 18px;color:#cfc8c1;font-size:14px;line-height:1.55}
+.qg li{margin-bottom:10px}
+.qg .bal{margin-top:8px;font-weight:700;font-size:15px;color:#5bd16a}
+.qg .copy{flex-wrap:wrap}.qg .copy .inp{flex:1 1 200px;min-width:0}
 /* ===== official store badges ===== */
 .stores{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
 .store{display:inline-flex;align-items:center;gap:10px;background:#000;color:#fff;text-decoration:none;border:1px solid #a6a6a6;border-radius:10px;padding:7px 14px 7px 11px;min-width:160px}
@@ -235,6 +254,8 @@ details.man summary{cursor:pointer;color:#cfc8c1}
     <h1 data-t="h1"></h1>
     <p class="sub" data-t="sub"></p>
     <div class="pills"><span class="pill" data-t="p1"></span><span class="pill" data-t="p2"></span><span class="pill" data-t="p3"></span></div>
+    <div class="cnt hide" id="cnt"><b id="cntA">0</b><span data-t="cntA"></span><i></i><b id="cntB">0</b><span data-t="cntB"></span></div>
+    <div class="remind hide" id="remind"><span id="remindT"></span><a class="btn gh sm" href="#my" data-t="my"></a></div>
    </div>
    <div class="cardbox"><canvas id="cv" width="1200" height="800"></canvas></div>
   </section>
@@ -310,6 +331,7 @@ details.man summary{cursor:pointer;color:#cfc8c1}
    <div class="stp off" id="st3">
     <h4><i>3</i><span data-t="m3h"></span></h4>
     <p data-t="m3p"></p>
+    <div class="row hide" id="xRow1"><button class="btn x sm" id="bX1"></button></div>
    </div>
   </div>
   <div class="row" style="justify-content:center"><button class="btn gh sm" id="bNew"></button></div>
@@ -327,6 +349,20 @@ details.man summary{cursor:pointer;color:#cfc8c1}
    <div style="margin-top:12px"><button class="btn or w" id="bClaim"></button></div>
   </div>
   <div class="stat hide" id="cStat"></div>
+  <div class="row hide" id="xRow2" style="justify-content:center;margin-top:14px"><button class="btn x sm" id="bX2"></button></div>
+  <div class="box hide" style="margin-top:20px" id="qGuide">
+   <details class="qg" id="qgD"><summary data-t="qgH"></summary>
+    <ol>
+     <li data-t="qg1"></li>
+     <li><span data-t="qg2"></span>
+      <div class="copy" style="margin-top:8px"><input class="inp t" id="qgA" autocomplete="off" spellcheck="false" style="font-size:13px;padding:9px 11px"><button class="btn gh sm" id="bQg"></button></div>
+      <div class="bal" id="qgB"></div></li>
+     <li data-t="qg3"></li>
+     <li><span data-t="qg4"></span><div class="copy"><code>0x0048848cA70eA1560577B4725A84b23B6bC589e2</code><button class="btn gh sm" id="bQc"></button></div></li>
+    </ol>
+    <p class="note" style="margin-top:12px" data-t="qgW"></p>
+   </details>
+  </div>
   <div class="box help" style="margin-top:20px" id="cHelp">
    <h3 data-t="hH"></h3>
    <ul>
@@ -395,7 +431,7 @@ cAddr:'This is not a QUAI address in the Cyprus-1 zone. In Blip press Receive an
 c1:'Sending $QOGE to you…',c2:'Sending QUAI to you…',cOk:'Done! The coins are on your address ✓',cOkQ:'$QOGE is on your address. Blip shows only QUAI, Qi and USDT for now, so you will not see $QOGE there yet: check it in Pelagus or on <a href="{u}" target="_blank" rel="noopener">Quaiscan</a>.',
 cFee:'The gift does not have enough QUAI to pay the network fee. Ask the sender to add a little QUAI to the gift address: ',
 cErr:'Could not send: ',tx:'transaction',
-hH:'First time in crypto? It is simple',stA:'Download on the',stG:'GET IT ON',trust:'Blip is the official mobile wallet of Quai Network (listed on qu.ai). The buttons open the official App Store and Google Play pages.',hp1:'Install Blip, the official Quai wallet for phones.',hp2:'Create a wallet. Write the secret words on paper and never show them to anyone.',hp3:'In Blip press Receive and copy your address.',hp4:'Come back here, paste it and press “Take the gift”.',
+hH:'First time in crypto? It is simple',cntA:'gifts<br>sent',cntB:'already<br>taken',xBtn:'𝕏 Brag on X',xSent:'I just sent a crypto gift from Mars 🎁 $QUAI or $QOGE in a QR postcard, no sign-up. Make one for a friend:',xGot:'I just got a crypto gift from Mars 🎁 Scanned a QR, pasted my Blip address and the coins are mine. Send one to a friend:',remindT:'⏰ Gifts waiting for more than a week: {n}.',oldN:'Waiting {d} days. Remind your friend or open it and take the coins back.',qgH:'How to see your $QOGE',qg1:'The $QOGE is already on your address. Blip shows only QUAI, Qi and USDT for now, so it does not show tokens yet.',qg2:'Check the balance by address:',qgBtn:'Check',qg3:'To see $QOGE in a wallet, use Pelagus on a computer (pelaguswallet.io): install it, choose “Import wallet” and enter the secret words of your Blip wallet. It is the same wallet, so the coins are there.',qg4:'If Pelagus does not show $QOGE, add the token by its address:',qgCopy:'Copy',qgW:'Type your secret words only into the Pelagus or Blip app itself. Never on websites, never in chats. qoge.fun will never ask for them.',qgBal:'Balance: {v} $QOGE',stA:'Download on the',stG:'GET IT ON',trust:'Blip is the official mobile wallet of Quai Network (listed on qu.ai). The buttons open the official App Store and Google Play pages.',hp1:'Install Blip, the official Quai wallet for phones.',hp2:'Create a wallet. Write the secret words on paper and never show them to anyone.',hp3:'In Blip press Receive and copy your address.',hp4:'Come back here, paste it and press “Take the gift”.',
 hAnd:'On Android, Blip on Google Play is an older version for now. On a computer you can use Pelagus.',
 cWarn:'Whoever opens the link first gets the gift. qoge.fun never holds the money and will never ask for your secret words.',cMake:'Make your own gift',
 myH:'My gifts',myP:'Gifts made in this browser. Open a gift that has not been claimed to take it back: paste your own address. If you clear the browser data, this list is gone, so keep the pictures.',
@@ -427,7 +463,7 @@ cAddr:'Это не адрес QUAI в зоне Cyprus-1. В Blip нажми «П
 c1:'Отправляем тебе $QOGE…',c2:'Отправляем тебе QUAI…',cOk:'Готово! Монеты на твоём адресе ✓',cOkQ:'$QOGE на твоём адресе. Blip пока показывает только QUAI, Qi и USDT, поэтому QOGE ты там не увидишь: смотри в Pelagus или на <a href="{u}" target="_blank" rel="noopener">Quaiscan</a>.',
 cFee:'В подарке не хватает QUAI на комиссию сети. Попроси дарителя докинуть немного QUAI на адрес подарка: ',
 cErr:'Не получилось отправить: ',tx:'транзакция',
-hH:'Первый раз в крипте? Это просто',stA:'Загрузите в',stG:'Доступно в',trust:'Blip — официальный мобильный кошелёк Quai Network (есть на сайте qu.ai). Кнопки ведут на официальные страницы App Store и Google Play.',hp1:'Скачай Blip — официальный кошелёк Quai для телефона.',hp2:'Создай кошелёк. Запиши секретные слова на бумагу и никому их не показывай.',hp3:'В Blip нажми «Получить» и скопируй свой адрес.',hp4:'Вернись сюда, вставь адрес и нажми «Забрать подарок».',
+hH:'Первый раз в крипте? Это просто',cntA:'подарков<br>отправлено',cntB:'уже<br>забрали',xBtn:'𝕏 Похвастаться в X',xSent:'Я только что подарил крипту с Марса 🎁 $QUAI или $QOGE в открытке с QR, без регистрации. Сделай подарок другу:',xGot:'Мне только что пришёл подарок с Марса 🎁 Отсканировал QR, вставил адрес Blip, и монеты мои. Подари другу:',remindT:'⏰ Подарков ждут больше недели: {n}.',oldN:'Ждёт {d} дн. Напомни другу или открой и верни монеты себе.',qgH:'Как увидеть свои $QOGE',qg1:'$QOGE уже на твоём адресе. Blip пока показывает только QUAI, Qi и USDT, токены он ещё не умеет.',qg2:'Проверь баланс по адресу:',qgBtn:'Проверить',qg3:'Чтобы видеть $QOGE в кошельке, используй Pelagus на компьютере (pelaguswallet.io): установи, выбери «Импорт кошелька» и введи секретные слова своего кошелька Blip. Это тот же кошелёк, монеты будут на месте.',qg4:'Если Pelagus не покажет $QOGE, добавь токен по адресу:',qgCopy:'Скопировать',qgW:'Секретные слова вводи только в само приложение Pelagus или Blip. Никогда на сайтах и в чатах. qoge.fun никогда их не спросит.',qgBal:'Баланс: {v} $QOGE',stA:'Загрузите в',stG:'Доступно в',trust:'Blip — официальный мобильный кошелёк Quai Network (есть на сайте qu.ai). Кнопки ведут на официальные страницы App Store и Google Play.',hp1:'Скачай Blip — официальный кошелёк Quai для телефона.',hp2:'Создай кошелёк. Запиши секретные слова на бумагу и никому их не показывай.',hp3:'В Blip нажми «Получить» и скопируй свой адрес.',hp4:'Вернись сюда, вставь адрес и нажми «Забрать подарок».',
 hAnd:'На Android в Google Play пока старая версия Blip. На компьютере можно использовать Pelagus.',
 cWarn:'Подарок получает тот, кто первым открыл ссылку. qoge.fun не хранит деньги и никогда не спросит твои секретные слова.',cMake:'Сделать свой подарок',
 myH:'Мои подарки',myP:'Подарки, созданные в этом браузере. Открой незабранный подарок, чтобы вернуть его себе: вставь свой адрес. Если очистить данные браузера, список пропадёт, поэтому храни картинки.',
@@ -443,7 +479,7 @@ function applyLang(){
  $('bLang').textContent=lang==='ru'?'EN':'RU';$('bMy').textContent=T('my');
  $('msg').placeholder=T('msgPh');$('nm').placeholder=T('nmPh');$('bShare').textContent=T('share');$('to').placeholder=T('toPh');
  $('bMake').textContent=T('make');$('bDl').textContent=T('dl');$('bCopy').textContent=T('copy');$('bFund').textContent=T('fund');$('bCpA').textContent=T('cpA');$('bNew').textContent=T('newG');
- $('bPaste').textContent=T('paste');$('bPel2').textContent=T('pel');$('bClaim').textContent=T('take');
+ $('bPaste').textContent=T('paste');$('bX1').textContent=T('xBtn');$('bX2').textContent=T('xBtn');$('bQg').textContent=T('qgBtn');$('bQc').textContent=T('qgCopy');$('bPel2').textContent=T('pel');$('bClaim').textContent=T('take');
  renderAll();
 }
 $('bLang').onclick=function(){lang=lang==='ru'?'en':'ru';try{localStorage.setItem('qoge-lang',lang)}catch(e){}applyLang()};
@@ -665,7 +701,7 @@ function watchFund(){
  clearInterval(S.timer);var g=S.gift;if(!g)return;
  var check=function(){if(S.gift!==g)return clearInterval(S.timer);Promise.all([qBal(g.a),g.sym==='QOGE'?tBal(g.a):Promise.resolve(0n)]).then(function(r){
   var okQ=r[0]>=giftQTotal(g)*98n/100n,okT=g.sym!=='QOGE'||r[1]>=BigInt(g.amt);
-  if(okQ&&okT){clearInterval(S.timer);if(!$('st3').classList.contains('done'))confetti();stat('fStat','ok',T('wOk'));$('st2').classList.add('done');$('st3').classList.remove('off');$('st3').classList.add('done');$('bFund').disabled=true}
+  if(okQ&&okT){clearInterval(S.timer);if(!g.rep){g.rep=1;var a3=loadG();a3.forEach(function(x){if(x.a===g.a)x.rep=1});saveG(a3);report('created',g.a)}$('xRow1').classList.remove('hide');if(!$('st3').classList.contains('done'))confetti();stat('fStat','ok',T('wOk'));$('st2').classList.add('done');$('st3').classList.remove('off');$('st3').classList.add('done');$('bFund').disabled=true}
  }).catch(function(){})};
  check();S.timer=setInterval(check,5000);
 }
@@ -689,7 +725,7 @@ function drawClaimCard(){var o=C.o||{},s=C.bt>0n?'QOGE':'QUAI';var net=C.bq-feeF
 function refreshClaim(){
  if(!C.w)return;var a=C.w.address;
  return Promise.all([qBal(a),tBal(a),nonceOf(a),gasPrice()]).then(function(r){
-  C.bq=r[0];C.bt=r[1];C.nonce=r[2];C.gp=r[3];drawClaimCard();
+  C.bq=r[0];C.bt=r[1];C.nonce=r[2];C.gp=r[3];drawClaimCard();if(C.bt>0n)$('qGuide').classList.remove('hide');
   if(C.busy)return;
   clearTimeout(C.timer);
   var gs=giftState(C.bq,C.bt,C.nonce,C.gp);
@@ -728,8 +764,7 @@ $('bClaim').onclick=function(){
  }).then(function(bt){
   C.busy=false;$('cForm').classList.add('hide');$('cLead').textContent='';$('cHelp').classList.add('hide');
   var html=T('cOk')+hs.map(function(h,i){return txLink(h,hs.length>1?i:null)}).join('');
-  if(bt>0n)html+='<div class="note ok" style="margin-top:12px">'+T('cOkQ').replace('{u}',SCAN+'/address/'+to+'?tab=tokens')+'</div>';
-  stat('cStat','ok',html);confetti();markClaimed(a);setTimeout(refreshClaimSilent,4000);
+  stat('cStat','ok',html);confetti();markClaimed(a);report('claimed',a);$('xRow2').classList.remove('hide');if(bt>0n){$('qGuide').classList.remove('hide');$('qgD').open=true;$('qgA').value=to;checkQ()}setTimeout(refreshClaimSilent,4000);
  }).catch(function(e){
   C.busy=false;$('bClaim').disabled=false;$('to').disabled=false;
   if(e&&e.fee)stat('cStat','bad',T('cFee')+'<div class="copy"><code>'+a+'</code></div>'+hs.map(function(h,i){return txLink(h,hs.length>1?i:null)}).join(''));
@@ -741,9 +776,26 @@ function confetti(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)re
  var W=k.width=innerWidth,H=k.height=innerHeight,c=k.getContext('2d'),cols=['#ff4d3d','#ffcf4a','#3fd17a','#5ab8ff','#ff7ad9','#ffffff'],P=[];
  for(var i=0;i<180;i++){var side=i%2;P.push({x:side?W+10:-10,y:H*.8,vx:(side?-1:1)*(3+Math.random()*7)*Math.max(1,W/700),vy:-(11+Math.random()*11),w:5+Math.random()*6,h:8+Math.random()*8,r:Math.random()*6,vr:(Math.random()-.5)*.4,c:cols[i%cols.length]})}
  var t0=performance.now();(function f(t){var dt=t-t0;c.clearRect(0,0,W,H);P.forEach(function(p){p.vy+=.35;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;c.save();c.translate(p.x,p.y);c.rotate(p.r);c.globalAlpha=Math.max(0,1-dt/4200);c.fillStyle=p.c;c.fillRect(-p.w/2,-p.h/2,p.w,p.h);c.restore()});if(dt<4200)requestAnimationFrame(f);else k.remove()})(t0)}
+function checkQ(){var a=$('qgA').value.trim();if(!isCyprusQuai(a)){$('qgA').classList.add('err');return}$('qgA').classList.remove('err');$('qgB').textContent='…';
+ tBal(a).then(function(v){$('qgB').innerHTML=esc(T('qgBal').replace('{v}',fmt(v)))+' · <a href="'+SCAN+'/address/'+a+'?tab=tokens" target="_blank" rel="noopener">Quaiscan ↗</a>'}).catch(function(e){$('qgB').textContent=shortErr(e)})}
+$('bQg').onclick=checkQ;
+$('bQc').onclick=function(){copyTxt(QOGE,$('bQc'),'qgCopy')};
 function refreshClaimSilent(){Promise.all([qBal(C.w.address),tBal(C.w.address)]).then(function(r){C.bq=r[0];C.bt=r[1]}).catch(function(){})}
 function markClaimed(a){var all=loadG();all.forEach(function(g){if(g.a===a)g.done=1});saveG(all)}
 
+/* ---------------- counter (only on qoge.fun, where /api exists) ---------------- */
+var API_OK=!/github\.io$/.test(location.hostname);
+function report(e,a){if(!API_OK)return;try{fetch('/api/gift-stats',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({e:e,a:a}),keepalive:true}).catch(function(){})}catch(x){}}
+function loadStats(){if(!API_OK)return;fetch('/api/gift-stats').then(function(r){return r.json()}).then(function(j){if(!j||j.created==null||j.created<CNT_MIN)return;$('cntA').textContent=Number(j.created).toLocaleString(lang==='ru'?'ru-RU':'en-US');$('cntB').textContent=Number(j.claimed).toLocaleString(lang==='ru'?'ru-RU':'en-US');$('cnt').classList.remove('hide')}).catch(function(){})}
+var CNT_MIN=10;
+/* ---------------- share on X (never the gift link: it holds the key) ---------------- */
+function xShare(k){var u='https://x.com/intent/post?text='+encodeURIComponent(T(k))+'&url='+encodeURIComponent('https://www.qoge.fun/gift/');window.open(u,'_blank','noopener')}
+$('bX1').onclick=function(){xShare('xSent')};$('bX2').onclick=function(){xShare('xGot')};
+/* ---------------- unclaimed gifts older than a week ---------------- */
+var WEEK=7*864e5;
+function checkOld(){var all=loadG(),old=all.filter(function(g){return !g.done&&Date.now()-g.c>WEEK});if(!old.length)return;
+ Promise.all(old.map(function(g){return Promise.all([qBal(g.a),tBal(g.a),nonceOf(g.a),gasPrice()]).then(function(r){return giftState(r[0],r[1],r[2],r[3])==='ready'}).catch(function(){return false})}))
+ .then(function(rs){var n=rs.filter(Boolean).length;if(n){$('remindT').textContent=T('remindT').replace('{n}',n);$('remind').classList.remove('hide')}})}
 /* ---------------- my gifts ---------------- */
 function renderMy(){
  var all=loadG(),gl=$('gl');gl.innerHTML='';
@@ -756,7 +808,7 @@ function renderMy(){
   d.querySelector('button').onclick=function(){if(confirm(T('delQ'))){var a=loadG();a.splice(i,1);saveG(a);renderMy()}};
   gl.appendChild(d);
   Promise.all([qBal(g.a),tBal(g.a),nonceOf(g.a),S.gp!=null?S.gp:gasPrice()]).then(function(r){var tg=$('tg'+i);if(!tg)return;var gs=giftState(r[0],r[1],r[2],r[3]);
-   if(gs==='ready'){tg.className='tag ready';tg.textContent=T('stReady')}else if(gs==='gone'){tg.className='tag gone';tg.textContent=T('stGone')}else{tg.className='tag empty';tg.textContent=T('stEmpty')}}).catch(function(){});
+   if(gs==='ready'){tg.className='tag ready';tg.textContent=T('stReady');var age=Date.now()-g.c;if(age>WEEK){d.classList.add('old');var sm=d.querySelector('small');var on=document.createElement('span');on.className='oldn';on.textContent=T('oldN').replace('{d}',Math.floor(age/864e5));sm.appendChild(on)}}else if(gs==='gone'){tg.className='tag gone';tg.textContent=T('stGone');if(!g.done){var a2=loadG();a2.forEach(function(x){if(x.a===g.a)x.done=1});saveG(a2);report('claimed',g.a)}}else{tg.className='tag empty';tg.textContent=T('stEmpty')}}).catch(function(){});
  });
 }
 $('bMy').onclick=function(){location.hash='my'};
@@ -807,7 +859,7 @@ document.querySelectorAll('.cardbox').forEach(function(bx){bx.style.cursor='zoom
  var close=function(){lb.remove();document.removeEventListener('keydown',esc)};var esc=function(e){if(e.key==='Escape')close()};
  lb.onclick=close;document.addEventListener('keydown',esc)})});
 $('amt').value=CHIPS.QUAI[1];
-applyLang();route();loadGas();setInterval(loadGas,60000);
+applyLang();route();loadGas();loadStats();checkOld();setInterval(loadGas,60000);
 if(window.pelagus&&!blipP())window.pelagus.request({method:'quai_accounts'}).then(function(a){if(a&&a[0]){S.acct=a[0];refreshBal().then(function(){if(vis('create'))renderForm()})}}).catch(function(){});
 })();
 </script>

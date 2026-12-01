@@ -1,4 +1,4 @@
-Gift page: Mars sky background, emerald buttons, store badges, full tree star, no Rug Radar link
+Gift page: gift counter, brag on X, unclaimed reminder, QOGE guide
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01K147gCJvatrcQ7zCd5Mvvq

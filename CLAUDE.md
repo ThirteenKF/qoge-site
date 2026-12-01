@@ -175,6 +175,15 @@ Posts for X/Telegram: always give EN + RU versions.
   no token support yet). On a phone outside Blip the page shows "Open in Blip" =
   https://blippay.me/browser?url=<encoded https://www.qoge.fun/gift/> (never put a gift key into that link).
   Claim page inside Blip hides the Pelagus button (it would fill the sandboxed app wallet). Docs: blippay.me/docs.
+  Counter (Dec 1): api/gift-stats.js (Node). GET -> {created, claimed} (s-maxage 60). POST {e, a} with the envelope
+  ADDRESS only (never the key); checked on chain before it counts: created = envelope holds QUAI or QOGE; claimed =
+  was counted as created and nonce > 0. Redis sets gift:created / gift:claimed (same Upstash as the bot), rate limit
+  60 posts / 10 min per IP (gift:rl:<ip>). The page shows the counter only from 10 created gifts (CNT_MIN) and never
+  calls /api on github.io. "Brag on X" buttons after funding and after claiming open x.com/intent/post with the plain
+  gift page URL (never the gift link). "My gifts" marks ready gifts older than 7 days; the create page shows a
+  reminder banner for them. Claim page has a "How to see your $QOGE" guide (balance check by address, Pelagus import,
+  contract address, secret-words warning) when the gift holds QOGE. Page look: Mars sky background (aurora, stars,
+  ground), emerald buttons with gold glitter (owner: red buttons "бесят"), official App Store / Google Play badges.
 - Mobile layout: `@media (max-width:767px)` block in index.html helmet styles.
 
 ## Links
