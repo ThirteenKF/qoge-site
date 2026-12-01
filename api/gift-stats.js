@@ -87,7 +87,7 @@ module.exports = async (req, res) => {
       const key = a.toLowerCase();
       if (e === 'thanks') {
         const c = String(b.c || ''), p = String(b.p || ''), sg = String(b.s || '');
-        if (!/^[A-Za-z0-9_-]{40,800}$/.test(c)) return res.status(400).json({ ok: false, error: 'bad note' });
+        if (!/^[A-Za-z0-9_-]{40,1400}$/.test(c)) return res.status(400).json({ ok: false, error: 'bad note' });
         if (!signedBy(a, 'qoge-thanks-v1:' + key + ':' + c, p, sg)) return res.status(403).json({ ok: false, error: 'bad signature' });
         const nonce = big(await rpc('quai_getTransactionCount', [a, 'latest']));
         if (nonce === 0n) return res.status(200).json({ ok: false, error: 'not claimed' });

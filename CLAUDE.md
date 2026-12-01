@@ -200,6 +200,9 @@ Posts for X/Telegram: always give EN + RU versions.
   returns the encrypted notes. The sender sees them in My gifts (decrypted with the stored key) and a green banner
   "Тебе сказали спасибо: N" on the create page until My gifts is opened (flag g.tk). Kept inside gift-stats.js on
   purpose: no new serverless function.
+  Note editor = contenteditable #tkM with QOGE sticker emojis (gift/emoji/<name>.webp, 96 px, cut from the Discord
+  server emoji set: thx love 100 lfg wagmi rocket diamond fire hodl; max 10 per note). In the note they are stored as
+  :name: codes and turned back into pictures when shown. New sticker = add the file + the name to EMO.
 - Mobile layout: `@media (max-width:767px)` block in index.html helmet styles.
 
 ## Links
