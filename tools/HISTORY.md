@@ -141,6 +141,15 @@ Quai team; a proposal to the team was offered, not written yet.
   Blip limits found: only QUAI/Qi/USDT shown (QOGE arrives but is invisible in Blip), current app iOS only, deep-link
   format not public. Owner asked why write to Blip → explained (show QRC-20 tokens + one-tap "Take in Blip"); not now.
   Next: owner publishes, then a real test with a tiny amount (e.g. 1 QUAI + 100 QOGE) created on PC, claimed in Blip.
+  Dec 1: works live, also from the Blip in-app browser (app-wallet top-up flow, see CLAUDE.md). Added since: festive
+  New Year design (snow, garland, tree + Santa hat cut from the owner's Kling image, scarf on the dog, smaller dog),
+  big postcard + full-screen QR, plain-words steps with rounded fee, "Open in Blip" on phones, Share button
+  (navigator.share with the PNG + link), recipient name on the card ("Кому: …", link param N), confetti when the gift
+  is filled/claimed, name+wish in the link as base64url UTF-8 (N/M, old n/m still read) so the QR stays light.
+  No "Happy New Year" greetings anywhere yet (owner) — wording is "New Year gift / Новогодний подарок".
+  X post written (EN + RU, hero text style) with qoge-gift-card.png / og banner. Header button simplified (tree + garland).
+  Other ideas offered, not done: gift packs for giveaways, unclaimed-gift reminder, "how to see $QOGE" guide,
+  animated video postcard, mobile layout (form higher), NFT postcard as a souvenir (later).
 - Mars saga daily videos: see tools/mars-saga.md — use the sheet → keyframe → video workflow there. Parts 1–3 are
   out (part 2 posted on X 29 Nov with the text "Dead ship. Dead silence. Dead robot. …or not."). Next: the lab.
   The owner bought a Kling subscription; Google Flow is not available on his account. Offer: weekly pack of prompts.

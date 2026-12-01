@@ -1,4 +1,4 @@
-Gift page: send gifts from the Blip in-app browser
+Gift page: share button, recipient name, confetti, shorter links
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01K147gCJvatrcQ7zCd5Mvvq

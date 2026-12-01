@@ -206,6 +206,8 @@ details.man summary{cursor:pointer;color:#cfc8c1}
      <div class="lab"><span data-t="extra"></span></div>
      <input class="inp" id="extra" inputmode="decimal" autocomplete="off" placeholder="0">
     </div>
+    <div class="lab"><span data-t="to"></span></div>
+    <input class="inp t" id="nm" maxlength="24" autocomplete="off">
     <div class="lab"><span data-t="msg"></span><b id="msgN"></b></div>
     <input class="inp t" id="msg" maxlength="80" autocomplete="off">
    </div>
@@ -248,7 +250,7 @@ details.man summary{cursor:pointer;color:#cfc8c1}
    <div class="stp" id="st1">
     <h4><i>1</i><span data-t="m1h"></span></h4>
     <p data-t="m1p"></p>
-    <div class="row"><button class="btn or sm" id="bDl"></button><button class="btn gh sm" id="bCopy"></button></div>
+    <div class="row"><button class="btn or sm hide" id="bShare"></button><button class="btn or sm" id="bDl"></button><button class="btn gh sm" id="bCopy"></button></div>
     <label class="chk"><input type="checkbox" id="saved"><span data-t="m1c"></span></label>
    </div>
    <div class="stp off" id="st2">
@@ -327,7 +329,7 @@ var D={
 en:{my:'My gifts',kick:'● QOGE GIFT <span class="y">NEW YEAR GIFT</span>',h1:'A New Year gift<br>from Mars in one <em>QR code</em>',
 sub:'Put QUAI or $QOGE into a postcard. Your friend scans the QR with a phone, opens Blip and takes the gift. Even if they have never held crypto.',
 p1:'<i>✓</i> No sign-up',p2:'<i>✓</i> The site never holds the money',p3:'<i>✓</i> You can take it back',
-f1:'1 · What you give',amt:'Amount',extra:'Add QUAI for your friend’s future fees (optional)',msg:'Wish',msgPh:'A New Year gift for you! Welcome to Quai 🚀',
+f1:'1 · What you give',amt:'Amount',extra:'Add QUAI for your friend’s future fees (optional)',to:'To whom (optional)',toPh:'Masha',cardName:'To: ',share:'📤 Share',shareTxt:'A gift from Mars for you 🎁 Open the link to take it:',msg:'Wish',msgPh:'A New Year gift for you! Welcome to Quai 🚀',
 f2:'2 · Postcard',thM:'Mars',thE:'Earth',thN:'New Year',total:'Total',sGift:'Gift',sExtra:'QUAI for your friend',sGas:'Network fee to claim (added automatically)',sTot:'From your wallet',
 connect:'Connect Pelagus',fundB:'Send with Blip',how1b:'Press the button below. Blip asks you to confirm twice: first a top-up of the site wallet from your main Blip wallet, then the gift itself.',w1b:'Confirm in Blip: Blip tops up the site wallet…',blipQoge:'In Blip you can give QUAI only for now: Blip does not handle tokens yet. To give $QOGE, use Pelagus on a computer.',blipNote:'You are in Blip. The gift is sent from your Blip wallet; Blip will ask you to confirm.',openBlip:'Open in Blip',mobNote:'On a phone: open this page inside Blip and send the gift from there.',make:'🎁 Create the postcard',noPel:'No Pelagus? You can still create the postcard and send the coins from any Quai wallet, the address will be shown on the next step. Pelagus: <a href="https://www.pelaguswallet.io/" target="_blank" rel="noopener">pelaguswallet.io</a>',
 youHave:'you have',
@@ -359,7 +361,7 @@ errAmt:'Enter an amount.',errBal:'Not enough on your wallet.',leave:'The gift li
 ru:{my:'Мои подарки',kick:'● QOGE GIFT <span class="y">НОВОГОДНИЙ ПОДАРОК</span>',h1:'Новогодний подарок<br>с Марса одним <em>QR-кодом</em>',
 sub:'Положи QUAI или $QOGE в открытку. Друг сканирует QR телефоном, ставит Blip и забирает подарок. Даже если он ни разу не держал крипту.',
 p1:'<i>✓</i> Без регистрации',p2:'<i>✓</i> Сайт не хранит деньги',p3:'<i>✓</i> Можно вернуть себе',
-f1:'1 · Что дарим',amt:'Сумма',extra:'Добавить QUAI другу на будущие комиссии (необязательно)',msg:'Пожелание',msgPh:'Это тебе новогодний подарок! Добро пожаловать в Quai 🚀',
+f1:'1 · Что дарим',amt:'Сумма',extra:'Добавить QUAI другу на будущие комиссии (необязательно)',to:'Кому (необязательно)',toPh:'Маша',cardName:'Кому: ',share:'📤 Поделиться',shareTxt:'Тебе подарок с Марса 🎁 Открой ссылку, чтобы забрать:',msg:'Пожелание',msgPh:'Это тебе новогодний подарок! Добро пожаловать в Quai 🚀',
 f2:'2 · Открытка',thM:'Марс',thE:'Земля',thN:'Новый год',total:'Итого',sGift:'Подарок',sExtra:'QUAI для друга',sGas:'Комиссия на получение (добавится сама)',sTot:'Спишется с кошелька',
 connect:'Подключить Pelagus',fundB:'Отправить через Blip',how1b:'Нажми кнопку ниже. Blip попросит подтвердить два раза: сначала пополнение кошелька сайта из твоего основного кошелька Blip, потом сам подарок.',w1b:'Подтверди в Blip: Blip пополняет кошелёк сайта…',blipQoge:'В Blip пока можно дарить только QUAI: Blip ещё не умеет токены. Чтобы подарить $QOGE, используй Pelagus на компьютере.',blipNote:'Ты в Blip. Подарок отправится из твоего кошелька Blip, Blip сам попросит подтверждение.',openBlip:'Открыть в Blip',mobNote:'С телефона: открой эту страницу внутри Blip и отправь подарок оттуда.',make:'🎁 Создать открытку',noPel:'Нет Pelagus? Открытку всё равно можно создать, а монеты отправить с любого кошелька Quai: адрес покажем на следующем шаге. Pelagus: <a href="https://www.pelaguswallet.io/" target="_blank" rel="noopener">pelaguswallet.io</a>',
 youHave:'у тебя',
@@ -394,7 +396,7 @@ function applyLang(){
  document.documentElement.lang=lang;
  document.querySelectorAll('[data-t]').forEach(function(e){e.innerHTML=T(e.getAttribute('data-t'))});
  $('bLang').textContent=lang==='ru'?'EN':'RU';$('bMy').textContent=T('my');
- $('msg').placeholder=T('msgPh');$('to').placeholder=T('toPh');
+ $('msg').placeholder=T('msgPh');$('nm').placeholder=T('toPh');$('bShare').textContent=T('share');$('to').placeholder=T('toPh');
  $('bMake').textContent=T('make');$('bDl').textContent=T('dl');$('bCopy').textContent=T('copy');$('bFund').textContent=T('fund');$('bCpA').textContent=T('cpA');$('bNew').textContent=T('newG');
  $('bPaste').textContent=T('paste');$('bPel2').textContent=T('pel');$('bClaim').textContent=T('take');
  renderAll();
@@ -433,8 +435,10 @@ function unb64u(s){s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='
 function walletFromBytes(u){return new q.Wallet(q.hexlify(u))}
 function makeEnvelope(){ // grind a key whose address is QUAI ledger in Cyprus-1 (about 1 in 512)
  return new Promise(function(res){(function batch(){for(var i=0;i<64;i++){var u=crypto.getRandomValues(new Uint8Array(32));var w=walletFromBytes(u);if(isCyprusQuai(w.address))return res({bytes:u,wallet:w})}setTimeout(batch,0)})()})}
-function giftLink(g){var h='k='+g.k+'&t='+g.t;if(g.m)h+='&m='+encodeURIComponent(g.m);return location.origin+location.pathname.replace(/index\.html$/,'')+'#'+h}
-function parseHash(){var h=location.hash.replace(/^#/,'');if(!h)return null;var o={};h.split('&').forEach(function(p){var i=p.indexOf('=');if(i>0)o[p.slice(0,i)]=decodeURIComponent(p.slice(i+1))});return o}
+function u8(t){return b64u(new TextEncoder().encode(t))}
+function un8(t){try{return new TextDecoder().decode(unb64u(t))}catch(e){return ''}}
+function giftLink(g){var h='k='+g.k+'&t='+g.t;if(g.n)h+='&N='+u8(g.n);if(g.m)h+='&M='+u8(g.m);return location.origin+location.pathname.replace(/index\.html$/,'')+'#'+h}
+function parseHash(){var h=location.hash.replace(/^#/,'');if(!h)return null;var o={};h.split('&').forEach(function(p){var i=p.indexOf('=');if(i>0){try{o[p.slice(0,i)]=decodeURIComponent(p.slice(i+1))}catch(e){}}});if(o.M)o.m=un8(o.M);if(o.N)o.n=un8(o.N);return o}
 
 /* store */
 function loadG(){try{return JSON.parse(localStorage.getItem(LS)||'[]')}catch(e){return[]}}
@@ -494,9 +498,10 @@ function drawCard(cv,o){ // o:{t,amount,sym,extra,msg,link}
   // texts
   c.textAlign='left';c.fillStyle='#f5d33a';c.font='600 21px "IBM Plex Mono",monospace';
   var kick=T(o.t==='n'||o.t==='x'?'cardToNY':'cardTo');c.save();c.letterSpacing='4px';c.fillText(kick,56,84);c.restore();
-  c.fillStyle='#fff';var amt=o.amount||'—';var fs=136;c.font='900 '+fs+'px Archivo,sans-serif';while(fs>60&&c.measureText(amt).width>540){fs-=4;c.font='900 '+fs+'px Archivo,sans-serif'}c.fillText(amt,52,84+fs*.98);
-  var y2=84+fs*.98+52;c.fillStyle='#ff6b43';c.font='800 38px Archivo,sans-serif';c.fillText((o.sym==='QOGE'?'$QOGE':'QUAI')+(o.extra?' + '+o.extra+' QUAI':''),56,y2);
-  if(o.msg){c.fillStyle='#f4f0ec';c.font='italic 400 29px Archivo,sans-serif';wrapText(c,'«'+o.msg+'»',56,y2+56,540,38,3)}
+  var top=84;if(o.name){c.fillStyle='#fff';c.font='800 44px Archivo,sans-serif';var nmT=T('cardName')+o.name;while(c.measureText(nmT).width>540&&nmT.length>4)nmT=nmT.slice(0,-1);c.fillText(nmT,56,top+58);top+=66}
+  c.fillStyle='#fff';var amt=o.amount||'—';var fs=o.name?120:136;c.font='900 '+fs+'px Archivo,sans-serif';while(fs>60&&c.measureText(amt).width>540){fs-=4;c.font='900 '+fs+'px Archivo,sans-serif'}c.fillText(amt,52,top+fs*.98);
+  var y2=top+fs*.98+52;c.fillStyle='#ff6b43';c.font='800 38px Archivo,sans-serif';c.fillText((o.sym==='QOGE'?'$QOGE':'QUAI')+(o.extra?' + '+o.extra+' QUAI':''),56,y2);
+  if(o.msg){c.fillStyle='#f4f0ec';c.font='italic 400 29px Archivo,sans-serif';wrapText(c,'«'+o.msg+'»',56,y2+56,540,38,o.name?2:3)}
   // QR
   if(o.link){var qr=qrcode(0,'M');qr.addData(o.link);qr.make();var n=qr.getModuleCount(),size=232,pad0=16,cs=(size-pad0*2)/n,qx=52,qy=H-size-50;
    c.fillStyle='#fff';rr(c,qx,qy,size,size,18);c.fill();c.fillStyle='#141110';
@@ -514,7 +519,7 @@ var BLIP_OPEN='https://blippay.me/browser?url='+encodeURIComponent('https://www.
 var S={sym:'QUAI',t:'n',gp:null,acct:null,balQ:null,balT:null,gift:null,saved:false,timer:null};
 var CHIPS={QUAI:['10','50','100','500'],QOGE:['10000','100000','500000','1000000']};
 function feeFor(sym,gp){if(gp==null)return null;var f=(sym==='QOGE'?(GAS_T+GAS_Q):GAS_Q)*gp*3n/2n,st=10n**17n;return (f+st-1n)/st*st}
-function curForm(){var a=parseAmt($('amt').value),x=S.sym==='QOGE'?(parseAmt($('extra').value)||0n):0n,f=feeFor(S.sym,S.gp);return{a:a,x:x,f:f,msg:$('msg').value.trim().slice(0,80)}}
+function curForm(){var a=parseAmt($('amt').value),x=S.sym==='QOGE'?(parseAmt($('extra').value)||0n):0n,f=feeFor(S.sym,S.gp);return{a:a,x:x,f:f,msg:$('msg').value.trim().slice(0,80),nm:$('nm').value.trim().slice(0,24)}}
 function renderForm(){
  document.querySelectorAll('#seg button').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-s')===S.sym)});
  document.querySelectorAll('#themes .th').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-th')===S.t)});
@@ -536,12 +541,12 @@ function renderForm(){
  else wb.innerHTML='<div class="note" style="border-left-color:var(--line)">'+T('noPel')+'</div>';
  drawPreview();
 }
-var prevT=null;function drawPreview(){clearTimeout(prevT);prevT=setTimeout(function(){var F=curForm();drawCard($('cv'),{t:S.t,sym:S.sym,amount:F.a?fmt(F.a):(S.sym==='QOGE'?'10 000':'100'),extra:F.x?fmt(F.x):'',msg:F.msg||T('msgPh'),link:'https://www.qoge.fun/gift/'})},60)}
+var prevT=null;function drawPreview(){clearTimeout(prevT);prevT=setTimeout(function(){var F=curForm();drawCard($('cv'),{t:S.t,sym:S.sym,amount:F.a?fmt(F.a):(S.sym==='QOGE'?'10 000':'100'),extra:F.x?fmt(F.x):'',msg:F.msg||T('msgPh'),name:F.nm,link:'https://www.qoge.fun/gift/'})},60)}
 function connect(){if(!window.pelagus)return Promise.reject(new Error('Pelagus not found'));return window.pelagus.request({method:'quai_requestAccounts'}).then(function(a){S.acct=a&&a[0]||null;return refreshBal()}).then(function(){renderForm();return S.acct})}
 function refreshBal(){if(!S.acct)return Promise.resolve();return Promise.all([qBal(S.acct),tBal(S.acct)]).then(function(r){S.balQ=r[0];S.balT=r[1]}).catch(function(){})}
 document.querySelectorAll('#seg button').forEach(function(b){b.onclick=function(){S.sym=b.getAttribute('data-s');$('amt').value=CHIPS[S.sym][1];renderForm()}});
 document.querySelectorAll('#themes .th').forEach(function(b){b.onclick=function(){S.t=b.getAttribute('data-th');renderForm()}});
-['amt','extra','msg'].forEach(function(id){$(id).addEventListener('input',function(){$(id).classList.remove('err');renderForm()})});
+['amt','extra','msg','nm'].forEach(function(id){$(id).addEventListener('input',function(){$(id).classList.remove('err');renderForm()})});
 function loadGas(){return gasPrice().then(function(g){S.gp=g;if(!S.gift)renderForm()}).catch(function(){})}
 
 $('bMake').onclick=function(){
@@ -552,7 +557,7 @@ $('bMake').onclick=function(){
  $('bMake').disabled=true;$('bMake').innerHTML='<span class="spin"></span>';
  Promise.all([S.gp==null?loadGas():null,makeEnvelope()]).then(function(r){
   var env=r[1],F2=curForm();
-  var g={k:b64u(env.bytes),a:env.wallet.address,sym:S.sym,amt:F2.a.toString(),x:F2.x.toString(),fee:(F2.f||feeFor(S.sym,S.gp)||0n).toString(),m:F2.msg,t:S.t,c:Date.now()};
+  var g={k:b64u(env.bytes),a:env.wallet.address,sym:S.sym,amt:F2.a.toString(),x:F2.x.toString(),fee:(F2.f||feeFor(S.sym,S.gp)||0n).toString(),m:F2.msg,n:F2.nm,t:S.t,c:Date.now()};
   var all=loadG();all.unshift(g);saveG(all);
   S.gift=g;S.saved=false;$('saved').checked=false;
   $('bMake').disabled=false;$('bMake').textContent=T('make');
@@ -562,7 +567,7 @@ function giftQTotal(g){return (g.sym==='QUAI'?BigInt(g.amt):BigInt(g.x))+BigInt(
 function giftTotTxt(g){return (g.sym==='QOGE'?fmt(BigInt(g.amt))+' $QOGE + ':'')+fmt(giftQTotal(g),2)+' QUAI'}
 function renderMade(){
  var g=S.gift;if(!g)return;var link=giftLink(g);
- drawCard($('cv2'),{t:g.t,sym:g.sym,amount:fmt(BigInt(g.amt)),extra:BigInt(g.x)?fmt(BigInt(g.x)):'',msg:g.m,link:link});
+ drawCard($('cv2'),{t:g.t,sym:g.sym,amount:fmt(BigInt(g.amt)),extra:BigInt(g.x)?fmt(BigInt(g.x)):'',msg:g.m,name:g.n,link:link});
  $('st2').classList.toggle('off',!S.saved);$('st1').classList.toggle('done',S.saved);
  var fq=BigInt(g.fee)+(g.sym==='QOGE'?BigInt(g.x):0n),gq=g.sym==='QUAI'?BigInt(g.amt):0n;
  var brk='<div class="sum"><span>'+T('bGift')+'</span><b>'+fmt(BigInt(g.amt))+(g.sym==='QOGE'?' $QOGE':' QUAI')+(g.sym==='QOGE'&&BigInt(g.x)?' + '+fmt(BigInt(g.x))+' QUAI':'')+'</b></div>'+
@@ -576,6 +581,11 @@ function renderMade(){
 $('saved').onchange=function(){S.saved=this.checked;renderMade();if(S.saved)watchFund()};
 $('bDl').onclick=function(){var g=S.gift;$('cv2').toBlob(function(b){var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='qoge-gift-'+g.a.slice(2,8)+'.png';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1000)},'image/png')};
 function copyTxt(t,btn,lbl){(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).catch(function(){var x=document.createElement('textarea');x.value=t;document.body.appendChild(x);x.select();document.execCommand('copy');x.remove()}).then(function(){btn.textContent=T('copied');setTimeout(function(){btn.textContent=T(lbl)},1600)})}
+if(navigator.share){$('bShare').classList.remove('hide')}
+$('bShare').onclick=function(){var g=S.gift;if(!g)return;var link=giftLink(g),txt=T('shareTxt');
+ $('cv2').toBlob(function(b){var f=null;try{f=new File([b],'qoge-gift.png',{type:'image/png'})}catch(e){}
+  var data={title:'QOGE Gift',text:txt+' '+link};if(f&&navigator.canShare&&navigator.canShare({files:[f]}))data.files=[f];
+  navigator.share(data).then(function(){$('saved').checked=true;S.saved=true;renderMade();watchFund()}).catch(function(){})},'image/png')};
 $('bCopy').onclick=function(){copyTxt(giftLink(S.gift),$('bCopy'),'copy')};
 $('bCpA').onclick=function(){copyTxt(S.gift.a,$('bCpA'),'cpA')};
 $('bNew').onclick=function(){if(S.gift&&!S.saved&&!confirm(T('leave')))return;S.gift=null;clearInterval(S.timer);$('fStat').classList.add('hide');$('st3').classList.add('off');$('st2').classList.remove('done');show('create');renderForm()};
@@ -610,7 +620,7 @@ function watchFund(){
  clearInterval(S.timer);var g=S.gift;if(!g)return;
  var check=function(){if(S.gift!==g)return clearInterval(S.timer);Promise.all([qBal(g.a),g.sym==='QOGE'?tBal(g.a):Promise.resolve(0n)]).then(function(r){
   var okQ=r[0]>=giftQTotal(g)*98n/100n,okT=g.sym!=='QOGE'||r[1]>=BigInt(g.amt);
-  if(okQ&&okT){clearInterval(S.timer);stat('fStat','ok',T('wOk'));$('st2').classList.add('done');$('st3').classList.remove('off');$('st3').classList.add('done');$('bFund').disabled=true}
+  if(okQ&&okT){clearInterval(S.timer);if(!$('st3').classList.contains('done'))confetti();stat('fStat','ok',T('wOk'));$('st2').classList.add('done');$('st3').classList.remove('off');$('st3').classList.add('done');$('bFund').disabled=true}
  }).catch(function(){})};
  check();S.timer=setInterval(check,5000);
 }
@@ -630,7 +640,7 @@ function claimInit(o){
 }
 function drawClaimCard(){var o=C.o||{},s=C.bt>0n?'QOGE':'QUAI';var net=C.bq-feeFor(C.bt>0n?'QOGE':'QUAI',C.gp||0n);if(net<0n)net=0n;
  var amount=C.bt>0n?fmt(C.bt):(C.bq>0n?fmt(net):'?');var extra=C.bt>0n&&net>q.parseUnits('0.5',18)?fmt(net):'';
- return drawCard($('cv3'),{t:/^[men]$/.test(o.t||'')?o.t:'m',sym:s,amount:amount,extra:extra,msg:(o.m||'').slice(0,80),link:null})}
+ return drawCard($('cv3'),{t:/^[men]$/.test(o.t||'')?o.t:'m',sym:s,amount:amount,extra:extra,msg:(o.m||'').slice(0,80),name:(o.n||'').slice(0,24),link:null})}
 function refreshClaim(){
  if(!C.w)return;var a=C.w.address;
  return Promise.all([qBal(a),tBal(a),nonceOf(a),gasPrice()]).then(function(r){
@@ -674,13 +684,18 @@ $('bClaim').onclick=function(){
   C.busy=false;$('cForm').classList.add('hide');$('cLead').textContent='';$('cHelp').classList.add('hide');
   var html=T('cOk')+hs.map(function(h,i){return txLink(h,hs.length>1?i:null)}).join('');
   if(bt>0n)html+='<div class="note ok" style="margin-top:12px">'+T('cOkQ').replace('{u}',SCAN+'/address/'+to+'?tab=tokens')+'</div>';
-  stat('cStat','ok',html);markClaimed(a);setTimeout(refreshClaimSilent,4000);
+  stat('cStat','ok',html);confetti();markClaimed(a);setTimeout(refreshClaimSilent,4000);
  }).catch(function(e){
   C.busy=false;$('bClaim').disabled=false;$('to').disabled=false;
   if(e&&e.fee)stat('cStat','bad',T('cFee')+'<div class="copy"><code>'+a+'</code></div>'+hs.map(function(h,i){return txLink(h,hs.length>1?i:null)}).join(''));
   else stat('cStat','bad',T('cErr')+esc(shortErr(e))+hs.map(function(h,i){return txLink(h,hs.length>1?i:null)}).join(''));
  });
 };
+function confetti(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ var k=document.createElement('canvas');k.style.cssText='position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:60';document.body.appendChild(k);
+ var W=k.width=innerWidth,H=k.height=innerHeight,c=k.getContext('2d'),cols=['#ff4d3d','#ffcf4a','#3fd17a','#5ab8ff','#ff7ad9','#ffffff'],P=[];
+ for(var i=0;i<180;i++){var side=i%2;P.push({x:side?W+10:-10,y:H*.8,vx:(side?-1:1)*(3+Math.random()*7)*Math.max(1,W/700),vy:-(11+Math.random()*11),w:5+Math.random()*6,h:8+Math.random()*8,r:Math.random()*6,vr:(Math.random()-.5)*.4,c:cols[i%cols.length]})}
+ var t0=performance.now();(function f(t){var dt=t-t0;c.clearRect(0,0,W,H);P.forEach(function(p){p.vy+=.35;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;c.save();c.translate(p.x,p.y);c.rotate(p.r);c.globalAlpha=Math.max(0,1-dt/4200);c.fillStyle=p.c;c.fillRect(-p.w/2,-p.h/2,p.w,p.h);c.restore()});if(dt<4200)requestAnimationFrame(f);else k.remove()})(t0)}
 function refreshClaimSilent(){Promise.all([qBal(C.w.address),tBal(C.w.address)]).then(function(r){C.bq=r[0];C.bt=r[1]}).catch(function(){})}
 function markClaimed(a){var all=loadG();all.forEach(function(g){if(g.a===a)g.done=1});saveG(all)}
 
@@ -691,7 +706,7 @@ function renderMy(){
  all.forEach(function(g,i){
   var d=document.createElement('div');d.className='gi';
   var when=new Date(g.c).toLocaleDateString(lang==='ru'?'ru-RU':'en-US');
-  d.innerHTML='<div><b>'+fmt(BigInt(g.amt))+' '+(g.sym==='QOGE'?'$QOGE':'QUAI')+'</b><span class="tag" id="tg'+i+'">…</span><small>'+when+(g.m?' · '+esc(g.m):'')+' · <span class="mono">'+g.a.slice(0,8)+'…'+g.a.slice(-4)+'</span></small></div>'+
+  d.innerHTML='<div><b>'+fmt(BigInt(g.amt))+' '+(g.sym==='QOGE'?'$QOGE':'QUAI')+'</b>'+(g.n?' · '+esc(g.n):'')+'<span class="tag" id="tg'+i+'">…</span><small>'+when+(g.m?' · '+esc(g.m):'')+' · <span class="mono">'+g.a.slice(0,8)+'…'+g.a.slice(-4)+'</span></small></div>'+
    '<div class="row" style="margin:0"><a class="btn gh sm" href="'+giftLink(g)+'" target="_blank" rel="noopener">'+T('open')+'</a><button class="btn gh sm">'+T('del')+'</button></div>';
   d.querySelector('button').onclick=function(){if(confirm(T('delQ'))){var a=loadG();a.splice(i,1);saveG(a);renderMy()}};
   gl.appendChild(d);
