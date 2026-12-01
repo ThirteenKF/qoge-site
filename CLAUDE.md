@@ -168,6 +168,13 @@ Posts for X/Telegram: always give EN + RU versions.
   --define:global=globalThis`. `gift/qrcode.js` = qrcode-generator (MIT). No analytics/third-party scripts on /gift.
   Tested end-to-end on a mock chain (create → fund → claim → reopen → My gifts); first real test = owner, tiny amount.
   Link: main nav (desktop, yellow "Gift/Подарок", key navGift).
+  Blip (Dec 1): Blip's in-app browser injects window.quai (aliases window.pelagus, window.ethereum) with isBlip /
+  _isSwiftBlip; quai_requestAccounts returns a per-site "app wallet" (sandbox, starts empty), NOT the main vault.
+  So in Blip the page: requests a top-up via blip_requestAppWalletFunding (native QUAI, need + 10%), waits for the
+  balance, then quai_sendTransaction {from: app wallet, to: envelope, value}. QOGE gifts are blocked in Blip (Blip has
+  no token support yet). On a phone outside Blip the page shows "Open in Blip" =
+  https://blippay.me/browser?url=<encoded https://www.qoge.fun/gift/> (never put a gift key into that link).
+  Claim page inside Blip hides the Pelagus button (it would fill the sandboxed app wallet). Docs: blippay.me/docs.
 - Mobile layout: `@media (max-width:767px)` block in index.html helmet styles.
 
 ## Links

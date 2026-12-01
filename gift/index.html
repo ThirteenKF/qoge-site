@@ -329,7 +329,7 @@ sub:'Put QUAI or $QOGE into a postcard. Your friend scans the QR with a phone, o
 p1:'<i>✓</i> No sign-up',p2:'<i>✓</i> The site never holds the money',p3:'<i>✓</i> You can take it back',
 f1:'1 · What you give',amt:'Amount',extra:'Add QUAI for your friend’s future fees (optional)',msg:'Wish',msgPh:'A New Year gift for you! Welcome to Quai 🚀',
 f2:'2 · Postcard',thM:'Mars',thE:'Earth',thN:'New Year',total:'Total',sGift:'Gift',sExtra:'QUAI for your friend',sGas:'Network fee to claim (added automatically)',sTot:'From your wallet',
-connect:'Connect Pelagus',make:'🎁 Create the postcard',noPel:'No Pelagus? You can still create the postcard and send the coins from any Quai wallet, the address will be shown on the next step. Pelagus: <a href="https://www.pelaguswallet.io/" target="_blank" rel="noopener">pelaguswallet.io</a>',
+connect:'Connect Pelagus',fundB:'Send with Blip',how1b:'Press the button below. Blip asks you to confirm twice: first a top-up of the site wallet from your main Blip wallet, then the gift itself.',w1b:'Confirm in Blip: Blip tops up the site wallet…',blipQoge:'In Blip you can give QUAI only for now: Blip does not handle tokens yet. To give $QOGE, use Pelagus on a computer.',blipNote:'You are in Blip. The gift is sent from your Blip wallet; Blip will ask you to confirm.',openBlip:'Open in Blip',mobNote:'On a phone: open this page inside Blip and send the gift from there.',make:'🎁 Create the postcard',noPel:'No Pelagus? You can still create the postcard and send the coins from any Quai wallet, the address will be shown on the next step. Pelagus: <a href="https://www.pelaguswallet.io/" target="_blank" rel="noopener">pelaguswallet.io</a>',
 youHave:'you have',
 cash:'<b>A gift is like cash.</b> Whoever opens the link first takes it. Send a personal gift only in a private message; a QR in a public post is a giveaway. Until it is claimed you can take it back from “My gifts”.',
 how:'How it works',s1h:'Make the gift',s1p:'Pick QUAI or $QOGE, the amount and a postcard.',s2h:'Save the postcard',s2p:'The key to the gift lives only in its link and QR. Save it before you put the coins in.',s3h:'Put the coins in',s3p:'Confirm in Pelagus or send from any wallet to the gift address.',s4h:'Send it to a friend',s4p:'They scan the QR, paste their Blip address and the coins are theirs.',
@@ -361,7 +361,7 @@ sub:'Положи QUAI или $QOGE в открытку. Друг сканиру
 p1:'<i>✓</i> Без регистрации',p2:'<i>✓</i> Сайт не хранит деньги',p3:'<i>✓</i> Можно вернуть себе',
 f1:'1 · Что дарим',amt:'Сумма',extra:'Добавить QUAI другу на будущие комиссии (необязательно)',msg:'Пожелание',msgPh:'Это тебе новогодний подарок! Добро пожаловать в Quai 🚀',
 f2:'2 · Открытка',thM:'Марс',thE:'Земля',thN:'Новый год',total:'Итого',sGift:'Подарок',sExtra:'QUAI для друга',sGas:'Комиссия на получение (добавится сама)',sTot:'Спишется с кошелька',
-connect:'Подключить Pelagus',make:'🎁 Создать открытку',noPel:'Нет Pelagus? Открытку всё равно можно создать, а монеты отправить с любого кошелька Quai: адрес покажем на следующем шаге. Pelagus: <a href="https://www.pelaguswallet.io/" target="_blank" rel="noopener">pelaguswallet.io</a>',
+connect:'Подключить Pelagus',fundB:'Отправить через Blip',how1b:'Нажми кнопку ниже. Blip попросит подтвердить два раза: сначала пополнение кошелька сайта из твоего основного кошелька Blip, потом сам подарок.',w1b:'Подтверди в Blip: Blip пополняет кошелёк сайта…',blipQoge:'В Blip пока можно дарить только QUAI: Blip ещё не умеет токены. Чтобы подарить $QOGE, используй Pelagus на компьютере.',blipNote:'Ты в Blip. Подарок отправится из твоего кошелька Blip, Blip сам попросит подтверждение.',openBlip:'Открыть в Blip',mobNote:'С телефона: открой эту страницу внутри Blip и отправь подарок оттуда.',make:'🎁 Создать открытку',noPel:'Нет Pelagus? Открытку всё равно можно создать, а монеты отправить с любого кошелька Quai: адрес покажем на следующем шаге. Pelagus: <a href="https://www.pelaguswallet.io/" target="_blank" rel="noopener">pelaguswallet.io</a>',
 youHave:'у тебя',
 cash:'<b>Подарок как наличные.</b> Кто первым открыл ссылку, тот и забрал. Личный подарок отправляй только в личку, а QR в публичном посте — это розыгрыш. Пока подарок не забрали, его можно вернуть себе в «Моих подарках».',
 how:'Как это работает',s1h:'Собери подарок',s1p:'Выбери QUAI или $QOGE, сумму и открытку.',s2h:'Сохрани открытку',s2p:'Ключ от подарка есть только в ссылке и QR. Сохрани их до того, как положишь монеты.',s3h:'Положи монеты',s3p:'Подтверди в Pelagus или отправь с любого кошелька на адрес подарка.',s4h:'Отправь другу',s4p:'Он сканирует QR, вставляет адрес из Blip, и монеты у него.',
@@ -508,6 +508,9 @@ function drawCard(cv,o){ // o:{t,amount,sym,extra,msg,link}
  })}
 
 /* ---------------- create view ---------------- */
+function blipP(){var p=window.quai||window.pelagus||window.ethereum;return p&&(p.isBlip||p._isSwiftBlip)?p:null}
+var IS_MOB=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+var BLIP_OPEN='https://blippay.me/browser?url='+encodeURIComponent('https://www.qoge.fun/gift/');
 var S={sym:'QUAI',t:'n',gp:null,acct:null,balQ:null,balT:null,gift:null,saved:false,timer:null};
 var CHIPS={QUAI:['10','50','100','500'],QOGE:['10000','100000','500000','1000000']};
 function feeFor(sym,gp){if(gp==null)return null;var f=(sym==='QOGE'?(GAS_T+GAS_Q):GAS_Q)*gp*3n/2n,st=10n**17n;return (f+st-1n)/st*st}
@@ -523,10 +526,12 @@ function renderForm(){
  var qTot=(S.sym==='QUAI'?(F.a||0n):F.x)+(F.f||0n);
  $('sTot').textContent=(S.sym==='QOGE'&&F.a?fmt(F.a)+' QOGE + ':'')+fmt(qTot)+' QUAI';
  $('msgN').textContent=$('msg').value.length+'/80';
- var h=S.sym==='QOGE'?S.balT:S.balQ;$('have').textContent=h!=null?T('youHave')+' '+fmt(h)+u:'';
+ var h=S.sym==='QOGE'?S.balT:S.balQ;$('have').textContent=h!=null&&!blipP()?T('youHave')+' '+fmt(h)+u:'';
  // wallet line
  var wb=$('walBox');
- if(S.acct){wb.innerHTML='<div class="wal"><span>Pelagus</span><span class="mono">'+S.acct.slice(0,8)+'…'+S.acct.slice(-6)+'</span></div>'}
+ if(blipP()){wb.innerHTML='<div class="note ok">'+T('blipNote')+(S.sym==='QOGE'?'<br><b>'+T('blipQoge')+'</b>':'')+'</div>'}
+ else if(S.acct){wb.innerHTML='<div class="wal"><span>Pelagus</span><span class="mono">'+S.acct.slice(0,8)+'…'+S.acct.slice(-6)+'</span></div>'}
+ else if(IS_MOB){wb.innerHTML='<div class="note" style="border-left-color:var(--line)">'+T('mobNote')+'<div style="margin-top:10px"><a class="btn or sm" href="'+BLIP_OPEN+'">'+T('openBlip')+'</a></div></div>'}
  else if(window.pelagus){wb.innerHTML='<div class="wal"><span>Pelagus</span><button class="btn gh sm" id="bPel">'+T('connect')+'</button></div>';$('bPel').onclick=connect}
  else wb.innerHTML='<div class="note" style="border-left-color:var(--line)">'+T('noPel')+'</div>';
  drawPreview();
@@ -542,7 +547,8 @@ function loadGas(){return gasPrice().then(function(g){S.gp=g;if(!S.gift)renderFo
 $('bMake').onclick=function(){
  var F=curForm(),e=$('fErr');e.classList.add('hide');
  if(!F.a){$('amt').classList.add('err');e.textContent=T('errAmt');e.classList.remove('hide');return}
- if(S.acct&&S.balQ!=null){var needQ=(S.sym==='QUAI'?F.a:F.x)+(F.f||0n);if((S.sym==='QOGE'&&S.balT!=null&&S.balT<F.a)||S.balQ<needQ){e.textContent=T('errBal');e.classList.remove('hide');return}}
+ if(blipP()&&S.sym==='QOGE'){e.textContent=T('blipQoge');e.classList.remove('hide');return}
+ if(S.acct&&S.balQ!=null&&!blipP()){var needQ=(S.sym==='QUAI'?F.a:F.x)+(F.f||0n);if((S.sym==='QOGE'&&S.balT!=null&&S.balT<F.a)||S.balQ<needQ){e.textContent=T('errBal');e.classList.remove('hide');return}}
  $('bMake').disabled=true;$('bMake').innerHTML='<span class="spin"></span>';
  Promise.all([S.gp==null?loadGas():null,makeEnvelope()]).then(function(r){
   var env=r[1],F2=curForm();
@@ -562,10 +568,10 @@ function renderMade(){
  var brk='<div class="sum"><span>'+T('bGift')+'</span><b>'+fmt(BigInt(g.amt))+(g.sym==='QOGE'?' $QOGE':' QUAI')+(g.sym==='QOGE'&&BigInt(g.x)?' + '+fmt(BigInt(g.x))+' QUAI':'')+'</b></div>'+
   '<div class="sum"><span>'+T('bFee')+'</span><b>'+fmt(BigInt(g.fee),2)+' QUAI</b></div>'+
   '<div class="sum tot"><span>'+T('bTot')+'</span><b>'+giftTotTxt(g)+'</b></div>';
- $('m2p').innerHTML=T('fundP').replace('{brk}',brk).replace('{how}',window.pelagus?T(g.sym==='QOGE'?'how2':'how1'):'');
+ $('m2p').innerHTML=T('fundP').replace('{brk}',brk).replace('{how}',blipP()?T('how1b'):window.pelagus?T(g.sym==='QOGE'?'how2':'how1'):'');
  $('manP').innerHTML=T('manP').replace('{tot}',giftTotTxt(g))+(g.sym==='QOGE'?T('manQ'):'');
  $('envA').textContent=g.a;
- $('bFund').classList.toggle('hide',!window.pelagus);
+ $('bFund').classList.toggle('hide',!window.pelagus);$('bFund').textContent=blipP()?T('fundB'):T('fund');
 }
 $('saved').onchange=function(){S.saved=this.checked;renderMade();if(S.saved)watchFund()};
 $('bDl').onclick=function(){var g=S.gift;$('cv2').toBlob(function(b){var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='qoge-gift-'+g.a.slice(2,8)+'.png';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1000)},'image/png')};
@@ -575,8 +581,19 @@ $('bCpA').onclick=function(){copyTxt(S.gift.a,$('bCpA'),'cpA')};
 $('bNew').onclick=function(){if(S.gift&&!S.saved&&!confirm(T('leave')))return;S.gift=null;clearInterval(S.timer);$('fStat').classList.add('hide');$('st3').classList.add('off');$('st2').classList.remove('done');show('create');renderForm()};
 function stat(id,cls,html){var e=$(id);e.className='stat '+cls;e.innerHTML=html}
 function txLink(h,i){return ' <a href="'+SCAN+'/tx/'+h+'" target="_blank" rel="noopener">'+T('tx')+(i!=null&&i>0?' '+(i+1):'')+' ↗</a>'}
+function blipFund(g){
+ var p=blipP(),acct,need;
+ stat('fStat','wait','<span class="spin"></span>'+T('w1b'));
+ return p.request({method:'quai_requestAccounts'}).then(function(a){acct=a&&a[0];if(!acct)throw new Error('no Blip account');return Promise.all([gasPrice(),qBal(acct)])})
+ .then(function(r){need=giftQTotal(g)+GAS_Q*r[0]*12n/10n;if(r[1]>=need)return null;var amt=(need-r[1])*11n/10n;
+  return p.request({method:'blip_requestAppWalletFunding',params:[{chainId:'0x9',reason:'gas',assets:[{type:'native',symbol:'QUAI',decimals:18,amountWei:hex(amt),purpose:'gas'}]}]})
+  .then(function(res){var end=Date.now()+120000;return (function poll(){return qBal(acct).then(function(b){if(b>=need)return;if(Date.now()>end)throw new Error('top-up did not arrive');return sleep(3000).then(poll)})})()})})
+ .then(function(){stat('fStat','wait','<span class="spin"></span>'+T('w1'));
+  return p.request({method:'quai_sendTransaction',params:[{from:acct,to:g.a,value:hex(giftQTotal(g)),data:'0x'}]})})
+ .then(function(h){return [typeof h==='string'?h:(h&&h.hash)||'']})}
 $('bFund').onclick=function(){
  var g=S.gift;if(!g)return;$('bFund').disabled=true;
+ if(blipP()){blipFund(g).then(function(hs){hs=hs.filter(Boolean);stat('fStat','wait','<span class="spin"></span>'+T('w2')+hs.map(function(h){return txLink(h)}).join(''));watchFund()}).catch(function(e){$('bFund').disabled=false;stat('fStat','bad',T('wErr')+esc(shortErr(e)))});return}
  (S.acct?Promise.resolve(S.acct):connect()).then(function(acct){
   stat('fStat','wait','<span class="spin"></span>'+T('w1'));
   var bp=new q.BrowserProvider(window.pelagus);
@@ -608,7 +625,7 @@ function claimInit(o){
  $('cH').textContent=T('cTitle');
  if(!C.w||!isCyprusQuai(C.w.address)){$('cLead').textContent='';stat('cStat','bad',T('cBad'));drawClaimCard();return}
  $('cLead').textContent=T('cLoad');
- if(window.pelagus)$('bPel2').classList.remove('hide');
+ if(window.pelagus&&!blipP())$('bPel2').classList.remove('hide');
  refreshClaim();
 }
 function drawClaimCard(){var o=C.o||{},s=C.bt>0n?'QOGE':'QUAI';var net=C.bq-feeFor(C.bt>0n?'QOGE':'QUAI',C.gp||0n);if(net<0n)net=0n;
@@ -730,7 +747,7 @@ document.querySelectorAll('.cardbox').forEach(function(bx){bx.style.cursor='zoom
  lb.onclick=close;document.addEventListener('keydown',esc)})});
 $('amt').value=CHIPS.QUAI[1];
 applyLang();route();loadGas();setInterval(loadGas,60000);
-if(window.pelagus)window.pelagus.request({method:'quai_accounts'}).then(function(a){if(a&&a[0]){S.acct=a[0];refreshBal().then(function(){if(vis('create'))renderForm()})}}).catch(function(){});
+if(window.pelagus&&!blipP())window.pelagus.request({method:'quai_accounts'}).then(function(a){if(a&&a[0]){S.acct=a[0];refreshBal().then(function(){if(vis('create'))renderForm()})}}).catch(function(){});
 })();
 </script>
 </body>
