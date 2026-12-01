@@ -1,4 +1,4 @@
-Gift page: share button, recipient name, confetti, shorter links
+Gift page: Mars sky background, emerald buttons, store badges, full tree star, no Rug Radar link
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01K147gCJvatrcQ7zCd5Mvvq

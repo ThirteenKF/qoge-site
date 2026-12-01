@@ -20,7 +20,7 @@
 <meta name="twitter:title" content="A New Year gift from Mars: QUAI or $QOGE in one QR code">
 <meta name="twitter:image" content="https://www.qoge.fun/gift/og.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=IBM+Plex+Mono:wght@400;500;600&family=Unbounded:wght@700;800&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#0d0f1c;--gold:#ffcf4a;--pine:#2f9e5b;--ink:#f4f0ec;--mut:#a59e97;--line:#3a3431;--card:#1c1817;--deep:#0f0d0c;--or:#E4572E;--gr:#5bd16a;--ye:#f5d33a;--red:#ff4a4a}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -110,6 +110,50 @@ h1 em{background:linear-gradient(90deg,#ff5a3c,#ffcf4a);-webkit-background-clip:
 .st .n{color:var(--gold)}
 .sum.tot b{color:var(--gold)}
 @media (prefers-reduced-motion:reduce){.garland i{animation:none}}
+/* ===== Mars sky background ===== */
+html{background:#070a24}
+body{background:transparent!important}
+.sky{position:fixed;inset:0;z-index:-1;overflow:hidden;background:linear-gradient(180deg,#060920 0%,#12123d 38%,#2c1745 62%,#6a2c2a 84%,#2e140e 100%)}
+.sky .aur{position:absolute;left:-10%;right:-10%;top:-5%;height:60%;background:radial-gradient(42% 30% at 24% 22%,rgba(63,209,122,.30),transparent 70%),radial-gradient(48% 32% at 74% 14%,rgba(150,90,255,.32),transparent 70%),radial-gradient(34% 26% at 52% 30%,rgba(255,90,170,.18),transparent 70%);filter:blur(14px);animation:aur 22s ease-in-out infinite alternate}
+@keyframes aur{0%{transform:translateX(0) scaleY(1);opacity:.85}50%{opacity:1}100%{transform:translateX(-5%) scaleY(1.2);opacity:.75}}
+.sky .stars{position:absolute;inset:0 0 30% 0}
+.sky .stars i{position:absolute;border-radius:50%;background:#fff;animation:tw2 4s ease-in-out infinite}
+@keyframes tw2{0%,100%{opacity:.9}50%{opacity:.25}}
+.sky .ground{position:absolute;left:0;right:0;bottom:0;height:36vh;min-height:220px;background:url(../assets/mars-bg.webp) center 88%/cover;-webkit-mask:linear-gradient(0deg,#000 50%,transparent);mask:linear-gradient(0deg,#000 50%,transparent)}
+.sky .frost{position:absolute;left:0;right:0;bottom:0;height:16vh;background:linear-gradient(0deg,rgba(225,232,255,.22),transparent)}
+.hd{background:rgba(8,10,30,.55)!important}
+.box,.stp,.st,.gi{background:rgba(14,13,34,.72)!important;border-color:rgba(255,255,255,.1)!important;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.inp{background:rgba(5,5,18,.75)}
+/* ===== festive buttons: emerald with gold glitter ===== */
+.btn{font-family:Unbounded,Archivo,sans-serif;font-weight:700;letter-spacing:.01em;position:relative;overflow:hidden;transition:transform .08s,box-shadow .15s,filter .15s}
+.btn.or{background:radial-gradient(120% 140% at 30% 10%,#43c97e 0%,#178a4a 50%,#0b5530 100%)!important;color:#fff6d0;border:2px solid #f0c55a;box-shadow:0 5px 0 #073d21,0 14px 30px rgba(31,154,85,.45),inset 0 2px 0 rgba(255,255,255,.3)!important;text-shadow:0 1px 0 rgba(0,0,0,.3)}
+.btn.or:before{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 18% 30%,rgba(255,230,140,.95) 0 1.2px,transparent 2px),radial-gradient(circle at 62% 70%,rgba(255,230,140,.85) 0 1px,transparent 1.8px),radial-gradient(circle at 82% 25%,rgba(255,255,255,.95) 0 1px,transparent 1.8px),radial-gradient(circle at 40% 80%,rgba(255,230,140,.75) 0 1px,transparent 1.8px);background-size:46px 30px,58px 34px,40px 26px,52px 32px;animation:glit 2.4s ease-in-out infinite}
+.btn.or:after{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 30% 60%,rgba(255,240,170,.9) 0 1px,transparent 1.8px),radial-gradient(circle at 75% 40%,rgba(255,255,255,.9) 0 1px,transparent 1.8px);background-size:50px 28px,44px 36px;animation:glit 2.4s ease-in-out 1.2s infinite}
+@keyframes glit{0%,100%{opacity:1}50%{opacity:.2}}
+.btn.or:hover{filter:brightness(1.08)}
+.btn.or:active{transform:translateY(4px);box-shadow:0 1px 0 #073d21,0 8px 18px rgba(31,154,85,.4),inset 0 2px 0 rgba(255,255,255,.25)!important}
+.btn.or[disabled]:before,.btn.or[disabled]:after{display:none}
+.btn.gh{background:rgba(31,154,85,.14)!important;border:1.5px solid #f0c55a!important;color:#fff0c4!important;box-shadow:0 4px 0 rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.1)}
+.btn.gh:hover{background:rgba(31,154,85,.24)!important;box-shadow:0 4px 0 rgba(0,0,0,.35),0 0 18px rgba(240,197,90,.3),inset 0 1px 0 rgba(255,255,255,.1)}
+.btn.gh:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.35)}
+.seg{background:rgba(5,5,18,.75)!important}
+.seg button{font-family:Unbounded,Archivo,sans-serif;font-weight:700;transition:background .2s}
+.seg button.on{background:radial-gradient(120% 140% at 30% 10%,#43c97e,#178a4a 50%,#0b5530)!important;color:#fff6d0!important;box-shadow:inset 0 0 0 1.5px #f0c55a,0 4px 14px rgba(31,154,85,.4)}
+.chip{font-family:Unbounded,Archivo,sans-serif;font-weight:700;font-size:12px;background:rgba(255,255,255,.04)}
+.chip.on,.chip:hover{background:rgba(31,154,85,.2);border-color:#f0c55a!important;color:#ffe08a!important}
+.pill{background:rgba(10,10,30,.55);border-color:rgba(240,197,90,.35)}
+.th.on{border-color:#f0c55a!important}
+.inp:focus{border-color:#f0c55a!important}
+.stp h4 i,.help li i{background:radial-gradient(120% 140% at 30% 10%,#43c97e,#178a4a 55%,#0b5530)!important;box-shadow:inset 0 0 0 1.5px #f0c55a}
+/* ===== official store badges ===== */
+.stores{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
+.store{display:inline-flex;align-items:center;gap:10px;background:#000;color:#fff;text-decoration:none;border:1px solid #a6a6a6;border-radius:10px;padding:7px 14px 7px 11px;min-width:160px}
+.store svg{width:24px;height:24px;flex:none}
+.store span{display:flex;flex-direction:column;line-height:1.05;font:600 19px -apple-system,'Segoe UI',Roboto,Arial,sans-serif;letter-spacing:-.01em}
+.store small{font:400 10px -apple-system,'Segoe UI',Roboto,Arial,sans-serif;letter-spacing:.02em}
+.trust{display:flex;gap:8px;align-items:flex-start;margin-top:12px;font-size:13px;line-height:1.45;color:#b9b3c9}
+.trust b{color:#5bd16a}
+@media (prefers-reduced-motion:reduce){.sky .aur,.sky .stars i,.btn.or:before,.btn.or:after{animation:none}}
 /* step panel after creation */
 .made{display:grid;grid-template-columns:1fr;gap:28px;padding:30px 0 50px;max-width:1000px;margin:0 auto}
 .made .cardbox{cursor:zoom-in}
@@ -175,11 +219,11 @@ details.man summary{cursor:pointer;color:#cfc8c1}
 <header class="hd">
  <a class="logo" href="../"><img src="../assets/logo.jpg" alt="">$QOGE</a>
  <div class="r">
-  <a class="lk nav" href="../radar/">Rug Radar</a>
   <button class="lk" id="bMy"></button>
   <button class="lk" id="bLang">RU</button>
  </div>
 </header>
+<div class="sky" aria-hidden="true"><div class="aur"></div><div class="stars" id="stars"></div><div class="ground"></div><div class="frost"></div></div>
 <div class="garland" id="garland" aria-hidden="true"></div>
 <canvas id="snow" aria-hidden="true"></canvas>
 
@@ -206,7 +250,7 @@ details.man summary{cursor:pointer;color:#cfc8c1}
      <div class="lab"><span data-t="extra"></span></div>
      <input class="inp" id="extra" inputmode="decimal" autocomplete="off" placeholder="0">
     </div>
-    <div class="lab"><span data-t="to"></span></div>
+    <div class="lab"><span data-t="nmL"></span></div>
     <input class="inp t" id="nm" maxlength="24" autocomplete="off">
     <div class="lab"><span data-t="msg"></span><b id="msgN"></b></div>
     <input class="inp t" id="msg" maxlength="80" autocomplete="off">
@@ -291,7 +335,8 @@ details.man summary{cursor:pointer;color:#cfc8c1}
     <li><i>3</i><span data-t="hp3"></span></li>
     <li><i>4</i><span data-t="hp4"></span></li>
    </ul>
-   <div class="row"><a class="btn gh sm" href="https://apps.apple.com/us/app/blippay/id6740288541" target="_blank" rel="noopener">Blip · App Store</a><a class="btn gh sm" href="https://blippay.me/" target="_blank" rel="noopener">blippay.me</a></div>
+   <div class="stores"><a class="store" href="https://apps.apple.com/us/app/blippay/id6740288541" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M16.37 12.6c-.02-2.2 1.8-3.26 1.88-3.31-1.03-1.5-2.62-1.7-3.18-1.73-1.35-.14-2.64.8-3.33.8-.69 0-1.74-.78-2.87-.76-1.47.02-2.83.86-3.59 2.18-1.53 2.66-.39 6.6 1.1 8.76.73 1.06 1.6 2.24 2.73 2.2 1.1-.05 1.51-.71 2.84-.71 1.32 0 1.7.71 2.86.69 1.18-.02 1.93-1.07 2.65-2.13.84-1.22 1.18-2.41 1.2-2.47-.03-.01-2.3-.88-2.33-3.5zM14.2 6.13c.6-.73 1.01-1.75.9-2.76-.87.04-1.92.58-2.55 1.31-.56.65-1.05 1.69-.92 2.68.97.08 1.96-.49 2.57-1.23z"/></svg><span><small data-t="stA"></small>App Store</span></a><a class="store" href="https://play.google.com/store/apps/details?id=me.blippay.blippay" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 2.6l10.3 9.4L4 21.4c-.3-.2-.5-.6-.5-1V3.6c0-.4.2-.8.5-1z" fill="#00d2ff"/><path d="M17.6 9l-3.3 3L4 2.6c.2-.1.5-.1.8 0L17.6 9z" fill="#00f076"/><path d="M17.6 15L4.8 21.4c-.3.1-.6.1-.8 0L14.3 12l3.3 3z" fill="#ff3a44"/><path d="M21 11.1c.6.4.6 1.4 0 1.8l-3.4 2.1-3.3-3 3.3-3 3.4 2.1z" fill="#ffd400"/></svg><span><small data-t="stG"></small>Google Play</span></a></div>
+   <p class="trust"><b>✓</b><span data-t="trust"></span></p>
    <p class="warn" style="text-align:left" data-t="hAnd"></p>
   </div>
   <p class="warn" data-t="cWarn"></p>
@@ -329,7 +374,7 @@ var D={
 en:{my:'My gifts',kick:'● QOGE GIFT <span class="y">NEW YEAR GIFT</span>',h1:'A New Year gift<br>from Mars in one <em>QR code</em>',
 sub:'Put QUAI or $QOGE into a postcard. Your friend scans the QR with a phone, opens Blip and takes the gift. Even if they have never held crypto.',
 p1:'<i>✓</i> No sign-up',p2:'<i>✓</i> The site never holds the money',p3:'<i>✓</i> You can take it back',
-f1:'1 · What you give',amt:'Amount',extra:'Add QUAI for your friend’s future fees (optional)',to:'To whom (optional)',toPh:'Masha',cardName:'To: ',share:'📤 Share',shareTxt:'A gift from Mars for you 🎁 Open the link to take it:',msg:'Wish',msgPh:'A New Year gift for you! Welcome to Quai 🚀',
+f1:'1 · What you give',amt:'Amount',extra:'Add QUAI for your friend’s future fees (optional)',nmL:'To whom (optional)',nmPh:'Masha',cardName:'To: ',share:'📤 Share',shareTxt:'A gift from Mars for you 🎁 Open the link to take it:',msg:'Wish',msgPh:'A New Year gift for you! Welcome to Quai 🚀',
 f2:'2 · Postcard',thM:'Mars',thE:'Earth',thN:'New Year',total:'Total',sGift:'Gift',sExtra:'QUAI for your friend',sGas:'Network fee to claim (added automatically)',sTot:'From your wallet',
 connect:'Connect Pelagus',fundB:'Send with Blip',how1b:'Press the button below. Blip asks you to confirm twice: first a top-up of the site wallet from your main Blip wallet, then the gift itself.',w1b:'Confirm in Blip: Blip tops up the site wallet…',blipQoge:'In Blip you can give QUAI only for now: Blip does not handle tokens yet. To give $QOGE, use Pelagus on a computer.',blipNote:'You are in Blip. The gift is sent from your Blip wallet; Blip will ask you to confirm.',openBlip:'Open in Blip',mobNote:'On a phone: open this page inside Blip and send the gift from there.',make:'🎁 Create the postcard',noPel:'No Pelagus? You can still create the postcard and send the coins from any Quai wallet, the address will be shown on the next step. Pelagus: <a href="https://www.pelaguswallet.io/" target="_blank" rel="noopener">pelaguswallet.io</a>',
 youHave:'you have',
@@ -350,7 +395,7 @@ cAddr:'This is not a QUAI address in the Cyprus-1 zone. In Blip press Receive an
 c1:'Sending $QOGE to you…',c2:'Sending QUAI to you…',cOk:'Done! The coins are on your address ✓',cOkQ:'$QOGE is on your address. Blip shows only QUAI, Qi and USDT for now, so you will not see $QOGE there yet: check it in Pelagus or on <a href="{u}" target="_blank" rel="noopener">Quaiscan</a>.',
 cFee:'The gift does not have enough QUAI to pay the network fee. Ask the sender to add a little QUAI to the gift address: ',
 cErr:'Could not send: ',tx:'transaction',
-hH:'First time in crypto? It is simple',hp1:'Install Blip, the official Quai wallet for phones.',hp2:'Create a wallet. Write the secret words on paper and never show them to anyone.',hp3:'In Blip press Receive and copy your address.',hp4:'Come back here, paste it and press “Take the gift”.',
+hH:'First time in crypto? It is simple',stA:'Download on the',stG:'GET IT ON',trust:'Blip is the official mobile wallet of Quai Network (listed on qu.ai). The buttons open the official App Store and Google Play pages.',hp1:'Install Blip, the official Quai wallet for phones.',hp2:'Create a wallet. Write the secret words on paper and never show them to anyone.',hp3:'In Blip press Receive and copy your address.',hp4:'Come back here, paste it and press “Take the gift”.',
 hAnd:'On Android, Blip on Google Play is an older version for now. On a computer you can use Pelagus.',
 cWarn:'Whoever opens the link first gets the gift. qoge.fun never holds the money and will never ask for your secret words.',cMake:'Make your own gift',
 myH:'My gifts',myP:'Gifts made in this browser. Open a gift that has not been claimed to take it back: paste your own address. If you clear the browser data, this list is gone, so keep the pictures.',
@@ -361,7 +406,7 @@ errAmt:'Enter an amount.',errBal:'Not enough on your wallet.',leave:'The gift li
 ru:{my:'Мои подарки',kick:'● QOGE GIFT <span class="y">НОВОГОДНИЙ ПОДАРОК</span>',h1:'Новогодний подарок<br>с Марса одним <em>QR-кодом</em>',
 sub:'Положи QUAI или $QOGE в открытку. Друг сканирует QR телефоном, ставит Blip и забирает подарок. Даже если он ни разу не держал крипту.',
 p1:'<i>✓</i> Без регистрации',p2:'<i>✓</i> Сайт не хранит деньги',p3:'<i>✓</i> Можно вернуть себе',
-f1:'1 · Что дарим',amt:'Сумма',extra:'Добавить QUAI другу на будущие комиссии (необязательно)',to:'Кому (необязательно)',toPh:'Маша',cardName:'Кому: ',share:'📤 Поделиться',shareTxt:'Тебе подарок с Марса 🎁 Открой ссылку, чтобы забрать:',msg:'Пожелание',msgPh:'Это тебе новогодний подарок! Добро пожаловать в Quai 🚀',
+f1:'1 · Что дарим',amt:'Сумма',extra:'Добавить QUAI другу на будущие комиссии (необязательно)',nmL:'Кому (необязательно)',nmPh:'Маша',cardName:'Кому: ',share:'📤 Поделиться',shareTxt:'Тебе подарок с Марса 🎁 Открой ссылку, чтобы забрать:',msg:'Пожелание',msgPh:'Это тебе новогодний подарок! Добро пожаловать в Quai 🚀',
 f2:'2 · Открытка',thM:'Марс',thE:'Земля',thN:'Новый год',total:'Итого',sGift:'Подарок',sExtra:'QUAI для друга',sGas:'Комиссия на получение (добавится сама)',sTot:'Спишется с кошелька',
 connect:'Подключить Pelagus',fundB:'Отправить через Blip',how1b:'Нажми кнопку ниже. Blip попросит подтвердить два раза: сначала пополнение кошелька сайта из твоего основного кошелька Blip, потом сам подарок.',w1b:'Подтверди в Blip: Blip пополняет кошелёк сайта…',blipQoge:'В Blip пока можно дарить только QUAI: Blip ещё не умеет токены. Чтобы подарить $QOGE, используй Pelagus на компьютере.',blipNote:'Ты в Blip. Подарок отправится из твоего кошелька Blip, Blip сам попросит подтверждение.',openBlip:'Открыть в Blip',mobNote:'С телефона: открой эту страницу внутри Blip и отправь подарок оттуда.',make:'🎁 Создать открытку',noPel:'Нет Pelagus? Открытку всё равно можно создать, а монеты отправить с любого кошелька Quai: адрес покажем на следующем шаге. Pelagus: <a href="https://www.pelaguswallet.io/" target="_blank" rel="noopener">pelaguswallet.io</a>',
 youHave:'у тебя',
@@ -382,7 +427,7 @@ cAddr:'Это не адрес QUAI в зоне Cyprus-1. В Blip нажми «П
 c1:'Отправляем тебе $QOGE…',c2:'Отправляем тебе QUAI…',cOk:'Готово! Монеты на твоём адресе ✓',cOkQ:'$QOGE на твоём адресе. Blip пока показывает только QUAI, Qi и USDT, поэтому QOGE ты там не увидишь: смотри в Pelagus или на <a href="{u}" target="_blank" rel="noopener">Quaiscan</a>.',
 cFee:'В подарке не хватает QUAI на комиссию сети. Попроси дарителя докинуть немного QUAI на адрес подарка: ',
 cErr:'Не получилось отправить: ',tx:'транзакция',
-hH:'Первый раз в крипте? Это просто',hp1:'Скачай Blip — официальный кошелёк Quai для телефона.',hp2:'Создай кошелёк. Запиши секретные слова на бумагу и никому их не показывай.',hp3:'В Blip нажми «Получить» и скопируй свой адрес.',hp4:'Вернись сюда, вставь адрес и нажми «Забрать подарок».',
+hH:'Первый раз в крипте? Это просто',stA:'Загрузите в',stG:'Доступно в',trust:'Blip — официальный мобильный кошелёк Quai Network (есть на сайте qu.ai). Кнопки ведут на официальные страницы App Store и Google Play.',hp1:'Скачай Blip — официальный кошелёк Quai для телефона.',hp2:'Создай кошелёк. Запиши секретные слова на бумагу и никому их не показывай.',hp3:'В Blip нажми «Получить» и скопируй свой адрес.',hp4:'Вернись сюда, вставь адрес и нажми «Забрать подарок».',
 hAnd:'На Android в Google Play пока старая версия Blip. На компьютере можно использовать Pelagus.',
 cWarn:'Подарок получает тот, кто первым открыл ссылку. qoge.fun не хранит деньги и никогда не спросит твои секретные слова.',cMake:'Сделать свой подарок',
 myH:'Мои подарки',myP:'Подарки, созданные в этом браузере. Открой незабранный подарок, чтобы вернуть его себе: вставь свой адрес. Если очистить данные браузера, список пропадёт, поэтому храни картинки.',
@@ -396,7 +441,7 @@ function applyLang(){
  document.documentElement.lang=lang;
  document.querySelectorAll('[data-t]').forEach(function(e){e.innerHTML=T(e.getAttribute('data-t'))});
  $('bLang').textContent=lang==='ru'?'EN':'RU';$('bMy').textContent=T('my');
- $('msg').placeholder=T('msgPh');$('nm').placeholder=T('toPh');$('bShare').textContent=T('share');$('to').placeholder=T('toPh');
+ $('msg').placeholder=T('msgPh');$('nm').placeholder=T('nmPh');$('bShare').textContent=T('share');$('to').placeholder=T('toPh');
  $('bMake').textContent=T('make');$('bDl').textContent=T('dl');$('bCopy').textContent=T('copy');$('bFund').textContent=T('fund');$('bCpA').textContent=T('cpA');$('bNew').textContent=T('newG');
  $('bPaste').textContent=T('paste');$('bPel2').textContent=T('pel');$('bClaim').textContent=T('take');
  renderAll();
@@ -731,6 +776,7 @@ function renderAll(){if(vis('create'))renderForm();if(vis('made'))renderMade();i
 window.addEventListener('hashchange',route);
 
 /* ---------------- festive: garland + snow ---------------- */
+(function(){var st=$('stars'),h='';for(var i=0;i<110;i++){var r=Math.random()*1.8+.5;h+='<i style="left:'+(Math.random()*100)+'%;top:'+(Math.random()*100)+'%;width:'+r+'px;height:'+r+'px;animation-delay:'+(Math.random()*4).toFixed(2)+'s;opacity:'+(Math.random()*.6+.35).toFixed(2)+'"></i>'}st.innerHTML=h})();
 (function(){var g=$('garland'),n=Math.max(12,Math.round(innerWidth/46)),cols=['#ff4d3d','#ffcf4a','#3fd17a','#5ab8ff','#ff7ad9'];
  var path='M0 4 ';for(var k=0;k<=n;k++){var x=(k/n)*100;path+='Q '+(x-50/n)+' 16 '+x+' 4 '}
  g.innerHTML='<svg viewBox="0 0 100 26" preserveAspectRatio="none"><path d="'+path+'" fill="none" stroke="#3a3f55" stroke-width=".25" vector-effect="non-scaling-stroke" style="stroke-width:1.5px"/></svg>';
