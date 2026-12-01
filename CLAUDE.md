@@ -184,6 +184,10 @@ Posts for X/Telegram: always give EN + RU versions.
   reminder banner for them. Claim page has a "How to see your $QOGE" guide (balance check by address, Pelagus import,
   contract address, secret-words warning) when the gift holds QOGE. Page look: Mars sky background (aurora, stars,
   ground), emerald buttons with gold glitter (owner: red buttons "бесят"), official App Store / Google Play badges.
+  Link preview gift/og.jpg = "Mars Post" design (airmail envelope, the card fully visible, 3 original Soviet-style
+  space stamps "ПОЧТА МАРСА"), og:image URL carries ?v=N. X caches the preview per SHARED URL for days and does not
+  re-read the page, so the "Brag on X" button shares https://www.qoge.fun/gift/?p=postN: when og.jpg changes, bump
+  BOTH ?v= in the meta tags and ?p= in xShare().
 - Mobile layout: `@media (max-width:767px)` block in index.html helmet styles.
 
 ## Links
