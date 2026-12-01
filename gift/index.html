@@ -20,7 +20,7 @@
 <meta name="twitter:title" content="A New Year gift from Mars: QUAI or $QOGE in one QR code">
 <meta name="twitter:image" content="https://www.qoge.fun/gift/og.jpg?v=4">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=IBM+Plex+Mono:wght@400;500;600&family=Unbounded:wght@700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=IBM+Plex+Mono:wght@400;500;600&family=Unbounded:wght@700;800;900&family=Caveat:wght@700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#0d0f1c;--gold:#ffcf4a;--pine:#2f9e5b;--ink:#f4f0ec;--mut:#a59e97;--line:#3a3431;--card:#1c1817;--deep:#0f0d0c;--or:#E4572E;--gr:#5bd16a;--ye:#f5d33a;--red:#ff4a4a}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -69,7 +69,8 @@ h1 em{font-style:normal;color:var(--or)}
 .chips{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
 .chip{font:500 13px Archivo,sans-serif;padding:7px 12px;border-radius:999px;border:1px solid var(--line);color:#cfc8c1;background:none;cursor:pointer}
 .chip.on,.chip:hover{border-color:var(--or);color:var(--or)}
-.themes{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.themes{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+@media (max-width:520px){.themes{grid-template-columns:repeat(2,1fr)}}
 .th{height:62px;border-radius:12px;border:2px solid transparent;display:flex;align-items:flex-end;padding:8px;font:700 12px Archivo,sans-serif;color:#fff;background-size:cover;background-position:center;cursor:pointer}
 .th.on{border-color:var(--or)}
 .sum{display:flex;justify-content:space-between;gap:10px;font-size:14px;color:#cfc8c1;padding:9px 0;border-bottom:1px dashed var(--line)}
@@ -143,6 +144,7 @@ body{background:transparent!important}
 .chip.on,.chip:hover{background:rgba(31,154,85,.2);border-color:#f0c55a!important;color:#ffe08a!important}
 .pill{background:rgba(10,10,30,.55);border-color:rgba(240,197,90,.35)}
 .th.on{border-color:#f0c55a!important}
+.th[data-th=p].on{border-color:transparent!important;box-shadow:0 0 0 3px #f0c55a}
 .inp:focus{border-color:#f0c55a!important}
 .stp h4 i,.help li i{background:radial-gradient(120% 140% at 30% 10%,#43c97e,#178a4a 55%,#0b5530)!important;box-shadow:inset 0 0 0 1.5px #f0c55a}
 /* ===== counter, reminder, x share, qoge guide ===== */
@@ -281,6 +283,7 @@ details.man summary{cursor:pointer;color:#cfc8c1}
     <div class="themes" id="themes">
      <div class="th" data-th="n" style="background-image:radial-gradient(circle at 15% 18%,#ffcf4a 0 3px,transparent 4px),radial-gradient(circle at 40% 14%,#ff4d3d 0 3px,transparent 4px),radial-gradient(circle at 65% 18%,#3fd17a 0 3px,transparent 4px),radial-gradient(circle at 88% 14%,#5ab8ff 0 3px,transparent 4px),radial-gradient(circle at 30% 60%,#fff 0 1.5px,transparent 2.5px),radial-gradient(circle at 75% 55%,#fff 0 1.5px,transparent 2.5px),linear-gradient(0deg,rgba(0,0,0,.55),rgba(20,24,70,.3)),url(../assets/mars-bg.webp);background-size:cover;background-position:center" data-t="thN"></div>
      <div class="th" data-th="m" style="background-image:linear-gradient(0deg,rgba(0,0,0,.6),transparent),url(../assets/mars-bg.webp)" data-t="thM"></div>
+     <div class="th" data-th="p" style="background:linear-gradient(#efe3c8,#efe3c8) padding-box,repeating-linear-gradient(45deg,#c8202a 0 8px,#efe3c8 8px 12px,#1f4fa3 12px 20px,#efe3c8 20px 24px) border-box;border:5px solid transparent;color:#1f3f8a" data-t="thP"></div>
      <div class="th" data-th="e" style="background:radial-gradient(circle at 75% 35%,#3a8fd0 0 18%,transparent 19%),linear-gradient(160deg,#071528,#0d2f55)" data-t="thE"></div>
 
     </div>
@@ -436,7 +439,7 @@ hAnd:'On Android, Blip on Google Play is an older version for now. On a computer
 cWarn:'Whoever opens the link first gets the gift. qoge.fun never holds the money and will never ask for your secret words.',cMake:'Make your own gift',
 myH:'My gifts',myP:'Gifts made in this browser. Open a gift that has not been claimed to take it back: paste your own address. If you clear the browser data, this list is gone, so keep the pictures.',
 myNone:'No gifts made in this browser yet.',stReady:'READY',stEmpty:'NOT FILLED',stGone:'CLAIMED',open:'Open',del:'Hide from list',delQ:'Hide this gift from the list? Nothing happens to the coins.',delQ2:'The coins are still inside this gift! Hide it only if you saved its link or picture: without them you cannot take the coins back. Hide anyway?',
-cardTo:'A GIFT FROM MARS',cardToNY:'A NEW YEAR GIFT FROM MARS',cardScan:'Scan with your phone camera to take it',cardFor:'for you',
+cardTo:'A GIFT FROM MARS',cardToP:'MARS POST · A GIFT FOR YOU',stampPost:'MARS POST',pmWord:'MARS',thP:'Mars Post',cardToNY:'A NEW YEAR GIFT FROM MARS',cardScan:'Scan with your phone camera to take it',cardFor:'for you',
 gasUnk:'checking…',foot:'Not financial advice. Gifts are sent wallet to wallet on Quai Network.',
 errAmt:'Enter an amount.',errBal:'Not enough on your wallet.',leave:'The gift link is not saved yet. Leave anyway?'},
 ru:{my:'Мои подарки',kick:'● QOGE GIFT <span class="y">НОВОГОДНИЙ ПОДАРОК</span>',h1:'Новогодний подарок<br>с Марса одним <em>QR-кодом</em>',
@@ -468,7 +471,7 @@ hAnd:'На Android в Google Play пока старая версия Blip. На 
 cWarn:'Подарок получает тот, кто первым открыл ссылку. qoge.fun не хранит деньги и никогда не спросит твои секретные слова.',cMake:'Сделать свой подарок',
 myH:'Мои подарки',myP:'Подарки, созданные в этом браузере. Открой незабранный подарок, чтобы вернуть его себе: вставь свой адрес. Если очистить данные браузера, список пропадёт, поэтому храни картинки.',
 myNone:'В этом браузере ещё нет подарков.',stReady:'ЖДЁТ',stEmpty:'НЕ ПОПОЛНЕН',stGone:'ЗАБРАН',open:'Открыть',del:'Скрыть из списка',delQ:'Скрыть подарок из списка? С монетами ничего не случится.',delQ2:'Монеты ещё внутри этого подарка! Скрой его, только если сохранил ссылку или картинку: без них вернуть монеты будет нельзя. Всё равно скрыть?',
-cardTo:'ТЕБЕ ПОДАРОК С МАРСА',cardToNY:'НОВОГОДНИЙ ПОДАРОК С МАРСА',cardScan:'Наведи камеру телефона, чтобы забрать',cardFor:'тебе',
+cardTo:'ТЕБЕ ПОДАРОК С МАРСА',cardToP:'ПОЧТА МАРСА · ТЕБЕ ПОДАРОК',stampPost:'ПОЧТА МАРСА',pmWord:'МАРС',thP:'Почта Марса',cardToNY:'НОВОГОДНИЙ ПОДАРОК С МАРСА',cardScan:'Наведи камеру телефона, чтобы забрать',cardFor:'тебе',
 gasUnk:'считаем…',foot:'Не финансовый совет. Подарки идут из кошелька в кошелёк в сети Quai.',
 errAmt:'Введи сумму.',errBal:'На кошельке не хватает.',leave:'Ссылка на подарок ещё не сохранена. Всё равно уйти?'}};
 var lang=(function(){try{var p=new URLSearchParams(location.search).get('lang');if(p==='ru'||p==='en')return p;var s=localStorage.getItem('qoge-lang');if(s==='ru'||s==='en')return s}catch(e){}return /^ru|^uk|^be|^kk/i.test(navigator.language||'')?'ru':'en'})();
@@ -528,7 +531,7 @@ function saveG(a){try{localStorage.setItem(LS,JSON.stringify(a))}catch(e){}}
 /* ---------------- card ---------------- */
 var IMG={};
 function img(src){return IMG[src]||(IMG[src]=new Promise(function(r){var i=new Image();i.onload=function(){r(i)};i.onerror=function(){r(null)};i.src=src}))}
-var fontsReady=(document.fonts&&document.fonts.load)?Promise.all([document.fonts.load('900 100px Archivo'),document.fonts.load('600 20px "IBM Plex Mono"'),document.fonts.load('italic 400 28px Archivo')]).catch(function(){}):Promise.resolve();
+var fontsReady=(document.fonts&&document.fonts.load)?Promise.all([document.fonts.load('900 100px Archivo'),document.fonts.load('600 20px "IBM Plex Mono"'),document.fonts.load('italic 400 28px Archivo'),document.fonts.load('700 40px Caveat'),document.fonts.load('900 30px Unbounded')]).catch(function(){}):Promise.resolve();
 function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
 function wrapText(c,t,x,y,maxW,lh,maxL){var w=t.split(/\s+/),lines=[],line='';for(var i=0;i<w.length;i++){var test=line?line+' '+w[i]:w[i];if(c.measureText(test).width>maxW&&line){lines.push(line);line=w[i]}else line=test}if(line)lines.push(line);if(lines.length>maxL){lines=lines.slice(0,maxL);var l=lines[maxL-1];while(c.measureText(l+'…').width>maxW&&l.length)l=l.slice(0,-1);lines[maxL-1]=l+'…'}lines.forEach(function(L,i){c.fillText(L,x,y+i*lh)});return lines.length}
 function seeded(s){return function(){s=(s*16807)%2147483647;return s/2147483647}}
@@ -542,9 +545,87 @@ function scarf(c,x,y,w,h){ // red knitted scarf over the neck ring of the suited
  c.fillStyle='#f4f0ec';for(var k=1;k<=2;k++){var yy=ey+el*(.45+k*.18);c.fillRect(ex+ew*.05+k*1.5,yy,ew*1.0,el*.07)}
  c.strokeStyle='#f4f0ec';c.lineWidth=2;for(var f=0;f<5;f++){var fx=ex+ew*.12+f*ew*.2;c.beginPath();c.moveTo(fx,ey+el);c.lineTo(fx+1,ey+el+9);c.stroke()}
  c.restore()}
+/* branded QR: high error correction, rounded eyes, QOGE logo in the middle */
+function drawQR(c,link,x,y,size,logo,dark){
+ var qr=qrcode(0,logo?'Q':'M');qr.addData(link);qr.make();var n=qr.getModuleCount(),pad=size*.06,cs=(size-pad*2)/n;dark=dark||'#141110';
+ c.fillStyle='#fff';rr(c,x,y,size,size,size*.08);c.fill();
+ var lm=Math.ceil(n*.2);if(lm%2!==n%2)lm++;var l0=(n-lm)/2,l1=l0+lm;
+ var eye=function(i,j){return (i<7&&j<7)||(i<7&&j>=n-7)||(i>=n-7&&j<7)};
+ c.fillStyle=dark;
+ for(var i=0;i<n;i++)for(var j=0;j<n;j++){if(eye(i,j)||(logo&&i>=l0&&i<l1&&j>=l0&&j<l1))continue;if(qr.isDark(i,j))c.fillRect(x+pad+j*cs,y+pad+i*cs,cs+.5,cs+.5)}
+ [[0,0],[0,n-7],[n-7,0]].forEach(function(p){var ex=x+pad+p[1]*cs,ey=y+pad+p[0]*cs;c.fillStyle=dark;rr(c,ex,ey,7*cs,7*cs,cs*1.6);c.fill();c.fillStyle='#fff';rr(c,ex+cs,ey+cs,5*cs,5*cs,cs*1.1);c.fill();c.fillStyle=dark;rr(c,ex+2*cs,ey+2*cs,3*cs,3*cs,cs*.8);c.fill()});
+ if(logo){var lx=x+pad+l0*cs,ly=y+pad+l0*cs,ls=lm*cs,cx=lx+ls/2,cy=ly+ls/2;c.fillStyle='#fff';c.beginPath();c.arc(cx,cy,ls*.5,0,7);c.fill();
+  c.save();c.beginPath();c.arc(cx,cy,ls*.42,0,7);c.clip();c.drawImage(logo,cx-ls*.42,cy-ls*.42,ls*.84,ls*.84);c.restore();
+  c.strokeStyle='#f0c55a';c.lineWidth=Math.max(2,ls*.04);c.beginPath();c.arc(cx,cy,ls*.43,0,7);c.stroke()}
+}
+/* "Mars Post" postcard: airmail paper, the Mars scene as a big stamp, Soviet-style space stamps, postmark */
+var NAVY='#1f3f8a',PRED='#c8202a',PAPER='#efe3c8';
+function perf(c,x,y,w,h,r){ // white stamp body with perforated edges
+ c.fillStyle='#fbf6ea';c.fillRect(x,y,w,h);c.fillStyle=PAPER;var st=r*2.6;
+ for(var t=x;t<=x+w;t+=st){c.beginPath();c.arc(t,y,r,0,7);c.fill();c.beginPath();c.arc(t,y+h,r,0,7);c.fill()}
+ for(t=y;t<=y+h;t+=st){c.beginPath();c.arc(x,t,r,0,7);c.fill();c.beginPath();c.arc(x+w,t,r,0,7);c.fill()}}
+function star(c,x,y,R){c.beginPath();for(var i=0;i<10;i++){var a=-Math.PI/2+i*Math.PI/5,rr0=i%2?R*.42:R;c.lineTo(x+Math.cos(a)*rr0,y+Math.sin(a)*rr0)}c.closePath();c.fill()}
+function stampSputnik(c,x,y,w,h,val){
+ perf(c,x,y,w,h,6);var ix=x+10,iy=y+10,iw=w-20,ih=h-20;c.fillStyle=NAVY;c.fillRect(ix,iy,iw,ih);
+ c.strokeStyle='#f3d27a';c.lineWidth=1.5;c.strokeRect(ix+5,iy+5,iw-10,ih-10);
+ c.fillStyle=PRED;c.beginPath();c.arc(ix+iw*.36,iy+ih*.7,iw*.27,0,7);c.fill();
+ c.save();c.translate(ix+iw*.5,iy+ih*.53);c.rotate(-.32);c.setLineDash([4,4]);c.beginPath();c.ellipse(0,0,iw*.42,ih*.12,0,0,7);c.stroke();c.restore();c.setLineDash([]);
+ var sx=ix+iw*.74,sy=iy+ih*.32;c.strokeStyle='#e9eef7';c.lineWidth=1.6;[[-26,16],[-20,26],[-30,6]].forEach(function(p){c.beginPath();c.moveTo(sx,sy);c.lineTo(sx+p[0]*iw/100,sy+p[1]*ih/120);c.stroke()});
+ c.fillStyle='#e9eef7';c.beginPath();c.arc(sx,sy,iw*.08,0,7);c.fill();
+ c.fillStyle='#f3d27a';c.textAlign='center';c.font='900 '+Math.round(iw*.085)+'px Unbounded,Archivo,sans-serif';c.fillText(T('stampPost'),ix+iw/2,iy+ih*.13);
+ c.textAlign='right';c.fillStyle='#fff';c.font='900 '+Math.round(iw*.13)+'px Unbounded,Archivo,sans-serif';c.fillText(val,ix+iw-8,iy+ih-10);c.textAlign='left'}
+function stampRocket(c,x,y,w,h,val){
+ perf(c,x,y,w,h,6);var ix=x+10,iy=y+10,iw=w-20,ih=h-20;c.fillStyle=PRED;c.fillRect(ix,iy,iw,ih);
+ c.strokeStyle='#f3d27a';c.lineWidth=1.5;c.strokeRect(ix+5,iy+5,iw-10,ih-10);
+ c.fillStyle='#f3d27a';star(c,ix+iw*.2,iy+ih*.28,iw*.07);c.beginPath();c.arc(ix+iw*.8,iy+ih*.22,1.6,0,7);c.fill();c.beginPath();c.arc(ix+iw*.25,iy+ih*.55,1.4,0,7);c.fill();
+ c.fillStyle='#7a1418';c.beginPath();c.moveTo(ix+iw*.22,iy+ih*.9);c.quadraticCurveTo(ix+iw*.5,iy+ih*.7,ix+iw*.78,iy+ih*.9);c.closePath();c.fill();
+ c.save();c.translate(ix+iw*.52,iy+ih*.52);c.rotate(.32);var u=iw/110;
+ c.fillStyle='#ffcf4a';c.beginPath();c.moveTo(-6*u,12*u);c.quadraticCurveTo(0,34*u,6*u,12*u);c.fill();
+ c.fillStyle='#f4efe4';c.beginPath();c.moveTo(0,-42*u);c.bezierCurveTo(9*u,-30*u,10*u,-10*u,9*u,12*u);c.lineTo(-9*u,12*u);c.bezierCurveTo(-10*u,-10*u,-9*u,-30*u,0,-42*u);c.fill();
+ c.fillStyle=NAVY;c.beginPath();c.arc(0,-16*u,4*u,0,7);c.fill();c.beginPath();c.moveTo(-9*u,4*u);c.lineTo(-17*u,18*u);c.lineTo(-9*u,14*u);c.fill();c.beginPath();c.moveTo(9*u,4*u);c.lineTo(17*u,18*u);c.lineTo(9*u,14*u);c.fill();c.restore();
+ c.fillStyle='#f3d27a';c.textAlign='center';c.font='900 '+Math.round(iw*.085)+'px Unbounded,Archivo,sans-serif';c.fillText(T('stampPost'),ix+iw/2,iy+ih*.13);
+ c.textAlign='right';c.fillStyle='#fff';c.font='900 '+Math.round(iw*.13)+'px Unbounded,Archivo,sans-serif';c.fillText(val,ix+iw-8,iy+ih-10);c.textAlign='left'}
+function postmark(c,x,y,R,word){
+ c.save();c.globalAlpha=.72;c.strokeStyle=NAVY;c.fillStyle=NAVY;c.lineWidth=4;c.beginPath();c.arc(x,y,R,0,7);c.stroke();c.lineWidth=3;c.beginPath();c.arc(x,y,R*.64,0,7);c.stroke();
+ var txt='MARS POST · QOGE · 2027 · ';c.font='600 '+Math.round(R*.17)+'px "IBM Plex Mono",monospace';c.textAlign='center';
+ for(var i=0;i<txt.length;i++){var a=-Math.PI/2+i*(Math.PI*2/txt.length);c.save();c.translate(x+Math.cos(a)*R*.82,y+Math.sin(a)*R*.82);c.rotate(a+Math.PI/2);c.fillText(txt[i],0,R*.06);c.restore()}
+ c.font='900 '+Math.round(R*.24)+'px Unbounded,Archivo,sans-serif';c.fillText(word,x,y+R*.02);c.font='600 '+Math.round(R*.14)+'px "IBM Plex Mono",monospace';c.fillText('QOGE.FUN',x,y+R*.28);
+ c.lineWidth=4;for(var k=0;k<3;k++){c.beginPath();for(var t=0;t<=1;t+=.02){var px=x+R*1.05+t*R*2.2,py=y-R*.35+k*R*.32+Math.sin(t*Math.PI*6)*R*.07;t?c.lineTo(px,py):c.moveTo(px,py)}c.stroke()}
+ c.restore()}
+function drawPost(cv,o){
+ var sc=document.createElement('canvas');sc.width=1200;sc.height=800;
+ return Promise.all([drawCard(sc,{t:'n',scene:true}),img('../assets/logo.jpg')]).then(function(r){
+  var logo=r[1],c=cv.getContext('2d'),W=1200,H=800;c.clearRect(0,0,W,H);c.save();rr(c,0,0,W,H,44);c.clip();
+  c.fillStyle=PAPER;c.fillRect(0,0,W,H);var rn=seeded(11);for(var i=0;i<1600;i++){c.fillStyle='rgba(90,60,30,'+(rn()*.08)+')';c.fillRect(rn()*W,rn()*H,1.5,1.5)}
+  // airmail border
+  var pc=document.createElement('canvas');pc.width=pc.height=80;var p=pc.getContext('2d');p.fillStyle=PAPER;p.fillRect(0,0,80,80);p.lineWidth=14;
+  [[PRED,0],[NAVY,40]].forEach(function(z){p.strokeStyle=z[0];for(var d=-80;d<=160;d+=80){p.beginPath();p.moveTo(d+z[1],80);p.lineTo(d+z[1]+80,0);p.stroke()}});
+  c.save();c.beginPath();c.rect(0,0,W,H);c.rect(26,26,W-52,H-52);c.clip('evenodd');c.fillStyle=c.createPattern(pc,'repeat');c.fillRect(0,0,W,H);c.restore();
+  // big stamp with the Mars scene
+  c.save();c.translate(905,300);c.rotate(.04);c.shadowColor='rgba(60,30,10,.35)';c.shadowBlur=18;c.shadowOffsetY=8;perf(c,-205,-250,410,500,9);c.shadowBlur=0;c.shadowOffsetY=0;
+  c.drawImage(sc,575,30,600,740,-190,-235,380,470);
+  c.strokeStyle='#f3d27a';c.lineWidth=2;c.strokeRect(-182,-227,364,454);
+  c.fillStyle='rgba(15,20,50,.65)';c.fillRect(-190,-235,380,40);c.fillStyle='#f3d27a';c.textAlign='center';c.font='900 19px Unbounded,Archivo,sans-serif';c.fillText(T('stampPost'),0,-208);
+  c.textAlign='right';c.fillStyle='#fff';c.font='900 30px Unbounded,Archivo,sans-serif';c.shadowColor='rgba(0,0,0,.7)';c.shadowBlur=8;c.fillText('$QOGE',178,222);c.shadowBlur=0;c.restore();
+  // small Soviet-style space stamps
+  c.save();c.translate(760,640);c.rotate(-.1);c.shadowColor='rgba(60,30,10,.3)';c.shadowBlur=10;c.shadowOffsetY=5;stampSputnik(c,-70,-90,140,180,'10');c.restore();
+  c.save();c.translate(1060,650);c.rotate(.08);c.shadowColor='rgba(60,30,10,.3)';c.shadowBlur=10;c.shadowOffsetY=5;stampRocket(c,-70,-90,140,180,'25');c.restore();
+  postmark(c,688,515,80,T('pmWord'));
+  // texts
+  c.textAlign='left';c.fillStyle=NAVY;c.font='600 21px "IBM Plex Mono",monospace';c.save();c.letterSpacing='3px';c.fillText(T('cardToP'),62,92);c.restore();
+  var top=92;if(o.name){c.fillStyle='#2b1d14';c.font='800 44px Archivo,sans-serif';var nmT=T('cardName')+o.name;while(c.measureText(nmT).width>540&&nmT.length>4)nmT=nmT.slice(0,-1);c.fillText(nmT,62,top+58);top+=66}
+  c.fillStyle=NAVY;var amt=o.amount||'—',fs=o.name?118:132;c.font='900 '+fs+'px Archivo,sans-serif';while(fs>60&&c.measureText(amt).width>540){fs-=4;c.font='900 '+fs+'px Archivo,sans-serif'}c.fillText(amt,58,top+fs*.98);
+  var y2=top+fs*.98+50;c.fillStyle=PRED;c.font='800 38px Archivo,sans-serif';c.fillText((o.sym==='QOGE'?'$QOGE':'QUAI')+(o.extra?' + '+o.extra+' QUAI':''),62,y2);
+  if(o.msg){c.fillStyle=NAVY;c.font='700 44px Caveat,cursive';wrapText(c,o.msg,62,y2+62,540,46,o.name?2:3)}
+  if(o.link){var size=264,qx=52,qy=H-size-50;c.save();c.shadowColor='rgba(60,30,10,.3)';c.shadowBlur=14;c.shadowOffsetY=5;c.fillStyle='#fff';rr(c,qx,qy,size,size,18);c.fill();c.restore();drawQR(c,o.link,qx,qy,size,logo);
+   c.fillStyle='#4a3a2c';c.font='500 22px Archivo,sans-serif';wrapText(c,T('cardScan'),qx+size+22,qy+size-112,250,29,3);
+   c.fillStyle=PRED;c.font='600 18px "IBM Plex Mono",monospace';c.fillText('QOGE.FUN/GIFT',qx+size+22,qy+size-12)}
+  c.restore();
+ })}
 function drawCard(cv,o){ // o:{t,amount,sym,extra,msg,link}
- return Promise.all([fontsReady,img('../assets/mars-bg.webp'),img('robot.webp'),img('dog.webp'),img('tree.webp'),img('hat.webp')]).then(function(r){
-  var bg=r[1],rob=r[2],dog=r[3],tree=r[4],hat=r[5],ny=o.t==='n',c=cv.getContext('2d'),W=1200,H=800;
+ if(o.t==='p')return drawPost(cv,o);
+ return Promise.all([fontsReady,img('../assets/mars-bg.webp'),img('robot.webp'),img('dog.webp'),img('tree.webp'),img('hat.webp'),img('../assets/logo.jpg')]).then(function(r){
+  var bg=r[1],rob=r[2],dog=r[3],tree=r[4],hat=r[5],logo=r[6],ny=o.t==='n'||o.scene,c=cv.getContext('2d'),W=1200,H=800;
   c.clearRect(0,0,W,H);c.save();rr(c,0,0,W,H,44);c.clip();
   if(o.t==='e'){var g=c.createLinearGradient(0,0,W,H);g.addColorStop(0,'#04101f');g.addColorStop(1,'#0d2f55');c.fillStyle=g;c.fillRect(0,0,W,H);
    var rnd=seeded(42);c.fillStyle='#fff';for(var i=0;i<140;i++){c.globalAlpha=.3+rnd()*.7;c.fillRect(rnd()*W,rnd()*H,rnd()*2.2+.6,rnd()*2.2+.6)}c.globalAlpha=1;
@@ -555,8 +636,8 @@ function drawCard(cv,o){ // o:{t,amount,sym,extra,msg,link}
    var rn=seeded(7);c.fillStyle='#fff';for(var j=0;j<120;j++){c.globalAlpha=.35+rn()*.6;c.beginPath();c.arc(rn()*W,rn()*H,rn()*3.4+1,0,7);c.fill()}c.globalAlpha=1;
    var cols=['#f5d33a','#E4572E','#5bd16a','#7fc3ff'];for(var k=0;k<22;k++){var x=40+k*54,y=24+Math.sin(k*.7)*14;c.strokeStyle='rgba(255,255,255,.25)';c.lineWidth=2;if(k){c.beginPath();c.moveTo(x-54,24+Math.sin((k-1)*.7)*14);c.lineTo(x,y);c.stroke()}c.fillStyle=cols[k%4];c.shadowColor=cols[k%4];c.shadowBlur=18;c.beginPath();c.arc(x,y+10,8,0,7);c.fill();c.shadowBlur=0}
   }else{ if(bg){var s=Math.max(W/bg.width,H/bg.height),bw=bg.width*s,bh=bg.height*s;c.drawImage(bg,(W-bw)/2,(H-bh)*.7,bw,bh)}else{c.fillStyle='#3a1a10';c.fillRect(0,0,W,H)}}
-  var sh=c.createLinearGradient(0,0,W,0);sh.addColorStop(0,'rgba(15,8,6,.86)');sh.addColorStop(.48,'rgba(15,8,6,.45)');sh.addColorStop(.72,'rgba(0,0,0,0)');c.fillStyle=sh;c.fillRect(0,0,W,H);
-  var sb=c.createLinearGradient(0,H*.55,0,H);sb.addColorStop(0,'rgba(0,0,0,0)');sb.addColorStop(1,'rgba(0,0,0,.45)');c.fillStyle=sb;c.fillRect(0,H*.55,W,H*.45);
+  if(!o.scene){var sh=c.createLinearGradient(0,0,W,0);sh.addColorStop(0,'rgba(15,8,6,.86)');sh.addColorStop(.48,'rgba(15,8,6,.45)');sh.addColorStop(.72,'rgba(0,0,0,0)');c.fillStyle=sh;c.fillRect(0,0,W,H);
+  var sb=c.createLinearGradient(0,H*.55,0,H);sb.addColorStop(0,'rgba(0,0,0,0)');sb.addColorStop(1,'rgba(0,0,0,.45)');c.fillStyle=sb;c.fillRect(0,H*.55,W,H*.45)}
   // characters
   c.shadowColor='rgba(0,0,0,.55)';c.shadowBlur=30;c.shadowOffsetY=14;
   if(ny&&tree){c.save();c.shadowColor='rgba(255,190,80,.55)';c.shadowBlur=60;c.shadowOffsetY=0;var th=610,tw=tree.width*th/tree.height;c.drawImage(tree,808,H-th-18,tw,th);c.restore();
@@ -572,6 +653,7 @@ function drawCard(cv,o){ // o:{t,amount,sym,extra,msg,link}
   c.shadowBlur=0;c.shadowOffsetY=0;c.fillStyle='#f5d33a';c.fillRect(bx+50,by+10,18,100);
   c.beginPath();c.moveTo(bx+59,by+10);c.bezierCurveTo(bx+40,by-22,bx+6,by-14,bx+16,by+4);c.bezierCurveTo(bx+24,by+14,bx+59,by+10,bx+59,by+10);c.fill();
   c.beginPath();c.moveTo(bx+59,by+10);c.bezierCurveTo(bx+78,by-22,bx+112,by-14,bx+102,by+4);c.bezierCurveTo(bx+94,by+14,bx+59,by+10,bx+59,by+10);c.fill();
+  if(o.scene){c.restore();return}
   // stamp
   c.save();c.translate(1080,70);c.rotate(.05);c.setLineDash([7,5]);c.strokeStyle='rgba(255,255,255,.6)';c.lineWidth=2.5;rr(c,-80,-42,160,92,10);c.stroke();c.setLineDash([]);
   c.fillStyle='rgba(0,0,0,.28)';rr(c,-80,-42,160,92,10);c.fill();c.textAlign='center';c.fillStyle='#fff';c.font='600 15px "IBM Plex Mono",monospace';c.fillText('MARS POST',0,-14);
@@ -584,9 +666,7 @@ function drawCard(cv,o){ // o:{t,amount,sym,extra,msg,link}
   var y2=top+fs*.98+52;c.fillStyle='#ff6b43';c.font='800 38px Archivo,sans-serif';c.fillText((o.sym==='QOGE'?'$QOGE':'QUAI')+(o.extra?' + '+o.extra+' QUAI':''),56,y2);
   if(o.msg){c.fillStyle='#f4f0ec';c.font='italic 400 29px Archivo,sans-serif';wrapText(c,'«'+o.msg+'»',56,y2+56,540,38,o.name?2:3)}
   // QR
-  if(o.link){var qr=qrcode(0,'M');qr.addData(o.link);qr.make();var n=qr.getModuleCount(),size=232,pad0=16,cs=(size-pad0*2)/n,qx=52,qy=H-size-50;
-   c.fillStyle='#fff';rr(c,qx,qy,size,size,18);c.fill();c.fillStyle='#141110';
-   for(var yy=0;yy<n;yy++)for(var xx=0;xx<n;xx++)if(qr.isDark(yy,xx))c.fillRect(qx+pad0+xx*cs,qy+pad0+yy*cs,Math.ceil(cs),Math.ceil(cs));
+  if(o.link){var size=272,qx=46,qy=H-size-42;drawQR(c,o.link,qx,qy,size,logo);
    c.fillStyle='#e4ddd6';c.font='500 22px Archivo,sans-serif';wrapText(c,T('cardScan'),qx+size+24,qy+size-110,270,29,3);
    c.fillStyle='#f5d33a';c.font='600 18px "IBM Plex Mono",monospace';c.fillText('QOGE.FUN/GIFT',qx+size+24,qy+size-10);
   }
@@ -721,7 +801,7 @@ function claimInit(o){
 }
 function drawClaimCard(){var o=C.o||{},s=C.bt>0n?'QOGE':'QUAI';var net=C.bq-feeFor(C.bt>0n?'QOGE':'QUAI',C.gp||0n);if(net<0n)net=0n;
  var amount=C.bt>0n?fmt(C.bt):(C.bq>0n?fmt(net):'?');var extra=C.bt>0n&&net>q.parseUnits('0.5',18)?fmt(net):'';
- return drawCard($('cv3'),{t:/^[men]$/.test(o.t||'')?o.t:'m',sym:s,amount:amount,extra:extra,msg:(o.m||'').slice(0,80),name:(o.n||'').slice(0,24),link:null})}
+ return drawCard($('cv3'),{t:/^[menp]$/.test(o.t||'')?o.t:'m',sym:s,amount:amount,extra:extra,msg:(o.m||'').slice(0,80),name:(o.n||'').slice(0,24),link:null})}
 function refreshClaim(){
  if(!C.w)return;var a=C.w.address;
  return Promise.all([qBal(a),tBal(a),nonceOf(a),gasPrice()]).then(function(r){
@@ -862,7 +942,7 @@ document.querySelectorAll('.cardbox').forEach(function(bx){bx.style.cursor='zoom
  var k=document.createElement('canvas');k.width=src.width;k.height=src.height;k.getContext('2d').drawImage(src,0,0);
  var x=document.createElement('button');x.className='x';x.textContent='×';x.setAttribute('aria-label','close');
  lb.appendChild(k);
- if(bx.id==='cb2'&&S.gift){var qr=qrcode(0,'M');qr.addData(giftLink(S.gift));qr.make();var n=qr.getModuleCount(),cs=12,q=document.createElement('canvas');q.className='bigqr';q.width=q.height=n*cs;var qc=q.getContext('2d');qc.fillStyle='#fff';qc.fillRect(0,0,q.width,q.height);qc.fillStyle='#141110';for(var yy=0;yy<n;yy++)for(var xx=0;xx<n;xx++)if(qr.isDark(yy,xx))qc.fillRect(xx*cs,yy*cs,cs,cs);
+ if(bx.id==='cb2'&&S.gift){var q=document.createElement('canvas');q.className='bigqr';q.width=q.height=760;q.style.padding='0';var qc=q.getContext('2d'),lk=giftLink(S.gift);img('../assets/logo.jpg').then(function(l){drawQR(qc,lk,0,0,760,l)});
   if(innerHeight>innerWidth){k.style.maxHeight='30vh'}lb.appendChild(q);var p=document.createElement('p');p.textContent=T('cardScan');lb.appendChild(p)}
  lb.appendChild(x);document.body.appendChild(lb);
  var close=function(){lb.remove();document.removeEventListener('keydown',esc)};var esc=function(e){if(e.key==='Escape')close()};
