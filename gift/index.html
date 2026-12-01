@@ -435,7 +435,7 @@ hH:'First time in crypto? It is simple',cntA:'gifts<br>sent',cntB:'already<br>ta
 hAnd:'On Android, Blip on Google Play is an older version for now. On a computer you can use Pelagus.',
 cWarn:'Whoever opens the link first gets the gift. qoge.fun never holds the money and will never ask for your secret words.',cMake:'Make your own gift',
 myH:'My gifts',myP:'Gifts made in this browser. Open a gift that has not been claimed to take it back: paste your own address. If you clear the browser data, this list is gone, so keep the pictures.',
-myNone:'No gifts made in this browser yet.',stReady:'READY',stEmpty:'NOT FILLED',stGone:'CLAIMED',open:'Open',del:'Remove',delQ:'Remove this gift from the list? If it still holds coins, you will need its link to get them.',
+myNone:'No gifts made in this browser yet.',stReady:'READY',stEmpty:'NOT FILLED',stGone:'CLAIMED',open:'Open',del:'Hide from list',delQ:'Hide this gift from the list? Nothing happens to the coins.',delQ2:'The coins are still inside this gift! Hide it only if you saved its link or picture: without them you cannot take the coins back. Hide anyway?',
 cardTo:'A GIFT FROM MARS',cardToNY:'A NEW YEAR GIFT FROM MARS',cardScan:'Scan with your phone camera to take it',cardFor:'for you',
 gasUnk:'checking…',foot:'Not financial advice. Gifts are sent wallet to wallet on Quai Network.',
 errAmt:'Enter an amount.',errBal:'Not enough on your wallet.',leave:'The gift link is not saved yet. Leave anyway?'},
@@ -467,7 +467,7 @@ hH:'Первый раз в крипте? Это просто',cntA:'подарк
 hAnd:'На Android в Google Play пока старая версия Blip. На компьютере можно использовать Pelagus.',
 cWarn:'Подарок получает тот, кто первым открыл ссылку. qoge.fun не хранит деньги и никогда не спросит твои секретные слова.',cMake:'Сделать свой подарок',
 myH:'Мои подарки',myP:'Подарки, созданные в этом браузере. Открой незабранный подарок, чтобы вернуть его себе: вставь свой адрес. Если очистить данные браузера, список пропадёт, поэтому храни картинки.',
-myNone:'В этом браузере ещё нет подарков.',stReady:'ЖДЁТ',stEmpty:'НЕ ПОПОЛНЕН',stGone:'ЗАБРАН',open:'Открыть',del:'Убрать',delQ:'Убрать подарок из списка? Если в нём ещё есть монеты, понадобится его ссылка.',
+myNone:'В этом браузере ещё нет подарков.',stReady:'ЖДЁТ',stEmpty:'НЕ ПОПОЛНЕН',stGone:'ЗАБРАН',open:'Открыть',del:'Скрыть из списка',delQ:'Скрыть подарок из списка? С монетами ничего не случится.',delQ2:'Монеты ещё внутри этого подарка! Скрой его, только если сохранил ссылку или картинку: без них вернуть монеты будет нельзя. Всё равно скрыть?',
 cardTo:'ТЕБЕ ПОДАРОК С МАРСА',cardToNY:'НОВОГОДНИЙ ПОДАРОК С МАРСА',cardScan:'Наведи камеру телефона, чтобы забрать',cardFor:'тебе',
 gasUnk:'считаем…',foot:'Не финансовый совет. Подарки идут из кошелька в кошелёк в сети Quai.',
 errAmt:'Введи сумму.',errBal:'На кошельке не хватает.',leave:'Ссылка на подарок ещё не сохранена. Всё равно уйти?'}};
@@ -805,9 +805,9 @@ function renderMy(){
   var when=new Date(g.c).toLocaleDateString(lang==='ru'?'ru-RU':'en-US');
   d.innerHTML='<div><b>'+fmt(BigInt(g.amt))+' '+(g.sym==='QOGE'?'$QOGE':'QUAI')+'</b>'+(g.n?' · '+esc(g.n):'')+'<span class="tag" id="tg'+i+'">…</span><small>'+when+(g.m?' · '+esc(g.m):'')+' · <span class="mono">'+g.a.slice(0,8)+'…'+g.a.slice(-4)+'</span></small></div>'+
    '<div class="row" style="margin:0"><a class="btn gh sm" href="'+giftLink(g)+'" target="_blank" rel="noopener">'+T('open')+'</a><button class="btn gh sm">'+T('del')+'</button></div>';
-  d.querySelector('button').onclick=function(){if(confirm(T('delQ'))){var a=loadG();a.splice(i,1);saveG(a);renderMy()}};
+  d.querySelector('button').onclick=function(){if(confirm(T(d.dataset.st==='gone'||d.dataset.st==='empty'?'delQ':'delQ2'))){var a=loadG();a.splice(i,1);saveG(a);renderMy()}};
   gl.appendChild(d);
-  Promise.all([qBal(g.a),tBal(g.a),nonceOf(g.a),S.gp!=null?S.gp:gasPrice()]).then(function(r){var tg=$('tg'+i);if(!tg)return;var gs=giftState(r[0],r[1],r[2],r[3]);
+  Promise.all([qBal(g.a),tBal(g.a),nonceOf(g.a),S.gp!=null?S.gp:gasPrice()]).then(function(r){var tg=$('tg'+i);if(!tg)return;var gs=giftState(r[0],r[1],r[2],r[3]);d.dataset.st=gs;
    if(gs==='ready'){tg.className='tag ready';tg.textContent=T('stReady');var age=Date.now()-g.c;if(age>WEEK){d.classList.add('old');var sm=d.querySelector('small');var on=document.createElement('span');on.className='oldn';on.textContent=T('oldN').replace('{d}',Math.floor(age/864e5));sm.appendChild(on)}}else if(gs==='gone'){tg.className='tag gone';tg.textContent=T('stGone');if(!g.done){var a2=loadG();a2.forEach(function(x){if(x.a===g.a)x.done=1});saveG(a2);report('claimed',g.a)}}else{tg.className='tag empty';tg.textContent=T('stEmpty')}}).catch(function(){});
  });
 }
