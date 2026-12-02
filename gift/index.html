@@ -224,6 +224,10 @@ details.man summary{cursor:pointer;color:#cfc8c1}
 /* claim */
 .cl{max-width:560px;margin:0 auto;padding:22px 16px 40px}
 .cl .cardbox{margin-bottom:20px}
+.taken{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;background:rgba(10,8,24,.42);border-radius:22px}
+.taken span{transform:rotate(-12deg);border:6px solid #ff4d3d;color:#ff4d3d;font:900 clamp(30px,8vw,84px)/1 Unbounded,Archivo,sans-serif;padding:12px 28px;border-radius:16px;letter-spacing:.06em;text-transform:uppercase;background:rgba(20,8,10,.35);box-shadow:inset 0 0 0 3px rgba(255,77,61,.3),0 0 40px rgba(255,77,61,.25);text-shadow:0 0 18px rgba(255,77,61,.35);animation:stampIn .55s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes stampIn{from{transform:rotate(-12deg) scale(2.4);opacity:0}to{transform:rotate(-12deg) scale(1);opacity:1}}
+.cl h2.big{font-size:clamp(30px,7vw,46px);line-height:1.1;color:#ffe08a;margin:6px 0 10px}
 .cl h2{font-size:26px;font-weight:900;margin-bottom:6px;text-align:center}
 .cl .lead{text-align:center;color:#cfc8c1;font-size:15px;margin-bottom:16px}
 .help li{list-style:none;display:flex;gap:10px;font-size:14px;color:#cfc8c1;line-height:1.45;margin-bottom:10px}
@@ -360,7 +364,7 @@ details.man summary{cursor:pointer;color:#cfc8c1}
 
 <main id="vClaim" class="hide">
  <div class="cl">
-  <div class="cardbox"><canvas id="cv3" width="1200" height="800"></canvas></div>
+  <div class="cardbox"><canvas id="cv3" width="1200" height="800"></canvas><div class="taken hide" id="cTaken"><span data-t="takenSt"></span></div></div>
   <h2 id="cH"></h2>
   <p class="lead" id="cLead"></p>
   <div id="cForm" class="hide">
@@ -369,6 +373,7 @@ details.man summary{cursor:pointer;color:#cfc8c1}
    <div style="margin-top:12px"><button class="btn or w" id="bClaim"></button></div>
   </div>
   <div class="stat hide" id="cStat"></div>
+  <div class="row hide" id="takenRow" style="justify-content:center;margin-top:14px"><a class="btn x sm" href="https://x.com/QOGEofficial" target="_blank" rel="noopener" data-t="takenX"></a></div>
   <div class="row hide" id="xRow2" style="justify-content:center;margin-top:14px"><button class="btn x sm" id="bX2"></button></div>
   <div class="box thx hide" style="margin-top:20px" id="thx">
    <h3 data-t="tkH"></h3>
@@ -432,6 +437,7 @@ var QOGE='0x0048848cA70eA1560577B4725A84b23B6bC589e2';
 var RPC='https://rpc.quai.network/cyprus1';
 var SCAN='https://quaiscan.io';
 var CHAIN=9n;
+var GAS_BOOST=15n; // claim pays 1.5x the network gas price (x10) - faster pick-up by miners
 var GAS_Q=60000n, GAS_T=95000n;           // fallback gas limits (measured: ~55k QUAI to a new address, ~76k QOGE transfer)
 var LS='qoge-gifts';
 var $=function(id){return document.getElementById(id)};
@@ -457,7 +463,7 @@ m3h:'Send the postcard to your friend',m3p:'Send the downloaded picture or the l
 newG:'Make another gift',
 cTitle:'You got a gift from Mars!',cLead:'Paste the address of your Blip wallet below and press “Take the gift”.',toPh:'Your Quai address from Blip: 0x00…',paste:'Paste',pel:'Use Pelagus',take:'🎁 Take the gift',
 cLoad:'Opening the gift…',cBad:'This link is broken: the key is missing or damaged. Ask the sender for the picture or the full link.',
-cEmpty:'This gift has not been filled yet. If it was just sent to you, wait a minute: the page checks again by itself.',cGone:'This gift has already been taken.',
+cEmpty:'This gift has not been filled yet. If it was just sent to you, wait a minute: the page checks again by itself.',cGone:'This gift has already been taken.',takenSt:'Taken',takenH:'This gift is already taken',takenL:'Someone opened this postcard first and took the coins. Want your chance? Follow @QOGEofficial: more drops are coming.',takenLate:'Someone was faster by a few seconds. Follow @QOGEofficial: more drops are coming.',takenX:'Follow @QOGEofficial',takenMake:'Make your own gift',mineH:'You took this gift ✓',mineL:'The coins are in your wallet.',cLate:'Someone was faster: this gift was taken a moment ago. Good luck next time!',
 cAddr:'This is not a QUAI address in the Cyprus-1 zone. In Blip press Receive and copy the address that starts with 0x00.',cQi:'This is a Qi address. The gift needs a QUAI address (in Blip: Receive → QUAI).',
 c1:'Sending $QOGE to you…',c2:'Sending QUAI to you…',cOk:'Done! The coins are on your address ✓',cOkQ:'$QOGE is on your address. Blip shows only QUAI, Qi and USDT for now, so you will not see $QOGE there yet: check it in Pelagus or on <a href="{u}" target="_blank" rel="noopener">Quaiscan</a>.',
 cFee:'The gift does not have enough QUAI to pay the network fee. Ask the sender to add a little QUAI to the gift address: ',
@@ -489,7 +495,7 @@ m3h:'Отправь открытку другу',m3p:'Отправь скача�
 newG:'Сделать ещё подарок',
 cTitle:'Тебе подарок с Марса!',cLead:'Вставь ниже адрес своего кошелька Blip и нажми «Забрать подарок».',toPh:'Твой адрес Quai из Blip: 0x00…',paste:'Вставить',pel:'Через Pelagus',take:'🎁 Забрать подарок',
 cLoad:'Открываем подарок…',cBad:'Ссылка повреждена: нет ключа или он испорчен. Попроси у дарителя картинку или полную ссылку.',
-cEmpty:'Подарок ещё не пополнен. Если его только что прислали, подожди минуту: страница проверит сама.',cGone:'Этот подарок уже забрали.',
+cEmpty:'Подарок ещё не пополнен. Если его только что прислали, подожди минуту: страница проверит сама.',cGone:'Этот подарок уже забрали.',takenSt:'Забран',takenH:'Подарок уже забрали',takenL:'Кто-то открыл эту открытку раньше и забрал монеты. Хочешь свой шанс? Подпишись на @QOGEofficial: будут ещё раздачи.',takenLate:'Кто-то оказался быстрее на пару секунд. Подпишись на @QOGEofficial: будут ещё раздачи.',takenX:'Подписаться на @QOGEofficial',takenMake:'Сделать свой подарок',mineH:'Ты забрал этот подарок ✓',mineL:'Монеты у тебя в кошельке.',cLate:'Кто-то оказался быстрее: подарок забрали только что. Удачи в следующий раз!',
 cAddr:'Это не адрес QUAI в зоне Cyprus-1. В Blip нажми «Получить» и скопируй адрес, который начинается с 0x00.',cQi:'Это адрес Qi. Для подарка нужен адрес QUAI (в Blip: Получить → QUAI).',
 c1:'Отправляем тебе $QOGE…',c2:'Отправляем тебе QUAI…',cOk:'Готово! Монеты на твоём адресе ✓',cOkQ:'$QOGE на твоём адресе. Blip пока показывает только QUAI, Qi и USDT, поэтому QOGE ты там не увидишь: смотри в Pelagus или на <a href="{u}" target="_blank" rel="noopener">Quaiscan</a>.',
 cFee:'В подарке не хватает QUAI на комиссию сети. Попроси дарителя докинуть немного QUAI на адрес подарка: ',
@@ -529,7 +535,7 @@ function gasPrice(){return rpc('quai_gasPrice',[]).then(big)}
 function nonceOf(a){return rpc('quai_getTransactionCount',[a,'pending']).then(function(h){return Number(big(h))})}
 function est(tx,fb){return rpc('quai_estimateGas',[tx]).then(big).catch(function(){return fb})}
 function sleep(ms){return new Promise(function(r){setTimeout(r,ms)})}
-function waitTx(h,ms){var end=Date.now()+(ms||180000);return (function loop(){return rpc('quai_getTransactionReceipt',[h]).then(function(r){if(r&&r.status!=null){if(r.status==='0x1'||r.status===1)return r;throw new Error('transaction failed')}if(Date.now()>end)throw new Error('timeout');return sleep(3000).then(loop)},function(e){if(Date.now()>end)throw e;return sleep(3000).then(loop)})})()}
+function waitTx(h,ms){var end=Date.now()+(ms||180000);return (function loop(){return rpc('quai_getTransactionReceipt',[h]).then(function(r){if(r&&r.status!=null){if(r.status==='0x1'||r.status===1)return r;throw new Error('transaction failed')}if(Date.now()>end)throw new Error('timeout');return sleep(2000).then(loop)},function(e){if(Date.now()>end)throw e;return sleep(2000).then(loop)})})()}
 function isCyprusQuai(a){try{return q.isQuaiAddress(a)&&q.getZoneForAddress(a)===q.Zone.Cyprus1}catch(e){return false}}
 function isQi(a){try{return /^0x[0-9a-fA-F]{40}$/.test(a)&&!q.isQuaiAddress(a)}catch(e){return false}}
 
@@ -561,6 +567,10 @@ var IMG={};
 function img(src){return IMG[src]||(IMG[src]=new Promise(function(r){var i=new Image();i.onload=function(){r(i)};i.onerror=function(){r(null)};i.src=src}))}
 var fontsReady=(document.fonts&&document.fonts.load)?Promise.all([document.fonts.load('900 100px Archivo'),document.fonts.load('600 20px "IBM Plex Mono"'),document.fonts.load('italic 400 28px Archivo'),document.fonts.load('700 40px Caveat'),document.fonts.load('900 30px Unbounded')]).catch(function(){}):Promise.resolve();
 function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
+function lineCount(c,t,maxW){var w=t.split(/\s+/),n=0,line='';for(var i=0;i<w.length;i++){var test=line?line+' '+w[i]:w[i];if(c.measureText(test).width>maxW&&line){n++;line=w[i]}else line=test}return n+(line?1:0)}
+// message that always fits: shrink the font until all lines fit above `bottom` (baseline of the last line)
+function fitMsg(c,t,x,yTop,maxW,font,fs,min,lhK,bottom){var n,lh,y;for(;;fs-=2){c.font=font.replace('{f}',fs);n=lineCount(c,t,maxW);lh=Math.round(fs*lhK);y=yTop+fs;if(y+(n-1)*lh<=bottom||fs<=min)break}
+ return wrapText(c,t,x,y,maxW,lh,Math.max(1,Math.min(n,Math.floor((bottom-y)/lh)+1)))}
 function wrapText(c,t,x,y,maxW,lh,maxL){var w=t.split(/\s+/),lines=[],line='';for(var i=0;i<w.length;i++){var test=line?line+' '+w[i]:w[i];if(c.measureText(test).width>maxW&&line){lines.push(line);line=w[i]}else line=test}if(line)lines.push(line);if(lines.length>maxL){lines=lines.slice(0,maxL);var l=lines[maxL-1];while(c.measureText(l+'…').width>maxW&&l.length)l=l.slice(0,-1);lines[maxL-1]=l+'…'}lines.forEach(function(L,i){c.fillText(L,x,y+i*lh)});return lines.length}
 function seeded(s){return function(){s=(s*16807)%2147483647;return s/2147483647}}
 var HAT={w:150,tx:30,ty:33,hx:119,hy:25};
@@ -642,9 +652,10 @@ function drawPost(cv,o){
   // texts
   c.textAlign='left';c.fillStyle=NAVY;c.font='600 21px "IBM Plex Mono",monospace';c.save();c.letterSpacing='3px';c.fillText(T('cardToP'),62,92);c.restore();
   var top=92;if(o.name){c.fillStyle='#2b1d14';c.font='800 44px Archivo,sans-serif';var nmT=T('cardName')+o.name;while(c.measureText(nmT).width>540&&nmT.length>4)nmT=nmT.slice(0,-1);c.fillText(nmT,62,top+58);top+=66}
-  c.fillStyle=NAVY;var amt=o.amount||'—',fs=o.name?118:132;c.font='900 '+fs+'px Archivo,sans-serif';while(fs>60&&c.measureText(amt).width>540){fs-=4;c.font='900 '+fs+'px Archivo,sans-serif'}c.fillText(amt,58,top+fs*.98);
+  var ml=0;if(o.msg){c.font='700 44px Caveat,cursive';ml=lineCount(c,o.msg,540)}
+  c.fillStyle=NAVY;var amt=o.amount||'—',fs=o.name?(ml>=3?104:118):132;c.font='900 '+fs+'px Archivo,sans-serif';while(fs>60&&c.measureText(amt).width>540){fs-=4;c.font='900 '+fs+'px Archivo,sans-serif'}c.fillText(amt,58,top+fs*.98);
   var y2=top+fs*.98+50;c.fillStyle=PRED;c.font='800 38px Archivo,sans-serif';c.fillText((o.sym==='QOGE'?'$QOGE':'QUAI')+(o.extra?' + '+o.extra+' QUAI':''),62,y2);
-  if(o.msg){c.fillStyle=NAVY;c.font='700 44px Caveat,cursive';wrapText(c,o.msg,62,y2+62,540,46,o.name?2:3)}
+  if(o.msg){c.fillStyle=NAVY;fitMsg(c,o.msg,62,y2+18,540,'700 {f}px Caveat,cursive',44,30,1.05,o.link?H-264-50-16:H-60)}
   if(o.link){var size=264,qx=52,qy=H-size-50;c.save();c.shadowColor='rgba(60,30,10,.3)';c.shadowBlur=14;c.shadowOffsetY=5;c.fillStyle='#fff';rr(c,qx,qy,size,size,18);c.fill();c.restore();drawQR(c,o.link,qx,qy,size,logo);
    c.fillStyle='#4a3a2c';c.font='500 22px Archivo,sans-serif';wrapText(c,T('cardScan'),qx+size+22,qy+size-112,250,29,3);
    c.fillStyle=PRED;c.font='600 18px "IBM Plex Mono",monospace';c.fillText('QOGE.FUN/GIFT',qx+size+22,qy+size-12)}
@@ -692,7 +703,7 @@ function drawCard(cv,o){ // o:{t,amount,sym,extra,msg,link}
   var top=84;if(o.name){c.fillStyle='#fff';c.font='800 44px Archivo,sans-serif';var nmT=T('cardName')+o.name;while(c.measureText(nmT).width>540&&nmT.length>4)nmT=nmT.slice(0,-1);c.fillText(nmT,56,top+58);top+=66}
   c.fillStyle='#fff';var amt=o.amount||'—';var fs=o.name?120:136;c.font='900 '+fs+'px Archivo,sans-serif';while(fs>60&&c.measureText(amt).width>540){fs-=4;c.font='900 '+fs+'px Archivo,sans-serif'}c.fillText(amt,52,top+fs*.98);
   var y2=top+fs*.98+52;c.fillStyle='#ff6b43';c.font='800 38px Archivo,sans-serif';c.fillText((o.sym==='QOGE'?'$QOGE':'QUAI')+(o.extra?' + '+o.extra+' QUAI':''),56,y2);
-  if(o.msg){c.fillStyle='#f4f0ec';c.font='italic 400 29px Archivo,sans-serif';wrapText(c,'«'+o.msg+'»',56,y2+56,540,38,o.name?2:3)}
+  if(o.msg){c.fillStyle='#f4f0ec';fitMsg(c,'«'+o.msg+'»',56,y2+27,540,'italic 400 {f}px Archivo,sans-serif',29,20,1.3,o.link?H-272-42-16:H-60)}
   // QR
   if(o.link){var size=272,qx=46,qy=H-size-42;drawQR(c,o.link,qx,qy,size,logo);
    c.fillStyle='#e4ddd6';c.font='500 22px Archivo,sans-serif';wrapText(c,T('cardScan'),qx+size+24,qy+size-110,270,29,3);
@@ -797,9 +808,9 @@ $('bFund').onclick=function(){
   stat('fStat','wait','<span class="spin"></span>'+T('w1'));
   var bp=new q.BrowserProvider(window.pelagus);
   return bp.getSigner(acct).then(function(signer){
-   var p=Promise.resolve(),hs=[];
-   if(g.sym==='QOGE'){p=p.then(function(){var c=new q.Contract(QOGE,['function transfer(address to,uint256 amount) returns (bool)'],signer);return c.transfer(g.a,BigInt(g.amt))}).then(function(tx){hs.push(tx.hash)})}
-   return p.then(function(){return signer.sendTransaction({from:acct,to:g.a,value:giftQTotal(g)})}).then(function(tx){hs.push(tx.hash);return hs})});
+   var p=Promise.resolve(),hs=[],ov=S.gp?{gasPrice:S.gp*GAS_BOOST/10n}:{};
+   if(g.sym==='QOGE'){p=p.then(function(){var c=new q.Contract(QOGE,['function transfer(address to,uint256 amount) returns (bool)'],signer);return c.transfer(g.a,BigInt(g.amt),ov)}).then(function(tx){hs.push(tx.hash)})}
+   return p.then(function(){return signer.sendTransaction(Object.assign({from:acct,to:g.a,value:giftQTotal(g)},ov))}).then(function(tx){hs.push(tx.hash);return hs})});
  }).then(function(hs){stat('fStat','wait','<span class="spin"></span>'+T('w2')+hs.map(function(h,i){return txLink(h,hs.length>1?i:null)}).join(''));watchFund()})
  .catch(function(e){$('bFund').disabled=false;stat('fStat','bad',T('wErr')+esc(shortErr(e)))});
 };
@@ -828,7 +839,7 @@ function claimInit(o){
  refreshClaim();
 }
 function drawClaimCard(){var o=C.o||{},s=C.bt>0n?'QOGE':'QUAI';var net=C.bq-feeFor(C.bt>0n?'QOGE':'QUAI',C.gp||0n);if(net<0n)net=0n;
- var amount=C.bt>0n?fmt(C.bt):(C.bq>0n?fmt(net):'?');var extra=C.bt>0n&&net>q.parseUnits('0.5',18)?fmt(net):'';
+ var amount=C.bt>0n?fmt(C.bt):(C.bq>0n&&!(C.nonce>0&&net<q.parseUnits('0.5',18))?fmt(net):(C.nonce>0?'—':'?'));var extra=C.bt>0n&&net>q.parseUnits('0.5',18)?fmt(net):'';
  return drawCard($('cv3'),{t:/^[menp]$/.test(o.t||'')?o.t:'m',sym:s,amount:amount,extra:extra,msg:(o.m||'').slice(0,80),name:(o.n||'').slice(0,24),link:null})}
 function refreshClaim(){
  if(!C.w)return;var a=C.w.address;
@@ -838,7 +849,7 @@ function refreshClaim(){
   clearTimeout(C.timer);
   var gs=giftState(C.bq,C.bt,C.nonce,C.gp);
   if(gs!=='ready'){$('cForm').classList.add('hide');$('cLead').textContent='';
-   if(gs==='gone'){stat('cStat','',T('cGone'));$('cHelp').classList.add('hide');thxInit()}else{stat('cStat','wait',T('cEmpty'));C.timer=setTimeout(refreshClaim,8000)}
+   if(gs==='gone')showTaken(false);else{stat('cStat','wait',T('cEmpty'));C.timer=setTimeout(refreshClaim,8000)}
   }else{$('cLead').textContent=T('cLead');$('cForm').classList.remove('hide');$('cStat').className='stat hide'}
  }).catch(function(e){stat('cStat','bad',T('cErr')+esc(shortErr(e)));C.timer=setTimeout(refreshClaim,10000)})}
 $('bPaste').onclick=function(){if(navigator.clipboard&&navigator.clipboard.readText)navigator.clipboard.readText().then(function(t){$('to').value=t.trim();$('to').classList.remove('err')}).catch(function(){$('to').focus()});else $('to').focus()};
@@ -858,10 +869,10 @@ $('bClaim').onclick=function(){
  to=q.getAddress(to);
  C.busy=true;clearTimeout(C.timer);$('bClaim').disabled=true;$('to').disabled=true;
  var w=C.w,a=w.address,hs=[],gp;
- gasPrice().then(function(g){gp=g*11n/10n;return Promise.all([qBal(a),tBal(a)])}).then(function(r){
+ var gp0;gasPrice().then(function(g){gp0=g*11n/10n;gp=g*GAS_BOOST/10n;return Promise.all([qBal(a),tBal(a)])}).then(function(r){
   var bq=r[0],bt=r[1],p=Promise.resolve();
   if(bt>0n){p=p.then(function(){stat('cStat','wait','<span class="spin"></span>'+T('c1'));var data=trData(to,bt);
-   return est({from:a,to:QOGE,data:data},GAS_T).then(function(gl){gl=gl*12n/10n;if(bq<gl*gp)throw {fee:true};return sendFromEnv(w,{to:QOGE,data:data,gasLimit:gl,gasPrice:gp})})
+   return est({from:a,to:QOGE,data:data},GAS_T).then(function(gl){gl=gl*12n/10n;if(bq<(gl+GAS_Q)*gp)gp=gp0;if(bq<gl*gp)throw {fee:true};return sendFromEnv(w,{to:QOGE,data:data,gasLimit:gl,gasPrice:gp})})
    .then(function(h){hs.push(h);stat('cStat','wait','<span class="spin"></span>'+T('c1')+txLink(h));return waitTx(h)})})}
   return p.then(function(){return qBal(a)}).then(function(b){
    return est({from:a,to:to,value:'0x1'},GAS_Q).then(function(gl){gl=gl*115n/100n;var fee=gl*gp;
@@ -872,10 +883,18 @@ $('bClaim').onclick=function(){
  }).then(function(bt){
   C.busy=false;$('cForm').classList.add('hide');$('cLead').textContent='';$('cHelp').classList.add('hide');
   var html=T('cOk')+hs.map(function(h,i){return txLink(h,hs.length>1?i:null)}).join('');
-  stat('cStat','ok',html);confetti();markClaimed(a);report('claimed',a);$('xRow2').classList.remove('hide');thxInit();if(bt>0n){$('qGuide').classList.remove('hide');$('qgD').open=true;$('qgA').value=to;checkQ()}setTimeout(refreshClaimSilent,4000);
+  stat('cStat','ok',html);confetti();gotAdd(a);markClaimed(a);report('claimed',a);$('xRow2').classList.remove('hide');thxInit();if(bt>0n){$('qGuide').classList.remove('hide');$('qgD').open=true;$('qgA').value=to;checkQ()}setTimeout(refreshClaimSilent,4000);
  }).catch(function(e){
   C.busy=false;$('bClaim').disabled=false;$('to').disabled=false;
-  if(e&&e.fee)stat('cStat','bad',T('cFee')+'<div class="copy"><code>'+a+'</code></div>'+hs.map(function(h,i){return txLink(h,hs.length>1?i:null)}).join(''));
+  if(e&&e.fee&&!hs.length){
+   // the envelope may have been emptied by someone else a moment ago - say so instead of "not enough fee"
+   stat('cStat','wait','<span class="spin"></span>');
+   Promise.all([qBal(a),tBal(a),nonceOf(a),gasPrice()]).then(function(r){var gs=giftState(r[0],r[1],r[2],r[3]);
+    if(gs==='gone'){showTaken(true);return}
+    if(gs==='empty'&&r[0]===0n&&r[1]===0n){stat('cStat','bad',T('cEmpty'));return}
+    stat('cStat','bad',T('cFee')+'<div class="copy"><code>'+a+'</code></div>')}).catch(function(){stat('cStat','bad',T('cFee')+'<div class="copy"><code>'+a+'</code></div>')});
+  }
+  else if(e&&e.fee)stat('cStat','bad',T('cFee')+'<div class="copy"><code>'+a+'</code></div>'+hs.map(function(h,i){return txLink(h,hs.length>1?i:null)}).join(''));
   else stat('cStat','bad',T('cErr')+esc(shortErr(e))+hs.map(function(h,i){return txLink(h,hs.length>1?i:null)}).join(''));
  });
 };
@@ -889,6 +908,13 @@ function checkQ(){var a=$('qgA').value.trim();if(!isCyprusQuai(a)){$('qgA').clas
 $('bQg').onclick=checkQ;
 $('bQc').onclick=function(){copyTxt(QOGE,$('bQc'),'qgCopy')};
 function refreshClaimSilent(){Promise.all([qBal(C.w.address),tBal(C.w.address)]).then(function(r){C.bq=r[0];C.bt=r[1]}).catch(function(){})}
+function gotList(){try{return JSON.parse(localStorage.getItem('qoge-got')||'[]')}catch(e){return []}}
+function gotAdd(a){try{var l=gotList();if(l.indexOf(a)<0){l.push(a);localStorage.setItem('qoge-got',JSON.stringify(l.slice(-200)))}}catch(e){}}
+// big "taken" screen when the link is opened after the gift was claimed
+function showTaken(late){var mine=gotList().indexOf(C.w.address)>=0;
+ $('cForm').classList.add('hide');$('cHelp').classList.add('hide');$('cStat').className='stat hide';
+ $('cH').textContent=T(mine?'mineH':'takenH');$('cH').classList.add('big');$('cLead').textContent=T(mine?'mineL':(late?'takenLate':'takenL'));
+ if(mine)thxInit();else{$('cTaken').classList.remove('hide');$('takenRow').classList.remove('hide')}}
 function markClaimed(a){var all=loadG();all.forEach(function(g){if(g.a===a)g.done=1});saveG(all)}
 
 /* ---------------- counter (only on qoge.fun, where /api exists) ---------------- */
