@@ -303,6 +303,7 @@ details.man summary{cursor:pointer;color:#cfc8c1}
    <div class="box">
     <h3 data-t="f2"></h3>
     <div class="themes" id="themes">
+     <div class="th" data-th="d" style="background:radial-gradient(circle at 70% 22%,#dfe4ec 0 8%,transparent 9%),conic-gradient(from 160deg at 70% 0%,transparent 0 10deg,rgba(255,79,163,.6) 10deg 18deg,transparent 18deg 28deg,rgba(63,209,255,.6) 28deg 36deg,transparent 36deg),linear-gradient(180deg,#120628,#3a1240)" data-t="thD"></div>
      <div class="th" data-th="n" style="background-image:radial-gradient(circle at 15% 18%,#ffcf4a 0 3px,transparent 4px),radial-gradient(circle at 40% 14%,#ff4d3d 0 3px,transparent 4px),radial-gradient(circle at 65% 18%,#3fd17a 0 3px,transparent 4px),radial-gradient(circle at 88% 14%,#5ab8ff 0 3px,transparent 4px),radial-gradient(circle at 30% 60%,#fff 0 1.5px,transparent 2.5px),radial-gradient(circle at 75% 55%,#fff 0 1.5px,transparent 2.5px),linear-gradient(0deg,rgba(0,0,0,.55),rgba(20,24,70,.3)),url(../assets/mars-bg.webp);background-size:cover;background-position:center" data-t="thN"></div>
      <div class="th" data-th="m" style="background-image:linear-gradient(0deg,rgba(0,0,0,.6),transparent),url(../assets/mars-bg.webp)" data-t="thM"></div>
      <div class="th" data-th="p" style="background:linear-gradient(#efe3c8,#efe3c8) padding-box,repeating-linear-gradient(45deg,#c8202a 0 8px,#efe3c8 8px 12px,#1f4fa3 12px 20px,#efe3c8 20px 24px) border-box;border:5px solid transparent;color:#1f3f8a" data-t="thP"></div>
@@ -310,7 +311,6 @@ details.man summary{cursor:pointer;color:#cfc8c1}
      <div class="th" data-th="b" style="background:radial-gradient(circle at 78% 30%,#ff4fa3 0 9%,transparent 10%),radial-gradient(circle at 60% 22%,#3fd1ff 0 8%,transparent 9%),radial-gradient(circle at 88% 55%,#ffd54a 0 7%,transparent 8%),linear-gradient(180deg,#2b0d4f,#b8366a)" data-t="thB"></div>
      <div class="th" data-th="s" style="background:radial-gradient(circle at 78% 32%,#f6c945 0 10%,transparent 11%),repeating-conic-gradient(from 0deg at 75% 85%,#c8202a 0 7.5deg,#de5628 7.5deg 15deg);color:#fff;text-shadow:0 1px 3px #000" data-t="thS"></div>
      <div class="th" data-th="l" style="background:radial-gradient(circle at 80% 30%,#5aa6e6 0 13%,transparent 14%),radial-gradient(ellipse at 50% 120%,#9a9ca3 0 45%,transparent 46%),linear-gradient(180deg,#03040a,#141826)" data-t="thL"></div>
-     <div class="th" data-th="d" style="background:radial-gradient(circle at 70% 22%,#dfe4ec 0 8%,transparent 9%),conic-gradient(from 160deg at 70% 0%,transparent 0 10deg,rgba(255,79,163,.6) 10deg 18deg,transparent 18deg 28deg,rgba(63,209,255,.6) 28deg 36deg,transparent 36deg),linear-gradient(180deg,#120628,#3a1240)" data-t="thD"></div>
      <div class="th" data-th="c" style="background:radial-gradient(circle at 75% 45%,#ff6a3d 0 16%,transparent 17%),repeating-linear-gradient(180deg,transparent 0 9px,rgba(255,45,149,.55) 9px 10px),linear-gradient(180deg,#090320,#2a0a52 55%,#14042c 56%)" data-t="thC"></div>
 
     </div>
@@ -806,7 +806,7 @@ function drawCard(cv,o){ // o:{t,amount,sym,extra,msg,link}
 function blipP(){var p=window.quai||window.pelagus||window.ethereum;return p&&(p.isBlip||p._isSwiftBlip)?p:null}
 var IS_MOB=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
 var BLIP_OPEN='https://blippay.me/browser?url='+encodeURIComponent('https://www.qoge.fun/gift/');
-var S={sym:'QUAI',t:'n',gp:null,acct:null,balQ:null,balT:null,gift:null,saved:false,timer:null};
+var S={sym:'QUAI',t:'d',gp:null,acct:null,balQ:null,balT:null,gift:null,saved:false,timer:null};
 var CHIPS={QUAI:['10','50','100','500'],QOGE:['10000','100000','500000','1000000']};
 function feeFor(sym,gp){if(gp==null)return null;var f=(sym==='QOGE'?(GAS_T+GAS_Q):GAS_Q)*gp*3n/2n,st=10n**17n;return (f+st-1n)/st*st}
 function curForm(){var a=parseAmt($('amt').value),x=S.sym==='QOGE'?(parseAmt($('extra').value)||0n):0n,f=feeFor(S.sym,S.gp);return{a:a,x:x,f:f,msg:$('msg').value.trim().slice(0,80),nm:$('nm').value.trim().slice(0,24)}}
