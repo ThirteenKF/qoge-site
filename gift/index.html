@@ -144,6 +144,7 @@ body{background:transparent!important}
 .chip.on,.chip:hover{background:rgba(31,154,85,.2);border-color:#f0c55a!important;color:#ffe08a!important}
 .pill{background:rgba(10,10,30,.55);border-color:rgba(240,197,90,.35)}
 .th.on{border-color:#f0c55a!important}
+.th{background-repeat:no-repeat!important}
 .th[data-th=p].on{border-color:transparent!important;box-shadow:0 0 0 3px #f0c55a}
 .inp:focus{border-color:#f0c55a!important}
 .stp h4 i,.help li i{background:radial-gradient(120% 140% at 30% 10%,#43c97e,#178a4a 55%,#0b5530)!important;box-shadow:inset 0 0 0 1.5px #f0c55a}
@@ -306,6 +307,11 @@ details.man summary{cursor:pointer;color:#cfc8c1}
      <div class="th" data-th="m" style="background-image:linear-gradient(0deg,rgba(0,0,0,.6),transparent),url(../assets/mars-bg.webp)" data-t="thM"></div>
      <div class="th" data-th="p" style="background:linear-gradient(#efe3c8,#efe3c8) padding-box,repeating-linear-gradient(45deg,#c8202a 0 8px,#efe3c8 8px 12px,#1f4fa3 12px 20px,#efe3c8 20px 24px) border-box;border:5px solid transparent;color:#1f3f8a" data-t="thP"></div>
      <div class="th" data-th="e" style="background:radial-gradient(circle at 75% 35%,#3a8fd0 0 18%,transparent 19%),linear-gradient(160deg,#071528,#0d2f55)" data-t="thE"></div>
+     <div class="th" data-th="b" style="background:radial-gradient(circle at 78% 30%,#ff4fa3 0 9%,transparent 10%),radial-gradient(circle at 60% 22%,#3fd1ff 0 8%,transparent 9%),radial-gradient(circle at 88% 55%,#ffd54a 0 7%,transparent 8%),linear-gradient(180deg,#2b0d4f,#b8366a)" data-t="thB"></div>
+     <div class="th" data-th="s" style="background:radial-gradient(circle at 78% 32%,#f6c945 0 10%,transparent 11%),repeating-conic-gradient(from 0deg at 75% 85%,#c8202a 0 7.5deg,#de5628 7.5deg 15deg);color:#fff;text-shadow:0 1px 3px #000" data-t="thS"></div>
+     <div class="th" data-th="l" style="background:radial-gradient(circle at 80% 30%,#5aa6e6 0 13%,transparent 14%),radial-gradient(ellipse at 50% 120%,#9a9ca3 0 45%,transparent 46%),linear-gradient(180deg,#03040a,#141826)" data-t="thL"></div>
+     <div class="th" data-th="d" style="background:radial-gradient(circle at 70% 22%,#dfe4ec 0 8%,transparent 9%),conic-gradient(from 160deg at 70% 0%,transparent 0 10deg,rgba(255,79,163,.6) 10deg 18deg,transparent 18deg 28deg,rgba(63,209,255,.6) 28deg 36deg,transparent 36deg),linear-gradient(180deg,#120628,#3a1240)" data-t="thD"></div>
+     <div class="th" data-th="c" style="background:radial-gradient(circle at 75% 45%,#ff6a3d 0 16%,transparent 17%),repeating-linear-gradient(180deg,transparent 0 9px,rgba(255,45,149,.55) 9px 10px),linear-gradient(180deg,#090320,#2a0a52 55%,#14042c 56%)" data-t="thC"></div>
 
     </div>
     <div class="lab"><span data-t="total"></span></div>
@@ -448,7 +454,7 @@ en:{my:'My gifts',kick:'● QOGE GIFT <span class="y">NEW YEAR GIFT</span>',h1:'
 sub:'Put QUAI or $QOGE into a postcard. Your friend scans the QR with a phone, opens Blip and takes the gift. Even if they have never held crypto.',
 p1:'<i>✓</i> No sign-up',p2:'<i>✓</i> The site never holds the money',p3:'<i>✓</i> You can take it back',
 f1:'1 · What you give',amt:'Amount',extra:'Add QUAI for your friend’s future fees (optional)',nmL:'To whom (optional)',nmPh:'Masha',cardName:'To: ',share:'📤 Share',shareTxt:'A gift from Mars for you 🎁 Open the link to take it:',msg:'Wish',msgPh:'A New Year gift for you! Welcome to Quai 🚀',
-f2:'2 · Postcard',thM:'Mars',thE:'Earth',thN:'New Year',total:'Total',sGift:'Gift',sExtra:'QUAI for your friend',sGas:'Network fee to claim (added automatically)',sTot:'From your wallet',
+f2:'2 · Postcard',thM:'Mars',thE:'Earth',thN:'New Year',thD:'Dance ✨',thB:'Birthday',thS:'Poster',thL:'Moon',thC:'Neon',total:'Total',sGift:'Gift',sExtra:'QUAI for your friend',sGas:'Network fee to claim (added automatically)',sTot:'From your wallet',
 connect:'Connect Pelagus',fundB:'Send with Blip',how1b:'Press the button below. Blip asks you to confirm twice: first a top-up of the site wallet from your main Blip wallet, then the gift itself.',w1b:'Confirm in Blip: Blip tops up the site wallet…',blipQoge:'In Blip you can give QUAI only for now: Blip does not handle tokens yet. To give $QOGE, use Pelagus on a computer.',blipNote:'You are in Blip. The gift is sent from your Blip wallet; Blip will ask you to confirm.',openBlip:'Open in Blip',mobNote:'On a phone: open this page inside Blip and send the gift from there.',make:'🎁 Create the postcard',noPel:'No Pelagus? You can still create the postcard and send the coins from any Quai wallet, the address will be shown on the next step. Pelagus: <a href="https://www.pelaguswallet.io/" target="_blank" rel="noopener">pelaguswallet.io</a>',
 youHave:'you have',
 cash:'<b>A gift is like cash.</b> Whoever opens the link first takes it. Send a personal gift only in a private message; a QR in a public post is a giveaway. Until it is claimed you can take it back from “My gifts”.',
@@ -473,14 +479,14 @@ hAnd:'On Android, Blip on Google Play is an older version for now. On a computer
 cWarn:'Whoever opens the link first gets the gift. qoge.fun never holds the money and will never ask for your secret words.',cMake:'Make your own gift',
 myH:'My gifts',myP:'Gifts made in this browser. Open a gift that has not been claimed to take it back: paste your own address. If you clear the browser data, this list is gone, so keep the pictures.',
 myNone:'No gifts made in this browser yet.',stReady:'READY',stEmpty:'NOT FILLED',stGone:'CLAIMED',open:'Open',del:'Hide from list',delQ:'Hide this gift from the list? Nothing happens to the coins.',delQ2:'The coins are still inside this gift! Hide it only if you saved its link or picture: without them you cannot take the coins back. Hide anyway?',
-cardTo:'A GIFT FROM MARS',cardToP:'MARS POST · A GIFT FOR YOU',stampPost:'MARS POST',pmWord:'MARS',thP:'Mars Post',cardToNY:'A NEW YEAR GIFT FROM MARS',cardScan:'Scan with your phone camera to take it',cardFor:'for you',
+cardTo:'A GIFT FROM MARS',cardToP:'MARS POST · A GIFT FOR YOU',stampPost:'MARS POST',pmWord:'MARS',thP:'Mars Post',cardToNY:'A NEW YEAR GIFT FROM MARS',cardToD:'A DANCING GIFT FROM MARS',cardToB:'A BIRTHDAY GIFT FROM MARS',cardToS:'TO THE STARS! A GIFT FROM MARS',cardToL:'A GIFT FROM THE MOON',cardToC:'A GIFT FROM NEON MARS',cardScan:'Scan with your phone camera to take it',cardFor:'for you',
 gasUnk:'checking…',foot:'Not financial advice. Gifts are sent wallet to wallet on Quai Network.',
 errAmt:'Enter an amount.',errBal:'Not enough on your wallet.',leave:'The gift link is not saved yet. Leave anyway?'},
 ru:{my:'Мои подарки',kick:'● QOGE GIFT <span class="y">НОВОГОДНИЙ ПОДАРОК</span>',h1:'Новогодний подарок<br>с Марса одним <em>QR-кодом</em>',
 sub:'Положи QUAI или $QOGE в открытку. Друг сканирует QR телефоном, ставит Blip и забирает подарок. Даже если он ни разу не держал крипту.',
 p1:'<i>✓</i> Без регистрации',p2:'<i>✓</i> Сайт не хранит деньги',p3:'<i>✓</i> Можно вернуть себе',
 f1:'1 · Что дарим',amt:'Сумма',extra:'Добавить QUAI другу на будущие комиссии (необязательно)',nmL:'Кому (необязательно)',nmPh:'Маша',cardName:'Кому: ',share:'📤 Поделиться',shareTxt:'Тебе подарок с Марса 🎁 Открой ссылку, чтобы забрать:',msg:'Пожелание',msgPh:'Это тебе новогодний подарок! Добро пожаловать в Quai 🚀',
-f2:'2 · Открытка',thM:'Марс',thE:'Земля',thN:'Новый год',total:'Итого',sGift:'Подарок',sExtra:'QUAI для друга',sGas:'Комиссия на получение (добавится сама)',sTot:'Спишется с кошелька',
+f2:'2 · Открытка',thM:'Марс',thE:'Земля',thN:'Новый год',thD:'Танцы ✨',thB:'День рождения',thS:'Плакат',thL:'Луна',thC:'Неон',total:'Итого',sGift:'Подарок',sExtra:'QUAI для друга',sGas:'Комиссия на получение (добавится сама)',sTot:'Спишется с кошелька',
 connect:'Подключить Pelagus',fundB:'Отправить через Blip',how1b:'Нажми кнопку ниже. Blip попросит подтвердить два раза: сначала пополнение кошелька сайта из твоего основного кошелька Blip, потом сам подарок.',w1b:'Подтверди в Blip: Blip пополняет кошелёк сайта…',blipQoge:'В Blip пока можно дарить только QUAI: Blip ещё не умеет токены. Чтобы подарить $QOGE, используй Pelagus на компьютере.',blipNote:'Ты в Blip. Подарок отправится из твоего кошелька Blip, Blip сам попросит подтверждение.',openBlip:'Открыть в Blip',mobNote:'С телефона: открой эту страницу внутри Blip и отправь подарок оттуда.',make:'🎁 Создать открытку',noPel:'Нет Pelagus? Открытку всё равно можно создать, а монеты отправить с любого кошелька Quai: адрес покажем на следующем шаге. Pelagus: <a href="https://www.pelaguswallet.io/" target="_blank" rel="noopener">pelaguswallet.io</a>',
 youHave:'у тебя',
 cash:'<b>Подарок как наличные.</b> Кто первым открыл ссылку, тот и забрал. Личный подарок отправляй только в личку, а QR в публичном посте — это розыгрыш. Пока подарок не забрали, его можно вернуть себе в «Моих подарках».',
@@ -505,7 +511,7 @@ hAnd:'На Android в Google Play пока старая версия Blip. На 
 cWarn:'Подарок получает тот, кто первым открыл ссылку. qoge.fun не хранит деньги и никогда не спросит твои секретные слова.',cMake:'Сделать свой подарок',
 myH:'Мои подарки',myP:'Подарки, созданные в этом браузере. Открой незабранный подарок, чтобы вернуть его себе: вставь свой адрес. Если очистить данные браузера, список пропадёт, поэтому храни картинки.',
 myNone:'В этом браузере ещё нет подарков.',stReady:'ЖДЁТ',stEmpty:'НЕ ПОПОЛНЕН',stGone:'ЗАБРАН',open:'Открыть',del:'Скрыть из списка',delQ:'Скрыть подарок из списка? С монетами ничего не случится.',delQ2:'Монеты ещё внутри этого подарка! Скрой его, только если сохранил ссылку или картинку: без них вернуть монеты будет нельзя. Всё равно скрыть?',
-cardTo:'ТЕБЕ ПОДАРОК С МАРСА',cardToP:'ПОЧТА МАРСА · ТЕБЕ ПОДАРОК',stampPost:'ПОЧТА МАРСА',pmWord:'МАРС',thP:'Почта Марса',cardToNY:'НОВОГОДНИЙ ПОДАРОК С МАРСА',cardScan:'Наведи камеру телефона, чтобы забрать',cardFor:'тебе',
+cardTo:'ТЕБЕ ПОДАРОК С МАРСА',cardToP:'ПОЧТА МАРСА · ТЕБЕ ПОДАРОК',stampPost:'ПОЧТА МАРСА',pmWord:'МАРС',thP:'Почта Марса',cardToNY:'НОВОГОДНИЙ ПОДАРОК С МАРСА',cardToD:'ТАНЦУЮЩИЙ ПОДАРОК С МАРСА',cardToB:'ПОДАРОК НА ДЕНЬ РОЖДЕНИЯ С МАРСА',cardToS:'К ЗВЁЗДАМ! ПОДАРОК С МАРСА',cardToL:'ТЕБЕ ПОДАРОК С ЛУНЫ',cardToC:'ПОДАРОК С НЕОНОВОГО МАРСА',cardScan:'Наведи камеру телефона, чтобы забрать',cardFor:'тебе',
 gasUnk:'считаем…',foot:'Не финансовый совет. Подарки идут из кошелька в кошелёк в сети Quai.',
 errAmt:'Введи сумму.',errBal:'На кошельке не хватает.',leave:'Ссылка на подарок ещё не сохранена. Всё равно уйти?'}};
 var lang=(function(){try{var p=new URLSearchParams(location.search).get('lang');if(p==='ru'||p==='en')return p;var s=localStorage.getItem('qoge-lang');if(s==='ru'||s==='en')return s}catch(e){}return /^ru|^uk|^be|^kk/i.test(navigator.language||'')?'ru':'en'})();
@@ -661,12 +667,89 @@ function drawPost(cv,o){
    c.fillStyle=PRED;c.font='600 18px "IBM Plex Mono",monospace';c.fillText('QOGE.FUN/GIFT',qx+size+22,qy+size-12)}
   c.restore();
  })}
+/* ---------- extra postcard themes, drawn in code (no images) ---------- */
+var KICK={d:'cardToD',n:'cardToNY',x:'cardToNY',b:'cardToB',s:'cardToS',l:'cardToL',c:'cardToC'};
+function partyHat(c,x,y,h,rot,col){ // cone party hat, tip up; (x,y) = middle of the brim
+ c.save();c.translate(x,y);c.rotate(rot);c.shadowColor='rgba(0,0,0,.35)';c.shadowBlur=8;c.shadowOffsetY=3;
+ var w=h*.62;c.beginPath();c.moveTo(-w/2,0);c.lineTo(0,-h);c.lineTo(w/2,0);c.closePath();c.fillStyle=col;c.fill();c.shadowBlur=0;c.shadowOffsetY=0;
+ c.save();c.clip();c.strokeStyle='rgba(255,255,255,.75)';c.lineWidth=h*.09;for(var i=-3;i<4;i++){c.beginPath();c.moveTo(-w,-h*.2+i*h*.28);c.lineTo(w,-h*.5+i*h*.28);c.stroke()}c.restore();
+ c.fillStyle='#ffd54a';c.beginPath();c.arc(0,-h,h*.12,0,7);c.fill();c.fillStyle='#fff';c.beginPath();c.ellipse(0,0,w*.58,h*.07,0,0,7);c.fill();c.restore()}
+function confettiBits(c,W,H,n,seed,cols){var r=seeded(seed);for(var i=0;i<n;i++){c.save();c.translate(r()*W,r()*H);c.rotate(r()*6.3);c.globalAlpha=.55+r()*.45;c.fillStyle=cols[i%cols.length];c.fillRect(-7,-3,14,6);c.restore()}c.globalAlpha=1}
+/* ---------- "Dance" theme: NAVI and the dog dance live on the card (puppet rig, parts in gift/dance/) ---------- */
+var RIG={r:{w:214,h:702,al:[0,162.5],ar:[167,162.5],hd:[47.5,0],pal:[27.5,181],par:[186.5,181],phd:[105.5,142]},d:{w:316,h:622,phd:[162.5,264.5]}};
+var DIMG=null;function danceImgs(){return DIMG||(DIMG=Promise.all(['r-body','r-al','r-ar','r-hd','d-body','d-hd'].map(function(n){return img('dance/'+n+'.webp')})).then(function(a){return{rb:a[0],al:a[1],ar:a[2],rh:a[3],db:a[4],dh:a[5]}}))}
+function rigPart(c,im,off,piv,ang){if(!im)return;c.save();c.translate(piv[0],piv[1]);c.rotate(ang);c.translate(-piv[0],-piv[1]);c.drawImage(im,off[0],off[1]);c.restore()}
+function danceBeams(c,t){c.save();c.globalCompositeOperation='lighter';[['255,79,163',0],['63,209,255',1],['255,213,74',2]].forEach(function(b){var a=(-25+30*Math.sin(2*Math.PI*(t+b[1]/3)))*Math.PI/180,x0=640+b[1]*230,g=c.createLinearGradient(0,0,0,800);g.addColorStop(0,'rgba('+b[0]+',.38)');g.addColorStop(1,'rgba('+b[0]+',0)');c.fillStyle=g;c.beginPath();c.moveTo(x0-6,-10);c.lineTo(x0+6,-10);c.lineTo(x0+Math.sin(a)*900+80,800);c.lineTo(x0+Math.sin(a)*900-80,800);c.closePath();c.fill()});c.restore()}
+function drawDance(c,im,t){if(!im||!im.rb||!im.db)return;var D2R=Math.PI/180,s=Math.sin(2*Math.PI*t),R=RIG.r,Dg=RIG.d;
+ var hr=Math.abs(Math.sin(4*Math.PI*t)),k=600/R.h,cx=665+R.w*k/2,s2=Math.sin(2*Math.PI*t+Math.PI/2),hd=Math.abs(Math.sin(4*Math.PI*t+.6)),kd=310/Dg.h,dcx=870+Dg.w*kd/2;
+ c.save();c.fillStyle='rgba(0,0,0,.35)';c.beginPath();c.ellipse(cx,795,90-hr*12,16,0,0,7);c.fill();c.beginPath();c.ellipse(dcx,800,100-hd*16,18,0,0,7);c.fill();c.restore();
+ c.save();c.translate(cx,820-hr*12);c.rotate(-4*s*D2R);c.scale(k,k);c.translate(-R.w/2,-R.h);
+ rigPart(c,im.al,R.al,R.pal,55*(.5+.5*s)*D2R);rigPart(c,im.ar,R.ar,R.par,-70*(.5-.5*s)*D2R);c.drawImage(im.rb,0,0);rigPart(c,im.rh,R.hd,R.phd,-8*s*D2R);c.restore();
+ c.save();c.translate(dcx,810-hd*20);c.rotate(5*s2*D2R);c.scale(kd,kd*(1-.06*(1-hd)));c.translate(-Dg.w/2,-Dg.h);c.drawImage(im.db,0,0);rigPart(c,im.dh,[0,0],Dg.phd,6*s2*D2R);c.restore()}
+function startDance(cv,o){if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;var id={};cv._dance=id;
+ var A=document.createElement('canvas'),C=document.createElement('canvas');A.width=C.width=1200;A.height=C.height=800;
+ Promise.all([drawCard(A,Object.assign({},o,{part:'A'})),drawCard(C,Object.assign({},o,{part:'C'})),danceImgs()]).then(function(r){
+  if(cv._dance!==id)return;var im=r[2],c=cv.getContext('2d'),t0=performance.now();
+  (function f(now){if(cv._dance!==id||!cv.isConnected)return;var t=((now-t0)/1700)%1;
+   c.clearRect(0,0,1200,800);c.drawImage(A,0,0);c.save();rr(c,0,0,1200,800,44);c.clip();danceBeams(c,t);drawDance(c,im,t);c.restore();c.drawImage(C,0,0);requestAnimationFrame(f)})(t0)})}
+var THEME_BG={
+ d:function(c,W,H,bg){ // dance party on Mars: dark sky, disco ball (beams + dancers are drawn per frame)
+  if(bg){var s=Math.max(W/bg.width,H/bg.height),bw=bg.width*s,bh=bg.height*s;c.drawImage(bg,(W-bw)/2,(H-bh)*.7,bw,bh)}else{c.fillStyle='#1a0d20';c.fillRect(0,0,W,H)}
+  c.fillStyle='rgba(18,6,40,.5)';c.fillRect(0,0,W,H);
+  var x=880,y=92,R=54;c.strokeStyle='rgba(255,255,255,.5)';c.lineWidth=2;c.beginPath();c.moveTo(x,0);c.lineTo(x,y-R);c.stroke();
+  var g=c.createRadialGradient(x-18,y-20,6,x,y,R);g.addColorStop(0,'#ffffff');g.addColorStop(.4,'#b9c0cc');g.addColorStop(1,'#59606e');c.fillStyle=g;c.beginPath();c.arc(x,y,R,0,7);c.fill();
+  c.save();c.beginPath();c.arc(x,y,R,0,7);c.clip();c.strokeStyle='rgba(40,44,56,.55)';c.lineWidth=1.5;for(var i=-R;i<=R;i+=12){c.beginPath();c.moveTo(x-R,y+i);c.lineTo(x+R,y+i);c.stroke();c.beginPath();c.moveTo(x+i,y-R);c.lineTo(x+i,y+R);c.stroke()}
+  var rr2=seeded(9);for(var k=0;k<14;k++){c.fillStyle=['rgba(255,79,163,.8)','rgba(63,209,255,.8)','rgba(255,213,74,.8)'][k%3];c.fillRect(x-R+rr2()*2*R,y-R+rr2()*2*R,9,9)}c.restore();
+  var r=seeded(13);for(var j=0;j<40;j++){c.fillStyle=['rgba(255,79,163,.5)','rgba(63,209,255,.5)','rgba(255,255,255,.6)'][j%3];c.beginPath();c.arc(560+r()*640,r()*H*.75,r()*3+1,0,7);c.fill()}},
+ b:function(c,W,H){ // birthday party on Mars
+  var g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#2b0d4f');g.addColorStop(.6,'#6d1a6e');g.addColorStop(1,'#b8366a');c.fillStyle=g;c.fillRect(0,0,W,H);
+  var r=seeded(11);for(var i=0;i<26;i++){var x=r()*W,y=r()*H*.8,R=20+r()*70,b=c.createRadialGradient(x,y,0,x,y,R);b.addColorStop(0,'rgba(255,180,230,.22)');b.addColorStop(1,'rgba(255,180,230,0)');c.fillStyle=b;c.fillRect(x-R,y-R,R*2,R*2)}
+  var fl=c.createLinearGradient(0,H-170,0,H);fl.addColorStop(0,'rgba(255,120,90,0)');fl.addColorStop(1,'rgba(255,140,90,.55)');c.fillStyle=fl;c.fillRect(0,H-170,W,170);
+  var pc=['#ffd54a','#3fd1ff','#ff4fa3','#5bd16a','#ff8a3d'];c.strokeStyle='rgba(255,255,255,.6)';c.lineWidth=2;c.beginPath();c.moveTo(0,30);c.quadraticCurveTo(W/2,110,W,30);c.stroke();
+  for(var k=0;k<20;k++){var t=(k+.5)/20,px=t*W,py=(1-t)*(1-t)*30+2*(1-t)*t*110+t*t*30;c.fillStyle=pc[k%5];c.beginPath();c.moveTo(px-22,py);c.lineTo(px+22,py);c.lineTo(px,py+42);c.closePath();c.fill()}
+  [[700,240,'#ff4fa3'],[1110,190,'#3fd1ff'],[1010,120,'#ffd54a'],[610,170,'#5bd16a']].forEach(function(bl){var x=bl[0],y=bl[1];c.strokeStyle='rgba(255,255,255,.55)';c.lineWidth=1.5;c.beginPath();c.moveTo(x,y+62);c.bezierCurveTo(x-18,y+140,x+18,y+200,x-6,y+300);c.stroke();
+   var bg=c.createRadialGradient(x-16,y-22,6,x,y,64);bg.addColorStop(0,'rgba(255,255,255,.85)');bg.addColorStop(.25,bl[2]);bg.addColorStop(1,bl[2]);c.fillStyle=bg;c.beginPath();c.ellipse(x,y,48,60,0,0,7);c.fill();c.beginPath();c.moveTo(x-7,y+58);c.lineTo(x+7,y+58);c.lineTo(x,y+68);c.fill()});
+  confettiBits(c,W,H,90,5,pc)},
+ s:function(c,W,H){ // Soviet-style space poster
+  c.fillStyle='#efe2c4';c.fillRect(0,0,W,H);var cx=900,cy=600;
+  for(var i=0;i<24;i++){var a0=i/24*Math.PI*2,a1=a0+Math.PI/24;c.fillStyle=i%2?'rgba(200,32,42,.95)':'rgba(222,86,40,.9)';c.beginPath();c.moveTo(cx,cy);c.lineTo(cx+Math.cos(a0)*1600,cy+Math.sin(a0)*1600);c.lineTo(cx+Math.cos(a1)*1600,cy+Math.sin(a1)*1600);c.closePath();c.fill()}
+  c.save();c.translate(1085,300);c.rotate(-.2);c.fillStyle='#f6c945';star(c,0,0,95);c.lineWidth=6;c.strokeStyle='#8f141b';c.stroke();c.restore();
+  c.save();c.translate(930,165);c.rotate(.75);c.scale(.75,.75);c.fillStyle='#efe2c4';c.strokeStyle='#1d1a1a';c.lineWidth=5;
+  c.beginPath();c.moveTo(0,-120);c.bezierCurveTo(40,-80,40,40,30,90);c.lineTo(-30,90);c.bezierCurveTo(-40,40,-40,-80,0,-120);c.closePath();c.fill();c.stroke();
+  c.fillStyle='#c8202a';c.beginPath();c.moveTo(-30,40);c.lineTo(-62,110);c.lineTo(-30,90);c.closePath();c.fill();c.stroke();c.beginPath();c.moveTo(30,40);c.lineTo(62,110);c.lineTo(30,90);c.closePath();c.fill();c.stroke();
+  c.beginPath();c.arc(0,-30,15,0,7);c.fillStyle='#3a6fb3';c.fill();c.stroke();
+  var fg=c.createLinearGradient(0,90,0,230);fg.addColorStop(0,'#ffd54a');fg.addColorStop(1,'rgba(255,120,40,0)');c.fillStyle=fg;c.beginPath();c.moveTo(-24,92);c.quadraticCurveTo(0,260,24,92);c.closePath();c.fill();c.restore();
+  c.fillStyle='#8f141b';c.beginPath();c.moveTo(0,H-120);c.quadraticCurveTo(W/2,H-170,W,H-120);c.lineTo(W,H);c.lineTo(0,H);c.closePath();c.fill();
+  var r=seeded(3);c.fillStyle='rgba(60,30,20,.08)';for(var j=0;j<1400;j++)c.fillRect(r()*W,r()*H,1.6,1.6)},
+ l:function(c,W,H){ // the Moon, Earth in the sky
+  var g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#03040a');g.addColorStop(1,'#141826');c.fillStyle=g;c.fillRect(0,0,W,H);
+  var r=seeded(21);c.fillStyle='#fff';for(var i=0;i<170;i++){c.globalAlpha=.25+r()*.75;c.fillRect(r()*W,r()*H*.7,r()*2+.5,r()*2+.5)}c.globalAlpha=1;
+  var e=c.createRadialGradient(1000,170,15,1030,195,150);e.addColorStop(0,'#8fd0ff');e.addColorStop(.55,'#2f7bc0');e.addColorStop(1,'#0b2c52');c.fillStyle=e;c.beginPath();c.arc(1030,195,130,0,7);c.fill();
+  c.fillStyle='rgba(120,190,110,.6)';c.beginPath();c.ellipse(995,175,48,28,.5,0,7);c.fill();c.beginPath();c.ellipse(1065,240,32,20,-.4,0,7);c.fill();
+  c.fillStyle='rgba(255,255,255,.35)';c.beginPath();c.ellipse(1040,140,60,12,-.2,0,7);c.fill();
+  c.save();c.beginPath();c.arc(1030,195,130,0,7);c.clip();c.fillStyle='rgba(3,4,10,.6)';c.beginPath();c.arc(1100,225,130,0,7);c.fill();c.restore();
+  var m=c.createLinearGradient(0,H-300,0,H);m.addColorStop(0,'#9a9ca3');m.addColorStop(1,'#55575e');c.fillStyle=m;c.beginPath();c.moveTo(0,H-250);c.quadraticCurveTo(W*.5,H-330,W,H-240);c.lineTo(W,H);c.lineTo(0,H);c.closePath();c.fill();
+  var rc=seeded(8);for(var k=0;k<28;k++){var x=rc()*W,y=H-200+rc()*190,R=10+rc()*48;c.fillStyle='rgba(40,42,48,.45)';c.beginPath();c.ellipse(x,y,R,R*.35,0,0,7);c.fill();c.strokeStyle='rgba(220,222,228,.35)';c.lineWidth=2;c.beginPath();c.ellipse(x,y+2,R,R*.35,0,0,Math.PI);c.stroke()}},
+ c:function(c,W,H){ // neon city, synthwave
+  var g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#090320');g.addColorStop(.55,'#2a0a52');g.addColorStop(1,'#12021f');c.fillStyle=g;c.fillRect(0,0,W,H);
+  var r=seeded(31);c.fillStyle='#fff';for(var i=0;i<90;i++){c.globalAlpha=.2+r()*.6;c.fillRect(r()*W,r()*H*.5,1.6,1.6)}c.globalAlpha=1;
+  var sx=930,sy=330,R=190,sg=c.createLinearGradient(0,sy-R,0,sy+R);sg.addColorStop(0,'#ffe066');sg.addColorStop(.5,'#ff6a3d');sg.addColorStop(1,'#ff2d95');
+  c.save();c.shadowColor='#ff2d95';c.shadowBlur=60;c.fillStyle=sg;c.beginPath();c.arc(sx,sy,R,0,7);c.fill();c.restore();
+  c.fillStyle='#2a0a52';for(var b=0;b<7;b++){var yy=sy+20+b*24;c.fillRect(sx-R,yy,R*2,4+b*2.2)}
+  var hz=520,rx=seeded(4);for(var x=0;x<W;){var bw=40+rx()*80,bh=60+rx()*190;c.fillStyle='#0c0322';c.fillRect(x,hz-bh,bw,bh);
+   for(var wy=hz-bh+12;wy<hz-10;wy+=18)for(var wx=x+8;wx<x+bw-8;wx+=16)if(rx()>.55){c.fillStyle=rx()>.5?'rgba(63,209,255,.85)':'rgba(255,79,163,.85)';c.fillRect(wx,wy,7,9)}x+=bw+4}
+  c.fillStyle='#14042c';c.fillRect(0,hz,W,H-hz);c.save();c.strokeStyle='rgba(255,45,149,.85)';c.shadowColor='#ff2d95';c.shadowBlur=12;c.lineWidth=2;
+  for(var k=-14;k<=14;k++){c.beginPath();c.moveTo(W/2+k*30,hz);c.lineTo(W/2+k*190,H);c.stroke()}
+  for(var j=0;j<9;j++){var y=hz+Math.pow(j/8,2)*(H-hz);c.beginPath();c.moveTo(0,y);c.lineTo(W,y);c.stroke()}c.restore();
+  c.save();c.strokeStyle='#3fd1ff';c.shadowColor='#3fd1ff';c.shadowBlur=16;c.lineWidth=3;c.beginPath();c.moveTo(0,hz);c.lineTo(W,hz);c.stroke();c.restore()}
+};
 function drawCard(cv,o){ // o:{t,amount,sym,extra,msg,link}
  if(o.t==='p')return drawPost(cv,o);
- return Promise.all([fontsReady,img('../assets/mars-bg.webp'),img('robot.webp'),img('dog.webp'),img('tree.webp'),img('hat.webp'),img('../assets/logo.jpg')]).then(function(r){
+ var P=o.part;if(!P)cv._dance=null;
+ return Promise.all([fontsReady,img('../assets/mars-bg.webp'),img('robot.webp'),img('dog.webp'),img('tree.webp'),img('hat.webp'),img('../assets/logo.jpg'),o.t==='d'?danceImgs():null]).then(function(r){
   var bg=r[1],rob=r[2],dog=r[3],tree=r[4],hat=r[5],logo=r[6],ny=o.t==='n'||o.scene,c=cv.getContext('2d'),W=1200,H=800;
   c.clearRect(0,0,W,H);c.save();rr(c,0,0,W,H,44);c.clip();
-  if(o.t==='e'){var g=c.createLinearGradient(0,0,W,H);g.addColorStop(0,'#04101f');g.addColorStop(1,'#0d2f55');c.fillStyle=g;c.fillRect(0,0,W,H);
+  if(P==='C'){}else if(o.t==='e'){var g=c.createLinearGradient(0,0,W,H);g.addColorStop(0,'#04101f');g.addColorStop(1,'#0d2f55');c.fillStyle=g;c.fillRect(0,0,W,H);
    var rnd=seeded(42);c.fillStyle='#fff';for(var i=0;i<140;i++){c.globalAlpha=.3+rnd()*.7;c.fillRect(rnd()*W,rnd()*H,rnd()*2.2+.6,rnd()*2.2+.6)}c.globalAlpha=1;
    var e=c.createRadialGradient(1010,180,20,1040,210,190);e.addColorStop(0,'#7fc3ff');e.addColorStop(.55,'#2f7bc0');e.addColorStop(1,'#0b2c52');c.fillStyle=e;c.beginPath();c.arc(1040,210,170,0,7);c.fill();
    c.fillStyle='rgba(120,190,110,.55)';c.beginPath();c.ellipse(1000,190,60,34,.5,0,7);c.fill();c.beginPath();c.ellipse(1085,265,40,26,-.4,0,7);c.fill();
@@ -674,10 +757,14 @@ function drawCard(cv,o){ // o:{t,amount,sym,extra,msg,link}
   }else if(o.t==='n'){if(bg){var s2=Math.max(W/bg.width,H/bg.height),bw2=bg.width*s2,bh2=bg.height*s2;c.drawImage(bg,(W-bw2)/2,(H-bh2)*.7,bw2,bh2)}c.fillStyle='rgba(20,24,70,.28)';c.fillRect(0,0,W,H);var fr=c.createLinearGradient(0,H-160,0,H);fr.addColorStop(0,'rgba(255,255,255,0)');fr.addColorStop(1,'rgba(235,240,255,.35)');c.fillStyle=fr;c.fillRect(0,H-160,W,160);
    var rn=seeded(7);c.fillStyle='#fff';for(var j=0;j<120;j++){c.globalAlpha=.35+rn()*.6;c.beginPath();c.arc(rn()*W,rn()*H,rn()*3.4+1,0,7);c.fill()}c.globalAlpha=1;
    var cols=['#f5d33a','#E4572E','#5bd16a','#7fc3ff'];for(var k=0;k<22;k++){var x=40+k*54,y=24+Math.sin(k*.7)*14;c.strokeStyle='rgba(255,255,255,.25)';c.lineWidth=2;if(k){c.beginPath();c.moveTo(x-54,24+Math.sin((k-1)*.7)*14);c.lineTo(x,y);c.stroke()}c.fillStyle=cols[k%4];c.shadowColor=cols[k%4];c.shadowBlur=18;c.beginPath();c.arc(x,y+10,8,0,7);c.fill();c.shadowBlur=0}
+  }else if(THEME_BG[o.t]){THEME_BG[o.t](c,W,H,bg)
   }else{ if(bg){var s=Math.max(W/bg.width,H/bg.height),bw=bg.width*s,bh=bg.height*s;c.drawImage(bg,(W-bw)/2,(H-bh)*.7,bw,bh)}else{c.fillStyle='#3a1a10';c.fillRect(0,0,W,H)}}
-  if(!o.scene){var sh=c.createLinearGradient(0,0,W,0);sh.addColorStop(0,'rgba(15,8,6,.86)');sh.addColorStop(.48,'rgba(15,8,6,.45)');sh.addColorStop(.72,'rgba(0,0,0,0)');c.fillStyle=sh;c.fillRect(0,0,W,H);
+  if(!o.scene&&P!=='C'){var sh=c.createLinearGradient(0,0,W,0);sh.addColorStop(0,'rgba(15,8,6,.86)');sh.addColorStop(.48,'rgba(15,8,6,.45)');sh.addColorStop(.72,'rgba(0,0,0,0)');c.fillStyle=sh;c.fillRect(0,0,W,H);
   var sb=c.createLinearGradient(0,H*.55,0,H);sb.addColorStop(0,'rgba(0,0,0,0)');sb.addColorStop(1,'rgba(0,0,0,.45)');c.fillStyle=sb;c.fillRect(0,H*.55,W,H*.45)}
+  if(P==='A'){c.restore();return}
   // characters
+  if(o.t==='d'&&P!=='C'){var tt=o.time==null?.12:o.time;danceBeams(c,tt);drawDance(c,r[7],tt)}
+  else if(P!=='C'){
   c.shadowColor='rgba(0,0,0,.55)';c.shadowBlur=30;c.shadowOffsetY=14;
   if(ny&&tree){c.save();c.shadowColor='rgba(255,190,80,.55)';c.shadowBlur=60;c.shadowOffsetY=0;var th=610,tw=tree.width*th/tree.height;c.drawImage(tree,808,H-th-18,tw,th);c.restore();
    var gl=c.createRadialGradient(925,H-40,10,925,H-40,260);gl.addColorStop(0,'rgba(255,200,90,.35)');gl.addColorStop(1,'rgba(255,200,90,0)');c.fillStyle=gl;c.fillRect(600,H-320,600,320)}
@@ -686,6 +773,8 @@ function drawCard(cv,o){ // o:{t,amount,sym,extra,msg,link}
   if(ny&&hat&&rob){c.save();c.shadowColor='rgba(0,0,0,.45)';c.shadowBlur=10;c.shadowOffsetY=4;var hw=HAT.w,hs=hw/hat.width,hh=hat.height*hs,k=rh/rob.height;c.drawImage(hat,rx+HAT.hx*k-HAT.tx*hs,ry+HAT.hy*k-HAT.ty*hs,hw,hh);c.restore()}
   var dh=310,dx=ny?905:870,dy=H-dh+10;
   if(dog){var dw=dog.width*dh/dog.height;c.drawImage(dog,dx,dy,dw,dh);if(ny)scarf(c,dx,dy,dw,dh)}
+  if(o.t==='b'){if(rob){var k2=rh/rob.height;partyHat(c,rx+HAT.hx*k2,ry+HAT.hy*k2+6,92,-.12,'#ff4fa3')}if(dog)partyHat(c,dx+dw*.52,dy+8,70,.18,'#3fd1ff')}
+  }
   // gift box
   c.shadowBlur=16;c.shadowOffsetY=8;var bx=ny?792:772,by=H-112;
   c.fillStyle='#E4572E';rr(c,bx,by+26,118,84,8);c.fill();c.fillStyle='#ff6b43';rr(c,bx-8,by+10,134,26,6);c.fill();
@@ -699,7 +788,7 @@ function drawCard(cv,o){ // o:{t,amount,sym,extra,msg,link}
   c.fillStyle='#f5d33a';c.font='900 30px Archivo,sans-serif';c.fillText('$QOGE',0,20);c.fillStyle='rgba(255,255,255,.8)';c.font='500 13px "IBM Plex Mono",monospace';c.fillText('QOGE.FUN/GIFT',0,40);c.restore();
   // texts
   c.textAlign='left';c.fillStyle='#f5d33a';c.font='600 21px "IBM Plex Mono",monospace';
-  var kick=T(o.t==='n'||o.t==='x'?'cardToNY':'cardTo');c.save();c.letterSpacing='4px';c.fillText(kick,56,84);c.restore();
+  var kick=T(KICK[o.t]||'cardTo');c.save();c.letterSpacing='4px';c.fillText(kick,56,84);c.restore();
   var top=84;if(o.name){c.fillStyle='#fff';c.font='800 44px Archivo,sans-serif';var nmT=T('cardName')+o.name;while(c.measureText(nmT).width>540&&nmT.length>4)nmT=nmT.slice(0,-1);c.fillText(nmT,56,top+58);top+=66}
   c.fillStyle='#fff';var amt=o.amount||'—';var fs=o.name?120:136;c.font='900 '+fs+'px Archivo,sans-serif';while(fs>60&&c.measureText(amt).width>540){fs-=4;c.font='900 '+fs+'px Archivo,sans-serif'}c.fillText(amt,52,top+fs*.98);
   var y2=top+fs*.98+52;c.fillStyle='#ff6b43';c.font='800 38px Archivo,sans-serif';c.fillText((o.sym==='QOGE'?'$QOGE':'QUAI')+(o.extra?' + '+o.extra+' QUAI':''),56,y2);
@@ -710,6 +799,7 @@ function drawCard(cv,o){ // o:{t,amount,sym,extra,msg,link}
    c.fillStyle='#f5d33a';c.font='600 18px "IBM Plex Mono",monospace';c.fillText('QOGE.FUN/GIFT',qx+size+24,qy+size-10);
   }
   c.restore();
+  if(o.t==='d'&&!P&&!o.still)startDance(cv,o);
  })}
 
 /* ---------------- create view ---------------- */
@@ -840,7 +930,7 @@ function claimInit(o){
 }
 function drawClaimCard(){var o=C.o||{},s=C.bt>0n?'QOGE':'QUAI';var net=C.bq-feeFor(C.bt>0n?'QOGE':'QUAI',C.gp||0n);if(net<0n)net=0n;
  var amount=C.bt>0n?fmt(C.bt):(C.bq>0n&&!(C.nonce>0&&net<q.parseUnits('0.5',18))?fmt(net):(C.nonce>0?'—':'?'));var extra=C.bt>0n&&net>q.parseUnits('0.5',18)?fmt(net):'';
- return drawCard($('cv3'),{t:/^[menp]$/.test(o.t||'')?o.t:'m',sym:s,amount:amount,extra:extra,msg:(o.m||'').slice(0,80),name:(o.n||'').slice(0,24),link:null})}
+ return drawCard($('cv3'),{t:/^[menpbslcd]$/.test(o.t||'')?o.t:'m',sym:s,amount:amount,extra:extra,msg:(o.m||'').slice(0,80),name:(o.n||'').slice(0,24),link:null})}
 function refreshClaim(){
  if(!C.w)return;var a=C.w.address;
  return Promise.all([qBal(a),tBal(a),nonceOf(a),gasPrice()]).then(function(r){

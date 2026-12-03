@@ -203,6 +203,14 @@ Posts for X/Telegram: always give EN + RU versions.
   Note editor = contenteditable #tkM with QOGE sticker emojis (gift/emoji/<name>.webp, 96 px, cut from the Discord
   server emoji set: thx love 100 lfg wagmi rocket diamond fire hodl; max 10 per note). In the note they are stored as
   :name: codes and turned back into pictures when shown. New sticker = add the file + the name to EMO.
+  Themes (Dec 3): n New Year, m Mars, p Mars Post, e Earth + 4 drawn fully in code (THEME_BG in index.html):
+  b Birthday (party hats via partyHat()), s Soviet-style poster, l Moon, c Neon city. Kicker per theme = KICK map
+  (cardToB/S/L/C). Claim page accepts t=[menpbslcd]. New theme = THEME_BG entry + tile in #themes + thX/cardToX texts.
+  Theme d "Dance" is LIVE: NAVI and the dog dance on the card (puppet rig: gift/dance/r-body, r-al, r-ar, r-hd,
+  d-body, d-hd .webp + RIG pivots; drawDance/danceBeams/startDance). drawCard(o.part='A') = background only,
+  'C' = box/stamp/texts/QR only; startDance() redraws A + dancers + C every frame. Any new drawCard() on the same
+  canvas stops the loop (cv._dance). Downloads save the current frame. prefers-reduced-motion = static.
+  Dance GIFs for socials were made from the Kling character sheets (not in the repo).
 - Mobile layout: `@media (max-width:767px)` block in index.html helmet styles.
 
 ## Links
