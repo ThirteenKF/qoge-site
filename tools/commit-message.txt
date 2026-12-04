@@ -1,4 +1,4 @@
-Screener: fix WQI price, retry failed mini charts, fit table
+Rug Radar: light design like the Screener
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01K147gCJvatrcQ7zCd5Mvvq
