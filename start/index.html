@@ -13,7 +13,10 @@
 <meta property="og:title" content="Mission Cyprus-1 · Quai colonist course">
 <meta property="og:description" content="Five stages to your first QUAI without losing coins: wallet, secret phrase, address, fuel, final check.">
 <meta property="og:url" content="https://www.qoge.fun/start/">
-<meta property="og:image" content="https://www.qoge.fun/assets/og.jpg">
+<meta property="og:image" content="https://www.qoge.fun/start/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:image" content="https://www.qoge.fun/start/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:site" content="@QOGEofficial">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -67,12 +70,13 @@ h2{font:800 25px/1.15 Unbounded,Archivo,sans-serif;margin-bottom:18px}
 .say .b{background:#1a1b33;border:1px solid #303255;border-radius:4px 16px 16px 16px;padding:12px 16px;font-size:16px;max-width:680px}
 .say .n{display:block;font:600 11px 'IBM Plex Mono',monospace;letter-spacing:.14em;color:var(--mut);text-transform:uppercase;margin-bottom:4px}
 .say.el .b{font-family:'IBM Plex Mono',monospace;font-size:14px;color:#bfe9ff;background:#0e1b26;border-color:#21435a}
-.opts{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:6px 0 18px}
+.opts{display:grid;grid-template-columns:1fr;gap:10px;margin:6px 0 18px}
 .opt{border:1px solid #303255;border-radius:16px;padding:16px;background:#121329}
 .opt h3{font:800 17px Archivo,sans-serif;margin-bottom:4px}
 .opt .w{font:600 11px 'IBM Plex Mono',monospace;letter-spacing:.12em;color:var(--cy);text-transform:uppercase}
 .opt p{color:#c9c5d4;font-size:14px;margin:8px 0 12px}
-.opt{display:flex;flex-direction:column}.opt p{flex:1}
+.opt{display:grid;grid-template-columns:minmax(0,1fr) 200px;grid-template-areas:'w s' 'h s' 'p s';column-gap:20px;align-items:center;min-width:0}
+.opt .w{grid-area:w;align-self:end}.opt h3{grid-area:h}.opt p{grid-area:p;align-self:start;margin-bottom:0}.opt .stores{grid-area:s}
 .stores{display:flex;flex-direction:column;gap:8px;margin-top:2px}
 .store{display:inline-flex;align-items:center;gap:10px;background:#000;color:#fff;text-decoration:none;border:1px solid #a6a6a6;border-radius:10px;padding:7px 12px 7px 10px;align-self:stretch;min-width:0;transition:border-color .15s,transform .1s}
 .store:hover{border-color:#fff}.store:active{transform:scale(.98)}
@@ -137,7 +141,7 @@ code{font:500 13px 'IBM Plex Mono',monospace;background:#0b0c1d;border:1px solid
  .node{position:static;width:34px;height:34px;font-size:13px;margin-bottom:10px}
  .step{padding:18px 16px;border-radius:18px}
  h2{font-size:19px}
- .opts{grid-template-columns:1fr}
+ .opt{grid-template-columns:1fr;grid-template-areas:'w' 'h' 'p' 's'}.opt p{margin-bottom:12px}
  .stores{flex-direction:row;flex-wrap:wrap}.store{min-width:0;flex:1 1 150px}
  .say img{width:40px;height:40px}.say .b{font-size:15px}.say.el .b{font-size:13px}
  table.ex td:first-child{width:40%}
