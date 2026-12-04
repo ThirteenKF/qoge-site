@@ -152,6 +152,19 @@ Posts for X/Telegram: always give EN + RU versions.
   (blog/docs/go-quai releases + on-chain check, Telegram buttons), warning banner on the dashboard. Details and the
   "update the passport" procedure: tools/quai-dashboard.md, "Tokenomics passport and watch".
 - Whale moves on the QUAI dashboard (#whales + feed): `api/quai-whales.js`, details in tools/quai-dashboard.md, "Whale moves".
+- QOGE Screener (www.qoge.fun/screener/, `screener/index.html` + `api/_screener.js`, served by api/rug.js as
+  GET /api/rug?list=1, edge-cached 5 min; no new Vercel function on purpose). Every ERC-20 on Quai: official explorer
+  explorer.qu.ai/api/tokens (4 pages x200, sortBy=HOLDER_COUNT) + /stats/overview (quaiPrice, qiPrice, head block)
+  + Quainance /api/trade-zone/volumes (24h volume, sparkline). Light design, EN/RU, tabs, sortable columns, side card
+  (bottom sheet on phones), ?t=<address> deep link, ?q= search. VERIFIED list in _screener.js (WQUAI, WQI, bridged USDT
+  0x0049f7…, QOGE); a token copying a guarded ticker (USDT, WQUAI, QOGE…) is flagged "copy". Quick risk badge from
+  liquidity/holders only (QOGE gets the same rules as everyone); the contract check stays in Rug Radar (?t=).
+  Charts: GET /api/rug?chart=<token>&m=<market>&q=<quote>&k=AMM|CURVE&i=900|3600|14400|86400 -> candles from Quainance
+  /api/trade-zone/history (only periods with trades; prices in the quote token, QUAI or Qi). Hartii markets have no
+  history there (shows the 24h line or "no history").
+  Icons: explorer icon_url, shrunk by Vercel Image Optimization (/_vercel/image?url=…&w=64|128, "images" in vercel.json,
+  remotePatterns explorer.qu.ai); fallback to the original file, then a letter. LP share tokens (*-V2) are skipped.
+  Data reality (Dec 2026): 542 tokens, ~224 with a price, total pool liquidity ~$15K, so most tokens are "medium/high".
 - Rug Radar (www.qoge.fun/radar/, `radar/index.html` + `api/rug.js` Edge): safety check of any Quai ERC-20.
   GET /api/rug?a=0x… → checks[] {id, level ok/warn/bad/info, data} + verdict green/yellow/red; ?q=TICKER → search
   (explorer.qu.ai /api/tokens?q=, backup Quaiscan). Function list is read from the deployed bytecode (PUSH4…EQ in the
@@ -229,8 +242,10 @@ Posts for X/Telegram: always give EN + RU versions.
   canvas stops the loop (cv._dance). Downloads save the current frame. prefers-reduced-motion = static.
   Dance GIFs for socials were made from the Kling character sheets (not in the repo).
 - Mobile layout: `@media (max-width:767px)` block in index.html helmet styles.
-  Header on phones/tablets: the desktop .q-nav is hidden, so .q-mb buttons (Gift, Rug Radar) sit next to
-  .q-dash-m and .q-res; on phones they form a 2x2 grid: Gift | Rug Radar / Dashboard | Research.
+  Header on phones/tablets: the desktop .q-nav is hidden, so .q-mb buttons (Gift, Screener) sit next to
+  .q-dash-m and .q-res; on phones they form a 2x2 grid: Gift | Screener / Dashboard | Research.
+  Header order (2026-12-04): Gift, Screener (replaced Rug Radar; classes q-rr / q-mb-rr kept for the green style),
+  Dashboard, Research. Rug Radar stays at /radar/ and is linked from the Screener and the wallet hint.
 
 ## Links
 - X: https://x.com/QOGEofficial

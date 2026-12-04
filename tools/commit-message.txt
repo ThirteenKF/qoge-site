@@ -1,4 +1,4 @@
-Newcomer course /start, main page banner and mobile header links; fix "yesterday" label of the last burn on the Quai dashboard
+Add QOGE Screener (every token on Quai, price candles) and put it in the header instead of Rug Radar
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01K147gCJvatrcQ7zCd5Mvvq

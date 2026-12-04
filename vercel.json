@@ -45,5 +45,21 @@
       "path": "/api/quai-watch?run=1",
       "schedule": "10 12 * * *"
     }
-  ]
+  ],
+  "images": {
+    "sizes": [
+      64,
+      128
+    ],
+    "formats": [
+      "image/webp"
+    ],
+    "minimumCacheTTL": 2592000,
+    "remotePatterns": [
+      {
+        "protocol": "https",
+        "hostname": "explorer.qu.ai"
+      }
+    ]
+  }
 }
