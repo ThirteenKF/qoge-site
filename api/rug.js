@@ -4,6 +4,7 @@
 //   GET /api/rug?q=TICKER   -> tokens whose name or ticker matches (to pick the address)
 //   GET /api/rug?list=1     -> every token on Quai for the QOGE Screener (see api/_screener.js)
 //   GET /api/rug?chart=…    -> price candles of one market for the Screener
+//   GET /api/rug?sparks=…   -> 30-day mini charts for up to 40 tokens of the Screener list
 //
 // What is checked (public on-chain data only, nothing is stored):
 //   1. Contract powers: the function list is read from the deployed bytecode (works for unverified contracts too) and
@@ -17,7 +18,7 @@
 //   5. Age of the token, creator wallet and its share, verified source.
 // The verdict is a hint, not a guarantee: a contract can hide risks we do not detect (e.g. a sell block in custom code).
 export const config = { runtime: 'edge' };
-import { build as screenerList, candles as screenerCandles, INTERVALS } from './_screener.js';   // QOGE Screener: ?list=1, ?chart=
+import { build as screenerList, candles as screenerCandles, sparks as screenerSparks, INTERVALS } from './_screener.js';   // QOGE Screener: ?list=1, ?chart=
 
 const RPC = 'https://rpc.quai.network/cyprus1';
 const EXP = 'https://explorer.qu.ai/api';
@@ -168,11 +169,18 @@ async function search(q) {
 
 export default async function handler(req) {
   const u = new URL(req.url), q = (u.searchParams.get('q') || '').trim();
+  if (u.searchParams.has('sparks')) {
+    const list = [...new Set(lc(u.searchParams.get('sparks')).split(',').filter(x => /^0x[0-9a-f]{40}$/.test(x)))].slice(0, 40);
+    if (!list.length) return json({ error: 'bad_request' }, 400, 'no-store');
+    try { return json(await screenerSparks(list), 200, 'public, max-age=600, s-maxage=3600, stale-while-revalidate=86400'); }
+    catch (e) { return json({ error: 'sources_down' }, 502, 'no-store'); }
+  }
   if (u.searchParams.has('chart')) {
     const A = /^0x[0-9a-f]{40}$/, p = k => lc(u.searchParams.get(k) || '');
     const token = p('chart'), market = p('m'), quote = p('q'), kind = (u.searchParams.get('k') || 'AMM').toUpperCase(), interval = Number(u.searchParams.get('i') || 86400);
+    const count = Math.max(10, Math.min(300, Number(u.searchParams.get('n')) || 300));
     if (!A.test(token) || !A.test(market) || !A.test(quote) || !['AMM', 'CURVE'].includes(kind) || !INTERVALS.includes(interval)) return json({ error: 'bad_request' }, 400, 'no-store');
-    try { return json(await screenerCandles({ token, market, quote, kind, interval }), 200, 'public, max-age=60, s-maxage=120, stale-while-revalidate=600'); }
+    try { return json(await screenerCandles({ token, market, quote, kind, interval, count }), 200, interval >= 14400 ? 'public, max-age=300, s-maxage=900, stale-while-revalidate=3600' : 'public, max-age=60, s-maxage=120, stale-while-revalidate=600'); }
     catch (e) { return json({ error: 'sources_down' }, 502, 'no-store'); }
   }
   if (u.searchParams.has('list')) {

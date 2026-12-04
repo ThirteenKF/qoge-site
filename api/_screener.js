@@ -153,12 +153,43 @@ export async function build(get = getJSON) {
 // Price history of one market from Quainance (only periods with trades). Prices are in the quote token (QUAI or Qi).
 //   GET /api/rug?chart=<token>&m=<market>&q=<quote>&k=AMM|CURVE&i=<seconds>
 export const INTERVALS = [900, 3600, 14400, 86400];
-export async function candles({ token, market, quote, kind, interval }, get = getJSON) {
+export async function candles({ token, market, quote, kind, interval, count = 300 }, get = getJSON) {
   const now = Math.floor(Date.now() / 1000);
-  const j = await get(`${QNC}/trade-zone/history?marketAddress=${market}&token=${token}&quoteToken=${quote}&kind=${kind}&interval=${interval}&before=${now}&count=300`, 8000);
+  const j = await get(`${QNC}/trade-zone/history?marketAddress=${market}&token=${token}&quoteToken=${quote}&kind=${kind}&interval=${interval}&before=${now}&count=${count}`, 8000);
   const list = (j && j.payload && j.payload.data && j.payload.data.candles) || [];
   const c = list.map(x => [Number(x.timestamp), Number(x.openPriceQuoteE12) / 1e12, Number(x.highPriceQuoteE12) / 1e12,
     Number(x.lowPriceQuoteE12) / 1e12, Number(x.closePriceQuoteE12) / 1e12, Math.round(Number(x.quoteVolume || 0) / 1e14) / 1e4])
     .filter(x => x[0] > 0 && x[4] > 0).sort((x, y) => x[0] - y[0]);
   return { token, market, quote, kind, interval, candles: c };
+}
+
+// 30-day mini charts for the list: daily closes, forward-filled over days without trades.
+//   GET /api/rug?sparks=<token,token,…> (max 40)  -> { days, sp: { token: [30 closes] | null } }   (edge-cached 1 h)
+export async function sparks(tokens, get = getJSON) {
+  const list = await build(get);
+  const by = {}; for (const t of list.tokens) by[t.a] = t;
+  const day = 86400, end = Math.floor(Date.now() / 1000 / day) * day, start = end - 29 * day;
+  const out = {}, queue = tokens.filter(a => by[a] && by[a].c);
+  for (const a of tokens) out[a] = null;
+  let i = 0;
+  async function worker() {
+    while (i < queue.length) {
+      const a = queue[i++], c = by[a].c;
+      try {
+        const r = await candles({ token: c.t, market: c.m, quote: c.q, kind: c.k, interval: day, count: 40 }, get);
+        let cs = r.candles; if (!cs.length) continue;
+        if (c.inv) cs = cs.map(x => [x[0], 1 / x[1], 1 / x[3], 1 / x[2], 1 / x[4], x[5]]);
+        const series = []; let k = 0, last = null;
+        while (k < cs.length && cs[k][0] < start) { last = cs[k][4]; k++; }
+        for (let d = start; d <= end; d += day) {
+          while (k < cs.length && cs[k][0] <= d) { last = cs[k][4]; k++; }
+          series.push(last);
+        }
+        const first = series.findIndex(v => v != null);
+        out[a] = first < 0 ? null : series.map(v => v == null ? null : Number(v.toPrecision(5)));
+      } catch (e) { /* leave null */ }
+    }
+  }
+  await Promise.all(Array.from({ length: Math.min(12, queue.length) }, worker));
+  return { days: 30, start, sp: out };
 }
