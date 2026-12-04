@@ -10,7 +10,7 @@ Everything needed lives in this repo; nothing depends on a particular Claude acc
    rejected ideas, open tasks), then the guide for the task:
    - QUAI Live dashboard → `tools/quai-dashboard.md` (sources, formulas, Redis history, design and EN/RU rules, backlog);
    - QNN Weekly digest → `tools/qnn-weekly.md`;
-   - daily Mars videos for X/Telegram (dog + Soviet robot → NAVI, tied to the ship's log) → `tools/mars-saga.md`.
+   - daily Mars videos for X/Telegram (dog + Soviet robot Elektron-1, tied to the ship's log) → `tools/mars-saga.md`.
    Keep HISTORY.md up to date at the end of every working session (what changed, what the owner decided).
 3. Secrets (Vercel env: Discord/Telegram tokens, Upstash Redis, DIGEST_SECRET) are only in Vercel, never in the repo;
    the new account does not need them to edit the site.
@@ -28,6 +28,13 @@ Posts for X/Telegram: always give EN + RU versions.
 - Backup copy: https://thirteenkf.github.io/qoge-site/ (GitHub Pages via Actions workflow)
 - Local folder on the owner's PC: `C:\Users\0x13kf\Desktop\qoge-site-main`
   (restored from a zip on 2026-11-06: git init + fetch from GitHub; publish via tools/publish.bat works)
+
+## Characters (saga canon)
+- The dog: Shiba in a white spacesuit with a glass helmet (Q. Oge). Stays in the spacesuit on cards and in videos.
+- The robot: **Электрон-1 / Elektron-1** (Soviet-1970s style name, chosen Dec 4, 2026; earlier notes and posts
+  called him NAVI — do not use that name any more). In the ship's log (assets/journal.js) he is the navigation
+  computer that names itself Elektron-1 on day 78; later entries say just Elektron / Электрон. Thin grey robot, red eye, wires in the open chest.
+- Prompts for generators: no real brand names (NASA, SpaceX).
 
 ## Files
 - `index.html` — all markup, styles and logic (EN/RU dictionary, FAQ, roadmap,
@@ -206,7 +213,7 @@ Posts for X/Telegram: always give EN + RU versions.
   Themes (Dec 3): n New Year, m Mars, p Mars Post, e Earth + 4 drawn fully in code (THEME_BG in index.html):
   b Birthday (party hats via partyHat()), s Soviet-style poster, l Moon, c Neon city. Kicker per theme = KICK map
   (cardToB/S/L/C). Claim page accepts t=[menpbslcd]. New theme = THEME_BG entry + tile in #themes + thX/cardToX texts.
-  Theme d "Dance" is LIVE: NAVI and the dog dance on the card (puppet rig: gift/dance/r-body, r-al, r-ar, r-hd,
+  Theme d "Dance" is LIVE: Elektron-1 and the dog dance on the card (puppet rig: gift/dance/r-body, r-al, r-ar, r-hd,
   d-body, d-hd .webp + RIG pivots; drawDance/danceBeams/startDance). drawCard(o.part='A') = background only,
   'C' = box/stamp/texts/QR only; startDance() redraws A + dancers + C every frame. Any new drawCard() on the same
   canvas stops the loop (cv._dance). Downloads save the current frame. prefers-reduced-motion = static.

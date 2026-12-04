@@ -14,7 +14,7 @@ Upload the matching reference image(s) via "+" (Omni reference) in every clip wh
   fluffy curled tail sticking out of the suit; a slightly too big white puffy retro spacesuit with a silver neck ring,
   a small grey rectangular patch on the side, a small chest control box with red and black buttons, white boots,
   and a round clear glass bubble helmet.
-- **The robot (future NAVI)** — `tools/saga/ref-robot.png` (full body) and `tools/saga/ref-robot-head.png` (head).
+- **The robot Elektron-1 (Электрон-1)** — `tools/saga/ref-robot.png` (full body) and `tools/saga/ref-robot-head.png` (head).
   Purely mechanical humanoid, NO human facial features: a smooth elongated weathered-steel dome head with two round
   camera-like glass lenses on the front (only one of them lights up red) and a small round disc on the side;
   open skeletal chest frame with two rusty shoulder plates and a tangle of colorful old wires inside, a visible
@@ -51,7 +51,7 @@ the sand behind the sheet, footprints of the dog. Realistic, cinematic, highly d
 
 Published so far: part 1 (dog finds the Soviet ship, opens the hatch), part 2 (POV inside the ship: broken robot in a
 chair, one lens lights up red), part 3 (dog drags the robot on a steel sheet). Next by plan: the dog brings the robot
-to a "lab" and starts repairing it (→ log days 61–80, NAVI).
+to a "lab" and starts repairing it (→ log days 61–80, Elektron-1).
 
 ## Paste-in character blocks (copy word for word into EVERY prompt where the character appears)
 Part 3 (2026-11-29) showed the drift when the description is short: the robot became bulky, dark and armored with a
@@ -74,16 +74,16 @@ riveted nameplate on the upper arm. Only ONE lens glows red, the other lens stay
 
 Also add at the end of every prompt: "Keep both characters exactly as in the reference images in every frame."
 Upload in this order: 1) tools/saga/ref-dog.png 2) tools/saga/ref-robot.png 3) tools/saga/ref-robot-head.png.
-If Kling offers saved characters (Elements / Subject library), create "QOGE" and "NAVI" there from these images once
+If Kling offers saved characters (Elements / Subject library), create "QOGE" and "Elektron-1" there from these images once
 and pick them every time — most stable option.
 
 ## Canon tie-ins from the log (RU text in journal.js)
 - 56 (2026-11-28): first night inside the hull → **published clip: dog finds the Soviet ship, opens the hatch**.
 - 61: month 3 — navigation computer. 63: "Подключил старый мозг марсохода… сказал, что марсоход теперь я".
 - 65: computer beeps, dog barks — learning languages. 67: taught it the word «дом».
-- 78: the computer names itself NAVI. 80: NAVI memory patched with rover radio parts.
+- 78: the computer names itself Elektron-1. 80: Elektron-1 memory patched with rover radio parts.
 - 92: four rover struts become the landing legs ("Четыре ноги. Как у меня"). 113: legs named «Сидеть», «Лежать»…
-- Later: 100, 124 (NAVI on re-entry heat), 129 (storm), 350 ("NAVI спросил, страшно ли мне"), 365 liftoff.
+- Later: 100, 124 (Elektron-1 on re-entry heat), 129 (storm), 350 ("Elektron-1 спросил, страшно ли мне"), 365 liftoff.
 Date of day N = 2026-10-04 + (N − 1) days.
 
 ## Locations (canon) — describe EVERY location in full detail, never just "a workshop"
@@ -138,7 +138,7 @@ Owner's rule (2026-11-30): "сразу продумывай такие дета�
   УГРОЗА: 0% / МИЛОТА: 100% (EN version for X), synthesized sounds.
 - Ideas for later scenes in the workshop: mixer-whisk hand, manual read upside down + wrench knock, sausage after
   scanning, legs doing the splits, shower then oil drop, robot scared of its reflection, workout copycat,
-  antenna catching a Soviet march; storm; "ДОМ?"; the robot names itself NAVI (log day 78).
+  antenna catching a Soviet march; storm; "ДОМ?"; the robot names itself Elektron-1 (log day 78).
 
 ## Daily routine
 1. Read the log entry of the day (RU + EN). Turn it into ONE scene with one joke.

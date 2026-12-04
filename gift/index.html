@@ -675,7 +675,7 @@ function partyHat(c,x,y,h,rot,col){ // cone party hat, tip up; (x,y) = middle of
  c.save();c.clip();c.strokeStyle='rgba(255,255,255,.75)';c.lineWidth=h*.09;for(var i=-3;i<4;i++){c.beginPath();c.moveTo(-w,-h*.2+i*h*.28);c.lineTo(w,-h*.5+i*h*.28);c.stroke()}c.restore();
  c.fillStyle='#ffd54a';c.beginPath();c.arc(0,-h,h*.12,0,7);c.fill();c.fillStyle='#fff';c.beginPath();c.ellipse(0,0,w*.58,h*.07,0,0,7);c.fill();c.restore()}
 function confettiBits(c,W,H,n,seed,cols){var r=seeded(seed);for(var i=0;i<n;i++){c.save();c.translate(r()*W,r()*H);c.rotate(r()*6.3);c.globalAlpha=.55+r()*.45;c.fillStyle=cols[i%cols.length];c.fillRect(-7,-3,14,6);c.restore()}c.globalAlpha=1}
-/* ---------- "Dance" theme: NAVI and the dog dance live on the card (puppet rig, parts in gift/dance/) ---------- */
+/* ---------- "Dance" theme: Elektron-1 and the dog dance live on the card (puppet rig, parts in gift/dance/) ---------- */
 var RIG={r:{w:214,h:702,al:[0,162.5],ar:[167,162.5],hd:[47.5,0],pal:[27.5,181],par:[186.5,181],phd:[105.5,142]},d:{w:316,h:622,phd:[162.5,264.5]}};
 var DIMG=null;function danceImgs(){return DIMG||(DIMG=Promise.all(['r-body','r-al','r-ar','r-hd','d-body','d-hd'].map(function(n){return img('dance/'+n+'.webp')})).then(function(a){return{rb:a[0],al:a[1],ar:a[2],rh:a[3],db:a[4],dh:a[5]}}))}
 function rigPart(c,im,off,piv,ang){if(!im)return;c.save();c.translate(piv[0],piv[1]);c.rotate(ang);c.translate(-piv[0],-piv[1]);c.drawImage(im,off[0],off[1]);c.restore()}
