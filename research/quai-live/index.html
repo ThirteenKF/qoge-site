@@ -632,7 +632,7 @@ function sgn(p){ return p==null?'':(p>=0?'+':'−')+dc(Math.abs(p).toFixed(1))+'
 function ago(d){ return L==='ru'?(d<=0?'сегодня':d===1?'вчера':d+' '+plural(d,'день','дня','дней')+' назад'):(d<=0?'today':d===1?'yesterday':d+' days ago'); }
 function inDays(d){ return L==='ru'?(d<=0?'сегодня':'через '+d+' '+plural(d,'день','дня','дней')):(d<=0?'today':'in '+d+' day'+(d===1?'':'s')); }
 function plural(n,a,b,c){ n=Math.abs(n)%100; var n1=n%10; if(n>10&&n<20) return c; if(n1>1&&n1<5) return b; if(n1===1) return a; return c; }
-function daysFrom(ts){ return Math.round((ts*1000-Date.now())/864e5); }
+function daysFrom(ts){ /* calendar days in the viewer's time zone, the same one date() prints */ var a=new Date(ts*1000),n=new Date(); a.setHours(0,0,0,0); n.setHours(0,0,0,0); return Math.round((a-n)/864e5); }
 var ICO={ok:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M7 12.5l3.2 3.2L17 9"/></svg>',
  warn:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3L2 20h20L12 3z"/><path d="M12 10v4"/><path d="M12 17h.01"/></svg>',
  bad:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M15 9l-6 6"/><path d="M9 9l6 6"/></svg>',
