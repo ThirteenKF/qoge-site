@@ -94,6 +94,14 @@ input.addr{flex:1;min-width:240px;background:#0b0c1d;border:1px solid #39395a;bo
 input.addr.err{border-color:var(--red)}
 .res{margin-top:12px;font:500 14px 'IBM Plex Mono',monospace;min-height:20px}
 .res.good{color:var(--gr)}.res.bad{color:#ff8a7a}
+.grp{margin:4px 0 14px}
+.gh{font:600 11.5px 'IBM Plex Mono',monospace;letter-spacing:.14em;color:var(--mut);text-transform:uppercase;margin-bottom:8px}
+.lks{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.lk2{position:relative;display:flex;flex-direction:column;gap:2px;padding:10px 30px 10px 12px;border:1px solid #303255;border-radius:12px;background:#121329;color:var(--ink);text-decoration:none;transition:border-color .15s,background .15s}
+.lk2:hover{border-color:#ff7a3d;background:#17182f}
+.lk2 b{font-size:15px}
+.lk2 small{font:500 11.5px 'IBM Plex Mono',monospace;color:var(--mut)}
+.lk2 i{position:absolute;right:11px;top:10px;font-style:normal;color:#ff7a3d;font-size:14px}
 table.ex{width:100%;border-collapse:collapse;margin:6px 0 14px;font-size:15px}
 table.ex td{padding:9px 6px;border-bottom:1px dashed #2c2d48}
 table.ex td:first-child{font-weight:700;width:34%}
@@ -186,11 +194,11 @@ code{font:500 13px 'IBM Plex Mono',monospace;background:#0b0c1d;border:1px solid
    <section class="step lock" id="s4">
     <div class="node">4</div><div class="stl" data-t="st4"></div><h2 data-t="s4h"></h2>
     <div class="say"><img src="dog-av.webp" alt=""><div class="b"><span class="n" data-t="dogN"></span><span data-t="s4d"></span></div></div>
-    <table class="ex">
-     <tr><td data-t="x1a"></td><td>Kraken · MEXC · Gate.io · CoinEx</td></tr>
-     <tr><td data-t="x2a"></td><td data-t="x2b"></td></tr>
-     <tr><td data-t="x3a"></td><td data-t="x3b"></td></tr>
-    </table>
+    <div class="grp"><div class="gh" data-t="x1a"></div><div class="lks"><a class="lk2" href="https://www.kraken.com/buy/quai" target="_blank" rel="noopener"><b>Kraken</b><small>kraken.com</small><i aria-hidden="true">↗</i></a><a class="lk2" href="https://www.mexc.com/exchange/QUAI_USDT" target="_blank" rel="noopener"><b>MEXC</b><small>mexc.com</small><i aria-hidden="true">↗</i></a><a class="lk2" href="https://www.gate.io/trade/QUAI_USDT" target="_blank" rel="noopener"><b>Gate.io</b><small>gate.io</small><i aria-hidden="true">↗</i></a><a class="lk2" href="https://www.coinex.com/en/exchange/QUAI-USDT" target="_blank" rel="noopener"><b>CoinEx</b><small>coinex.com</small><i aria-hidden="true">↗</i></a><a class="lk2" href="https://www.bitmart.com/trade/en-US?symbol=QUAI_USDT" target="_blank" rel="noopener"><b>BitMart</b><small>bitmart.com</small><i aria-hidden="true">↗</i></a></div></div>
+    <div class="grp"><div class="gh" data-t="x2a"></div><div class="lks"><a class="lk2" href="https://symbiosis.finance/" target="_blank" rel="noopener"><b>Symbiosis</b><small data-t="bSym"></small><i aria-hidden="true">↗</i></a><a class="lk2" href="https://www.quainance.com/" target="_blank" rel="noopener"><b>Quainance</b><small data-t="bQn"></small><i aria-hidden="true">↗</i></a><a class="lk2" href="https://docs.qu.ai/learn/bridge-to-quai" target="_blank" rel="noopener"><b>docs.qu.ai</b><small data-t="bDoc"></small><i aria-hidden="true">↗</i></a></div></div>
+    <div class="grp"><div class="gh" data-t="x4a"></div><div class="lks"><a class="lk2" href="https://letsexchange.io/" target="_blank" rel="noopener"><b>LetsExchange</b><small>letsexchange.io</small><i aria-hidden="true">↗</i></a><a class="lk2" href="https://changehero.io/" target="_blank" rel="noopener"><b>ChangeHero</b><small>changehero.io</small><i aria-hidden="true">↗</i></a><a class="lk2" href="https://swapspace.co/" target="_blank" rel="noopener"><b>SwapSpace</b><small>swapspace.co</small><i aria-hidden="true">↗</i></a><a class="lk2" href="https://finchpay.io/" target="_blank" rel="noopener"><b>FinchPay</b><small data-t="bFin"></small><i aria-hidden="true">↗</i></a></div></div>
+    <table class="ex"><tr><td data-t="x3a"></td><td data-t="x3b"></td></tr></table>
+    <p class="trust" data-t="xSrc"></p>
     <div class="warn"><b data-t="w1a"></b> <span data-t="w1b"></span></div>
     <div class="warn"><b data-t="w2a"></b> <span data-t="w2b"></span><br><code>0x0048848cA70eA1560577B4725A84b23B6bC589e2</code></div>
     <div class="say el"><img src="el-av.webp" alt=""><div class="b"><span class="n" data-t="elN"></span><span data-t="tx0"></span></div></div>
@@ -263,8 +271,8 @@ aOk:'CHECK… OK. QUAI ADDRESS, ZONE CYPRUS-1. YOU CAN RECEIVE COINS.',
 aQi:'CHECK… THIS IS A Qi ADDRESS. FOR NOW YOU NEED A QUAI ADDRESS. IN BLIP: RECEIVE → QUAI.',
 aBad:'CHECK… NOT A QUAI ADDRESS IN CYPRUS-1. COPY IT AGAIN FROM THE WALLET: IT STARTS WITH 0x00.',
 aWait:'LOADING CHECKER…',
-s4h:'Fuel up with QUAI',s4d:'QUAI is the fuel of the colony: it pays for every transaction. You can buy QUAI on an exchange and withdraw it to your address from step 3. Choose the network “Quai” when you withdraw. Start with a small amount and send a test transfer first.',
-x1a:'Exchanges',x2a:'From Base / Ethereum',x2b:'Symbiosis bridge (qu.ai/bridge)',x3a:'Network for withdrawal',x3b:'Quai (Cyprus-1 address, starts with 0x00)',
+s4h:'Fuel up with QUAI',s4d:'QUAI is the fuel of the colony: it pays for every transaction. Buy QUAI on an exchange, bring it over a bridge or swap it, and send it to your address from stage 3. Choose the network “Quai” when you withdraw. Start with a small amount and send a test transfer first.',
+x1a:'Exchanges',x2a:'Bridges from other networks',bSym:'Ethereum · Base · BNB Chain',bQn:'USDT and QUAI across chains',bDoc:'Official bridge guide',x4a:'Instant swap · bank card',bFin:'Bank card',xSrc:'All links are taken from the official Quai documentation (docs.qu.ai). Before entering anything, check the site address in the browser bar.',x3a:'Network for withdrawal',x3b:'Quai (Cyprus-1 address, starts with 0x00)',
 w1a:'Trap 1: “Quai Dao (QUAI)”.',w1b:'Trust Wallet, Ledger and some sites list an ERC-20 token with the same ticker. It is a different coin. Real QUAI lives on Quai Network.',
 w2a:'Trap 2: fake QOGE on Solana.',w2b:'There are copies of QOGE on pump.fun. The real QOGE exists only on Quai Network, contract:',
 tx0:'IF A TRANSFER IS PENDING:',tx1:'Copy the address or the transaction hash and open it on quaiscan.io. There you see the real status.',tx2:'Usually it is just the network or the exchange being slow. Wait. Exchanges often credit only after several confirmations.',tx3:'Do not send the same amount again and do not give anyone your phrase “to speed it up”. Nobody can speed up a transfer that way.',
@@ -309,8 +317,8 @@ aOk:'ПРОВЕРКА… НОРМА. АДРЕС QUAI, ЗОНА CYPRUS-1. МОЖ�
 aQi:'ПРОВЕРКА… ЭТО АДРЕС Qi. СЕЙЧАС НУЖЕН АДРЕС QUAI. В BLIP: ПОЛУЧИТЬ → QUAI.',
 aBad:'ПРОВЕРКА… ЭТО НЕ АДРЕС QUAI В CYPRUS-1. СКОПИРУЙТЕ ЕЩЁ РАЗ ИЗ КОШЕЛЬКА: ОН НАЧИНАЕТСЯ С 0x00.',
 aWait:'ЗАГРУЗКА ПРОВЕРКИ…',
-s4h:'Заправьтесь QUAI',s4d:'QUAI — топливо колонии: им оплачивается каждая транзакция. Его можно купить на бирже и вывести на адрес из шага 3. При выводе выберите сеть «Quai». Начните с небольшой суммы и сначала отправьте пробный перевод.',
-x1a:'Биржи',x2a:'Из Base / Ethereum',x2b:'Мост Symbiosis (qu.ai/bridge)',x3a:'Сеть для вывода',x3b:'Quai (адрес Cyprus-1, начинается с 0x00)',
+s4h:'Заправьтесь QUAI',s4d:'QUAI — топливо колонии: им оплачивается каждая транзакция. Его можно купить на бирже, перенести через мост или обменять — и отправить на адрес из этапа 3. При выводе выберите сеть «Quai». Начните с небольшой суммы и сначала отправьте пробный перевод.',
+x1a:'Биржи',x2a:'Мосты из других сетей',bSym:'Ethereum · Base · BNB Chain',bQn:'USDT и QUAI между сетями',bDoc:'Официальная инструкция',x4a:'Быстрый обмен · банковская карта',bFin:'Банковская карта',xSrc:'Все ссылки взяты из официальной документации Quai (docs.qu.ai). Прежде чем что-то вводить, проверьте адрес сайта в строке браузера.',x3a:'Сеть для вывода',x3b:'Quai (адрес Cyprus-1, начинается с 0x00)',
 w1a:'Ловушка 1: «Quai Dao (QUAI)».',w1b:'Trust Wallet, Ledger и некоторые сайты показывают токен ERC-20 с тем же тикером. Это другая монета. Настоящий QUAI живёт в сети Quai Network.',
 w2a:'Ловушка 2: поддельный QOGE на Solana.',w2b:'На pump.fun есть копии QOGE. Настоящий QOGE есть только в Quai Network, контракт:',
 tx0:'ЕСЛИ ПЕРЕВОД ЗАВИС:',tx1:'Скопируйте адрес или хеш транзакции и откройте его на quaiscan.io. Там видно настоящий статус.',tx2:'Обычно просто медленно работает сеть или биржа. Подождите. Биржи часто зачисляют только после нескольких подтверждений.',tx3:'Не отправляйте ту же сумму ещё раз и не давайте никому фразу «чтобы ускорить». Так перевод никто не ускорит.',
