@@ -4,6 +4,7 @@
 //   GET /api/rug?q=TICKER   -> tokens whose name or ticker matches (to pick the address)
 //   GET /api/rug?list=1     -> every token on Quai for the QOGE Screener (see api/_screener.js)
 //   GET /api/rug?chart=…    -> price candles of one market for the Screener
+//   GET /api/rug?info=…     -> token page extras: trades, holders, 1h/6h/24h/7d changes
 //   GET /api/rug?sparks=…   -> 30-day mini charts for up to 40 tokens of the Screener list
 //
 // What is checked (public on-chain data only, nothing is stored):
@@ -18,7 +19,7 @@
 //   5. Age of the token, creator wallet and its share, verified source.
 // The verdict is a hint, not a guarantee: a contract can hide risks we do not detect (e.g. a sell block in custom code).
 export const config = { runtime: 'edge' };
-import { build as screenerList, candles as screenerCandles, sparks as screenerSparks, INTERVALS } from './_screener.js';   // QOGE Screener: ?list=1, ?chart=
+import { build as screenerList, candles as screenerCandles, sparks as screenerSparks, info as screenerInfo, INTERVALS } from './_screener.js';   // QOGE Screener: ?list=1, ?chart=
 
 const RPC = 'https://rpc.quai.network/cyprus1';
 const EXP = 'https://explorer.qu.ai/api';
@@ -169,6 +170,13 @@ async function search(q) {
 
 export default async function handler(req) {
   const u = new URL(req.url), q = (u.searchParams.get('q') || '').trim();
+  if (u.searchParams.has('info')) {
+    const A = /^0x[0-9a-f]{40}$/, g = n => lc(u.searchParams.get(n) || '');
+    const a = g('info'), m = g('m'), t = g('t'), q = g('q'), k = (u.searchParams.get('k') || 'AMM').toUpperCase();
+    if (!A.test(a) || (m && (!A.test(m) || !A.test(t) || !A.test(q))) || !/^(AMM|CURVE)$/.test(k)) return json({ error: 'bad_request' }, 400, 'no-store');
+    try { return json(await screenerInfo({ a, m: m || null, t, q, k, inv: u.searchParams.get('inv') === '1' }), 200, 'public, max-age=60, s-maxage=120, stale-while-revalidate=600'); }
+    catch (e) { return json({ error: 'sources_down' }, 502, 'no-store'); }
+  }
   if (u.searchParams.has('sparks')) {
     const list = [...new Set(lc(u.searchParams.get('sparks')).split(',').filter(x => /^0x[0-9a-f]{40}$/.test(x)))].slice(0, 40);
     if (!list.length) return json({ error: 'bad_request' }, 400, 'no-store');

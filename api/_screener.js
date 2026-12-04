@@ -163,33 +163,103 @@ export async function candles({ token, market, quote, kind, interval, count = 30
   return { token, market, quote, kind, interval, candles: c };
 }
 
-// 30-day mini charts for the list: daily closes, forward-filled over days without trades.
-//   GET /api/rug?sparks=<token,token,…> (max 40)  -> { days, sp: { token: [30 closes] | null } }   (edge-cached 1 h)
+// 30-day mini charts for the list: 4-hour closes (181 points), forward-filled over hours without trades.
+//   GET /api/rug?sparks=<token,token,…> (max 40)  -> { days, sp: { token: [30 closes] | null }, lt: { token: last trade day } }   (edge-cached 1 h)
 export async function sparks(tokens, get = getJSON) {
   const list = await build(get);
   const by = {}; for (const t of list.tokens) by[t.a] = t;
-  const day = 86400, end = Math.floor(Date.now() / 1000 / day) * day, start = end - 29 * day;
-  const out = {}, queue = tokens.filter(a => by[a] && by[a].c);
+  const day = 86400, STEP = 14400, end = Math.floor(Date.now() / 1000 / STEP) * STEP, start = end - 30 * day;
+  const out = {}, lt = {}, queue = tokens.filter(a => by[a] && by[a].c);
   for (const a of tokens) out[a] = null;
   let i = 0;
   async function worker() {
     while (i < queue.length) {
       const a = queue[i++], c = by[a].c;
       try {
-        const r = await candles({ token: c.t, market: c.m, quote: c.q, kind: c.k, interval: day, count: 40 }, get);
+        const r = await candles({ token: c.t, market: c.m, quote: c.q, kind: c.k, interval: STEP, count: 200 }, get);
         let cs = r.candles; if (!cs.length) continue;
+        lt[a] = cs[cs.length - 1][0];
         if (c.inv) cs = cs.map(x => [x[0], 1 / x[1], 1 / x[3], 1 / x[2], 1 / x[4], x[5]]);
         const series = []; let k = 0, last = null;
         while (k < cs.length && cs[k][0] < start) { last = cs[k][4]; k++; }
-        for (let d = start; d <= end; d += day) {
+        for (let d = start; d <= end; d += STEP) {
           while (k < cs.length && cs[k][0] <= d) { last = cs[k][4]; k++; }
           series.push(last);
         }
         const first = series.findIndex(v => v != null);
-        out[a] = first < 0 ? null : series.map(v => v == null ? null : Number(v.toPrecision(5)));
+        out[a] = first < 0 ? null : series.map(v => v == null ? null : Number(v.toPrecision(4)));
       } catch (e) { /* leave null */ }
     }
   }
   await Promise.all(Array.from({ length: Math.min(12, queue.length) }, worker));
-  return { days: 30, start, sp: out };
+  return { days: 30, step: STEP, start, sp: out, lt };
+}
+
+// Token page extras: recent trades, holders, price changes.
+//   GET /api/rug?info=<token>&m=<market>&t=<chartToken>&q=<quote>&k=AMM|CURVE[&inv=1]   (edge-cached 2 min)
+// Trades = transfers in/out of the market contract, matched by tx: token leaves the pool + quote enters = buy, etc.
+const BURN = new Set(['0x0000000000000000000000000000000000000000', '0x000000000000000000000000000000000000dead']);
+export async function info({ a, m, t, q, k, inv }, get = getJSON) {
+  const [tok, tr, hc] = await Promise.all([
+    get(`${EXP}/token/${a}`, 8000).catch(() => null),
+    m ? get(`${EXP}/address/${m}/token-transfers?limit=100`, 8000).catch(() => null) : null,
+    m ? candles({ token: t, market: m, quote: q, kind: k, interval: 3600, count: 200 }, get).then(r => r.candles).catch(() => null) : null,
+  ]);
+  const out = { a, holders: null, trades: null, ch: null, stats: null };
+  const dec = tok && tok.token && Number(tok.token.decimals) || 18;
+  const pool = lc(tok && tok.marketStats && tok.marketStats.market && tok.marketStats.market.marketAddress) || lc(m);
+  const creator = lc(tok && tok.token && tok.token.creator_address);
+  if (tok && Array.isArray(tok.holders)) {
+    const list = tok.holders.map(h => {
+      const ad = lc(h.address);
+      const tag = ad === pool || ad === lc(m) ? 'pool' : BURN.has(ad) ? 'burn' : ad === creator ? 'creator' : '';
+      return [ad, Number(h.percentage) || 0, tag];
+    });
+    const people = list.filter(h => h[2] !== 'pool' && h[2] !== 'burn');
+    out.holders = {
+      n: tok.token.holder_count, top: list.slice(0, 10),
+      top10: Math.round(people.slice(0, 10).reduce((s, h) => s + h[1], 0) * 10) / 10,
+      max: people.length ? people[0][1] : null,
+      pool: list.filter(h => h[2] === 'pool').reduce((s, h) => s + h[1], 0) || null,
+      burn: list.filter(h => h[2] === 'burn').reduce((s, h) => s + h[1], 0) || null,
+      creator: (list.find(h => h[2] === 'creator') || [])[1] ?? null,
+    };
+  }
+  if (tr && Array.isArray(tr.items) && m) {
+    const ML = lc(m), T = lc(t), Q = lc(q), by = new Map();
+    for (const x of tr.items) {
+      const ta = lc(x.token_address); if (ta !== T && ta !== Q) continue;
+      const h = x.tx_hash; if (!by.has(h)) by.set(h, { ts: Math.floor(Date.parse(x.timestamp) / 1000), h, tIn: 0, tOut: 0, qIn: 0, qOut: 0, w: null });
+      const r = by.get(h), v = Number(x.value) / 10 ** (Number(x.token_decimals) || 18), from = lc(x.from_addr), to = lc(x.to_addr);
+      if (ta === T) { if (to === ML) { r.tIn += v; r.w = r.w || from; } if (from === ML) { r.tOut += v; r.w = to; } }
+      else { if (to === ML) r.qIn += v; if (from === ML) r.qOut += v; }
+    }
+    let rows = [];
+    for (const r of by.values()) {
+      let side = null;
+      if (r.tOut > 0 && r.qIn > 0) side = 'b'; else if (r.tIn > 0 && r.qOut > 0) side = 's';
+      else if (r.tIn > 0 && r.qIn > 0) side = 'add'; else if (r.tOut > 0 && r.qOut > 0) side = 'rem';
+      else if (r.tOut > 0) side = 'b'; else if (r.tIn > 0) side = 's';   // curve markets pay in native QUAI (not a token transfer)
+      if (!side) continue;
+      let amt = side === 'b' || side === 'rem' ? r.tOut : r.tIn, qv = side === 'b' || side === 'add' ? r.qIn : r.qOut;
+      // inv: the chart token is the quote of the page token (WQUAI in the USDT/WQUAI pool) -> swap roles
+      if (inv) { if (side === 'b') side = 's'; else if (side === 's') side = 'b'; const z = amt; amt = qv; qv = z; }
+      rows.push([r.ts, side, Number(amt.toPrecision(6)), qv ? Number(qv.toPrecision(6)) : null, r.w, r.h]);
+    }
+    rows.sort((x, y) => y[0] - x[0]);
+    out.trades = rows.slice(0, 40);
+    const now = Date.now() / 1000, d1 = rows.filter(r => now - r[0] < 86400 && (r[1] === 'b' || r[1] === 's'));
+    out.stats = { b24: d1.filter(r => r[1] === 'b').length, s24: d1.filter(r => r[1] === 's').length,
+      makers24: new Set(d1.map(r => r[4])).size, rem30: rows.filter(r => r[1] === 'rem' && now - r[0] < 30 * 86400).length,
+      more: !!tr.hasMore };
+  }
+  if (hc && hc.length) {
+    let cs = hc; if (inv) cs = cs.map(x => [x[0], 1 / x[1], 1 / x[3], 1 / x[2], 1 / x[4], x[5]]);
+    const now = Date.now() / 1000, last = cs[cs.length - 1][4];
+    const at = s => { let v = null; for (const c of cs) { if (c[0] <= now - s) v = c[4]; else break; } return v; };
+    const f = s => { const p = at(s); return p ? Math.round((last / p - 1) * 1000) / 10 : null; };
+    out.ch = { h1: f(3600), h6: f(6 * 3600), h24: f(86400), d7: f(7 * 86400) };
+    // no candle older than the window = the token is younger than that; changes stay null
+  }
+  return out;
 }

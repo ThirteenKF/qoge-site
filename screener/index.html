@@ -71,8 +71,10 @@ tbody tr{cursor:pointer}tbody tr:hover td{background:#fdfbf7}tbody tr.sel td{bac
 .ic.ph{display:grid;place-items:center;font-weight:900;font-size:14px}
 .ver{display:inline-grid;place-items:center;width:16px;height:16px;border-radius:50%;background:var(--blue);color:#fff;font-size:10px;margin-left:5px;vertical-align:1px}
 .copyb{display:inline-block;font:700 10px 'IBM Plex Mono',monospace;background:#fde4dc;color:#b3380c;border-radius:6px;padding:1px 6px;margin-left:5px;vertical-align:2px}
-.sp{width:96px;height:28px;display:block}
-.spl{display:block;width:96px;height:6px;border-radius:4px;background:linear-gradient(90deg,#f1ece2,#f8f5ef,#f1ece2);background-size:200% 100%;animation:sk 1.2s infinite}
+.sp{width:128px;height:40px;display:block}
+@media (max-width:1560px){.c-v{display:none}th,td{padding-left:8px;padding-right:8px}}
+.quiet{display:block;font:500 10.5px/1.3 'IBM Plex Mono',monospace;color:#a9a396;white-space:nowrap}
+.spl{display:block;width:128px;height:6px;border-radius:4px;background:linear-gradient(90deg,#f1ece2,#f8f5ef,#f1ece2);background-size:200% 100%;animation:sk 1.2s infinite}
 .rk{font:600 11px 'IBM Plex Mono',monospace;padding:4px 9px;border-radius:999px;white-space:nowrap}
 .rk.ok{background:#e6f6ec;color:#1f7a45}.rk.warn{background:#fdf1d8;color:#9a6a08}.rk.bad{background:#fde4dc;color:#b3380c}.rk.info{background:#e8f0fb;color:#2a5a9a}
 sub{font-size:.72em;vertical-align:-.25em}
@@ -93,6 +95,14 @@ sub{font-size:.72em;vertical-align:-.25em}
 .chart{width:100%;height:120px;margin:12px 0 4px;background:linear-gradient(#fbf9f4,#fff);border:1px solid #f1ece2;border-radius:12px;display:block}
 .cl{font:500 11px 'IBM Plex Mono',monospace;color:var(--mut)}
 .ivs{display:flex;gap:4px;margin:12px 0 6px}.ivs button{font:600 12px 'IBM Plex Mono',monospace;padding:4px 9px;border-radius:8px;border:0;background:none;color:var(--mut);cursor:pointer}.ivs button.on{background:#f3efe6;color:var(--ink)}
+.chs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:12px}.chs div{background:var(--soft);border:1px solid #f1ece2;border-radius:10px;padding:6px 8px;text-align:center}.chs small{display:block;font:600 10px 'IBM Plex Mono',monospace;color:var(--mut);text-transform:uppercase}.chs b{font:700 14px Archivo,sans-serif}
+.sec{margin:4px 0 14px}.stabs{display:flex;gap:6px;margin-bottom:8px}.stabs button{padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);font:700 13px Archivo,sans-serif;color:#5b5866;cursor:pointer}.stabs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.sec .msg{padding:14px 0;color:var(--mut);font-size:13px}.sum{font-size:13px;color:#4a4752;margin-bottom:6px}.warn{background:#fff1e8;border:1px solid #ffd3b8;color:#a33c00;border-radius:10px;padding:7px 10px;font-size:13px;margin-bottom:8px}
+.trs{width:100%;border-collapse:collapse;font:500 12px 'IBM Plex Mono',monospace}.trs th{font-size:10px;color:var(--mut);text-transform:uppercase;text-align:left;padding:4px 3px;border-bottom:1px solid var(--line)}.trs td{padding:5px 3px;border-bottom:1px solid #f3efe7;white-space:nowrap}.trs .r{text-align:right}.trs a{color:inherit;text-decoration:none;border-bottom:1px dotted #c9c2b4}
+.sd{font:700 11px Archivo,sans-serif;padding:2px 7px;border-radius:999px}.sd.up{background:#e3f5ea;color:#1f7a45}.sd.dn{background:#fde8df;color:#b3400c}.sd.lp{background:#e8eefc;color:#2f55b5}.sd.rm{background:#fff0c7;color:#8a5a00}
+.hl{display:flex;flex-direction:column;gap:5px}.hr{display:grid;grid-template-columns:18px auto auto 1fr 52px;align-items:center;gap:6px;font:500 12px 'IBM Plex Mono',monospace}.hr a{color:inherit;text-decoration:none}.hn{color:var(--mut)}.hr b{text-align:right}.hb{height:6px;background:#f1ece2;border-radius:4px;overflow:hidden}.hb i{display:block;height:100%;background:#e08a4b;border-radius:4px}
+.tg{font:700 10px Archivo,sans-serif;font-style:normal;padding:1px 6px;border-radius:999px;background:#eee9df;color:#5b5866}.tg.pool{background:#e8eefc;color:#2f55b5}.tg.creator{background:#fff0c7;color:#8a5a00}.tg.none{background:none;padding:0}.tg.burn{background:#eee;color:#666}
+.note{font-size:11.5px;color:var(--mut);margin-top:6px}
 .ctop{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px}.ctop .ivs{margin:0}
 .chg{font:600 13px Archivo,sans-serif;color:#5b5866;margin:8px 0 6px;min-height:18px}.chg b{font-weight:700;color:var(--ink);margin-right:4px}
 .ax{font:500 10px 'IBM Plex Mono',monospace;fill:#8b8678}.ax.lp{fill:#fff;font-weight:600}
@@ -127,7 +137,7 @@ section{min-width:0}.card{overflow-x:auto}
  .side.open{display:block;position:fixed;inset:auto 0 0 0;top:auto;max-height:88vh;overflow:auto;border-radius:20px 20px 0 0;z-index:40;box-shadow:0 -10px 40px rgba(0,0,0,.18)}
  .side.open .close{display:block;position:absolute;right:14px;top:12px;background:#f3efe6;border:0;border-radius:999px;width:34px;height:34px;font-size:18px;cursor:pointer}
  .shade{display:none}.shade.open{display:block;position:fixed;inset:0;background:rgba(20,16,10,.35);z-index:30}}
-@media (max-width:900px){.c-sp,.c-v{display:none}.stats{grid-template-columns:repeat(3,1fr)}.stats .st:nth-child(n+4){display:none}}
+@media (max-width:900px){.c-sp,.c-v,.c-30{display:none}.stats{grid-template-columns:repeat(3,1fr)}.stats .st:nth-child(n+4){display:none}}
 @media (max-width:640px){
  .hd{flex-wrap:wrap;gap:10px;padding:10px 14px}.search{order:3;max-width:none;flex-basis:100%}.nav{gap:12px}.nav .hide{display:none}
  .wrap{padding:14px 12px 30px;gap:14px}.intro h1{font-size:23px}.intro p{font-size:14px}
@@ -148,10 +158,10 @@ section{min-width:0}.card{overflow-x:auto}
  <div class="intro"><div><h1 data-t="h1"></h1><p data-t="lead"></p></div><div class="upd" id="upd"></div></div>
  <div class="stats" id="stats"></div>
  <section>
-  <div class="tabs" id="tabs"></div>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="gU" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1f9d55" stop-opacity=".28"/><stop offset="1" stop-color="#1f9d55" stop-opacity="0"/></linearGradient><linearGradient id="gD" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9480f" stop-opacity=".26"/><stop offset="1" stop-color="#d9480f" stop-opacity="0"/></linearGradient></defs></svg><div class="tabs" id="tabs"></div>
   <div class="card">
    <table><thead><tr>
-    <th class="n">#</th><th data-t="cTok"></th><th class="num" data-k="p" data-t="cPrice"></th><th class="num" data-k="cl" data-t="c24"></th>
+    <th class="n">#</th><th data-t="cTok"></th><th class="num" data-k="p" data-t="cPrice"></th><th class="num" data-k="cl" data-t="c24"></th><th class="num c-30" data-k="c30" data-t="c30"></th>
     <th class="c-sp" data-t="cSp"></th><th class="num c-l" data-k="l" data-t="cLiq"></th><th class="num c-v" data-k="v" data-t="cVol"></th>
     <th class="num c-h" data-k="h" data-t="cHold"></th><th data-t="cRisk"></th></tr></thead>
     <tbody id="rows"></tbody></table>
@@ -169,8 +179,8 @@ var D={en:{
  h1:'Every token on Quai Network',
  lead:'Price, liquidity, 24h volume and holders of every Quai token, verified originals and a quick risk badge. Independent, free, updated every 5 minutes.',
  upd:'updated',sT:'Tokens on Quai',sTr:'With a market',sL:'Pool liquidity',sV:'Volume 24h',sN:'New in 7 days',
- tAll:'All',tVer:'✓ Verified',tVol:'Volume 24h',tUp:'Gainers',tNew:'New',tRisk:'⚠ High risk',tNo:'No market',
- cTok:'Token',cPrice:'Price',c24:'24h',cSp:'30 days',cLiq:'Liquidity',cVol:'Volume 24h',cHold:'Holders',cRisk:'Risk',
+ tAll:'All',chL:{h1:'1h',h6:'6h',h24:'24h',d7:'7d'},sTr:'Trades',sHo:'Holders',iDown:'Data is unavailable right now',noMkt:'This token has no market',noTrades:'No trades on this market yet',thAgo:'When',thSide:'Type',thW:'Wallet',uM:' min',uH:' h',uD:' d',side:{b:'Buy',s:'Sell',add:'+ Liquidity',rem:'− Liquidity'},s24:function(b,s,m){return'Last 24h: <b>'+b+'</b> buys · <b>'+s+'</b> sells · <b>'+m+'</b> traders'},remW:function(n){return'Liquidity was removed from the pool '+n+'× in the last 30 days'},trNote:'Latest trades of this market from the Quai explorer. Tap the time to open the transaction.',hSum:function(n,p){return'<b>'+n+'</b> holders · top-10 wallets hold <b>'+p+'%</b> (pool and burn excluded)'},whaleW:function(p){return'One wallet holds '+p+'% of the supply'},tag:{pool:'pool',creator:'creator',burn:'burned'},hNote:'The pool holds the tokens available for trading; it is not a person.',tAct:'Active 30d',qLast:'last trade',qNever:'no trades yet',tVer:'✓ Verified',tVol:'Volume 24h',tUp:'Gainers',tNew:'New',tRisk:'⚠ High risk',tNo:'No market',
+ cTok:'Token',cPrice:'Price',c24:'24h',c30:'30d',cSp:'30 days',cLiq:'Liquidity',cVol:'Volume 24h',cHold:'Holders',cRisk:'Risk',
  more:'Show more',empty:'Nothing found',
  rk:{ok:'low',warn:'medium',bad:'high',info:'on curve'},
  copy:'copy',
@@ -196,8 +206,8 @@ var D={en:{
  h1:'Все токены сети Quai',
  lead:'Цена, ликвидность, объём за сутки и держатели каждого токена Quai, проверенные оригиналы и быстрая оценка риска. Независимо, бесплатно, обновляется каждые 5 минут.',
  upd:'обновлено',sT:'Токенов в Quai',sTr:'С рынком',sL:'Ликвидность пулов',sV:'Объём за 24 ч',sN:'Новых за 7 дней',
- tAll:'Все',tVer:'✓ Проверенные',tVol:'Объём 24 ч',tUp:'Растут',tNew:'Новые',tRisk:'⚠ Высокий риск',tNo:'Без рынка',
- cTok:'Токен',cPrice:'Цена',c24:'24 ч',cSp:'30 дней',cLiq:'Ликвидность',cVol:'Объём 24 ч',cHold:'Держатели',cRisk:'Риск',
+ tAll:'Все',chL:{h1:'1 ч',h6:'6 ч',h24:'24 ч',d7:'7 дн'},sTr:'Сделки',sHo:'Держатели',iDown:'Данные сейчас недоступны',noMkt:'У токена нет рынка',noTrades:'На этом рынке ещё не было сделок',thAgo:'Когда',thSide:'Тип',thW:'Кошелёк',uM:' мин',uH:' ч',uD:' дн',side:{b:'Покупка',s:'Продажа',add:'+ Ликвидность',rem:'− Ликвидность'},s24:function(b,s,m){return'За 24 ч: <b>'+b+'</b> покупок · <b>'+s+'</b> продаж · <b>'+m+'</b> трейдеров'},remW:function(n){return'Из пула забирали ликвидность '+n+' раз за 30 дней'},trNote:'Последние сделки рынка из эксплорера Quai. Нажмите на время, чтобы открыть транзакцию.',hSum:function(n,p){return'<b>'+n+'</b> держателей · у топ-10 кошельков <b>'+p+'%</b> (без пула и сожжённых)'},whaleW:function(p){return'У одного кошелька '+p+'% всех монет'},tag:{pool:'пул',creator:'создатель',burn:'сожжено'},hNote:'Пул — это монеты для торговли, а не человек.',tAct:'Активные 30 дн.',qLast:'посл. сделка',qNever:'сделок не было',tVer:'✓ Проверенные',tVol:'Объём 24 ч',tUp:'Растут',tNew:'Новые',tRisk:'⚠ Высокий риск',tNo:'Без рынка',
+ cTok:'Токен',cPrice:'Цена',c24:'24 ч',c30:'30 дн',cSp:'30 дней',cLiq:'Ликвидность',cVol:'Объём 24 ч',cHold:'Держатели',cRisk:'Риск',
  more:'Показать ещё',empty:'Ничего не найдено',
  rk:{ok:'низкий',warn:'средний',bad:'высокий',info:'на кривой'},
  copy:'копия',
@@ -225,7 +235,7 @@ function T(k){return D[L][k]}
 function $(i){return document.getElementById(i)}
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 var DATA=null,TAB='all',SORT=null,DIR=-1,SHOW=60,SEL=null,Q='';
-var TABS=['all','ver','vol','up','new','risk','no'];
+var TABS=['all','act','ver','vol','up','new','risk','no'];
 
 /* ---------- formatting ---------- */
 function usd(v,dec){if(v==null||!isFinite(v))return'—';var a=Math.abs(v);
@@ -246,22 +256,22 @@ function icon(t,cls,size){var c=cls||'ic';if(!t.icon)return ph(t,c);
  return'<img class="'+c+'" src="'+esc(src)+'" data-orig="'+esc(t.icon)+'" data-ph="'+esc(ph(t,c))+'" alt="" loading="lazy" decoding="async" onerror="icoErr(this)">'}
 function icoErr(el){var o=el.getAttribute('data-orig');if(o&&el.getAttribute('src')!==o){el.setAttribute('src',o);return}el.outerHTML=el.getAttribute('data-ph')}
 function ph(t,c){var h=0;for(var i=0;i<t.a.length;i++)h=(h*31+t.a.charCodeAt(i))%360;return'<span class="'+c+' ph" style="background:hsl('+h+' 60% 88%);color:hsl('+h+' 50% 32%)">'+esc((t.s||'?').replace(/[^A-Za-z0-9]/g,'').charAt(0)||'?')+'</span>'}
-function spark(sp,w,h,big){if(sp&&Math.max.apply(0,sp)===Math.min.apply(0,sp))sp=null;if(!sp||sp.length<2)return big?'':'<svg class="sp" viewBox="0 0 100 30"><line x1="0" y1="15" x2="100" y2="15" stroke="#ddd6c8" stroke-width="2" stroke-dasharray="3 4"/></svg>';
- var mn=Math.min.apply(0,sp),mx=Math.max.apply(0,sp),rg=mx-mn||1,up=sp[sp.length-1]>=sp[0],col=up?'#1f9d55':'#d9480f',W=w||100,H=h||30;
- var pts=sp.map(function(v,i){return(i/(sp.length-1)*W).toFixed(1)+','+(H-3-(v-mn)/rg*(H-6)).toFixed(1)}).join(' ');
- var area=big?'<polygon points="0,'+H+' '+pts+' '+W+','+H+'" fill="'+col+'" opacity=".08"/>':'';
- return'<svg class="'+(big?'chart':'sp')+'" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none">'+area+'<polyline points="'+pts+'" fill="none" stroke="'+col+'" stroke-width="'+(big?2.5:2)+'" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>'}
+function spark(sp,w,h,big){if(sp&&Math.max.apply(0,sp)===Math.min.apply(0,sp))sp=null;if(!sp||sp.length<2)return big?'':'<span class="quiet">—</span>';
+ var W=w||140,H=h||40,lo=pctl(sp,0.01),hi=pctl(sp,0.99);if(hi===lo){lo=Math.min.apply(0,sp);hi=Math.max.apply(0,sp)}var rg=hi-lo||1,up=sp[sp.length-1]>=sp[0],col=up?'#1f9d55':'#d9480f';
+ var y=function(v){v=Math.min(hi,Math.max(lo,v));return(H-3-(v-lo)/rg*(H-8)).toFixed(1)};
+ var pts=sp.map(function(v,i){return(i/(sp.length-1)*W).toFixed(1)+','+y(v)}).join(' ');
+ return'<svg class="'+(big?'chart':'sp')+'" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none"><polygon points="0,'+H+' '+pts+' '+W+','+H+'" fill="url(#'+(up?'gU':'gD')+')"/><polyline points="'+pts+'" fill="none" stroke="'+col+'" stroke-width="1.4" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>'}
 
 /* ---------- list ---------- */
 function list(){if(!DATA)return[];var q=Q.trim().toLowerCase(),now=Date.now()/1000;
  var r=DATA.tokens.filter(function(t){
   if(q&&!(t.s.toLowerCase().indexOf(q)>=0||t.n.toLowerCase().indexOf(q)>=0||t.a.indexOf(q)===0))return false;
   if(TAB==='ver')return t.ver;if(TAB==='risk')return t.r==='bad';if(TAB==='no')return t.p==null;
-  if(TAB==='up')return t.cl!=null&&t.cl>0;if(TAB==='vol')return t.v>0;if(TAB==='new')return!!t.ts;
+  if(TAB==='up')return t.cl!=null&&t.cl>0;if(TAB==='vol')return t.v>0;if(TAB==='new')return!!t.ts;if(TAB==='act')return act(t);
   return t.p!=null||t.ver});
- var k=SORT||{all:'l',ver:'l',vol:'v',up:'cl',new:'ts',risk:'h',no:'h'}[TAB];
- var pin=!SORT&&TAB==='all'&&!q;   // network assets (wrapped QUAI, wrapped Qi, USDT) first in the default view
- r.sort(function(a,b){if(pin){var pa=a.ver&&a.vk!=='project'?1:0,pb=b.ver&&b.vk!=='project'?1:0;if(pa!==pb)return pb-pa;if(pa&&pb)return b.v-a.v}
+ var k=SORT||{all:'l',act:'l',ver:'l',vol:'v',up:'cl',new:'ts',risk:'h',no:'h'}[TAB];
+ var pin=!SORT&&(TAB==='all'||TAB==='act')&&!q;   // network assets (wrapped QUAI, wrapped Qi, USDT) first in the default view
+ r.sort(function(a,b){if(pin){var pa=a.ver&&a.vk!=='project'?1:0,pb=b.ver&&b.vk!=='project'?1:0;if(pa!==pb)return pb-pa;if(pa&&pb)return b.v-a.v;var aa=act(a)?1:0,ab=act(b)?1:0;if(aa!==ab)return ab-aa}
   var x=a[k],y=b[k];if(x==null)x=-Infinity;if(y==null)y=-Infinity;return(y>x?1:y<x?-1:0)||b.h-a.h});
  if(SORT&&DIR===1)r.reverse();
  if(q){var exact=r.filter(function(t){return t.s.toLowerCase()===q||t.a===q});r=exact.concat(r.filter(function(t){return exact.indexOf(t)<0}))}
@@ -269,23 +279,30 @@ function list(){if(!DATA)return[];var q=Q.trim().toLowerCase(),now=Date.now()/10
 function rowsHTML(){var r=list(),h='';
  r.slice(0,SHOW).forEach(function(t,i){
   h+='<tr data-a="'+t.a+'"'+(SEL&&SEL.a===t.a?' class="sel"':'')+'><td class="n">'+(i+1)+'</td><td><div class="tk">'+icon(t)+'<div class="nm"><b>'+esc(t.s)+'</b>'+(t.ver?'<span class="ver" title="'+esc(T('vk')[t.vk])+'">✓</span>':'')+(t.copy?'<span class="copyb">'+T('copy')+'</span>':'')+'<small>'+esc(t.n)+'</small></div></div></td>'+
-  '<td class="num">'+price(t.p)+'</td><td class="num" title="'+esc(t.cl==null&&!t.ver?T('noTr'):T('clTip'))+'">'+pct(t.cl)+'</td><td class="c-sp" data-sp="'+t.a+'">'+spCell(t)+'</td>'+
+  '<td class="num">'+price(t.p)+'</td><td class="num" title="'+esc(t.cl==null&&!t.ver?T('noTr'):T('clTip'))+'">'+pct(t.cl)+'</td><td class="num c-30" data-c30="'+t.a+'">'+(t.a in SPK||!t.c?pct(t.c30):'')+'</td><td class="c-sp" data-sp="'+t.a+'">'+spCell(t)+'</td>'+
   '<td class="num c-l">'+usd(t.l,0)+'</td><td class="num c-v">'+(t.v?usd(t.v,0):'—')+'</td><td class="num c-h">'+num(t.h)+'</td><td><span class="rk '+t.r+'">'+T('rk')[t.r]+'</span></td></tr>'});
- if(!r.length)h='<tr><td colspan="9" class="empty">'+T('empty')+'</td></tr>';
+ if(!r.length)h='<tr><td colspan="10" class="empty">'+T('empty')+'</td></tr>';
  $('rows').innerHTML=h;var m=$('more');m.hidden=r.length<=SHOW;m.textContent=T('more')+' ('+(r.length-SHOW)+')';
  document.querySelectorAll('th[data-k]').forEach(function(th){th.classList.toggle('sorted',SORT===th.getAttribute('data-k'))});
  needSparks(r.slice(0,SHOW))}
 /* ---------- 30-day mini charts (loaded in chunks of 40, same chunks for everyone = good cache) ---------- */
-var SPK={},SPQ={};
-function spCell(t){if(!t.c)return spark(null);if(!(t.a in SPK))return'<span class="spl"></span>';var s=(SPK[t.a]||[]).filter(function(v){return v!=null});return spark(s.length>1?s:null)}
+var SPK={},SPQ={},LT={},BYA={};
+function moved(a){var s=(SPK[a]||[]).filter(function(v){return v!=null});return s.length>1&&Math.max.apply(0,s)!==Math.min.apply(0,s)}
+function act(t){return t.tr>0||moved(t.a)||(LT[t.a]&&Date.now()/1000-LT[t.a]<30*86400)}
+function spCell(t){if(t.c&&!(t.a in SPK))return'<span class="spl"></span>';
+ if(t.c&&moved(t.a))return spark(SPK[t.a].filter(function(v){return v!=null}));
+ var l=LT[t.a];return'<span class="quiet">'+(l?T('qLast')+'<br>'+T('ago')(Date.now()/1000-l):T('qNever'))+'</span>'}
 function needSparks(rows){if(!DATA)return;var idx={};DATA.tokens.forEach(function(t,i){idx[t.a]=i});
  var chunks={};rows.forEach(function(t){if(t.c&&!(t.a in SPK))chunks[Math.floor(idx[t.a]/40)]=1});
  Object.keys(chunks).forEach(function(k){if(SPQ[k])return;SPQ[k]=1;
   var addrs=DATA.tokens.slice(k*40,k*40+40).filter(function(t){return t.c}).map(function(t){return t.a});if(!addrs.length)return;
   fetch('/api/rug?sparks='+addrs.join(',')).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){
-   addrs.forEach(function(a){SPK[a]=d.sp&&d.sp[a]||null});paintSparks(addrs)}).catch(function(){addrs.forEach(function(a){SPK[a]=null});paintSparks(addrs)})})}
-function paintSparks(addrs){addrs.forEach(function(a){var td=document.querySelector('td[data-sp="'+a+'"]');if(!td)return;var t=DATA.tokens.filter(function(x){return x.a===a})[0];if(t)td.innerHTML=spCell(t)})}
-function skeleton(){var h='';for(var i=0;i<12;i++)h+='<tr class="skel"><td class="n"><span></span></td><td><span style="width:140px"></span></td><td><span></span></td><td><span></span></td><td class="c-sp"><span></span></td><td class="c-l"><span></span></td><td class="c-v"><span></span></td><td class="c-h"><span></span></td><td><span></span></td></tr>';$('rows').innerHTML=h}
+   addrs.forEach(function(a){SPK[a]=d.sp&&d.sp[a]||null;if(d.lt&&d.lt[a])LT[a]=d.lt[a];var s=(SPK[a]||[]).filter(function(v){return v!=null}),t=BYA[a];if(t)t.c30=s.length>1&&s[0]?Math.round((s[s.length-1]/s[0]-1)*1000)/10:null});sparksIn(addrs)}).catch(function(){addrs.forEach(function(a){SPK[a]=null});sparksIn(addrs)})})}
+// all chunks are loaded up front: the default order puts tokens that actually traded in the last 30 days first
+function allSparks(){if(!DATA)return;DATA.tokens.forEach(function(t){BYA[t.a]=t;if(t.a in SPK){var s=(SPK[t.a]||[]).filter(function(v){return v!=null});t.c30=s.length>1&&s[0]?Math.round((s[s.length-1]/s[0]-1)*1000)/10:null}});needSparks(DATA.tokens)}
+var spT;function sparksIn(addrs){if(!SORT&&!Q&&(TAB==='all'||TAB==='act')){clearTimeout(spT);spT=setTimeout(rowsHTML,150)}else paintSparks(addrs)}
+function paintSparks(addrs){addrs.forEach(function(a){var td=document.querySelector('td[data-sp="'+a+'"]'),t=BYA[a];if(!td||!t)return;td.innerHTML=spCell(t);var c=document.querySelector('td[data-c30="'+a+'"]');if(c)c.innerHTML=pct(t.c30)})}
+function skeleton(){var h='';for(var i=0;i<12;i++)h+='<tr class="skel"><td class="n"><span></span></td><td><span style="width:140px"></span></td><td><span></span></td><td><span></span></td><td class="c-30"><span></span></td><td class="c-sp"><span></span></td><td class="c-l"><span></span></td><td class="c-v"><span></span></td><td class="c-h"><span></span></td><td><span></span></td></tr>';$('rows').innerHTML=h}
 
 /* ---------- side ---------- */
 function side(t){var s=$('side');if(!t){s.innerHTML='<div class="empty">'+T('pick')+'</div>';return}
@@ -296,12 +313,14 @@ function side(t){var s=$('side');if(!t){s.innerHTML='<div class="empty">'+T('pic
  s.innerHTML='<button class="close" id="xclose" aria-label="close">×</button><div class="sh">'+icon(t,'ic',128)+'<div><h2>'+esc(t.s)+(t.ver?' <span class="ver">✓</span>':'')+'</h2><small>'+esc(t.n)+(t.q?' · '+esc(t.s)+' / '+esc(t.q):'')+'</small></div></div>'+vn+
   '<div class="price"><b>'+price(t.p)+'</b><i title="'+esc(T('chTip'))+'">'+(t.ch!=null?pct(t.ch):'')+'</i></div>'+
   '<div class="pq">'+(qp!=null?fq(qp)+' '+T('inQuai'):'')+(t.pc!=null?' · '+T('vsPair')+' '+(t.q==='WQI'?'Qi':'QUAI')+' '+pct(t.pc):'')+(!t.tr&&!t.ver?(qp!=null?' · ':'')+T('noTr'):'')+'</div>'+
+  '<div class="chs" id="chs">'+['h1','h6','h24','d7'].map(function(k){return'<div><small>'+T('chL')[k]+'</small><b>…</b></div>'}).join('')+'</div>'+
   '<div class="ctop"><div class="ivs" id="ivs">'+RANGES.map(function(r){return'<button data-r="'+r.k+'"'+(r.k===RG?' class="on"':'')+'>'+T('rg')[r.k]+'</button>'}).join('')+'</div>'+
   '<div class="ivs" id="mode"><button data-m="line"'+(MODE==='line'?' class="on"':'')+'>'+T('mLine')+'</button><button data-m="candle"'+(MODE==='candle'?' class="on"':'')+'>'+T('mCandle')+'</button></div></div>'+
   '<div class="chg" id="chg"></div><div class="cbox" id="cbox"><div class="msg">'+T('cLoad')+'</div></div><div class="cinfo" id="cinfo"></div>'+
   '<div class="kv"><div><small>'+T('kLiq')+'</small><b>'+usd(t.l,0)+'</b></div><div><small>'+T('kVol')+'</small><b>'+(t.v?usd(t.v,0):'—')+'</b></div>'+
   '<div><small>'+T('kHold')+'</small><b>'+num(t.h)+'</b></div><div><small>'+T('kMc')+'</small><b>'+usd(t.mc,0)+'</b></div>'+
   '<div><small>'+T('kAge')+'</small><b>'+(t.ts?T('ago')(now-t.ts):'—')+'</b></div><div><small>'+T('kVenue')+'</small><b>'+(t.src?esc(t.src.charAt(0).toUpperCase()+t.src.slice(1))+(t.ph?' · '+esc(T('phase')[t.ph]||t.ph):''):'—')+'</b></div></div>'+
+  '<div class="sec"><div class="stabs" id="stabs"><button data-s="tr"'+(SEC==='tr'?' class="on"':'')+'>'+T('sTr')+'</button><button data-s="ho"'+(SEC==='ho'?' class="on"':'')+'>'+T('sHo')+'</button></div><div id="secb"><div class="msg">'+T('cLoad')+'</div></div></div>'+
   '<div class="risk '+t.r+'"><b>'+esc(T('rTitle')[t.r])+'</b>'+why+'<em>'+esc(T('rNote'))+'</em></div>'+
   '<div class="ca" id="ca" title="copy">'+t.a+'</div>'+
   '<div class="btns">'+buy+'<a class="btn gh'+(buy?'':' full')+'" href="../radar/?t='+t.a+'">'+T('bRug')+'</a><a class="btn gh" href="https://quaiscan.io/token/'+t.a+'" target="_blank" rel="noopener">'+T('bExp')+'</a><button class="btn gh" id="shr">'+T('bShare')+'</button></div>';
@@ -309,7 +328,35 @@ function side(t){var s=$('side');if(!t){s.innerHTML='<div class="empty">'+T('pic
  $('xclose').onclick=closeSide;
  $('ivs').onclick=function(e){var b=e.target.closest('button');if(!b)return;RG=b.getAttribute('data-r');this.querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x===b)});chart(t)};
  $('mode').onclick=function(e){var b=e.target.closest('button');if(!b)return;MODE=b.getAttribute('data-m');try{localStorage.setItem('qoge-scr-mode',MODE)}catch(x){}this.querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x===b)});chart(t)};
- chart(t)}
+ $('stabs').onclick=function(e){var b=e.target.closest('button');if(!b)return;SEC=b.getAttribute('data-s');this.querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x===b)});secBody(t)};
+ chart(t);loadInfo(t)}
+/* ---------- trades · holders · 1h/6h/24h/7d ---------- */
+var SEC='tr',INFO={};
+function loadInfo(t){var C=t.c,u='/api/rug?info='+t.a+(C?'&m='+C.m+'&t='+C.t+'&q='+C.q+'&k='+C.k+(C.inv?'&inv=1':''):'');
+ if(INFO[t.a])return infoIn(t);
+ fetch(u).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){INFO[t.a]=d;if(SEL===t)infoIn(t)}).catch(function(){INFO[t.a]={};if(SEL===t)infoIn(t)})}
+function infoIn(t){var d=INFO[t.a]||{},c=d.ch||{},box=$('chs');
+ if(box)box.innerHTML=['h1','h6','h24','d7'].map(function(k){return'<div><small>'+T('chL')[k]+'</small><b>'+pct(c[k])+'</b></div>'}).join('');secBody(t)}
+function sh(a){return a?a.slice(0,6)+'…'+a.slice(-4):'—'}
+function famt(v){if(v==null)return'—';return v>=1e9?(v/1e9).toFixed(2)+'B':v>=1e6?(v/1e6).toFixed(2)+'M':v>=1e3?(v/1e3).toFixed(1)+'K':v>=1?v.toFixed(v>=100?0:2):fq(v)}
+function tago(s){s=Math.max(0,Date.now()/1000-s);return s<3600?Math.max(1,Math.round(s/60))+T('uM'):s<86400?Math.round(s/3600)+T('uH'):Math.round(s/86400)+T('uD')}
+function secBody(t){var b=$('secb');if(!b)return;var d=INFO[t.a];if(!d){b.innerHTML='<div class="msg">'+T('cLoad')+'</div>';return}
+ var unit=unitOf(t),u=usdOf(unit),h='';
+ if(SEC==='tr'){var tr=d.trades,st=d.stats;
+  if(!tr){b.innerHTML='<div class="msg">'+T(t.c?'iDown':'noMkt')+'</div>';return}
+  if(st)h+='<div class="sum">'+T('s24')(st.b24,st.s24,st.makers24)+'</div>';
+  if(st&&st.rem30)h+='<div class="warn">⚠ '+T('remW')(st.rem30)+'</div>';
+  if(!tr.length)h+='<div class="msg">'+T('noTrades')+'</div>';
+  else h+='<table class="trs"><tr><th>'+T('thAgo')+'</th><th>'+T('thSide')+'</th><th class="r">'+esc(t.s)+'</th><th class="r">'+unit+'</th><th class="r">'+T('thW')+'</th></tr>'+tr.slice(0,25).map(function(x){
+   var cls={b:'up',s:'dn',add:'lp',rem:'rm'}[x[1]];
+   return'<tr><td><a href="https://quaiscan.io/tx/'+x[5]+'" target="_blank" rel="noopener">'+tago(x[0])+'</a></td><td><span class="sd '+cls+'">'+T('side')[x[1]]+'</span></td><td class="r">'+famt(x[2])+'</td><td class="r" title="'+(x[3]!=null&&u&&unit!=='USDT'?'≈ $'+fq(x[3]*u):'')+'">'+famt(x[3])+'</td><td class="r"><a href="https://quaiscan.io/address/'+x[4]+'" target="_blank" rel="noopener">'+sh(x[4])+'</a></td></tr>'}).join('')+'</table>'+(tr.length?'<div class="note">'+T('trNote')+'</div>':'')}
+ else{var H=d.holders;if(!H){b.innerHTML='<div class="msg">'+T('iDown')+'</div>';return}
+  h+='<div class="sum">'+T('hSum')(H.n,H.top10)+'</div>';
+  if(H.max>=20)h+='<div class="warn">⚠ '+T('whaleW')(H.max)+'</div>';
+  var mx=Math.max.apply(0,H.top.map(function(x){return x[1]}))||1;
+  h+='<div class="hl">'+H.top.map(function(x,i){return'<div class="hr"><span class="hn">'+(i+1)+'</span><a href="https://quaiscan.io/address/'+x[0]+'" target="_blank" rel="noopener">'+sh(x[0])+'</a>'+'<em class="tg '+(x[2]||'none')+'">'+(x[2]?T('tag')[x[2]]:'')+'</em>'+'<span class="hb"><i style="width:'+(x[1]/mx*100)+'%"></i></span><b>'+x[1].toFixed(x[1]<10?2:1)+'%</b></div>'}).join('')+'</div>'+
+   '<div class="note">'+T('hNote')+'</div>'}
+ b.innerHTML=h}
 /* ---------- price chart ---------- */
 var RANGES=[{k:'1d',i:900,n:120,span:86400},{k:'7d',i:3600,n:200,span:7*86400},{k:'30d',i:14400,n:220,span:30*86400},{k:'all',i:86400,n:300,span:0}];
 var RG='30d',MODE='line',CC={};try{MODE=localStorage.getItem('qoge-scr-mode')||'line'}catch(e){}
@@ -405,8 +452,8 @@ render();skeleton();
 function load(){fetch('/api/rug?list=1').then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){if(!d||!d.tokens)throw 0;DATA=d;
   var m=location.search.match(/[?&]t=(0x[0-9a-fA-F]{40})/),q=location.search.match(/[?&]q=([^&]+)/);
   if(q){Q=decodeURIComponent(q[1]);$('q').value=Q}
-  render();if(m)pick(m[1].toLowerCase(),false);else if(!window.matchMedia('(max-width:1180px)').matches){SEL=list()[0]||null;side(SEL);rowsHTML()}})
- .catch(function(){if(!DATA){$('rows').innerHTML='<tr><td colspan="9" class="empty">'+T('down')+'</td></tr>'}})}
+  render();allSparks();if(m)pick(m[1].toLowerCase(),false);else if(!window.matchMedia('(max-width:1180px)').matches){SEL=list()[0]||null;side(SEL);rowsHTML()}})
+ .catch(function(){if(!DATA){$('rows').innerHTML='<tr><td colspan="10" class="empty">'+T('down')+'</td></tr>'}})}
 load();setInterval(function(){if(!document.hidden)load()},5*60*1000);
 </script>
 </body>
