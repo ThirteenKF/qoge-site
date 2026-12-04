@@ -203,7 +203,8 @@ export async function info({ a, m, t, q, k, inv }, get = getJSON) {
   const [tok, tr, hc] = await Promise.all([
     get(`${EXP}/token/${a}`, 8000).catch(() => null),
     m ? get(`${EXP}/address/${m}/token-transfers?limit=100`, 8000).catch(() => null) : null,
-    m ? candles({ token: t, market: m, quote: q, kind: k, interval: 3600, count: 200 }, get).then(r => r.candles).catch(() => null) : null,
+    m ? candles({ token: t, market: m, quote: q, kind: k, interval: 3600, count: 200 }, get).then(r => r.candles)
+      .catch(() => candles({ token: t, market: m, quote: q, kind: k, interval: 3600, count: 120 }, get).then(r => r.candles)).catch(() => null) : null,
   ]);
   const out = { a, holders: null, trades: null, ch: null, stats: null };
   const dec = tok && tok.token && Number(tok.token.decimals) || 18;

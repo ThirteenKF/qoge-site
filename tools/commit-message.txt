@@ -1,4 +1,4 @@
-Screener: trades, holders, 1h-7d changes, detailed 30-day mini charts
+Open the Screener: header link, English only
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01K147gCJvatrcQ7zCd5Mvvq

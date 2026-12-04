@@ -4,7 +4,6 @@
 <script>(function(){var p=location.pathname;if(p.slice(-1)!=="/"&&!/\.[a-z0-9]+$/i.test(p))location.replace(p+"/"+location.search+location.hash)})();</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex">
 <title>QOGE Screener · every token on Quai Network</title>
 <meta name="description" content="All tokens on Quai Network in one list: price, liquidity, 24h volume, holders, verified originals and a quick risk badge. Independent, free.">
 <meta name="theme-color" content="#f6f3ec">
@@ -151,7 +150,7 @@ section{min-width:0}.card{overflow-x:auto}
 <header class="hd">
  <a class="logo" href="../"><img src="../assets/logo.jpg" alt="">QOGE <span>SCREENER · QUAI</span></a>
  <label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="q" type="search" autocomplete="off" spellcheck="false"></label>
- <nav class="nav"><a class="hide" href="../radar/">Rug Radar</a><a class="hide" href="../start/" data-t="nStart"></a><button id="lEn">EN</button><button id="lRu">RU</button></nav>
+ <nav class="nav"><a class="hide" href="../radar/">Rug Radar</a></nav>
 </header>
 
 <main class="wrap">
@@ -179,7 +178,7 @@ var D={en:{
  h1:'Every token on Quai Network',
  lead:'Price, liquidity, 24h volume and holders of every Quai token, verified originals and a quick risk badge. Independent, free, updated every 5 minutes.',
  upd:'updated',sT:'Tokens on Quai',sTr:'With a market',sL:'Pool liquidity',sV:'Volume 24h',sN:'New in 7 days',
- tAll:'All',chL:{h1:'1h',h6:'6h',h24:'24h',d7:'7d'},sTr:'Trades',sHo:'Holders',iDown:'Data is unavailable right now',noMkt:'This token has no market',noTrades:'No trades on this market yet',thAgo:'When',thSide:'Type',thW:'Wallet',uM:' min',uH:' h',uD:' d',side:{b:'Buy',s:'Sell',add:'+ Liquidity',rem:'− Liquidity'},s24:function(b,s,m){return'Last 24h: <b>'+b+'</b> buys · <b>'+s+'</b> sells · <b>'+m+'</b> traders'},remW:function(n){return'Liquidity was removed from the pool '+n+'× in the last 30 days'},trNote:'Latest trades of this market from the Quai explorer. Tap the time to open the transaction.',hSum:function(n,p){return'<b>'+n+'</b> holders · top-10 wallets hold <b>'+p+'%</b> (pool and burn excluded)'},whaleW:function(p){return'One wallet holds '+p+'% of the supply'},tag:{pool:'pool',creator:'creator',burn:'burned'},hNote:'The pool holds the tokens available for trading; it is not a person.',tAct:'Active 30d',qLast:'last trade',qNever:'no trades yet',tVer:'✓ Verified',tVol:'Volume 24h',tUp:'Gainers',tNew:'New',tRisk:'⚠ High risk',tNo:'No market',
+ tAll:'All',chL:{h1:'1h',h6:'6h',h24:'24h',d7:'7d'},secTr:'Trades',sHo:'Holders',iDown:'Data is unavailable right now',noMkt:'This token has no market',noTrades:'No trades on this market yet',thAgo:'When',thSide:'Type',thW:'Wallet',uM:' min',uH:' h',uD:' d',side:{b:'Buy',s:'Sell',add:'+ Liquidity',rem:'− Liquidity'},s24:function(b,s,m){return'Last 24h: <b>'+b+'</b> buys · <b>'+s+'</b> sells · <b>'+m+'</b> traders'},remW:function(n){return'Liquidity was removed from the pool '+n+'× in the last 30 days'},trNote:'Latest trades of this market from the Quai explorer. Tap the time to open the transaction.',hSum:function(n,p){return'<b>'+n+'</b> holders · top-10 wallets hold <b>'+p+'%</b> (pool and burn excluded)'},whaleW:function(p){return'One wallet holds '+p+'% of the supply'},tag:{pool:'pool',creator:'creator',burn:'burned'},hNote:'The pool holds the tokens available for trading; it is not a person.',tAct:'Active 30d',qLast:'last trade',qNever:'no trades yet',tVer:'✓ Verified',tVol:'Volume 24h',tUp:'Gainers',tNew:'New',tRisk:'⚠ High risk',tNo:'No market',
  cTok:'Token',cPrice:'Price',c24:'24h',c30:'30d',cSp:'30 days',cLiq:'Liquidity',cVol:'Volume 24h',cHold:'Holders',cRisk:'Risk',
  more:'Show more',empty:'Nothing found',
  rk:{ok:'low',warn:'medium',bad:'high',info:'on curve'},
@@ -201,36 +200,8 @@ var D={en:{
  foot:'Data: official Quai explorer (explorer.qu.ai) and Quainance. Not financial advice. Not affiliated with the Quai team.',
  down:'Data sources are not answering right now. Try again in a minute.',
  ago:function(s){var d=Math.floor(s/86400);return d<1?'today':d<30?d+' d ago':d<365?Math.round(d/30)+' mo ago':Math.round(d/365)+' y ago'}
-},ru:{
- nStart:'Новичкам',nDash:'Дашборд Quai',ph:'Поиск по названию, тикеру или адресу контракта',
- h1:'Все токены сети Quai',
- lead:'Цена, ликвидность, объём за сутки и держатели каждого токена Quai, проверенные оригиналы и быстрая оценка риска. Независимо, бесплатно, обновляется каждые 5 минут.',
- upd:'обновлено',sT:'Токенов в Quai',sTr:'С рынком',sL:'Ликвидность пулов',sV:'Объём за 24 ч',sN:'Новых за 7 дней',
- tAll:'Все',chL:{h1:'1 ч',h6:'6 ч',h24:'24 ч',d7:'7 дн'},sTr:'Сделки',sHo:'Держатели',iDown:'Данные сейчас недоступны',noMkt:'У токена нет рынка',noTrades:'На этом рынке ещё не было сделок',thAgo:'Когда',thSide:'Тип',thW:'Кошелёк',uM:' мин',uH:' ч',uD:' дн',side:{b:'Покупка',s:'Продажа',add:'+ Ликвидность',rem:'− Ликвидность'},s24:function(b,s,m){return'За 24 ч: <b>'+b+'</b> покупок · <b>'+s+'</b> продаж · <b>'+m+'</b> трейдеров'},remW:function(n){return'Из пула забирали ликвидность '+n+' раз за 30 дней'},trNote:'Последние сделки рынка из эксплорера Quai. Нажмите на время, чтобы открыть транзакцию.',hSum:function(n,p){return'<b>'+n+'</b> держателей · у топ-10 кошельков <b>'+p+'%</b> (без пула и сожжённых)'},whaleW:function(p){return'У одного кошелька '+p+'% всех монет'},tag:{pool:'пул',creator:'создатель',burn:'сожжено'},hNote:'Пул — это монеты для торговли, а не человек.',tAct:'Активные 30 дн.',qLast:'посл. сделка',qNever:'сделок не было',tVer:'✓ Проверенные',tVol:'Объём 24 ч',tUp:'Растут',tNew:'Новые',tRisk:'⚠ Высокий риск',tNo:'Без рынка',
- cTok:'Токен',cPrice:'Цена',c24:'24 ч',c30:'30 дн',cSp:'30 дней',cLiq:'Ликвидность',cVol:'Объём 24 ч',cHold:'Держатели',cRisk:'Риск',
- more:'Показать ещё',empty:'Ничего не найдено',
- rk:{ok:'низкий',warn:'средний',bad:'высокий',info:'на кривой'},
- copy:'копия',
- vk:{wrapped:'Оригинальный «обёрнутый» токен сети',bridged:'Оригинальный USDT, перенесённый в Quai',project:'Оригинальный контракт проекта'},
- copyNote:'Этот токен копирует тикер проверенного оригинала. Почти наверняка подделка.',
- inQuai:'в QUAI',chTip:'Изменение цены за 24 часа в долларах. Показываем, только если токен торговался за последние сутки; иначе его долларовая цена просто повторяет QUAI',noTr:'сделок за 24 ч не было',vsPair:'к',clTip:'Изменение за 24 часа к своей паре (QUAI или Qi), как на линии за 24 часа. Изменение в долларах — в карточке токена',
- kLiq:'Ликвидность',kVol:'Объём 24 ч',kHold:'Держатели',kMc:'Капитализация',kAge:'Создан',kVenue:'Рынок',kTr:'Переводов за 24 ч',kPhase:'Этап',
- phase:{amm:'пул','bonding-curve':'кривая запуска'},
- rTitle:{ok:'Быстрая оценка: явных проблем нет',warn:'Быстрая оценка: осторожно',bad:'Быстрая оценка: высокий риск',info:'Быстрая оценка: токен ещё на кривой запуска'},
- why:{copy:'Копирует тикер проверенного токена: почти наверняка подделка',nomarket:'Нет пула с ценой: продать некуда',
-  curve:'Ещё на кривой запуска: ликвидность внутри кривой, пула пока нет',liq_tiny:'Ликвидность пула меньше $300: продажа обвалит цену',
-  liq_small:'Ликвидность пула меньше $2 000: крупная сделка сильно двигает цену',liq_unknown:'Цена из старого пула, ликвидность которого мы не можем измерить',few_holders:'Меньше 30 держателей'},
- okWhy:'Ликвидность и число держателей нормальные для Quai.',
- rNote:'Быстрая подсказка по ликвидности, держателям и тикеру. Сам контракт проверяет Rug Radar.',
- bBuy:'Торговать на Quainance',bRug:'Полная проверка Rug Radar',bExp:'Обозреватель',bShare:'Скопировать ссылку',copied:'Скопировано',
- chartNote:'Линия цены за 24 часа по сделкам Quainance',noChart:'За 24 часа сделок не было',rg:{'1d':'1Д','7d':'7Д','30d':'30Д','all':'Всё'},mLine:'Линия',mCandle:'Свечи',cNoHist:'На этом рынке ещё не было сделок',lastTr:'последняя сделка',today:'сегодня',noTrP:'сделок не было',cLoad:'Загружаю график…',cNone:'сделок за период не было',cNoSrc:'Для этого рынка истории цены пока нет',cIn:'цена в',cSrc:'свечи: Quainance',cVolL:'объём',
- pick:'Выберите токен в списке',
- foot:'Данные: официальный обозреватель Quai (explorer.qu.ai) и Quainance. Не финансовый совет. Не связан с командой Quai.',
- down:'Источники данных сейчас не отвечают. Попробуйте через минуту.',
- ago:function(s){var d=Math.floor(s/86400);return d<1?'сегодня':d<30?d+' дн. назад':d<365?Math.round(d/30)+' мес. назад':Math.round(d/365)+' г. назад'}
 }};
-var L='en';try{L=localStorage.getItem('qoge-lang')||((navigator.language||'').slice(0,2)==='ru'?'ru':'en')}catch(e){}
-var mq=location.search.match(/lang=(en|ru)/);if(mq)L=mq[1];if(!D[L])L='en';
+var L='en';
 function T(k){return D[L][k]}
 function $(i){return document.getElementById(i)}
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
@@ -320,7 +291,7 @@ function side(t){var s=$('side');if(!t){s.innerHTML='<div class="empty">'+T('pic
   '<div class="kv"><div><small>'+T('kLiq')+'</small><b>'+usd(t.l,0)+'</b></div><div><small>'+T('kVol')+'</small><b>'+(t.v?usd(t.v,0):'—')+'</b></div>'+
   '<div><small>'+T('kHold')+'</small><b>'+num(t.h)+'</b></div><div><small>'+T('kMc')+'</small><b>'+usd(t.mc,0)+'</b></div>'+
   '<div><small>'+T('kAge')+'</small><b>'+(t.ts?T('ago')(now-t.ts):'—')+'</b></div><div><small>'+T('kVenue')+'</small><b>'+(t.src?esc(t.src.charAt(0).toUpperCase()+t.src.slice(1))+(t.ph?' · '+esc(T('phase')[t.ph]||t.ph):''):'—')+'</b></div></div>'+
-  '<div class="sec"><div class="stabs" id="stabs"><button data-s="tr"'+(SEC==='tr'?' class="on"':'')+'>'+T('sTr')+'</button><button data-s="ho"'+(SEC==='ho'?' class="on"':'')+'>'+T('sHo')+'</button></div><div id="secb"><div class="msg">'+T('cLoad')+'</div></div></div>'+
+  '<div class="sec"><div class="stabs" id="stabs"><button data-s="tr"'+(SEC==='tr'?' class="on"':'')+'>'+T('secTr')+'</button><button data-s="ho"'+(SEC==='ho'?' class="on"':'')+'>'+T('sHo')+'</button></div><div id="secb"><div class="msg">'+T('cLoad')+'</div></div></div>'+
   '<div class="risk '+t.r+'"><b>'+esc(T('rTitle')[t.r])+'</b>'+why+'<em>'+esc(T('rNote'))+'</em></div>'+
   '<div class="ca" id="ca" title="copy">'+t.a+'</div>'+
   '<div class="btns">'+buy+'<a class="btn gh'+(buy?'':' full')+'" href="../radar/?t='+t.a+'">'+T('bRug')+'</a><a class="btn gh" href="https://quaiscan.io/token/'+t.a+'" target="_blank" rel="noopener">'+T('bExp')+'</a><button class="btn gh" id="shr">'+T('bShare')+'</button></div>';
@@ -427,7 +398,7 @@ function copy(txt,el){var o=el.textContent;try{navigator.clipboard.writeText(txt
 function pick(a,push){var t=DATA&&DATA.tokens.filter(function(x){return x.a===a})[0];if(!t)return;SEL=t;side(t);
  document.querySelectorAll('#rows tr').forEach(function(r){r.classList.toggle('sel',r.getAttribute('data-a')===a)});
  if(window.matchMedia('(max-width:1180px)').matches){$('side').classList.add('open');$('shade').classList.add('open')}
- if(push!==false)try{history.replaceState(null,'','?t='+a+(mq?'&lang='+L:''))}catch(e){}}
+ if(push!==false)try{history.replaceState(null,'','?t='+a)}catch(e){}}
 function closeSide(){$('side').classList.remove('open');$('shade').classList.remove('open')}
 
 /* ---------- page ---------- */
@@ -437,7 +408,7 @@ function statsHTML(){var s=DATA.stats;
  var d=new Date(DATA.updatedAt);$('upd').innerHTML='<i></i>'+T('upd')+' '+d.toLocaleTimeString(L==='ru'?'ru-RU':'en-US',{hour:'2-digit',minute:'2-digit'})+(DATA.quaiUsd?' · QUAI $'+DATA.quaiUsd.toFixed(5):'')}
 function render(){document.documentElement.lang=L;
  document.querySelectorAll('[data-t]').forEach(function(e){e.textContent=T(e.getAttribute('data-t'))});
- $('q').placeholder=T('ph');$('lEn').classList.toggle('on',L==='en');$('lRu').classList.toggle('on',L==='ru');
+ $('q').placeholder=T('ph');
  $('tabs').innerHTML=TABS.map(function(k){return'<button data-tab="'+k+'"'+(k===TAB?' class="on"':'')+'>'+T('t'+k.charAt(0).toUpperCase()+k.slice(1))+'</button>'}).join('');
  if(DATA){statsHTML();rowsHTML();side(SEL)}}
 $('tabs').onclick=function(e){var b=e.target.closest('button');if(!b)return;TAB=b.getAttribute('data-tab');SORT=null;SHOW=60;render()};
@@ -446,8 +417,6 @@ $('rows').onclick=function(e){var tr=e.target.closest('tr[data-a]');if(tr)pick(t
 $('more').onclick=function(){SHOW+=80;rowsHTML()};
 $('shade').onclick=closeSide;
 var qt;$('q').oninput=function(){clearTimeout(qt);var v=this.value;qt=setTimeout(function(){Q=v;SHOW=60;if(/^0x[0-9a-f]{40}$/i.test(v.trim())){TAB='all';render();pick(v.trim().toLowerCase())}else rowsHTML()},120)};
-$('lEn').onclick=function(){L='en';try{localStorage.setItem('qoge-lang',L)}catch(e){}render()};
-$('lRu').onclick=function(){L='ru';try{localStorage.setItem('qoge-lang',L)}catch(e){}render()};
 render();skeleton();
 function load(){fetch('/api/rug?list=1').then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){if(!d||!d.tokens)throw 0;DATA=d;
   var m=location.search.match(/[?&]t=(0x[0-9a-fA-F]{40})/),q=location.search.match(/[?&]q=([^&]+)/);

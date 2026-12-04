@@ -152,18 +152,23 @@ Posts for X/Telegram: always give EN + RU versions.
   (blog/docs/go-quai releases + on-chain check, Telegram buttons), warning banner on the dashboard. Details and the
   "update the passport" procedure: tools/quai-dashboard.md, "Tokenomics passport and watch".
 - Whale moves on the QUAI dashboard (#whales + feed): `api/quai-whales.js`, details in tools/quai-dashboard.md, "Whale moves".
-- QOGE Screener — HIDDEN for now (owner, 2026-12-04): no links from the site, page has robots noindex, reachable only
-  by direct URL. To launch: put it in the header instead of Rug Radar (was done once, see git history) and drop noindex.
+- QOGE Screener is PUBLIC since 2026-12-04: header link "Screener" (desktop .q-rr + mobile .q-mb-rr) replaced Rug Radar;
+  Rug Radar is reached from the screener card and the wallet block. Screener is English only (owner: no RU, no Newcomers link).
 - QOGE Screener (www.qoge.fun/screener/, `screener/index.html` + `api/_screener.js`, served by api/rug.js as
   GET /api/rug?list=1, edge-cached 5 min; no new Vercel function on purpose). Every ERC-20 on Quai: official explorer
   explorer.qu.ai/api/tokens (4 pages x200, sortBy=HOLDER_COUNT) + /stats/overview (quaiPrice, qiPrice, head block)
-  + Quainance /api/trade-zone/volumes (24h volume, sparkline). Light design, EN/RU, tabs, sortable columns, side card
+  + Quainance /api/trade-zone/volumes (24h volume, sparkline). Light design, English only, tabs (All, Active 30d, …), sortable columns, side card
   (bottom sheet on phones), ?t=<address> deep link, ?q= search. VERIFIED list in _screener.js (WQUAI, WQI, bridged USDT
   0x0049f7…, QOGE); a token copying a guarded ticker (USDT, WQUAI, QOGE…) is flagged "copy". Quick risk badge from
   liquidity/holders only (QOGE gets the same rules as everyone); the contract check stays in Rug Radar (?t=).
   Charts: GET /api/rug?chart=<token>&m=<market>&q=<quote>&k=AMM|CURVE&i=900|3600|14400|86400 -> candles from Quainance
   /api/trade-zone/history (only periods with trades; prices in the quote token, QUAI or Qi). Hartii markets have no
   history there (shows the 24h line or "no history").
+  List mini charts: GET /api/rug?sparks=<≤40 tokens> -> 181 forward-filled 4h closes over 30 days + lt (last trade),
+  loaded in fixed chunks of 40 (list order) for cache hits; active-in-30-days tokens sorted first; 30d % column.
+  Card: ranges 1D/7D/30D/All (&n=count), line/candles, axes, crosshair. GET /api/rug?info=<token>&m&t&q&k[&inv=1]
+  -> trades (explorer /address/<market>/token-transfers matched by tx: buy/sell/+liq/-liq), holders (explorer
+  /token/<addr>: top-10, pool/creator/burn tags, whale warning), 1h/6h/24h/7d changes from 1h candles.
   Icons: explorer icon_url, shrunk by Vercel Image Optimization (/_vercel/image?url=…&w=64|128, "images" in vercel.json,
   remotePatterns explorer.qu.ai); fallback to the original file, then a letter. LP share tokens (*-V2) are skipped.
   Data reality (Dec 2026): 542 tokens, ~224 with a price, total pool liquidity ~$15K, so most tokens are "medium/high".
