@@ -81,7 +81,7 @@ export async function build(get = getJSON) {
   for (const x of items) {
     const a = lc(x.contract_address);
     const isWquai = a === '0x006c3e2aaae5db1bcd11a1a097ce572312eaddbb';
-    const price = x.price_usd != null ? Number(x.price_usd) : isWquai ? quaiUsd : null;   // wrapped QUAI = QUAI
+    const price = x.price_usd != null ? Number(x.price_usd) : isWquai ? quaiUsd : lc(x.contract_address) === WQI_A ? qiUsd : null;   // wrapped QUAI = QUAI, wrapped Qi = Qi
     const mk = x.market || null;
     const hold = Number(x.holder_count) || 0;
     if (price == null && hold < 10) continue;          // dead or test tokens without a market
@@ -169,14 +169,15 @@ export async function sparks(tokens, get = getJSON) {
   const list = await build(get);
   const by = {}; for (const t of list.tokens) by[t.a] = t;
   const day = 86400, STEP = 14400, end = Math.floor(Date.now() / 1000 / STEP) * STEP, start = end - 30 * day;
-  const out = {}, lt = {}, queue = tokens.filter(a => by[a] && by[a].c);
+  const out = {}, lt = {}, fail = [], queue = tokens.filter(a => by[a] && by[a].c);
   for (const a of tokens) out[a] = null;
   let i = 0;
   async function worker() {
     while (i < queue.length) {
       const a = queue[i++], c = by[a].c;
       try {
-        const r = await candles({ token: c.t, market: c.m, quote: c.q, kind: c.k, interval: STEP, count: 200 }, get);
+        const q = { token: c.t, market: c.m, quote: c.q, kind: c.k, interval: STEP, count: 200 };
+        const r = await candles(q, get).catch(() => new Promise(ok => setTimeout(ok, 400)).then(() => candles(q, get)));
         let cs = r.candles; if (!cs.length) continue;
         lt[a] = cs[cs.length - 1][0];
         if (c.inv) cs = cs.map(x => [x[0], 1 / x[1], 1 / x[3], 1 / x[2], 1 / x[4], x[5]]);
@@ -188,11 +189,11 @@ export async function sparks(tokens, get = getJSON) {
         }
         const first = series.findIndex(v => v != null);
         out[a] = first < 0 ? null : series.map(v => v == null ? null : Number(v.toPrecision(4)));
-      } catch (e) { /* leave null */ }
+      } catch (e) { fail.push(a); }
     }
   }
-  await Promise.all(Array.from({ length: Math.min(12, queue.length) }, worker));
-  return { days: 30, step: STEP, start, sp: out, lt };
+  await Promise.all(Array.from({ length: Math.min(8, queue.length) }, worker));
+  return { days: 30, step: STEP, start, sp: out, lt, fail };
 }
 
 // Token page extras: recent trades, holders, price changes.
