@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script>(function(){var p=location.pathname;if(p.slice(-1)!=="/"&&!/\.[a-z0-9]+$/i.test(p))location.replace(p+"/"+location.search+location.hash)})();</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mission Cyprus-1 · Quai colonist course · QOGE</title>
+<meta name="description" content="A 5-minute course for Quai newcomers: wallet, secret phrase, address, where to buy QUAI, how not to get scammed. EN + RU.">
+<meta name="theme-color" content="#0b0d1a">
+<link rel="icon" href="../assets/logo.jpg" type="image/jpeg">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="$QOGE">
+<meta property="og:title" content="Mission Cyprus-1 · Quai colonist course">
+<meta property="og:description" content="Five stages to your first QUAI without losing coins: wallet, secret phrase, address, fuel, final check.">
+<meta property="og:url" content="https://www.qoge.fun/start/">
+<meta property="og:image" content="https://www.qoge.fun/assets/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@QOGEofficial">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=IBM+Plex+Mono:wght@400;500;600&family=Unbounded:wght@600;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#f2efe9;--mut:#9a95a8;--line:#2b2c44;--or:#ff7a3d;--or2:#E4572E;--gr:#5bd16a;--ye:#f5d33a;--red:#ff5a4a;--cy:#7fd8ff;--pan:rgba(17,19,38,.78)}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:#070815;-webkit-text-size-adjust:100%}
+body{color:var(--ink);font-family:Archivo,system-ui,sans-serif;-webkit-font-smoothing:antialiased;line-height:1.45;min-height:100vh;
+ background:radial-gradient(900px 600px at 85% 8%,rgba(255,122,61,.13),transparent 60%),radial-gradient(800px 700px at 10% 60%,rgba(70,90,255,.10),transparent 60%),#070815}
+#sky{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+.hd,.wrap,.ft{z-index:1}
+ background-image:radial-gradient(1px 1px at 12% 18%,#fff,transparent),radial-gradient(1px 1px at 72% 12%,#cfd6ff,transparent),radial-gradient(1px 1px at 33% 72%,#fff,transparent),radial-gradient(1.5px 1.5px at 88% 64%,#ffd9c2,transparent),radial-gradient(1px 1px at 52% 40%,#fff,transparent),radial-gradient(1px 1px at 6% 88%,#cfd6ff,transparent),radial-gradient(1px 1px at 94% 30%,#fff,transparent),radial-gradient(1px 1px at 44% 92%,#fff,transparent);background-size:420px 420px}
+a{color:var(--ye)}
+.hd{position:relative;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 40px;border-bottom:1px solid var(--line)}
+.logo{display:flex;align-items:center;gap:10px;font-weight:900;font-size:20px;color:var(--ink);text-decoration:none}
+.logo img{width:34px;height:34px;border-radius:50%}
+.hd .r{display:flex;align-items:center;gap:16px}
+.lk{font:500 12px 'IBM Plex Mono',monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);text-decoration:none;background:none;border:0;cursor:pointer}
+.lk:hover,.lk.on{color:var(--ye)}
+.wrap{position:relative;max-width:1200px;margin:0 auto;padding:0 32px 80px}
+.top{display:grid;grid-template-columns:minmax(0,1fr) 470px;grid-template-areas:"hero map" "route map";column-gap:40px;align-items:start}
+.hero{grid-area:hero}.route{grid-area:route}.mapbox{grid-area:map;align-self:stretch}
+.mapbox .map{position:sticky;top:18px}
+.hero{padding:56px 0 26px}
+.kick{font:600 12px 'IBM Plex Mono',monospace;letter-spacing:.18em;color:var(--or);text-transform:uppercase}
+h1{font:900 64px/1 Unbounded,Archivo,sans-serif;margin:16px 0 18px;letter-spacing:-.025em}
+h1 span{color:var(--or)}
+.lead{color:#cfcbd9;font-size:18px;max-width:600px}
+/* map */
+.mapbox{margin-top:40px}
+.map{background:radial-gradient(circle at 50% 50%,rgba(40,44,90,.55),rgba(10,12,28,.85) 70%);border:1px solid var(--line);border-radius:24px;padding:14px 14px 12px;overflow:hidden}
+.map svg{display:block;width:100%;height:auto}
+.mcap{display:flex;justify-content:space-between;font:600 11px 'IBM Plex Mono',monospace;letter-spacing:.14em;color:var(--mut);text-transform:uppercase;padding:2px 6px 8px}
+.mcap b{color:var(--or)}
+.legend{font:500 11.5px 'IBM Plex Mono',monospace;color:var(--mut);padding:6px 6px 0;display:flex;gap:16px;flex-wrap:wrap}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:0}
+/* route */
+.route{position:relative;padding-left:58px;margin-top:6px}
+.route:before{content:'';position:absolute;left:21px;top:20px;bottom:40px;border-left:2px dashed #39395a}
+.step{position:relative;background:var(--pan);backdrop-filter:blur(6px);border:1px solid var(--line);border-radius:22px;padding:26px 28px;margin-bottom:22px}
+.node{position:absolute;left:-58px;top:22px;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font:800 15px Unbounded,sans-serif;color:var(--mut);background:#12132a;border:2px solid #39395a}
+.step.cur .node{color:#1a0c05;background:var(--or);border-color:#ffb08a;box-shadow:0 0 0 6px rgba(255,122,61,.18),0 0 26px rgba(255,122,61,.55)}
+.step.ok .node{color:#06140a;background:var(--gr);border-color:#a8f0b1}
+.step.lock{opacity:.38;pointer-events:none;filter:saturate(.25)}
+.stl{font:600 11.5px 'IBM Plex Mono',monospace;letter-spacing:.16em;color:var(--or);text-transform:uppercase;margin-bottom:6px}
+.step.ok .stl{color:var(--gr)}
+h2{font:800 25px/1.15 Unbounded,Archivo,sans-serif;margin-bottom:18px}
+.say{display:flex;gap:12px;align-items:flex-start;margin:0 0 16px}
+.say img{width:50px;height:50px;border-radius:50%;background:#1d1f3a;border:1px solid #39395a;flex:none;object-fit:cover}
+.say .b{background:#1a1b33;border:1px solid #303255;border-radius:4px 16px 16px 16px;padding:12px 16px;font-size:16px;max-width:680px}
+.say .n{display:block;font:600 11px 'IBM Plex Mono',monospace;letter-spacing:.14em;color:var(--mut);text-transform:uppercase;margin-bottom:4px}
+.say.el .b{font-family:'IBM Plex Mono',monospace;font-size:14px;color:#bfe9ff;background:#0e1b26;border-color:#21435a}
+.opts{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:6px 0 18px}
+.opt{border:1px solid #303255;border-radius:16px;padding:16px;background:#121329}
+.opt h3{font:800 17px Archivo,sans-serif;margin-bottom:4px}
+.opt .w{font:600 11px 'IBM Plex Mono',monospace;letter-spacing:.12em;color:var(--cy);text-transform:uppercase}
+.opt p{color:#c9c5d4;font-size:14px;margin:8px 0 12px}
+.opt{display:flex;flex-direction:column}.opt p{flex:1}
+.stores{display:flex;flex-direction:column;gap:8px;margin-top:2px}
+.store{display:inline-flex;align-items:center;gap:10px;background:#000;color:#fff;text-decoration:none;border:1px solid #a6a6a6;border-radius:10px;padding:7px 12px 7px 10px;align-self:stretch;min-width:0;transition:border-color .15s,transform .1s}
+.store:hover{border-color:#fff}.store:active{transform:scale(.98)}
+.store svg{width:24px;height:24px;flex:none}
+.store span{display:flex;flex-direction:column;line-height:1.05;white-space:nowrap;font:600 15.5px -apple-system,'Segoe UI',Roboto,Arial,sans-serif;letter-spacing:-.01em}
+.store small{font:400 10px -apple-system,'Segoe UI',Roboto,Arial,sans-serif;letter-spacing:.02em}
+.trust{display:flex;gap:8px;align-items:flex-start;color:var(--mut);font-size:13px;margin:-4px 0 18px}
+.trust:before{content:'';flex:none;width:16px;height:16px;margin-top:1px;background:var(--gr);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z'/%3E%3C/svg%3E") center/100% no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z'/%3E%3C/svg%3E") center/100% no-repeat}
+ul.rules{list-style:none;margin:4px 0 16px}
+ul.rules li{padding:10px 0 10px 34px;position:relative;border-bottom:1px dashed #2c2d48;font-size:16px}
+ul.rules li:before{content:'';position:absolute;left:4px;top:13px;width:18px;height:18px;background:var(--gr);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M4 10l4 4 8-8' stroke='black' stroke-width='3' fill='none'/%3E%3C/svg%3E") center/100% no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M4 10l4 4 8-8' stroke='black' stroke-width='3' fill='none'/%3E%3C/svg%3E") center/100% no-repeat}
+ul.rules li.x:before{background:var(--red);-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5 5l10 10M15 5L5 15' stroke='black' stroke-width='3'/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5 5l10 10M15 5L5 15' stroke='black' stroke-width='3'/%3E%3C/svg%3E")}
+.warn{border:1px solid rgba(255,90,74,.5);background:rgba(255,90,74,.07);border-radius:14px;padding:14px 16px;margin:12px 0 14px;font-size:15px}
+.warn b{color:#ff8a7a}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:999px;font:700 15px Archivo,sans-serif;padding:13px 22px;border:0;cursor:pointer;text-decoration:none;background:linear-gradient(180deg,#ff874d,#E4572E);color:#fff;box-shadow:0 8px 26px rgba(228,87,46,.32)}
+.btn.gh{background:transparent;border:1px solid #45466a;color:var(--ink);box-shadow:none}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+input.addr{flex:1;min-width:240px;background:#0b0c1d;border:1px solid #39395a;border-radius:12px;color:var(--ink);font:500 15px 'IBM Plex Mono',monospace;padding:13px 14px}
+input.addr.err{border-color:var(--red)}
+.res{margin-top:12px;font:500 14px 'IBM Plex Mono',monospace;min-height:20px}
+.res.good{color:var(--gr)}.res.bad{color:#ff8a7a}
+table.ex{width:100%;border-collapse:collapse;margin:6px 0 14px;font-size:15px}
+table.ex td{padding:9px 6px;border-bottom:1px dashed #2c2d48}
+table.ex td:first-child{font-weight:700;width:34%}
+code{font:500 13px 'IBM Plex Mono',monospace;background:#0b0c1d;border:1px solid #2c2d48;border-radius:6px;padding:2px 6px;word-break:break-all}
+.q{margin:0 0 18px}
+.q p{font-weight:700;font-size:16px;margin-bottom:8px}
+.q label{display:block;border:1px solid #303255;border-radius:12px;padding:11px 14px;margin-bottom:7px;cursor:pointer;font-size:15px;background:#121329}
+.q label:hover{border-color:#55578a}
+.q input{margin-right:10px;accent-color:var(--or)}
+.q label.right{border-color:var(--gr);background:rgba(91,209,106,.08)}
+.q label.wrong{border-color:var(--red);background:rgba(255,90,74,.08)}
+.done{text-align:center;padding:34px 28px;border-color:rgba(255,122,61,.55);background:radial-gradient(500px 260px at 50% 0,rgba(255,122,61,.18),transparent 70%),var(--pan)}
+.done .node{background:var(--or);border-color:#ffb08a;color:#1a0c05}
+.badge{display:inline-block;font:600 12px 'IBM Plex Mono',monospace;letter-spacing:.16em;color:#1a0c05;background:var(--or);border-radius:999px;padding:6px 14px;margin-bottom:14px}
+.done h2{font-size:32px;margin-bottom:6px}
+.duo2{display:flex;justify-content:center;align-items:flex-end;gap:10px;height:200px;margin:12px 0 10px}
+.duo2 img:first-child{height:150px}.duo2 img:last-child{height:195px}
+.small{color:var(--mut);font-size:13px}
+.ft{position:relative;border-top:1px solid var(--line);padding:22px 40px;color:var(--mut);font-size:13px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.45}}
+.pulse{animation:pulse 1.8s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.pulse{animation:none}}
+@media (max-width:1023px){
+ .top{grid-template-columns:1fr;grid-template-areas:"hero" "map" "route"}
+ .mapbox{margin:0 0 24px}.mapbox .map{position:relative;top:0}
+ .hero{padding:30px 0 10px}
+}
+@media (max-width:767px){
+ .hd{padding:12px 16px}.hd .r{gap:12px}.hd .hide{display:none}
+ .wrap{padding:0 14px 60px}
+ h1{font-size:36px}.lead{font-size:15.5px}
+ .route{padding-left:0}.route:before{display:none}
+ .node{position:static;width:34px;height:34px;font-size:13px;margin-bottom:10px}
+ .step{padding:18px 16px;border-radius:18px}
+ h2{font-size:19px}
+ .opts{grid-template-columns:1fr}
+ .stores{flex-direction:row;flex-wrap:wrap}.store{min-width:0;flex:1 1 150px}
+ .say img{width:40px;height:40px}.say .b{font-size:15px}.say.el .b{font-size:13px}
+ table.ex td:first-child{width:40%}
+ .ft{padding:18px 16px}
+}
+</style>
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+<header class="hd">
+ <a class="logo" href="../"><img src="../assets/logo.jpg" alt="">QOGE</a>
+ <div class="r">
+  <a class="lk hide" href="../gift/" data-t="nGift"></a>
+  <a class="lk hide" href="../research/" data-t="nRes"></a>
+  <button class="lk" id="lEn">EN</button><button class="lk" id="lRu">RU</button>
+ </div>
+</header>
+
+<main class="wrap">
+<div class="top">
+  <section class="hero">
+   <div class="kick" data-t="kick"></div>
+   <h1 id="h1"></h1>
+   <p class="lead" data-t="lead"></p>
+  </section>
+
+  <div class="route">
+   <section class="step" id="s1">
+    <div class="node">1</div><div class="stl" data-t="st1"></div><h2 data-t="s1h"></h2>
+    <div class="say"><img src="dog-av.webp" alt=""><div class="b"><span class="n" data-t="dogN"></span><span data-t="s1d"></span></div></div>
+    <div class="opts">
+     <div class="opt"><div class="w" data-t="o1w"></div><h3>Blip</h3><p data-t="o1p"></p><div class="stores"><a class="store" href="https://apps.apple.com/us/app/blippay/id6740288541" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M16.37 12.6c-.02-2.2 1.8-3.26 1.88-3.31-1.03-1.5-2.62-1.7-3.18-1.73-1.35-.14-2.64.8-3.33.8-.69 0-1.74-.78-2.87-.76-1.47.02-2.83.86-3.59 2.18-1.53 2.66-.39 6.6 1.1 8.76.73 1.06 1.6 2.24 2.73 2.2 1.1-.05 1.51-.71 2.84-.71 1.32 0 1.7.71 2.86.69 1.18-.02 1.93-1.07 2.65-2.13.84-1.22 1.18-2.41 1.2-2.47-.03-.01-2.3-.88-2.33-3.5zM14.2 6.13c.6-.73 1.01-1.75.9-2.76-.87.04-1.92.58-2.55 1.31-.56.65-1.05 1.69-.92 2.68.97.08 1.96-.49 2.57-1.23z"/></svg><span><small data-t="stA"></small>App Store</span></a><a class="store" href="https://play.google.com/store/apps/details?id=me.blippay.blippay" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 2.6l10.3 9.4L4 21.4c-.3-.2-.5-.6-.5-1V3.6c0-.4.2-.8.5-1z" fill="#00d2ff"/><path d="M17.6 9l-3.3 3L4 2.6c.2-.1.5-.1.8 0L17.6 9z" fill="#00f076"/><path d="M17.6 15L4.8 21.4c-.3.1-.6.1-.8 0L14.3 12l3.3 3z" fill="#ff3a44"/><path d="M21 11.1c.6.4.6 1.4 0 1.8l-3.4 2.1-3.3-3 3.3-3 3.4 2.1z" fill="#ffd400"/></svg><span><small data-t="stG"></small>Google Play</span></a></div></div>
+     <div class="opt"><div class="w" data-t="o2w"></div><h3>Pelagus</h3><p data-t="o2p"></p><div class="stores"><a class="store" href="https://chromewebstore.google.com/detail/pelagus/nhccebmfjcbhghphpclcfdkkekheegop" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M9 4.5a2 2 0 0 1 4 0V6h4a1 1 0 0 1 1 1v4h-1.5a2 2 0 0 0 0 4H18v4a1 1 0 0 1-1 1h-4v-1.5a2 2 0 0 0-4 0V20H5a1 1 0 0 1-1-1v-4h1.5a2 2 0 0 0 0-4H4V7a1 1 0 0 1 1-1h4z"/></svg><span><small data-t="stC"></small>Chrome Web Store</span></a></div></div>
+     <div class="opt"><div class="w" data-t="o3w"></div><h3>MetaMask + Quai Snap</h3><p data-t="o3p"></p><div class="stores"><a class="store" href="https://docs.qu.ai/guides/wallet/metamask-snap" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/></svg><span><small data-t="stD"></small>docs.qu.ai</span></a></div></div>
+    </div>
+    <p class="trust" data-t="trust"></p>
+    <button class="btn" data-next="1" data-t="s1b"></button>
+   </section>
+
+   <section class="step lock" id="s2">
+    <div class="node">2</div><div class="stl" data-t="st2"></div><h2 data-t="s2h"></h2>
+    <div class="say el"><img src="el-av.webp" alt=""><div class="b"><span class="n" data-t="elN"></span><span data-t="s2d"></span></div></div>
+    <ul class="rules"><li data-t="r1"></li><li data-t="r2"></li><li class="x" data-t="r3"></li><li class="x" data-t="r4"></li><li class="x" data-t="r5"></li><li data-t="r6"></li></ul>
+    <button class="btn" data-next="2" data-t="s2b"></button>
+   </section>
+
+   <section class="step lock" id="s3">
+    <div class="node">3</div><div class="stl" data-t="st3"></div><h2 data-t="s3h"></h2>
+    <div class="say"><img src="dog-av.webp" alt=""><div class="b"><span class="n" data-t="dogN"></span><span data-t="s3d"></span></div></div>
+    <div class="row"><input class="addr" id="addr" placeholder="0x00…" autocomplete="off" spellcheck="false"><button class="btn" id="chk" data-t="chk"></button></div>
+    <div class="res" id="res"></div>
+   </section>
+
+   <section class="step lock" id="s4">
+    <div class="node">4</div><div class="stl" data-t="st4"></div><h2 data-t="s4h"></h2>
+    <div class="say"><img src="dog-av.webp" alt=""><div class="b"><span class="n" data-t="dogN"></span><span data-t="s4d"></span></div></div>
+    <table class="ex">
+     <tr><td data-t="x1a"></td><td>Kraken · MEXC · Gate.io · CoinEx</td></tr>
+     <tr><td data-t="x2a"></td><td data-t="x2b"></td></tr>
+     <tr><td data-t="x3a"></td><td data-t="x3b"></td></tr>
+    </table>
+    <div class="warn"><b data-t="w1a"></b> <span data-t="w1b"></span></div>
+    <div class="warn"><b data-t="w2a"></b> <span data-t="w2b"></span><br><code>0x0048848cA70eA1560577B4725A84b23B6bC589e2</code></div>
+    <div class="say el"><img src="el-av.webp" alt=""><div class="b"><span class="n" data-t="elN"></span><span data-t="tx0"></span></div></div>
+    <ul class="rules"><li data-t="tx1"></li><li data-t="tx2"></li><li class="x" data-t="tx3"></li></ul>
+    <button class="btn" data-next="4" data-t="s4b"></button>
+   </section>
+
+   <section class="step lock" id="s5">
+    <div class="node">5</div><div class="stl" data-t="st5"></div><h2 data-t="s5h"></h2>
+    <div class="say el"><img src="el-av.webp" alt=""><div class="b"><span class="n" data-t="elN"></span><span data-t="s5d"></span></div></div>
+    <div id="quiz"></div>
+    <button class="btn" id="qsend" data-t="qsend"></button>
+    <div class="res" id="qres"></div>
+   </section>
+
+   <section class="step done" id="s6" hidden>
+    <div class="node">★</div>
+    <div class="badge" data-t="fb"></div>
+    <h2 data-t="fh"></h2>
+    <div class="duo2"><img src="dog.webp" alt=""><img src="elektron.webp" alt=""></div>
+    <div class="say el" style="justify-content:center;text-align:left"><img src="el-av.webp" alt=""><div class="b"><span class="n" data-t="elN"></span><span data-t="fd"></span></div></div>
+    <p style="margin:16px auto 18px;max-width:560px" data-t="fr"></p>
+    <div class="row" style="justify-content:center">
+     <a class="btn" href="https://www.quainance.com/0x0048848ca70ea1560577b4725a84b23b6bc589e2" target="_blank" rel="noopener" data-t="fbuy"></a>
+     <a class="btn gh" href="https://discord.gg/eHVA8rJ2J" target="_blank" rel="noopener" data-t="fdis"></a>
+     <a class="btn gh" href="../gift/" data-t="fgift"></a>
+    </div>
+    <p class="small" style="margin-top:16px" data-t="fsmall"></p>
+   </section>
+  </div>
+
+ <aside class="mapbox">
+  <div class="map">
+   <div class="mcap"><span data-t="mCap"></span><b id="mProg"></b></div>
+   <svg id="map" viewBox="0 0 600 560" role="img" aria-label="Quai network map"></svg>
+   <div class="legend"><span><i style="background:#ff7a3d"></i>Cyprus-1</span><span><i style="background:#3a3c5e"></i><span data-t="mDim"></span></span></div>
+  </div>
+ </aside>
+</div>
+</main>
+
+<footer class="ft"><span data-t="foot"></span><a href="../" style="color:var(--mut)">qoge.fun</a></footer>
+
+<script src="../gift/quais.min.js"></script>
+<script>
+var D={en:{
+nGift:'Gift',nRes:'Research',kick:'Quai colonist course · 5 stages · 5 minutes',
+h1:'Mission Cyprus-1',
+lead:'Quai is a network of colonies. The first settled one is Cyprus-1: home of QUAI and QOGE. Five stages on the way there: gear, airlock key, coordinates, fuel and a pre-landing check. No coins lost on the way.',
+st1:'Stage 1 · Gear',st2:'Stage 2 · Airlock key',st3:'Stage 3 · Coordinates',st4:'Stage 4 · Fuel',st5:'Stage 5 · Pre-landing check',
+mCap:'Quai network map',mYou:'START',mGoal:'CYPRUS-1 · GOAL',mDim:'other zones are not settled yet',mStage:'Stage',
+dogN:'QOGE · colonist',elN:'Elektron-1 · onboard computer',
+s1h:'Install a wallet',s1d:'I landed on Mars without a manual. Learn from my mistakes. First, gear: a wallet — your own pocket in the colony. Pick one:',
+o1w:'Phone',o1p:'The simplest start. The wallet is created in one tap, the keys stay on your phone. It shows QUAI, Qi and USDT; tokens like QOGE are not shown yet.',
+o2w:'Computer',o2p:'A browser extension. Needed for Quai sites: Quainance, Bazarr, our gifts. Turn off MetaMask while you use it, they get in each other’s way.',
+o3w:'Already use MetaMask',o3p:'Add the Quai Snap and hold QUAI right in MetaMask. It only sends and receives for now: no Quai sites, no QOGE.',
+s1b:'Wallet installed →',stA:'Download on the',stG:'GET IT ON',stC:'Available in the',stD:'Official guide',trust:'Blip and Pelagus are the wallets listed by Quai Network itself. The buttons open the official store pages: install wallets only from there.',
+s2h:'Save the secret phrase',
+s2d:'WARNING. THE SECRET PHRASE (12 OR 24 WORDS) = FULL CONTROL OF THE WALLET. LOSS OF THE PHRASE = LOSS OF FUNDS. RECOVERY IS NOT POSSIBLE.',
+r1:'Write it on paper. Two copies, in two different places.',
+r2:'Check every word against the screen, in the right order.',
+r3:'No screenshots, photos, notes apps, cloud or messengers.',
+r4:'Never type it on any website. A real site never asks for it.',
+r5:'Nobody needs it: not Quai support, not QOGE admins, not “Discord moderators”. Anyone who asks is a thief.',
+r6:'A phone or browser wallet is a “hot” wallet: it is online. Keep there only as much as you can afford to lose. Savings belong in a hardware wallet.',
+s2b:'Phrase is on paper →',
+s3h:'Check your address',s3d:'Quai has several zones. Coins, gifts and QOGE live in the Cyprus-1 zone, the address starts with 0x00. Copy your QUAI address from the wallet (Blip: Receive → QUAI) and paste it here. I will check it.',
+chk:'Check',
+aOk:'CHECK… OK. QUAI ADDRESS, ZONE CYPRUS-1. YOU CAN RECEIVE COINS.',
+aQi:'CHECK… THIS IS A Qi ADDRESS. FOR NOW YOU NEED A QUAI ADDRESS. IN BLIP: RECEIVE → QUAI.',
+aBad:'CHECK… NOT A QUAI ADDRESS IN CYPRUS-1. COPY IT AGAIN FROM THE WALLET: IT STARTS WITH 0x00.',
+aWait:'LOADING CHECKER…',
+s4h:'Fuel up with QUAI',s4d:'QUAI is the fuel of the colony: it pays for every transaction. You can buy QUAI on an exchange and withdraw it to your address from step 3. Choose the network “Quai” when you withdraw. Start with a small amount and send a test transfer first.',
+x1a:'Exchanges',x2a:'From Base / Ethereum',x2b:'Symbiosis bridge (qu.ai/bridge)',x3a:'Network for withdrawal',x3b:'Quai (Cyprus-1 address, starts with 0x00)',
+w1a:'Trap 1: “Quai Dao (QUAI)”.',w1b:'Trust Wallet, Ledger and some sites list an ERC-20 token with the same ticker. It is a different coin. Real QUAI lives on Quai Network.',
+w2a:'Trap 2: fake QOGE on Solana.',w2b:'There are copies of QOGE on pump.fun. The real QOGE exists only on Quai Network, contract:',
+tx0:'IF A TRANSFER IS PENDING:',tx1:'Copy the address or the transaction hash and open it on quaiscan.io. There you see the real status.',tx2:'Usually it is just the network or the exchange being slow. Wait. Exchanges often credit only after several confirmations.',tx3:'Do not send the same amount again and do not give anyone your phrase “to speed it up”. Nobody can speed up a transfer that way.',
+s4b:'Got it →',
+s5h:'Final check',s5d:'FINAL CHECK: 5 QUESTIONS. ALL ANSWERS MUST BE CORRECT. ATTEMPTS: UNLIMITED.',
+qsend:'Check answers',qAll:'ANSWER ALL 5 QUESTIONS.',qBad:'ERRORS FOUND: {n}. RED = WRONG. TRY AGAIN.',
+Q:[['Who may ask for your secret phrase?',['Quai support, if there is a problem','A QOGE admin in Discord','Nobody, ever'],2],
+['You see “QUAI” as an ERC-20 token in Trust Wallet. What is it?',['The same Quai Network','A different coin with the same ticker','Wrapped QUAI, just cheaper'],1],
+['Where is the real QOGE?',['Any QOGE token on Solana','Quai Network, contract 0x0048…89e2','On pump.fun, it is cheaper there'],1],
+['Your transfer has been pending for a few minutes. What do you do?',['Send the same amount again','Check it on quaiscan.io and wait','Send the phrase to support to speed it up'],1],
+['How much should you keep in a hot wallet?',['All your savings','As much as you can afford to lose','It does not matter'],1]],
+fb:'LANDING COMPLETE',fh:'You are a Cyprus-1 colonist',
+fd:'MISSION CYPRUS-1 COMPLETE. ADDRESS ACCEPTED. WELCOME TO THE COLONY.',
+fr:'Now you know more than most people who lose their first coins. Next step: buy your first QOGE. Questions — ask in our Discord, we answer.',
+fdis:'Ask in Discord',fgift:'Send a gift to a friend',fbuy:'Buy your first QOGE',
+fsmall:'Bring a friend into the colony: qoge.fun/start',
+foot:'Not financial advice. We never ask for your secret phrase.'
+},ru:{
+nGift:'Подарки',nRes:'Ресёрч',kick:'Курс колониста Quai · 5 этапов · 5 минут',
+h1:'Миссия «Cyprus-1»',
+lead:'Quai — это сеть колоний. Первая заселённая — Cyprus-1: здесь живут QUAI и QOGE. На пути туда пять этапов: снаряжение, ключ от шлюза, координаты, топливо и проверка перед посадкой. Без потери монет по дороге.',
+st1:'Этап 1 · Снаряжение',st2:'Этап 2 · Ключ от шлюза',st3:'Этап 3 · Координаты',st4:'Этап 4 · Топливо',st5:'Этап 5 · Проверка перед посадкой',
+mCap:'Карта сети Quai',mYou:'СТАРТ',mGoal:'CYPRUS-1 · ЦЕЛЬ',mDim:'остальные зоны ещё не заселены',mStage:'Этап',
+dogN:'QOGE · колонист',elN:'Электрон-1 · бортовой компьютер',
+s1h:'Поставьте кошелёк',s1d:'Я сел на Марс без инструкции. Учитесь на моих ошибках. Сначала снаряжение: кошелёк — ваш собственный карман в колонии. Выберите:',
+o1w:'Телефон',o1p:'Самый простой старт. Кошелёк создаётся в одно касание, ключи остаются на телефоне. Показывает QUAI, Qi и USDT; токены вроде QOGE пока не видны.',
+o2w:'Компьютер',o2p:'Расширение для браузера. Нужно для сайтов Quai: Quainance, Bazarr, наши подарки. Отключите MetaMask, пока пользуетесь им, они мешают друг другу.',
+o3w:'Уже есть MetaMask',o3p:'Добавьте Quai Snap и держите QUAI прямо в MetaMask. Пока умеет только отправлять и получать: без сайтов Quai и без QOGE.',
+s1b:'Кошелёк установлен →',stA:'Загрузите в',stG:'Доступно в',stC:'Доступно в',stD:'Официальная инструкция',trust:'Blip и Pelagus — кошельки, которые указывает сама Quai Network. Кнопки ведут на официальные страницы магазинов: ставьте кошельки только оттуда.',
+s2h:'Сохраните секретную фразу',
+s2d:'ВНИМАНИЕ. СЕКРЕТНАЯ ФРАЗА (12 ИЛИ 24 СЛОВА) = ПОЛНЫЙ КОНТРОЛЬ НАД КОШЕЛЬКОМ. ПОТЕРЯ ФРАЗЫ = ПОТЕРЯ СРЕДСТВ. ВОССТАНОВЛЕНИЕ НЕВОЗМОЖНО.',
+r1:'Запишите на бумаге. Две копии, в двух разных местах.',
+r2:'Сверьте каждое слово с экраном, в правильном порядке.',
+r3:'Никаких скриншотов, фото, заметок, облака и мессенджеров.',
+r4:'Никогда не вводите её на сайтах. Настоящий сайт её не спрашивает.',
+r5:'Она не нужна никому: ни поддержке Quai, ни админам QOGE, ни «модераторам Discord». Кто спрашивает — вор.',
+r6:'Кошелёк в телефоне или браузере — «горячий»: он подключён к интернету. Держите там столько, сколько не страшно потерять. Сбережения — на аппаратном кошельке.',
+s2b:'Фраза на бумаге →',
+s3h:'Проверьте адрес',s3d:'В Quai несколько зон. Монеты, подарки и QOGE живут в зоне Cyprus-1, адрес начинается с 0x00. Скопируйте адрес QUAI из кошелька (в Blip: Получить → QUAI) и вставьте сюда. Я проверю.',
+chk:'Проверить',
+aOk:'ПРОВЕРКА… НОРМА. АДРЕС QUAI, ЗОНА CYPRUS-1. МОЖНО ПРИНИМАТЬ МОНЕТЫ.',
+aQi:'ПРОВЕРКА… ЭТО АДРЕС Qi. СЕЙЧАС НУЖЕН АДРЕС QUAI. В BLIP: ПОЛУЧИТЬ → QUAI.',
+aBad:'ПРОВЕРКА… ЭТО НЕ АДРЕС QUAI В CYPRUS-1. СКОПИРУЙТЕ ЕЩЁ РАЗ ИЗ КОШЕЛЬКА: ОН НАЧИНАЕТСЯ С 0x00.',
+aWait:'ЗАГРУЗКА ПРОВЕРКИ…',
+s4h:'Заправьтесь QUAI',s4d:'QUAI — топливо колонии: им оплачивается каждая транзакция. Его можно купить на бирже и вывести на адрес из шага 3. При выводе выберите сеть «Quai». Начните с небольшой суммы и сначала отправьте пробный перевод.',
+x1a:'Биржи',x2a:'Из Base / Ethereum',x2b:'Мост Symbiosis (qu.ai/bridge)',x3a:'Сеть для вывода',x3b:'Quai (адрес Cyprus-1, начинается с 0x00)',
+w1a:'Ловушка 1: «Quai Dao (QUAI)».',w1b:'Trust Wallet, Ledger и некоторые сайты показывают токен ERC-20 с тем же тикером. Это другая монета. Настоящий QUAI живёт в сети Quai Network.',
+w2a:'Ловушка 2: поддельный QOGE на Solana.',w2b:'На pump.fun есть копии QOGE. Настоящий QOGE есть только в Quai Network, контракт:',
+tx0:'ЕСЛИ ПЕРЕВОД ЗАВИС:',tx1:'Скопируйте адрес или хеш транзакции и откройте его на quaiscan.io. Там видно настоящий статус.',tx2:'Обычно просто медленно работает сеть или биржа. Подождите. Биржи часто зачисляют только после нескольких подтверждений.',tx3:'Не отправляйте ту же сумму ещё раз и не давайте никому фразу «чтобы ускорить». Так перевод никто не ускорит.',
+s4b:'Понятно →',
+s5h:'Финальная проверка',s5d:'ФИНАЛЬНАЯ ПРОВЕРКА: 5 ВОПРОСОВ. ВСЕ ОТВЕТЫ ДОЛЖНЫ БЫТЬ ВЕРНЫМИ. ПОПЫТКИ: БЕЗ ОГРАНИЧЕНИЙ.',
+qsend:'Проверить ответы',qAll:'ОТВЕТЬТЕ НА ВСЕ 5 ВОПРОСОВ.',qBad:'НАЙДЕНО ОШИБОК: {n}. КРАСНЫМ — НЕВЕРНО. ПОВТОРИТЕ.',
+Q:[['Кто может попросить вашу секретную фразу?',['Поддержка Quai, если возникла проблема','Админ QOGE в Discord','Никто и никогда'],2],
+['В Trust Wallet вы видите «QUAI» как токен ERC-20. Что это?',['Та же Quai Network','Другая монета с тем же тикером','Обёрнутый QUAI, просто дешевле'],1],
+['Где настоящий QOGE?',['Любой токен QOGE на Solana','Quai Network, контракт 0x0048…89e2','На pump.fun, там дешевле'],1],
+['Перевод висит уже несколько минут. Что делать?',['Отправить ту же сумму ещё раз','Проверить на quaiscan.io и подождать','Отправить фразу в поддержку, чтобы ускорили'],1],
+['Сколько держать на горячем кошельке?',['Все сбережения','Столько, сколько не страшно потерять','Неважно'],1]],
+fb:'ПОСАДКА ВЫПОЛНЕНА',fh:'Вы колонист Cyprus-1',
+fd:'МИССИЯ «CYPRUS-1» ЗАВЕРШЕНА. АДРЕС ПРИНЯТ. ДОБРО ПОЖАЛОВАТЬ В КОЛОНИЮ.',
+fr:'Теперь вы знаете больше, чем большинство тех, кто теряет первые монеты. Следующий шаг — купить первый QOGE. Вопросы — задавайте в нашем Discord, мы отвечаем.',
+fdis:'Спросить в Discord',fgift:'Подарить другу',fbuy:'Купить первый QOGE',
+fsmall:'Позовите друга в колонию: qoge.fun/start',
+foot:'Не финансовый совет. Мы никогда не спрашиваем вашу секретную фразу.'
+}};
+var L='en';try{L=localStorage.getItem('qoge-lang')||((navigator.language||'').slice(0,2)==='ru'?'ru':'en')}catch(e){}
+var m=location.search.match(/lang=(en|ru)/);if(m)L=m[1];if(!D[L])L='en';
+var st={s:1,a:''};try{st=JSON.parse(localStorage.getItem('qoge-start'))||st}catch(e){}
+function save(){try{localStorage.setItem('qoge-start',JSON.stringify(st))}catch(e){}}
+function $(i){return document.getElementById(i)}
+function T(k){return D[L][k]}
+function esc(t){return String(t).replace(/[&<>]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;'}[c]})}
+
+/* ---- map ---- */
+var NS='http://www.w3.org/2000/svg';
+function el(n,a,p){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);(p||$('map')).appendChild(e);return e}
+var PRIME={x:330,y:250},REG=[{n:'Cyprus',x:430,y:400,a:[200,290,30]},{n:'Paxos',x:180,y:390,a:[150,250,330]},{n:'Hydra',x:390,y:110,a:[195,320,15]}];
+var GOAL;
+function moon(r,k){var ang=r.a[k]*Math.PI/180;return{x:r.x+52*Math.cos(ang),y:r.y+52*Math.sin(ang)}}
+function drawMap(){var s=$('map');s.innerHTML='';
+ var df=el('defs',{});
+ df.innerHTML='<radialGradient id="gP"><stop offset="0" stop-color="#fff6d8"/><stop offset=".35" stop-color="#ffc45c"/><stop offset="1" stop-color="#ffc45c" stop-opacity="0"/></radialGradient>'+
+ '<radialGradient id="gC" cx=".35" cy=".35"><stop offset="0" stop-color="#ffb487"/><stop offset=".7" stop-color="#e2582c"/><stop offset="1" stop-color="#8a2c12"/></radialGradient>'+
+ '<radialGradient id="gR" cx=".35" cy=".35"><stop offset="0" stop-color="#5b5f93"/><stop offset="1" stop-color="#23254a"/></radialGradient>'+
+ '<radialGradient id="gE" cx=".35" cy=".35"><stop offset="0" stop-color="#9fe0ff"/><stop offset=".7" stop-color="#2f7fd0"/><stop offset="1" stop-color="#173d78"/></radialGradient>'+
+ '<radialGradient id="gG"><stop offset="0" stop-color="#ff7a3d" stop-opacity=".55"/><stop offset="1" stop-color="#ff7a3d" stop-opacity="0"/></radialGradient>'+
+ '<clipPath id="cD"><circle cx="0" cy="0" r="22"/></clipPath>';
+ // orbits
+ [120,175].forEach(function(r){el('circle',{cx:PRIME.x,cy:PRIME.y,r:r,fill:'none',stroke:'#2e3058','stroke-width':1,'stroke-dasharray':'2 6'})});
+ // links prime-region
+ REG.forEach(function(r){el('line',{x1:PRIME.x,y1:PRIME.y,x2:r.x,y2:r.y,stroke:'#33355f','stroke-width':1})});
+ // prime
+ el('circle',{cx:PRIME.x,cy:PRIME.y,r:44,fill:'url(#gP)'});el('circle',{cx:PRIME.x,cy:PRIME.y,r:12,fill:'#fff3cf'});
+ lbl(PRIME.x,PRIME.y-26,'PRIME','#ffd27a',13);
+ REG.forEach(function(r){
+  el('circle',{cx:r.x,cy:r.y,r:52,fill:'none',stroke:'#2e3058','stroke-width':1});
+  el('circle',{cx:r.x,cy:r.y,r:20,fill:'url(#gR)'});
+  lbl(r.x,r.y+40,r.n.toUpperCase(),'#8f8cb3',13);
+  for(var k=0;k<3;k++){var p=moon(r,k),c=(r.n==='Cyprus'&&k===0);
+   if(c){GOAL=p;el('circle',{cx:p.x,cy:p.y,r:30,fill:'url(#gG)','class':'pulse'});el('circle',{cx:p.x,cy:p.y,r:13,fill:'url(#gC)',stroke:'#ffd0b5','stroke-width':1.5})}
+   else el('circle',{cx:p.x,cy:p.y,r:7,fill:'#3a3c5e'});
+   if(!c)lbl(p.x,p.y-13,r.n+'-'+(k+1),'#6a6790',11)}
+ });
+ // start (earth)
+ el('circle',{cx:70,cy:80,r:16,fill:'url(#gE)'});lbl(70,118,T('mYou'),'#9fe0ff',13);
+ // route
+ var d='M70 80 C 170 40, 210 210, 260 250 S '+(GOAL.x-60)+' '+(GOAL.y-10)+', '+GOAL.x+' '+GOAL.y;
+ var bg=el('path',{d:d,fill:'none',stroke:'#5a5c8c','stroke-width':2,'stroke-dasharray':'5 7'});
+ var PL=bg.getTotalLength(),n=Math.min(st.s,6),frac=n>=6?1:0.13+0.74*(n-1)/4;
+ el('path',{d:d,fill:'none',stroke:'#ff7a3d','stroke-width':3.5,'stroke-linecap':'round','stroke-dasharray':(PL*frac)+' '+PL});
+ for(var i=1;i<=5;i++){var q=bg.getPointAtLength(PL*(0.13+0.74*(i-1)/4)),done=i<n,cur=i===n;
+  el('circle',{cx:q.x,cy:q.y,r:cur?14:11,fill:done?'#5bd16a':(cur?'#ff7a3d':'#12132a'),stroke:done?'#a8f0b1':(cur?'#ffd0b5':'#5a5c8c'),'stroke-width':2});
+  var t=el('text',{x:q.x,y:q.y+4.5,'text-anchor':'middle','font-family':'Unbounded,Archivo,sans-serif','font-weight':800,'font-size':cur?13:11,fill:done?'#06140a':(cur?'#1a0c05':'#8f8cb3')});t.textContent=i}
+ if(n<6)lbl(GOAL.x-4,GOAL.y+36,T('mGoal'),'#ff9a66',14,'end');
+ // dog marker
+ var pos=n>=6?{x:GOAL.x-44,y:GOAL.y+30}:(function(){var q=bg.getPointAtLength(PL*(0.13+0.74*(n-1)/4));return{x:q.x+32,y:q.y-28}})();
+ var g=el('g',{transform:'translate('+pos.x+','+pos.y+')'});
+ el('circle',{cx:0,cy:0,r:24,fill:'#1a1b33',stroke:'#ff7a3d','stroke-width':2},g);
+ el('image',{href:'dog-av.webp',x:-22,y:-22,width:44,height:44,'clip-path':'url(#cD)'},g);
+ $('mProg').textContent=n>=6?'✓ Cyprus-1':T('mStage')+' '+n+' / 5';
+}
+function lbl(x,y,t,c,sz,anc){var e=el('text',{x:x,y:y,'text-anchor':anc||'middle','font-family':'IBM Plex Mono,monospace','font-weight':600,'font-size':sz,fill:c,'letter-spacing':'.08em'});e.textContent=t;return e}
+
+/* ---- course ---- */
+function quiz(){var h='';T('Q').forEach(function(q,i){h+='<div class="q"><p>'+(i+1)+'. '+esc(q[0])+'</p>';q[1].forEach(function(o,j){h+='<label><input type="radio" name="q'+i+'" value="'+j+'">'+esc(o)+'</label>'});h+='</div>'});$('quiz').innerHTML=h}
+function render(){document.documentElement.lang=L;
+ document.querySelectorAll('[data-t]').forEach(function(e){e.textContent=T(e.getAttribute('data-t'))});
+ $('h1').innerHTML=esc(T('h1')).replace('Cyprus-1','<span>Cyprus-1</span>');
+ $('lEn').classList.toggle('on',L==='en');$('lRu').classList.toggle('on',L==='ru');
+ quiz();upd();if(st.a&&!$('res').textContent)check(true)}
+function upd(){for(var i=1;i<=5;i++){var s=$('s'+i);s.classList.toggle('lock',i>st.s);s.classList.toggle('ok',i<st.s);s.classList.toggle('cur',i===st.s)}
+ $('s6').hidden=st.s<6;drawMap()}
+function go(n){if(st.s<n){st.s=n;save();upd();var e=$('s'+n);if(e)setTimeout(function(){e.scrollIntoView({behavior:'smooth',block:'start'})},60)}}
+document.querySelectorAll('[data-next]').forEach(function(b){b.onclick=function(){go(+b.getAttribute('data-next')+1)}});
+var q=window.quais;
+function isCy(a){try{return q.isQuaiAddress(a)&&q.getZoneForAddress(a)===q.Zone.Cyprus1}catch(e){return false}}
+function isQi(a){try{return /^0x[0-9a-fA-F]{40}$/.test(a)&&!q.isQuaiAddress(a)}catch(e){return false}}
+function check(quiet){var a=$('addr').value.trim()||st.a;$('addr').value=a;var r=$('res');
+ if(!q){r.className='res';r.textContent=T('aWait');return}
+ if(isCy(a)){$('addr').classList.remove('err');r.className='res good';r.textContent=T('aOk');st.a=a;save();go(4)}
+ else if(!quiet){$('addr').classList.add('err');r.className='res bad';r.textContent=T(isQi(a)?'aQi':'aBad')}}
+$('chk').onclick=function(){check(false)};$('addr').onkeydown=function(e){if(e.key==='Enter')check(false)};
+$('qsend').onclick=function(){var Q=T('Q'),bad=0,miss=0;
+ Q.forEach(function(x,i){var c=document.querySelector('input[name=q'+i+']:checked');
+  document.querySelectorAll('input[name=q'+i+']').forEach(function(inp){inp.parentNode.classList.remove('right','wrong')});
+  if(!c){miss++;return}if(+c.value===x[2])c.parentNode.classList.add('right');else{c.parentNode.classList.add('wrong');bad++}});
+ var r=$('qres');if(miss){r.className='res bad';r.textContent=T('qAll');return}
+ if(bad){r.className='res bad';r.textContent=T('qBad').replace('{n}',bad);return}
+ r.className='res good';r.textContent='OK';go(6)};
+$('lEn').onclick=function(){L='en';try{localStorage.setItem('qoge-lang',L)}catch(e){}$('res').textContent='';render()};
+$('lRu').onclick=function(){L='ru';try{localStorage.setItem('qoge-lang',L)}catch(e){}$('res').textContent='';render()};
+render();
+
+/* ---- calm dynamic sky: slow drifting stars, soft twinkle, a rare faint meteor ---- */
+(function(){var c=$('sky');if(!c||!c.getContext)return;var x=c.getContext('2d'),W,H,R=Math.min(window.devicePixelRatio||1,2),S=[],met=null,nextMet=0,last=0,run=true;
+ var still=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+ var LAY=[{n:90,sp:3,r:[.4,.9],a:[.25,.55],par:.02},{n:45,sp:6,r:[.7,1.3],a:[.35,.7],par:.05},{n:14,sp:10,r:[1.1,1.8],a:[.45,.85],par:.09}];
+ function rnd(a,b){return a+Math.random()*(b-a)}
+ function size(){W=innerWidth;H=innerHeight;c.width=W*R;c.height=H*R;x.setTransform(R,0,0,R,0,0);
+  var k=Math.max(.5,Math.min(1.6,W*H/(1280*800)));S=[];
+  LAY.forEach(function(l,li){for(var i=0;i<Math.round(l.n*k);i++){var warm=Math.random()<.12,cool=Math.random()<.2;
+   S.push({x:Math.random()*W,y:Math.random()*H,r:rnd(l.r[0],l.r[1]),a:rnd(l.a[0],l.a[1]),sp:l.sp,par:l.par,f:rnd(.0004,.0012),ph:Math.random()*7,
+    c:warm?'255,214,190':(cool?'200,215,255':'255,255,255')})}})}
+ function draw(t){if(!run)return;var dt=last?Math.min(t-last,100):16;last=t;x.clearRect(0,0,W,H);var sy=scrollY||0;
+  for(var i=0;i<S.length;i++){var s=S[i];
+   if(!still){s.x-=s.sp*dt/1000;s.y+=s.sp*.35*dt/1000;if(s.x<-4)s.x+=W+8;if(s.y>H+4)s.y-=H+8}
+   var yy=((s.y-sy*s.par)%(H+8)+H+8)%(H+8)-4,al=still?s.a:s.a*(.7+.3*Math.sin(t*s.f+s.ph));
+   x.fillStyle='rgba('+s.c+','+al.toFixed(3)+')';x.beginPath();x.arc(s.x,yy,s.r,0,6.283);x.fill()}
+  if(!still){if(!met&&t>nextMet){met={x:rnd(W*.3,W*1.1),y:rnd(-20,H*.35),vx:-rnd(.35,.55),vy:rnd(.12,.22),life:0,dur:rnd(900,1400)};}
+   if(met){met.life+=dt;var p=met.life/met.dur,mx=met.x+met.vx*met.life,my=met.y+met.vy*met.life,al2=.35*Math.sin(Math.PI*Math.min(p,1));
+    var g=x.createLinearGradient(mx,my,mx-met.vx*160,my-met.vy*160);g.addColorStop(0,'rgba(255,235,220,'+al2+')');g.addColorStop(1,'rgba(255,235,220,0)');
+    x.strokeStyle=g;x.lineWidth=1.2;x.beginPath();x.moveTo(mx,my);x.lineTo(mx-met.vx*160,my-met.vy*160);x.stroke();
+    if(p>=1){met=null;nextMet=t+rnd(25000,50000)}}}
+  if(still)return;requestAnimationFrame(draw)}
+ size();nextMet=performance.now()+rnd(8000,16000);addEventListener('resize',function(){size();if(still)draw(0)});
+ if(still){draw(0);addEventListener('scroll',function(){draw(0)},{passive:true})}
+ document.addEventListener('visibilitychange',function(){run=!document.hidden;if(run&&!still){last=0;requestAnimationFrame(draw)}});
+ requestAnimationFrame(draw)})();
+</script>
+</body>
+</html>

@@ -97,6 +97,16 @@ Posts for X/Telegram: always give EN + RU versions.
   (red on hover), green Telegram button (#5bd16a). Yellow stays for brand accents (title, Read buttons, "New" label).
   Every report page (research/<project>/) also uses the animated mesh instead of the Mars photo (html #050505, canvas #qbg z-index -1);
   research-bg.webp is no longer used. The dashboard has no card in the hub (it has the "QUAI Live" button in the main site header).
+- Newcomer course "Mission Cyprus-1" / «Миссия «Cyprus-1»» (`start/`, qoge.fun/start): static page, EN/RU (shares 'qoge-lang', `?lang=ru`), 5 steps
+  unlocked in order (wallet: Blip / Pelagus / MetaMask Snap; secret phrase rules + hot wallet; Cyprus-1 address
+  check via ../gift/quais.min.js; where to buy QUAI + traps "Quai Dao" ERC-20 and fake QOGE on Solana + pending
+  transfer; 5-question quiz). Progress in localStorage 'qoge-start'. Guides: the dog (plain speech) and Elektron-1
+  (mono caps). Every quiz question must be taught in a step above. NO reward for now (owner's decision 2026-12-04);
+  a pilot "first 10 graduates get 50 QUAI" was discussed: manual, gift links sent only in DMs.
+  Design: "colony map" — Quai zones drawn as colonies (Prime star, Cyprus/Paxos/Hydra regions, 3 zone moons each;
+  only Cyprus-1 lit), SVG route START -> Cyprus-1 with 5 waypoints and the dog marker (drawMap(), sticky on desktop).
+  Stages: Gear, Airlock key, Coordinates, Fuel, Pre-landing check; final = "Landing complete".
+  Not linked from the header yet.
 - Research section (`research/`): static pages, no runtime. `research/index.html` = hub (cards, one per
   report); `research/quai/index.html` = QUAI tokenomics report: slides as webp images (`en/NN.webp`,
   `ru/NN.webp`, 1600x900) + speaker notes, EN/RU toggle (shares localStorage 'qoge-lang', `?lang=ru` works),
@@ -219,6 +229,8 @@ Posts for X/Telegram: always give EN + RU versions.
   canvas stops the loop (cv._dance). Downloads save the current frame. prefers-reduced-motion = static.
   Dance GIFs for socials were made from the Kling character sheets (not in the repo).
 - Mobile layout: `@media (max-width:767px)` block in index.html helmet styles.
+  Header on phones/tablets: the desktop .q-nav is hidden, so .q-mb buttons (Gift, Rug Radar) sit next to
+  .q-dash-m and .q-res; on phones they form a 2x2 grid: Gift | Rug Radar / Dashboard | Research.
 
 ## Links
 - X: https://x.com/QOGEofficial

@@ -1,1 +1,4 @@
-Main page: swap the dogs (pixel doge in the hero, spacesuit dog in card 03)
+Add newcomer course /start with a banner on the main page; show Gift and Rug Radar in the mobile header
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01K147gCJvatrcQ7zCd5Mvvq
