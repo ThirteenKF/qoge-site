@@ -152,6 +152,8 @@ Posts for X/Telegram: always give EN + RU versions.
   (blog/docs/go-quai releases + on-chain check, Telegram buttons), warning banner on the dashboard. Details and the
   "update the passport" procedure: tools/quai-dashboard.md, "Tokenomics passport and watch".
 - Whale moves on the QUAI dashboard (#whales + feed): `api/quai-whales.js`, details in tools/quai-dashboard.md, "Whale moves".
+- QOGE Screener — HIDDEN for now (owner, 2026-12-04): no links from the site, page has robots noindex, reachable only
+  by direct URL. To launch: put it in the header instead of Rug Radar (was done once, see git history) and drop noindex.
 - QOGE Screener (www.qoge.fun/screener/, `screener/index.html` + `api/_screener.js`, served by api/rug.js as
   GET /api/rug?list=1, edge-cached 5 min; no new Vercel function on purpose). Every ERC-20 on Quai: official explorer
   explorer.qu.ai/api/tokens (4 pages x200, sortBy=HOLDER_COUNT) + /stats/overview (quaiPrice, qiPrice, head block)
@@ -242,10 +244,8 @@ Posts for X/Telegram: always give EN + RU versions.
   canvas stops the loop (cv._dance). Downloads save the current frame. prefers-reduced-motion = static.
   Dance GIFs for socials were made from the Kling character sheets (not in the repo).
 - Mobile layout: `@media (max-width:767px)` block in index.html helmet styles.
-  Header on phones/tablets: the desktop .q-nav is hidden, so .q-mb buttons (Gift, Screener) sit next to
-  .q-dash-m and .q-res; on phones they form a 2x2 grid: Gift | Screener / Dashboard | Research.
-  Header order (2026-12-04): Gift, Screener (replaced Rug Radar; classes q-rr / q-mb-rr kept for the green style),
-  Dashboard, Research. Rug Radar stays at /radar/ and is linked from the Screener and the wallet hint.
+  Header on phones/tablets: the desktop .q-nav is hidden, so .q-mb buttons (Gift, Rug Radar) sit next to
+  .q-dash-m and .q-res; on phones they form a 2x2 grid: Gift | Rug Radar / Dashboard | Research.
 
 ## Links
 - X: https://x.com/QOGEofficial

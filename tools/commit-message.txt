@@ -1,4 +1,4 @@
-Add QOGE Screener (every token on Quai, price candles) and put it in the header instead of Rug Radar
+Hide the Screener for now: Rug Radar back in the header, screener page noindex; screener fixes (24h change, charts)
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01K147gCJvatrcQ7zCd5Mvvq

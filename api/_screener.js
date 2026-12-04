@@ -22,6 +22,14 @@ export const VERIFIED = {
   '0x0048848ca70ea1560577b4725a84b23b6bc589e2': { kind: 'project', note: 'QOGE' },
 };
 const GUARDED = { WQUAI: 1, QUAI: 1, WQI: 1, QI: 1, USDT: 1, QOGE: 1 };
+// Charts for the network assets come from their main Quainance pools:
+//   WQUAI = QUAI in USDT (USDT/WQUAI pool, inverted), USDT = QUAI per USDT (same pool), WQI = Qi in QUAI (legacy WQI/WQUAI pool).
+const SYS_CHART = {
+  '0x006c3e2aaae5db1bcd11a1a097ce572312eaddbb': { m: '0x0021f5cc862ebb0252ba209266f2fabbc7592e83', t: '0x0049f7cbca3556c2dfae62aafa7015f99de1b8f5', q: '0x006c3e2aaae5db1bcd11a1a097ce572312eaddbb', k: 'AMM', inv: 1, u: 'USDT' },
+  '0x0049f7cbca3556c2dfae62aafa7015f99de1b8f5': { m: '0x0021f5cc862ebb0252ba209266f2fabbc7592e83', t: '0x0049f7cbca3556c2dfae62aafa7015f99de1b8f5', q: '0x006c3e2aaae5db1bcd11a1a097ce572312eaddbb', k: 'AMM', u: 'QUAI' },
+  '0x002b2596ecf05c93a31ff916e8b456df6c77c750': { m: '0x001f91029df78af6d13cbffa8724f1b2718da3f1', t: '0x002b2596ecf05c93a31ff916e8b456df6c77c750', q: '0x006c3e2aaae5db1bcd11a1a097ce572312eaddbb', k: 'AMM', u: 'QUAI' },
+};
+const WQI_A = '0x002b2596ecf05c93a31ff916e8b456df6c77c750';
 const norm = s => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
 
 // one reference point to turn block numbers into dates (QOGE creation: block 10104162 at 1789445523)
@@ -61,7 +69,8 @@ export async function build(get = getJSON) {
   for (const m of (vd && vd.marketVolumes) || []) {
     const quoteUsd = lc(m.quoteToken) === '0x002b2596ecf05c93a31ff916e8b456df6c77c750' ? qiUsd : quaiUsd;
     const v = Number(m.quoteVolume24h || 0) / 1e18;
-    const rec = { v: quoteUsd ? v * quoteUsd : null, pc: m.priceChange24hPercent != null ? Number(m.priceChange24hPercent) : null,
+    const rec = { m: lc(m.marketAddress), q: lc(m.quoteToken), k: m.kind === 'CURVE' ? 'CURVE' : 'AMM',
+      v: quoteUsd ? v * quoteUsd : null, pc: m.priceChange24hPercent != null ? Number(m.priceChange24hPercent) : null,
       sp: (m.sparkline24h || []).map(p => p[1]), last: m.latestBuyTimestamp || null };
     byMarket[lc(m.marketAddress)] = rec;
     const t = lc(m.token);
@@ -82,7 +91,13 @@ export async function build(get = getJSON) {
     const mv = (mk && byMarket[lc(mk.marketAddress)]) || null;
     const vAll = (byToken[a] || []).reduce((s, r) => s + (r.v || 0), 0);
     const liq = mk && mk.liquidityUsd != null ? Number(mk.liquidityUsd) : null;
-    const ch = x.market_cap_growth_24h != null ? Number(x.market_cap_growth_24h) : null;
+    // 24h change. The explorer gives it in dollars, so a token without a single trade "falls" exactly as much as QUAI.
+    // We show it only when the token really traded in 24h (or for wrapped QUAI / Qi, which ARE the QUAI / Qi price).
+    const traded24 = (byToken[a] || []).some(r => r.v > 0);
+    const kind = ver ? VERIFIED[a].kind : null;
+    const usdCh = x.market_cap_growth_24h != null ? Number(x.market_cap_growth_24h) : null;
+    const ch = kind === 'wrapped' ? usdCh : kind === 'bridged' ? null : traded24 ? usdCh : null;
+    const pairCh = traded24 && mv && mv.pc != null ? Math.round(mv.pc * 100) / 100 : null;   // change against its pair (QUAI / Qi)
     // quick risk hint
     const why = [];
     if (copy) why.push('copy');
@@ -98,13 +113,23 @@ export async function build(get = getJSON) {
     if (sys) why.length = 0;
     const r = sys ? 'ok' : copy || why.includes('liq_tiny') ? 'bad' : why.some(w => w === 'liq_small' || w === 'liq_unknown' || w === 'few_holders' || w === 'nomarket') ? 'warn'
       : why.includes('curve') ? 'info' : 'ok';
+    // which market to draw: system pool, the explorer's Quainance pool, or the busiest Quainance-indexed market of the token
+    let chart = SYS_CHART[a] || null;
+    if (!chart && mk && mk.source === 'quainance' && mk.marketAddress && mk.quoteAddress)
+      chart = { m: lc(mk.marketAddress), t: a, q: lc(mk.quoteAddress), k: mk.phase === 'amm' ? 'AMM' : 'CURVE', u: lc(mk.quoteAddress) === WQI_A ? 'Qi' : 'QUAI' };
+    if (!chart && byToken[a]) {
+      const best = byToken[a].slice().sort((x, y) => (y.v || 0) - (x.v || 0))[0];
+      if (best && best.m) chart = { m: best.m, t: a, q: best.q, k: best.k, u: best.q === WQI_A ? 'Qi' : 'QUAI' };
+    }
     out.push({
+      c: chart,
       a, s: String(x.symbol || '').slice(0, 16), n: String(x.name || '').slice(0, 40), h: hold,
       p: price, mc: x.market_cap_usd != null ? Number(x.market_cap_usd) : null, ch,
       l: liq, v: vAll || (mv && mv.v) || 0, q: mk ? mk.quoteSymbol || null : null,
       ph: mk ? mk.phase || null : null, src: mk ? mk.source || null : null, m: mk ? lc(mk.marketAddress) || null : null,
       qt: mk ? lc(mk.quoteAddress) || null : null,
-      sp: mv ? mv.sp : null, last: mv ? mv.last : null,
+      pc: pairCh, cl: kind === 'wrapped' ? usdCh : pairCh,   // list column: change against its pair (matches the 24h line)
+      sp: traded24 && mv ? mv.sp : null, last: mv ? mv.last : null, tr: traded24 ? 1 : 0,
       t24: Number(x.transfers_24h) || 0, b: Number(x.created_at_block) || null, ts: blockTime(Number(x.created_at_block)),
       cr: lc(x.creator_address) || null, icon: x.icon_url ? 'https://explorer.qu.ai' + x.icon_url : null,
       ver, vk: ver ? VERIFIED[a].kind : null, copy, r, why,

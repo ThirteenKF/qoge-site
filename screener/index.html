@@ -4,6 +4,7 @@
 <script>(function(){var p=location.pathname;if(p.slice(-1)!=="/"&&!/\.[a-z0-9]+$/i.test(p))location.replace(p+"/"+location.search+location.hash)})();</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
 <title>QOGE Screener · every token on Quai Network</title>
 <meta name="description" content="All tokens on Quai Network in one list: price, liquidity, 24h volume, holders, verified originals and a quick risk badge. Independent, free.">
 <meta name="theme-color" content="#f6f3ec">
@@ -145,7 +146,7 @@ section{min-width:0}.card{overflow-x:auto}
   <div class="tabs" id="tabs"></div>
   <div class="card">
    <table><thead><tr>
-    <th class="n">#</th><th data-t="cTok"></th><th class="num" data-k="p" data-t="cPrice"></th><th class="num" data-k="ch" data-t="c24"></th>
+    <th class="n">#</th><th data-t="cTok"></th><th class="num" data-k="p" data-t="cPrice"></th><th class="num" data-k="cl" data-t="c24"></th>
     <th class="c-sp" data-t="cSp"></th><th class="num c-l" data-k="l" data-t="cLiq"></th><th class="num c-v" data-k="v" data-t="cVol"></th>
     <th class="num c-h" data-k="h" data-t="cHold"></th><th data-t="cRisk"></th></tr></thead>
     <tbody id="rows"></tbody></table>
@@ -170,7 +171,7 @@ var D={en:{
  copy:'copy',
  vk:{wrapped:'Original wrapped token of the network',bridged:'Original USDT bridged to Quai',project:'Original contract of the project'},
  copyNote:'This token copies the ticker of a verified original. Almost certainly a fake.',
- inQuai:'in QUAI',chTip:'24h change in dollars, includes the move of QUAI itself',
+ inQuai:'in QUAI',chTip:'24h price change in dollars. Shown only if the token traded in the last 24 hours; otherwise its dollar price just follows QUAI',noTr:'no trades in 24h',vsPair:'vs',clTip:'24h change against its pair (QUAI or Qi), the same as the 24h line. Dollar change is in the token card',
  kLiq:'Liquidity',kVol:'Volume 24h',kHold:'Holders',kMc:'Market cap',kAge:'Created',kVenue:'Market',kTr:'Transfers 24h',kPhase:'Phase',
  phase:{amm:'pool','bonding-curve':'launch curve'},
  rTitle:{ok:'Quick check: no obvious problems',warn:'Quick check: be careful',bad:'Quick check: high risk',info:'Quick check: still on the launch curve'},
@@ -197,7 +198,7 @@ var D={en:{
  copy:'копия',
  vk:{wrapped:'Оригинальный «обёрнутый» токен сети',bridged:'Оригинальный USDT, перенесённый в Quai',project:'Оригинальный контракт проекта'},
  copyNote:'Этот токен копирует тикер проверенного оригинала. Почти наверняка подделка.',
- inQuai:'в QUAI',chTip:'Изменение за 24 часа в долларах, вместе с движением самого QUAI',
+ inQuai:'в QUAI',chTip:'Изменение цены за 24 часа в долларах. Показываем, только если токен торговался за последние сутки; иначе его долларовая цена просто повторяет QUAI',noTr:'сделок за 24 ч не было',vsPair:'к',clTip:'Изменение за 24 часа к своей паре (QUAI или Qi), как на линии за 24 часа. Изменение в долларах — в карточке токена',
  kLiq:'Ликвидность',kVol:'Объём 24 ч',kHold:'Держатели',kMc:'Капитализация',kAge:'Создан',kVenue:'Рынок',kTr:'Переводов за 24 ч',kPhase:'Этап',
  phase:{amm:'пул','bonding-curve':'кривая запуска'},
  rTitle:{ok:'Быстрая оценка: явных проблем нет',warn:'Быстрая оценка: осторожно',bad:'Быстрая оценка: высокий риск',info:'Быстрая оценка: токен ещё на кривой запуска'},
@@ -240,7 +241,7 @@ function icon(t,cls,size){var c=cls||'ic';if(!t.icon)return ph(t,c);
  return'<img class="'+c+'" src="'+esc(src)+'" data-orig="'+esc(t.icon)+'" data-ph="'+esc(ph(t,c))+'" alt="" loading="lazy" decoding="async" onerror="icoErr(this)">'}
 function icoErr(el){var o=el.getAttribute('data-orig');if(o&&el.getAttribute('src')!==o){el.setAttribute('src',o);return}el.outerHTML=el.getAttribute('data-ph')}
 function ph(t,c){var h=0;for(var i=0;i<t.a.length;i++)h=(h*31+t.a.charCodeAt(i))%360;return'<span class="'+c+' ph" style="background:hsl('+h+' 60% 88%);color:hsl('+h+' 50% 32%)">'+esc((t.s||'?').replace(/[^A-Za-z0-9]/g,'').charAt(0)||'?')+'</span>'}
-function spark(sp,w,h,big){if(!sp||sp.length<2)return big?'':'<svg class="sp" viewBox="0 0 100 30"><line x1="0" y1="15" x2="100" y2="15" stroke="#ddd6c8" stroke-width="2" stroke-dasharray="3 4"/></svg>';
+function spark(sp,w,h,big){if(sp&&Math.max.apply(0,sp)===Math.min.apply(0,sp))sp=null;if(!sp||sp.length<2)return big?'':'<svg class="sp" viewBox="0 0 100 30"><line x1="0" y1="15" x2="100" y2="15" stroke="#ddd6c8" stroke-width="2" stroke-dasharray="3 4"/></svg>';
  var mn=Math.min.apply(0,sp),mx=Math.max.apply(0,sp),rg=mx-mn||1,up=sp[sp.length-1]>=sp[0],col=up?'#1f9d55':'#d9480f',W=w||100,H=h||30;
  var pts=sp.map(function(v,i){return(i/(sp.length-1)*W).toFixed(1)+','+(H-3-(v-mn)/rg*(H-6)).toFixed(1)}).join(' ');
  var area=big?'<polygon points="0,'+H+' '+pts+' '+W+','+H+'" fill="'+col+'" opacity=".08"/>':'';
@@ -251,9 +252,9 @@ function list(){if(!DATA)return[];var q=Q.trim().toLowerCase(),now=Date.now()/10
  var r=DATA.tokens.filter(function(t){
   if(q&&!(t.s.toLowerCase().indexOf(q)>=0||t.n.toLowerCase().indexOf(q)>=0||t.a.indexOf(q)===0))return false;
   if(TAB==='ver')return t.ver;if(TAB==='risk')return t.r==='bad';if(TAB==='no')return t.p==null;
-  if(TAB==='up')return t.ch!=null&&t.ch>0;if(TAB==='vol')return t.v>0;if(TAB==='new')return!!t.ts;
+  if(TAB==='up')return t.cl!=null&&t.cl>0;if(TAB==='vol')return t.v>0;if(TAB==='new')return!!t.ts;
   return t.p!=null||t.ver});
- var k=SORT||{all:'l',ver:'l',vol:'v',up:'ch',new:'ts',risk:'h',no:'h'}[TAB];
+ var k=SORT||{all:'l',ver:'l',vol:'v',up:'cl',new:'ts',risk:'h',no:'h'}[TAB];
  var pin=!SORT&&TAB==='all'&&!q;   // network assets (wrapped QUAI, wrapped Qi, USDT) first in the default view
  r.sort(function(a,b){if(pin){var pa=a.ver&&a.vk!=='project'?1:0,pb=b.ver&&b.vk!=='project'?1:0;if(pa!==pb)return pb-pa;if(pa&&pb)return b.v-a.v}
   var x=a[k],y=b[k];if(x==null)x=-Infinity;if(y==null)y=-Infinity;return(y>x?1:y<x?-1:0)||b.h-a.h});
@@ -263,7 +264,7 @@ function list(){if(!DATA)return[];var q=Q.trim().toLowerCase(),now=Date.now()/10
 function rowsHTML(){var r=list(),h='';
  r.slice(0,SHOW).forEach(function(t,i){
   h+='<tr data-a="'+t.a+'"'+(SEL&&SEL.a===t.a?' class="sel"':'')+'><td class="n">'+(i+1)+'</td><td><div class="tk">'+icon(t)+'<div class="nm"><b>'+esc(t.s)+'</b>'+(t.ver?'<span class="ver" title="'+esc(T('vk')[t.vk])+'">✓</span>':'')+(t.copy?'<span class="copyb">'+T('copy')+'</span>':'')+'<small>'+esc(t.n)+'</small></div></div></td>'+
-  '<td class="num">'+price(t.p)+'</td><td class="num" title="'+esc(T('chTip'))+'">'+pct(t.ch)+'</td><td class="c-sp">'+spark(t.sp)+'</td>'+
+  '<td class="num">'+price(t.p)+'</td><td class="num" title="'+esc(t.cl==null&&!t.ver?T('noTr'):T('clTip'))+'">'+pct(t.cl)+'</td><td class="c-sp">'+spark(t.sp)+'</td>'+
   '<td class="num c-l">'+usd(t.l,0)+'</td><td class="num c-v">'+(t.v?usd(t.v,0):'—')+'</td><td class="num c-h">'+num(t.h)+'</td><td><span class="rk '+t.r+'">'+T('rk')[t.r]+'</span></td></tr>'});
  if(!r.length)h='<tr><td colspan="9" class="empty">'+T('empty')+'</td></tr>';
  $('rows').innerHTML=h;var m=$('more');m.hidden=r.length<=SHOW;m.textContent=T('more')+' ('+(r.length-SHOW)+')';
@@ -277,7 +278,8 @@ function side(t){var s=$('side');if(!t){s.innerHTML='<div class="empty">'+T('pic
  var why=t.why&&t.why.length?'<ul>'+t.why.map(function(w){return'<li>'+esc(T('why')[w]||w)+'</li>'}).join('')+'</ul>':'<div>'+esc(T('okWhy'))+'</div>';
  var buy=!t.copy&&(t.src==='quainance'||(!t.src&&t.p!=null))?'<a class="btn" href="https://www.quainance.com/'+t.a+'" target="_blank" rel="noopener">'+T('bBuy')+'</a>':'';
  s.innerHTML='<button class="close" id="xclose" aria-label="close">×</button><div class="sh">'+icon(t,'ic',128)+'<div><h2>'+esc(t.s)+(t.ver?' <span class="ver">✓</span>':'')+'</h2><small>'+esc(t.n)+(t.q?' · '+esc(t.s)+' / '+esc(t.q):'')+'</small></div></div>'+vn+
-  '<div class="price"><b>'+price(t.p)+'</b><i title="'+esc(T('chTip'))+'">'+pct(t.ch)+'</i></div>'+(qp!=null?'<div class="pq">'+(qp<0.0001?qp.toExponential(3):qp.toPrecision(4))+' '+T('inQuai')+'</div>':'')+
+  '<div class="price"><b>'+price(t.p)+'</b><i title="'+esc(T('chTip'))+'">'+(t.ch!=null?pct(t.ch):'')+'</i></div>'+
+  '<div class="pq">'+(qp!=null?fq(qp)+' '+T('inQuai'):'')+(t.pc!=null?' · '+T('vsPair')+' '+(t.q==='WQI'?'Qi':'QUAI')+' '+pct(t.pc):'')+(!t.tr&&!t.ver?(qp!=null?' · ':'')+T('noTr'):'')+'</div>'+
   '<div class="ivs" id="ivs">'+[900,3600,14400,86400].map(function(i){return'<button data-i="'+i+'"'+(i===IV?' class="on"':'')+'>'+T('iv')[i]+'</button>'}).join('')+'</div>'+
   '<div class="cbox" id="cbox"><div class="msg">'+T('cLoad')+'</div></div><div class="cinfo" id="cinfo"></div>'+
   '<div class="kv"><div><small>'+T('kLiq')+'</small><b>'+usd(t.l,0)+'</b></div><div><small>'+T('kVol')+'</small><b>'+(t.v?usd(t.v,0):'—')+'</b></div>'+
@@ -296,13 +298,15 @@ function qsym(t){return t.qt==='0x002b2596ecf05c93a31ff916e8b456df6c77c750'?'Qi'
 function qusd(t){return qsym(t)==='Qi'?DATA.qiUsd:DATA.quaiUsd}
 function fq(v){return v>=1?v.toFixed(3):v>=1e-8?Number(v.toPrecision(3)).toFixed(Math.min(12,2-Math.floor(Math.log10(v)))):v.toExponential(2)}
 function chart(t){var box=$('cbox'),info=$('cinfo');if(!box)return;info.textContent='';
- if(!t.m||!t.qt||t.src!=='quainance'){box.innerHTML='<div class="msg">'+(t.sp&&t.sp.length>2?'':T('cNoSrc'))+'</div>'+(t.sp&&t.sp.length>2?spark(t.sp,400,190,1):'');if(t.sp&&t.sp.length>2)info.textContent=T('chartNote');return}
+ var C=t.c;
+ if(!C){box.innerHTML='<div class="msg">'+(t.sp&&t.sp.length>2?'':T('cNoSrc'))+'</div>'+(t.sp&&t.sp.length>2?spark(t.sp,400,190,1):'');if(t.sp&&t.sp.length>2)info.textContent=T('chartNote');return}
  var key=t.a+':'+IV,draw=function(d){if(SEL!==t)return;drawC(t,d.candles||[])};
  if(CC[key])return draw(CC[key]);
  box.innerHTML='<div class="msg">'+T('cLoad')+'</div>';
- fetch('/api/rug?chart='+t.a+'&m='+t.m+'&q='+t.qt+'&k='+(t.ph==='amm'?'AMM':'CURVE')+'&i='+IV).then(function(r){if(!r.ok)throw 0;return r.json()})
+ fetch('/api/rug?chart='+C.t+'&m='+C.m+'&q='+C.q+'&k='+C.k+'&i='+IV).then(function(r){if(!r.ok)throw 0;return r.json()})
   .then(function(d){CC[key]=d;draw(d)}).catch(function(){if(SEL===t)box.innerHTML='<div class="msg">'+T('cNoSrc')+'</div>'})}
 function drawC(t,c){var box=$('cbox'),info=$('cinfo');if(!c.length){box.innerHTML='<div class="msg">'+T('cNone')+'</div>';return}
+ if(t.c&&t.c.inv)c=c.map(function(x){return[x[0],1/x[1],1/x[3],1/x[2],1/x[4],x[5]]});
  c=c.slice(-120);var W=400,H=190,P=8,VH=30,now=Date.now()/1000,t0=c[0][0],t1=Math.max(c[c.length-1][0]+IV,Math.min(now,c[c.length-1][0]+IV*3));
  if(c.length<20)t0=Math.min(t0,t1-IV*20);
  var hi=Math.max.apply(0,c.map(function(x){return x[2]})),lo=Math.min.apply(0,c.map(function(x){return x[3]})),rg=(hi-lo)||hi*0.1||1,vmax=Math.max.apply(0,c.map(function(x){return x[5]}))||1;
@@ -312,12 +316,12 @@ function drawC(t,c){var box=$('cbox'),info=$('cinfo');if(!c.length){box.innerHTM
   g+='<line x1="'+xc+'" x2="'+xc+'" y1="'+Y(x[2])+'" y2="'+Y(x[3])+'" stroke="'+col+'" stroke-width="1"/>'+
    '<rect x="'+(xc-cw/2)+'" y="'+Math.min(Y(x[1]),Y(x[4]))+'" width="'+cw+'" height="'+Math.max(1,Math.abs(Y(x[1])-Y(x[4])))+'" fill="'+col+'"/>'+
    '<rect x="'+(xc-cw/2)+'" y="'+(H-P-x[5]/vmax*(VH-6))+'" width="'+cw+'" height="'+(x[5]/vmax*(VH-6))+'" fill="'+col+'" opacity=".25"/>'});
- var q=qsym(t),u=qusd(t),lab=function(v,y){return'<text x="'+(W-4)+'" y="'+y+'" text-anchor="end" font-size="10" font-family="IBM Plex Mono,monospace" fill="#8b8678">'+fq(v)+'</text>'};
+ var q=t.c&&t.c.u||qsym(t),u=q==='USDT'?1:q==='Qi'?DATA.qiUsd:DATA.quaiUsd,lab=function(v,y){return'<text x="'+(W-4)+'" y="'+y+'" text-anchor="end" font-size="10" font-family="IBM Plex Mono,monospace" fill="#8b8678">'+fq(v)+'</text>'};
  box.innerHTML='<svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none">'+g+'</svg><svg viewBox="0 0 '+W+' '+H+'" style="position:absolute;inset:0" preserveAspectRatio="xMidYMid meet">'+lab(hi,14)+lab(lo,H-VH-2)+'</svg>';
  var last=c[c.length-1],fd=function(ts){return new Date(ts*1000).toLocaleString(L==='ru'?'ru-RU':'en-US',IV>=86400?{day:'numeric',month:'short'}:{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})};
  var base=T('cIn')+' '+q+' · '+T('cSrc');info.textContent=base;
  box.onmousemove=function(e){var r=box.getBoundingClientRect(),ts=t0+(e.clientX-r.left)/r.width*(t1-t0),best=null,bd=1e18;c.forEach(function(x){var d=Math.abs(x[0]+IV/2-ts);if(d<bd){bd=d;best=x}});
-  if(best)info.textContent=fd(best[0])+' · '+fq(best[4])+' '+q+(u?' ≈ $'+fq(best[4]*u):'')+' · '+T('cVolL')+' '+(best[5]<1?best[5]:Math.round(best[5]))+' '+q};
+  if(best)info.textContent=fd(best[0])+' · '+fq(best[4])+' '+q+(u&&q!=='USDT'?' ≈ $'+fq(best[4]*u):'')+' · '+T('cVolL')+' '+(best[5]<1?best[5]:Math.round(best[5]))+' '+(t.c&&t.c.q==='0x002b2596ecf05c93a31ff916e8b456df6c77c750'?'Qi':'QUAI')};
  box.onmouseleave=function(){info.textContent=base}}
 function copy(txt,el){var o=el.textContent;try{navigator.clipboard.writeText(txt)}catch(e){}el.textContent=T('copied');setTimeout(function(){el.textContent=o},1200)}
 function pick(a,push){var t=DATA&&DATA.tokens.filter(function(x){return x.a===a})[0];if(!t)return;SEL=t;side(t);
