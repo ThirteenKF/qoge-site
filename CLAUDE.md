@@ -252,6 +252,11 @@ Posts for X/Telegram: always give EN + RU versions.
   Header on phones/tablets: the desktop .q-nav is hidden, so .q-mb buttons (Gift, Rug Radar) sit next to
   .q-dash-m and .q-res; on phones they form a 2x2 grid: Gift | Rug Radar / Dashboard | Research.
 
+## Visitor stats
+- Vercel Web Analytics (free Hobby: 50K events/month, private dashboard on vercel.com -> project -> Analytics).
+  Every page has the tag `<script defer src="/_vercel/insights/script.js">` before </head>; new pages need it too.
+  It must be switched on once in the Vercel project (Analytics tab -> Enable). No public counter on the site (owner's call).
+
 ## Links
 - X: https://x.com/QOGEofficial
 - Telegram: https://t.me/QOGEofficial

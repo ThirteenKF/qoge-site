@@ -1,4 +1,4 @@
-Screener and Rug Radar: dark theme toggle
+Add Vercel Web Analytics to all pages
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01K147gCJvatrcQ7zCd5Mvvq
