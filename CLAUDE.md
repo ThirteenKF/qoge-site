@@ -261,7 +261,10 @@ Posts for X/Telegram: always give EN + RU versions.
   EN + RU, light/dark theme, faint static candles behind the page head.
 - Process: `tools/qnn-daily.md` is the single instruction. Claude writes the day file + index + commit message
   into the local folder; the owner publishes with tools/publish.bat (= approval). No secrets in prompts,
-  no X API (owner does not want to pay). Not linked from the site header yet.
+  no X API (owner does not want to pay). Linked as "News" in the main header, screener and Rug Radar.
+- Weekly tab: header switch Daily | Weekly. `news/?w` = latest QNN Weekly, `?w=N` = issue N, rendered in the same design
+  from GET /api/telegram?action=issues (Redis archive the bot fills on publish; Russian only). /weekly and /weekly/N
+  now redirect there (vercel.json redirects); api/weekly.mjs is kept but no longer routed.
 
 ## Visitor stats
 - Vercel Web Analytics (free Hobby: 50K events/month, private dashboard on vercel.com -> project -> Analytics).

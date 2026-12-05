@@ -131,8 +131,8 @@ QNN_DAY({
    },
    "s": [
     [
-     "CoinDesk",
-     "https://www.coindesk.com/"
+     "CoinDesk Research",
+     "https://www.coindesk.com/research/stablecoins-and-tokenized-assets-report-november-2026"
     ]
    ]
   },
@@ -143,12 +143,12 @@ QNN_DAY({
     "FED"
    ],
    "en": {
-    "h": "Fed meets on 9 December; a rate hike is almost fully priced in",
+    "h": "Fed decides on 9 December; markets expect a hike",
     "w": "Markets expect the Federal Reserve to raise rates next week.",
     "m": "Higher rates weigh on risky assets. A surprise in either direction is a reason for a sharp move, so expect volatility around the decision."
    },
    "ru": {
-    "h": "ФРС 9 декабря: повышение ставки почти полностью заложено в цены",
+    "h": "ФРС 9 декабря: рынок ждёт повышения ставки",
     "w": "Рынок ждёт, что на следующей неделе ФРС повысит ставку.",
     "m": "Высокие ставки давят на рискованные активы. Неожиданность в любую сторону — повод для резкого движения, так что вокруг решения стоит ждать волатильности."
    },
@@ -180,7 +180,7 @@ QNN_DAY({
    "s": [
     [
      "CoinDesk",
-     "https://www.coindesk.com/"
+     "https://www.coindesk.com/daybook-us/2026/12/03/as-bitcoin-wilts-there-s-one-crypto-market-sector-that-s-forging-ahead"
     ],
     [
      "CoinDesk Research",
@@ -229,6 +229,70 @@ QNN_DAY({
    "en": "Money keeps leaving the funds.",
    "ru": "Деньги продолжают уходить из фондов.",
    "s": "https://www.cryptotimes.io/2026/12/05/bitcoin-price-crash-btc-plunges-17-to-43k-as-quantum-panic-3-79b-liquidations-hit/"
+  }
+ ],
+ "next": [
+  {
+   "d": "2026-12-07",
+   "en": {
+    "h": "SEC custody rule",
+    "w": "comments on the crypto custody proposal close"
+   },
+   "ru": {
+    "h": "SEC: хранение криптовалют",
+    "w": "заканчивается приём замечаний к правилам хранения"
+   },
+   "s": "https://cryptouniversity.network/news/crypto-calendar-december-2026"
+  },
+  {
+   "d": "2026-12-09",
+   "t": "23:00",
+   "en": {
+    "h": "Fed rate decision",
+    "w": "the last one of 2026, with new forecasts"
+   },
+   "ru": {
+    "h": "Решение ФРС по ставке",
+    "w": "последнее в 2026 году, с новыми прогнозами"
+   },
+   "s": "https://www.weex.com/topics/fomc-meeting-calendar"
+  },
+  {
+   "d": "2026-12-10",
+   "en": {
+    "h": "US inflation (CPI)",
+    "w": "November consumer prices"
+   },
+   "ru": {
+    "h": "Инфляция в США (CPI)",
+    "w": "потребительские цены за ноябрь"
+   },
+   "s": "https://blockchainreporter.net/crypto-events-calendar-december-2026/"
+  },
+  {
+   "d": "2026-12-15",
+   "en": {
+    "h": "Ethereum Glamsterdam on Hoodi",
+    "w": "upgrade test on the Hoodi testnet"
+   },
+   "ru": {
+    "h": "Ethereum: Glamsterdam в Hoodi",
+    "w": "тест обновления в тестовой сети Hoodi"
+   },
+   "s": "https://blockchainreporter.net/crypto-events-calendar-december-2026/"
+  },
+  {
+   "d": "2026-12-25",
+   "t": "12:00",
+   "en": {
+    "h": "Deribit quarterly options expiry",
+    "w": "large options expiry, often volatile"
+   },
+   "ru": {
+    "h": "Экспирация опционов Deribit",
+    "w": "крупная квартальная экспирация, часто с волатильностью"
+   },
+   "s": "https://blockchainreporter.net/crypto-events-calendar-december-2026/"
   }
  ]
 });
