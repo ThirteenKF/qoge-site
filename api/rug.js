@@ -180,7 +180,7 @@ export default async function handler(req) {
   if (u.searchParams.has('sparks')) {
     const list = [...new Set(lc(u.searchParams.get('sparks')).split(',').filter(x => /^0x[0-9a-f]{40}$/.test(x)))].slice(0, 40);
     if (!list.length) return json({ error: 'bad_request' }, 400, 'no-store');
-    try { const r = await screenerSparks(list); return json(r, 200, r.fail && r.fail.length ? 'public, max-age=60, s-maxage=120' : 'public, max-age=600, s-maxage=3600, stale-while-revalidate=86400'); }
+    try { const r = await screenerSparks(list, undefined, 'https://' + (u.host || 'www.qoge.fun') + '/api/rug?list=1'); return json(r, 200, r.fail && r.fail.length ? 'public, max-age=60, s-maxage=120' : 'public, max-age=600, s-maxage=3600, stale-while-revalidate=86400'); }
     catch (e) { return json({ error: 'sources_down' }, 502, 'no-store'); }
   }
   if (u.searchParams.has('chart')) {
@@ -192,7 +192,7 @@ export default async function handler(req) {
     catch (e) { return json({ error: 'sources_down' }, 502, 'no-store'); }
   }
   if (u.searchParams.has('list')) {
-    try { return json(await screenerList(), 200, 'public, max-age=60, s-maxage=300, stale-while-revalidate=1800'); }
+    try { return json(await screenerList(), 200, 'public, max-age=60, s-maxage=300, stale-while-revalidate=86400'); }
     catch (e) { return json({ error: 'sources_down', detail: String(e && e.message || e).slice(0, 200) }, 502, 'no-store'); }
   }
   if (q && !/^0x[0-9a-f]{40}$/i.test(q)) {

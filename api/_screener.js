@@ -165,8 +165,18 @@ export async function candles({ token, market, quote, kind, interval, count = 30
 
 // 30-day mini charts for the list: 4-hour closes (181 points), forward-filled over hours without trades.
 //   GET /api/rug?sparks=<token,token,…> (max 40)  -> { days, sp: { token: [30 closes] | null }, lt: { token: last trade day } }   (edge-cached 1 h)
-export async function sparks(tokens, get = getJSON) {
-  const list = await build(get);
+// The token list is rebuilt from the explorer at most once per 2 min per warm function instance.
+let LIST_MEMO = null;
+async function listCached(get, listUrl) {
+  if (LIST_MEMO && Date.now() - LIST_MEMO.t < 120000) return LIST_MEMO.v;
+  let v = null;
+  if (listUrl) v = await get(listUrl, 6000).catch(() => null);   // our own CDN-cached ?list=1: ~0.3 s instead of ~3.5 s
+  if (!v || !Array.isArray(v.tokens)) v = await build(get);
+  LIST_MEMO = { t: Date.now(), v };
+  return v;
+}
+export async function sparks(tokens, get = getJSON, listUrl = null) {
+  const list = await listCached(get, listUrl);
   const by = {}; for (const t of list.tokens) by[t.a] = t;
   const day = 86400, STEP = 14400, end = Math.floor(Date.now() / 1000 / STEP) * STEP, start = end - 30 * day;
   const out = {}, lt = {}, fail = [], queue = tokens.filter(a => by[a] && by[a].c);
