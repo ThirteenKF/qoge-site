@@ -1,4 +1,4 @@
-Add QNN Live overlay and Satoshi-era coin watcher
+Add Satoshi-era coin watcher to the news page
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01K147gCJvatrcQ7zCd5Mvvq

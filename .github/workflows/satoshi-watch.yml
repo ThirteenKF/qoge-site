@@ -1,0 +1,24 @@
+# Copy this file to .github/workflows/satoshi-watch.yml (Claude can't write into .github).
+# Every 10 minutes it asks the site to scan new Bitcoin blocks for moved 2009-2010 coins (see api/_satoshi.js).
+# No secrets needed: the endpoint only advances the scan; alerts go from Vercel to the owner's Telegram.
+name: Satoshi watch
+
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Scan new blocks
+        run: |
+          for i in 1 2 3; do
+            curl -sS --max-time 40 "https://www.qoge.fun/api/rug?sat=run" || true
+            echo
+            sleep 3
+          done
