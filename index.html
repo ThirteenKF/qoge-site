@@ -193,6 +193,10 @@ button{font-family:inherit}
 .q-mb-gf > span{color:#ffd75e;text-shadow:0 0 8px rgba(255,200,70,.45)}
 .q-mb-rr > span{color:#39ff6a;text-shadow:0 0 8px rgba(57,255,106,.5)}
 .q-mb-rr svg{filter:drop-shadow(0 0 3px rgba(57,255,106,.7))}
+.q-mb-nw > span{color:#ffb36b;text-shadow:0 0 8px rgba(255,150,70,.45)}
+.q-head > .q-mb-nw{order:6}
+.q-nav .q-live.q-nw{color:#ffb36b!important;text-shadow:0 0 10px rgba(255,150,70,.55);letter-spacing:.04em}
+.q-nav .q-live.q-nw:hover{color:#ffe0c2!important}
 .q-mb:hover > span{color:#fff}
 @media (min-width:768px) and (max-width:979px){
   .q-head > .q-mb{display:flex;padding:0 0 0 4px}
@@ -260,10 +264,12 @@ button{font-family:inherit}
     <a href="#faq" style="color:#141110" style-hover="color:oklch(0.62 0.21 25)">{{ t.nav4 }}</a>
     <a href="gift/" class="q-live q-gf"><span class="q-gl" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><svg class="q-tr" viewBox="0 0 20 24" aria-hidden="true"><path d="M10 3 L15 10 H12.5 L17 16 H14 L19 21 H1 L6 16 H3 L7.5 10 H5 Z" fill="#2fae5f" stroke="#1d7a40" stroke-width=".8" stroke-linejoin="round"/><rect x="8.6" y="21" width="2.8" height="3" fill="#8a5a2b"/><circle cx="8" cy="12" r="1.1" fill="#ff4d3d"/><circle cx="12.5" cy="14.5" r="1.1" fill="#ffcf4a"/><circle cx="6.5" cy="18" r="1.1" fill="#5ab8ff"/><circle cx="13.5" cy="18.5" r="1.1" fill="#ff7ad9"/><path class="st" d="M10 0.3 L10.9 2.3 L13 2.5 L11.4 3.8 L11.9 5.9 L10 4.8 L8.1 5.9 L8.6 3.8 L7 2.5 L9.1 2.3 Z" fill="#ffd75e"/></svg><span class="q-gt">{{ t.navGift }}</span></a>
     <a href="screener/" class="q-live q-rr"><svg class="q-ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/></svg>Screener</a>
+    <a href="news/" class="q-live q-nw"><svg class="q-ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h13v14H6a2 2 0 0 1-2-2z"/><path d="M17 9h3v8a2 2 0 0 1-2 2"/><path d="M7.5 9h6M7.5 12.5h6M7.5 16h4"/></svg>News</a>
     <a href="research/quai-live/" class="q-live"><svg class="q-ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20h18"/><path d="M5 16l4-5 4 3 6-8"/></svg>{{ t.navLive }}<span class="q-tag">LIVE</span></a>
   </nav>
   <a class="q-mb q-mb-gf" href="gift/"><span><svg viewBox="0 0 20 24" width="14" height="17" aria-hidden="true"><path d="M10 3 L15 10 H12.5 L17 16 H14 L19 21 H1 L6 16 H3 L7.5 10 H5 Z" fill="#2fae5f" stroke="#1d7a40" stroke-width=".8" stroke-linejoin="round"/><rect x="8.6" y="21" width="2.8" height="3" fill="#8a5a2b"/><circle cx="8" cy="12" r="1.1" fill="#ff4d3d"/><circle cx="12.5" cy="14.5" r="1.1" fill="#ffcf4a"/><circle cx="6.5" cy="18" r="1.1" fill="#5ab8ff"/><path d="M10 0.3 L10.9 2.3 L13 2.5 L11.4 3.8 L11.9 5.9 L10 4.8 L8.1 5.9 L8.6 3.8 L7 2.5 L9.1 2.3 Z" fill="#ffd75e"/></svg>{{ t.navGift }}</span></a>
   <a class="q-mb q-mb-rr" href="screener/"><span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/></svg>Screener</span></a>
+  <a class="q-mb q-mb-nw" href="news/"><span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h13v14H6a2 2 0 0 1-2-2z"/><path d="M17 9h3v8a2 2 0 0 1-2 2"/><path d="M7.5 9h6M7.5 12.5h6M7.5 16h4"/></svg>News</span></a>
   <a class="q-dash-m" href="research/quai-live/"><span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20h18"/><path d="M5 16l4-5 4 3 6-8"/></svg>{{ t.navLive }}</span></a>
   <a class="q-res" href="research/"><span class="q-pill"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6"><circle cx="10" cy="10" r="6.5"/><path d="M15 15l6 6"/></svg><span>{{ t.resBtn }}</span><span class="arr">→</span></span></a>
   <div class="q-lang" style="display:flex;align-items:center;padding:0 12px;border-left:4px solid #141110;position:relative">{{ langPicker }}</div>
