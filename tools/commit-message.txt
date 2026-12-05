@@ -1,4 +1,4 @@
-Add QTC, ABEL, CKB (quantum-resistant) to news watchlist
+Polish screener: icon stat tiles, remove Verified badge/tab, fix panel scroll
 
 Co-Authored-By: Claude Opus 4.8 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01K147gCJvatrcQ7zCd5Mvvq
