@@ -252,6 +252,17 @@ Posts for X/Telegram: always give EN + RU versions.
   Header on phones/tablets: the desktop .q-nav is hidden, so .q-mb buttons (Gift, Rug Radar) sit next to
   .q-dash-m and .q-res; on phones they form a 2x2 grid: Gift | Rug Radar / Dashboard | Research.
 
+## QNN Daily (www.qoge.fun/news)
+- Daily digest page: `news/index.html` (static, no function). Content per day in `news/data/YYYY-MM-DD.js`
+  (`QNN_DAY({...})`), list of days in `news/data/index.js` (`QNN_INDEX([...])`), works from file:// too.
+  `?d=YYYY-MM-DD` opens an archive day. Prices (BTC/ETH/QUAI, market cap, BTC dominance, watchlist 16 coins)
+  come live in the browser from CoinGecko + alternative.me (Fear & Greed) — never written into issues.
+- Format: Axios-style "What happened / Why it matters", our view labelled separately ("Наш взгляд"),
+  EN + RU, light/dark theme, faint static candles behind the page head.
+- Process: `tools/qnn-daily.md` is the single instruction. Claude writes the day file + index + commit message
+  into the local folder; the owner publishes with tools/publish.bat (= approval). No secrets in prompts,
+  no X API (owner does not want to pay). Not linked from the site header yet.
+
 ## Visitor stats
 - Vercel Web Analytics (free Hobby: 50K events/month, private dashboard on vercel.com -> project -> Analytics).
   Every page has the tag `<script defer src="/_vercel/insights/script.js">` before </head>; new pages need it too.
@@ -280,7 +291,7 @@ Posts for X/Telegram: always give EN + RU versions.
 - Structure: Главное (3, up to 5) + $QOGE line -> Цифра недели -> Мир -> Watchlist -> Слух недели (verdict +
   last week's rumor) -> Ещё за неделю -> $QOGE/Quai -> Календарь -> one CTA (rotation). <= 3900 chars.
 - The $QOGE/Quai block also carries 1–2 numbers from the QUAI dashboard (GET /api/quai: SOAP revenue, coverage, next unlock, depth) + link.
-- Watchlist: QUAI, INJ, STRK, NEAR, QRL/QTC, AVAX, ICP, ALGO, ZEC, LINK, DASH, ATOM, KSM, DOT, LTC.
+- Watchlist: QUAI, INJ, STRK, NEAR, QRL/QTC, AVAX, ICP, ALGO, ZEC, LINK, DASH, ATOM, KSM, DOT, LTC, RUNE.
 - Memory: every published digest is archived by api/telegram.mjs (Redis tg:issues, numbered from the
   "QNN Weekly #N" first line). Public: GET /api/telegram?action=issues&limit=N (JSON) and /weekly, /weekly/N
   (api/weekly.mjs, rewrites in vercel.json).

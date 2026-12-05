@@ -1,4 +1,4 @@
-Add Vercel Web Analytics to all pages
+Add QNN Daily news page and first issue
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01K147gCJvatrcQ7zCd5Mvvq

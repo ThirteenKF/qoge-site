@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<script>try{var _t=localStorage.getItem('qoge-theme');if(_t==='dark'||(!_t&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dk')}catch(e){}</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QNN Daily · only the news that matters</title>
+<meta name="description" content="Daily digest of crypto news that matters: market, regulators, security, the big players and our watchlist. What happened and why it matters, in 3 minutes.">
+<link rel="icon" href="../assets/logo.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800;900&family=IBM+Plex+Mono:wght@500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f6f3ec;--card:#fff;--ink:#1b1a1f;--mut:#8b8678;--line:#e6e0d4;--soft:#fbf9f4;--or:#e8701f;--g:#1f9d55;--r:#d9480f}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Archivo,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+header.q{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:22px;padding:12px 32px;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+header.q a{text-decoration:none}
+.logo{display:flex;align-items:center;gap:10px;font-weight:900;font-size:20px;flex:none}
+.logo img{width:32px;height:32px;border-radius:50%}
+.logo span{font:600 11px 'IBM Plex Mono',monospace;color:var(--or);letter-spacing:.12em;border:1px solid #f1c9a6;border-radius:999px;padding:3px 9px}
+.nav{display:flex;gap:18px;align-items:center;margin-left:auto;font:600 12px 'IBM Plex Mono',monospace;text-transform:uppercase;letter-spacing:.08em;color:#6b6676}
+.nav a:hover{color:var(--ink)}
+.lang{display:flex;gap:2px;background:#f3efe6;border:1px solid #e2dbcc;border-radius:999px;padding:2px}
+.lang button{font:600 11px 'IBM Plex Mono',monospace;border:0;background:transparent;color:#6b6676;padding:4px 9px;border-radius:999px;cursor:pointer}
+.lang button.on{background:var(--ink);color:#fff}
+.thm{display:grid;place-items:center;width:36px;height:36px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:#6b6676;cursor:pointer}
+.thm .su,html.dk .thm .mo{display:none}html.dk .thm .su{display:block}
+.hero{position:relative}
+.bgc{position:absolute;left:0;right:0;top:0;height:470px;z-index:-1;pointer-events:none;overflow:hidden;-webkit-mask-image:linear-gradient(#000 0,#000 35%,transparent 100%);mask-image:linear-gradient(#000 0,#000 35%,transparent 100%)}
+.bgc svg{width:100%;height:100%;display:block}
+.bgc .u{fill:#1f9d55}.bgc .d{fill:#d9480f}.bgc line.u{stroke:#1f9d55}.bgc line.d{stroke:#d9480f}
+.bgc g{opacity:.10}
+html.dk .bgc g{opacity:.13}
+body{position:relative;isolation:isolate}
+/* market strip */
+.strip{display:flex;gap:10px;overflow-x:auto;padding:14px 32px;border-bottom:1px solid var(--line);scrollbar-width:none;background:var(--soft)}
+.strip::-webkit-scrollbar{display:none}
+.mk{flex:none;display:flex;align-items:baseline;gap:8px;padding:7px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);font:600 12px 'IBM Plex Mono',monospace;white-space:nowrap}
+.mk b{font-weight:600;color:var(--mut)}.mk i{font-style:normal}
+.up{color:var(--g)}.dn{color:var(--r)}
+.wrap{max-width:1180px;margin:0 auto;padding:28px 32px 60px;display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:48px}
+main{max-width:700px}
+.dnav{display:flex;align-items:center;justify-content:space-between;gap:10px;font:600 12px 'IBM Plex Mono',monospace;color:var(--mut);text-transform:uppercase;letter-spacing:.08em}
+.dnav a{white-space:nowrap;text-decoration:none;padding:6px 10px;border:1px solid var(--line);border-radius:999px;background:var(--card)}
+.dnav a:hover{border-color:var(--or);color:var(--ink)}
+.dnav a.off{visibility:hidden;pointer-events:none}
+h1{margin:14px 0 6px;font:900 clamp(30px,4.4vw,44px)/1.05 Archivo,sans-serif;letter-spacing:-.015em}
+.meta{font:500 12.5px 'IBM Plex Mono',monospace;color:var(--mut)}
+.tldr{margin:18px 0 0;padding:16px 18px;border-radius:16px;background:var(--card);border:1px solid var(--line)}
+.tldr small{display:block;font:700 11px 'IBM Plex Mono',monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--or);margin-bottom:6px}
+.tldr p{margin:0;font:400 18px/1.55 'Source Serif 4',Georgia,serif}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:22px 0 4px}
+.chips button{padding:7px 13px;border-radius:999px;border:1px solid var(--line);background:var(--card);font:700 13px Archivo,sans-serif;color:#5b5866;cursor:pointer}
+.chips button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.chips button span{font:500 11px 'IBM Plex Mono',monospace;opacity:.6;margin-left:4px}
+article{position:relative;padding:26px 0 24px;border-bottom:1px solid var(--line)}
+article:last-of-type{border-bottom:0}
+article.br{margin-top:18px;padding:22px 22px 20px;border:1px solid #f3c6a5;border-left:4px solid var(--or);border-radius:16px;background:#fff8f1}
+.top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font:600 11px 'IBM Plex Mono',monospace;text-transform:uppercase;letter-spacing:.1em;color:var(--mut)}
+.top .n{color:var(--ink)}
+.top .bk{color:#fff;background:var(--or);padding:2px 8px;border-radius:999px;letter-spacing:.08em}
+.top .tp{color:var(--or)}
+.tag{font:600 11px 'IBM Plex Mono',monospace;letter-spacing:.04em;padding:2px 7px;border-radius:6px;background:#f1ece2;color:#5b5866;text-transform:none}
+h2{margin:10px 0 10px;font:800 23px/1.25 Archivo,sans-serif;letter-spacing:-.01em}
+.txt{font:400 17.5px/1.62 'Source Serif 4',Georgia,serif;color:#2b2a31;margin:0 0 10px}
+.txt b{font:700 15px Archivo,sans-serif;color:var(--ink);margin-right:4px}
+.why{border-left:3px solid var(--or);padding:2px 0 2px 14px;margin:12px 0}
+.why .txt{margin:0}
+.view{font:400 15.5px/1.6 'Source Serif 4',Georgia,serif;color:#5b5866;margin:8px 0 0}
+.view b{font:700 13px Archivo,sans-serif;color:#5b5866;text-transform:uppercase;letter-spacing:.06em;margin-right:6px}
+.ft{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:14px;font:500 12.5px 'IBM Plex Mono',monospace;color:var(--mut)}
+.ft a{color:var(--ink);text-decoration:none;border-bottom:1px dotted #c9c2b4}
+.ft a:hover{color:var(--or)}
+.cp{font:600 12px 'IBM Plex Mono',monospace;border:1px solid var(--line);background:var(--card);color:#5b5866;padding:6px 10px;border-radius:999px;cursor:pointer}
+.cp:hover{border-color:var(--or);color:var(--ink)}
+.quiet{margin-top:22px;padding:16px 18px;border:1px dashed #d9d1c2;border-radius:16px;color:#5b5866;font-size:15px}
+.quiet b{color:var(--ink)}
+/* rail */
+aside{display:flex;flex-direction:column;gap:18px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
+.box h3{margin:0 0 4px;font:800 16px Archivo,sans-serif}
+.box .sub{font:500 11.5px 'IBM Plex Mono',monospace;color:var(--mut);margin-bottom:12px}
+.pl{padding:11px 0;border-top:1px solid #f3efe7}
+.pl:first-of-type{border-top:0}
+.pl .h{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.pl .h b{font:800 14.5px Archivo,sans-serif}
+.pl .h small{font:500 11px 'IBM Plex Mono',monospace;color:var(--mut);margin-left:6px}
+.act{font:700 11px Archivo,sans-serif;padding:3px 8px;border-radius:999px;white-space:nowrap}
+.act.buy{background:#e3f5ea;color:#1f7a45}.act.hold{background:#e8eefc;color:#2f55b5}.act.sell{background:#fde4da;color:#b3400c}.act.out{background:#fff3cf;color:#8a5a00}
+.pl p{margin:5px 0 0;font-size:13.5px;line-height:1.5;color:#4a4752}
+.pl p a{color:var(--mut)}
+.wl{display:grid;grid-template-columns:1fr auto auto;gap:6px 12px;font:500 13px 'IBM Plex Mono',monospace}
+.wl span:nth-child(3n+1){font-weight:600}
+.wl span:nth-child(3n+2){text-align:right;color:#4a4752}
+.wl span:nth-child(3n){text-align:right}
+.wl i{font-style:normal}
+.rule{font-size:13px;line-height:1.55;color:#5b5866}
+.rule b{color:var(--ink)}
+footer{border-top:1px solid var(--line);padding:22px 32px 36px;font:500 11px 'IBM Plex Mono',monospace;letter-spacing:.06em;color:var(--mut);text-transform:uppercase;line-height:1.7}
+@media (max-width:1020px){.wrap{grid-template-columns:minmax(0,1fr);gap:28px}main{max-width:none;min-width:0}}
+@media (max-width:640px){header.q{padding:10px 14px;gap:12px}.logo{font-size:17px}.logo span{display:none}.nav{gap:10px}.nav .hm{display:none}.strip{padding:10px 14px}.wrap{padding:18px 16px 40px}
+ h2{font-size:20px}.txt{font-size:16.5px}.chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-left:-16px;margin-right:-16px;padding:0 16px}.chips button{flex:none}article.br{padding:18px 16px}.dnav{font-size:10.5px;letter-spacing:.04em}.dnav>span{text-align:center}footer{padding:20px 16px 30px}}
+</style>
+<style id="dk">
+html.dk{--bg:#26252a;--card:#1a191c;--ink:#e6e6e7;--mut:#8d8b98;--line:#37363d;--soft:#202024;--or:#e8701f;--g:#2ad573;--r:#ef4f10}
+html.dk header.q{background:rgba(27,27,33,.92)}
+html.dk .logo span{border:1px solid #6e4a2b}
+html.dk .nav{color:#a4a1a9}
+html.dk .lang{background:#2a292e;border:1px solid #3c3b43}
+html.dk .lang button{color:#a4a1a9}
+html.dk .lang button.on{color:#1a191c}
+html.dk .thm{color:#a4a1a9}
+html.dk .chips button{color:#b3b1b8}
+html.dk .chips button.on{color:#1a191c}
+html.dk article.br{border:1px solid #704729;background:#201f23}
+html.dk .tag{background:#2c2b31;color:#b3b1b8}
+html.dk .txt{color:#dddddf}
+html.dk .view{color:#b3b1b8}
+html.dk .view b{color:#b3b1b8}
+html.dk .ft a{border-bottom:1px dotted #51505a}
+html.dk .cp{color:#b3b1b8}
+html.dk .quiet{border:1px dashed #44434c;color:#b3b1b8}
+html.dk .pl{border-top:1px solid #29282e}
+html.dk .act.buy{background:#2a4434;color:#6dda9a}
+html.dk .act.hold{background:#1f2a45;color:#6d8cd9}
+html.dk .act.sell{background:#4d2f23;color:#e8895e}
+html.dk .act.out{background:#534725;color:#e8b85e}
+html.dk .pl p{color:#cecdd0}
+html.dk .wl span:nth-child(3n+2){color:#cecdd0}
+html.dk .rule{color:#b3b1b8}
+html.dk{--bg:#111114;--card:#1b1b20;--ink:#ececf1;--mut:#8f8b9a;--line:#2b2b33;--soft:#17171c;color-scheme:dark}
+
+html.dk article.br{background:#241a12}
+</style>
+</head>
+<body>
+<header class="q">
+  <a class="logo" href="../"><img src="../assets/logo.jpg" alt="QOGE">QOGE <span>QNN DAILY</span></a>
+  <nav class="nav"><a class="hm" href="../screener/">Screener</a><a class="hm" href="../radar/">Rug Radar</a>
+    <div class="lang"><button data-l="en">EN</button><button data-l="ru">RU</button></div>
+    <button class="thm" id="thm" type="button" aria-label="Theme"><svg class="mo" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="su" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+  </nav>
+</header>
+<div class="strip" id="strip"></div>
+<div class="bgc" id="bgc" aria-hidden="true"></div>
+<div class="wrap">
+<main>
+  <div class="dnav"><a href="#" id="prev">‹ <span id="pd"></span></a><span id="today"></span><a href="#" class="off" id="next"><span id="nd"></span> ›</a></div>
+  <h1 id="h1"></h1>
+  <div class="meta" id="meta"></div>
+  <div class="tldr" id="tldrb"><small id="tlL"></small><p id="tl"></p></div>
+  <div class="chips" id="chips"></div>
+  <div id="items"></div>
+  <div class="quiet" id="quai"></div>
+</main>
+<aside>
+  <div class="box"><h3 id="plH"></h3><div class="sub" id="plS"></div><div id="players"></div></div>
+  <div class="box"><h3>Watchlist</h3><div class="sub" id="wlS"></div><div class="wl" id="wl"></div></div>
+  <div class="box rule" id="rule"></div>
+</aside>
+</div>
+<footer id="foot"></footer>
+<script>
+var L='en';try{L=localStorage.getItem('qoge-lang')||((navigator.language||'').slice(0,2)==='ru'?'ru':'en')}catch(e){}if(L!=='ru')L='en';
+var T={
+ en:{date:'Saturday, 5 December 2026',pd:'Dec 4',nd:'Dec 6',h1:'Fear trade: quantum warnings hit crypto',meta:function(n,m){return n+' stories · '+m+' min read · updated 08:00 (UTC+4)'},tlL:'In 20 seconds',
+  tl:'Bitcoin lost a quarter of its price in four days. Nobody broke it: the US told government systems to move to quantum-safe encryption, and the market sold first. Add forced liquidations, a stablecoin outflow and a likely Fed hike on 9 December.',
+  what:'What happened:',why:'Why it matters:',view:'Our view',src:'Source',copy:'Copy for Telegram',copied:'Copied',bk:'Breaking',
+  cats:{all:'All',market:'Market',reg:'Regulators',sec:'Security',players:'Big players',wl:'Watchlist',quai:'Quai'},
+  quai:'<b>Quai:</b> a quiet day, nothing important. We only write here when there is something to say.',
+  plH:'Big players',plS:'What the large holders did',wlS:'24h, sample data',
+  rule:'<b>Only what matters.</b> A story makes it here if it changes money, technology or regulation. Facts first, then why it matters; our view is always labelled. Not financial advice.',
+  foot:'QNN Daily by QOGE · short summaries in our own words, full story at the source'},
+ ru:{date:'Суббота, 5 декабря 2026',pd:'4 дек',nd:'6 дек',h1:'Рынок страха: квантовые предупреждения обвалили крипту',meta:function(n,m){return n+' новостей · '+m+' мин чтения · обновлено 08:00 (UTC+4)'},tlL:'За 20 секунд',
+  tl:'Биткоин за четыре дня потерял четверть цены. Его никто не взломал: США призвали госсистемы переходить на шифрование, устойчивое к квантовым компьютерам, и рынок начал продавать первым. Сверху — принудительные ликвидации, отток из стейблкоинов и вероятное повышение ставки ФРС 9 декабря.',
+  what:'Что случилось:',why:'Почему важно:',view:'Наш взгляд',src:'Источник',copy:'Скопировать для Telegram',copied:'Скопировано',bk:'Срочно',
+  cats:{all:'Все',market:'Рынок',reg:'Регуляторы',sec:'Безопасность',players:'Главные игроки',wl:'Watchlist',quai:'Quai'},
+  quai:'<b>Quai:</b> тихий день, важных новостей нет. Этот блок появляется, только когда есть что сказать.',
+  plH:'Главные игроки',plS:'Что делали крупные держатели',wlS:'24 ч, пример данных',
+  rule:'<b>Только важное.</b> Новость попадает сюда, если влияет на деньги, технологии или регулирование. Сначала факты, потом почему это важно; наше мнение всегда подписано. Не финансовый совет.',
+  foot:'QNN Daily от QOGE · короткие пересказы своими словами, полный текст — у источника'}
+};
+var ACT={en:{buy:'Buying',hold:'Holding',sell:'May sell',out:'Outflow'},ru:{buy:'Покупает',hold:'Держит',sell:'Может продать',out:'Отток'}};
+
+// UI only; day content comes from data/<date>.js (window.QNN_DAY(...)), list of days from data/index.js
+['date','pd','nd','h1','tl'].forEach(function(k){delete T.en[k];delete T.ru[k]});
+T.en.none='No issue for this day yet.';T.ru.none='Выпуска за этот день пока нет.';
+T.en.live='live';T.ru.live='сейчас';T.en.mkt='Market';T.ru.mkt='Рынок';T.en.fg='Fear & Greed';T.ru.fg='Страх и жадность';T.en.dom='BTC dom.';T.ru.dom='Доля BTC';
+T.en.wlS='24h · CoinGecko, live';T.ru.wlS='24 ч · CoinGecko, сейчас';T.en.fgw=['extreme fear','fear','neutral','greed','extreme greed'];T.ru.fgw=['крайний страх','страх','нейтрально','жадность','крайняя жадность'];
+var WL=[['QUAI','quai-network'],['INJ','injective-protocol'],['STRK','starknet'],['NEAR','near'],['QRL','quantum-resistant-ledger'],['AVAX','avalanche-2'],['ICP','internet-computer'],['ALGO','algorand'],['ZEC','zcash'],['LINK','chainlink'],['DASH','dash'],['ATOM','cosmos'],['KSM','kusama'],['DOT','polkadot'],['LTC','litecoin'],['RUNE','thorchain']];
+var IDX=[],DAY=null,CAT='all',PX={},GL=null,FG=null;
+function $(i){return document.getElementById(i)}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function pc(v){return v==null||!isFinite(v)?'':'<i class="'+(v>=0?'up':'dn')+'">'+(v>0?'+':'')+v.toFixed(1)+'%</i>'}
+function usd(v){if(v==null)return'—';return v>=1e12?'$'+(v/1e12).toFixed(2)+'T':v>=1e9?'$'+(v/1e9).toFixed(1)+'B':v>=1000?'$'+Math.round(v).toLocaleString('en-US'):v>=1?'$'+v.toFixed(2):'$'+Number(v.toPrecision(3))}
+function fdate(iso,o){var p=iso.split('-');return new Date(Date.UTC(+p[0],+p[1]-1,+p[2])).toLocaleDateString(L==='ru'?'ru-RU':'en-GB',Object.assign({timeZone:'UTC'},o))}
+function load(src,cb){var s=document.createElement('script');s.src=src+'?v='+Math.floor(Date.now()/600000);s.onload=cb;s.onerror=cb;document.head.appendChild(s)}
+window.QNN_INDEX=function(a){IDX=(a||[]).slice().sort().reverse()};
+window.QNN_DAY=function(d){DAY=d};
+function want(){var m=location.search.match(/[?&]d=(\d{4}-\d\d-\d\d)/);return m&&IDX.indexOf(m[1])>=0?m[1]:IDX[0]}
+function words(){return DAY.items.reduce(function(s,x){var o=x[L]||x.en;return s+(o.h+' '+o.w+' '+o.m+' '+(o.v||'')).split(/\s+/).length},0)}
+function strip(){var t=T[L],h='';
+ if(PX.bitcoin)h+='<div class="mk"><b>BTC</b><span>'+usd(PX.bitcoin.usd)+'</span>'+pc(PX.bitcoin.usd_24h_change)+'</div>';
+ if(PX.ethereum)h+='<div class="mk"><b>ETH</b><span>'+usd(PX.ethereum.usd)+'</span>'+pc(PX.ethereum.usd_24h_change)+'</div>';
+ if(PX['quai-network'])h+='<div class="mk"><b>QUAI</b><span>'+usd(PX['quai-network'].usd)+'</span>'+pc(PX['quai-network'].usd_24h_change)+'</div>';
+ if(FG){var v=+FG.value,w=t.fgw[v<25?0:v<45?1:v<56?2:v<75?3:4];h+='<div class="mk"><b>'+t.fg+'</b><span>'+v+' · '+w+'</span></div>'}
+ if(GL){h+='<div class="mk"><b>'+t.mkt+'</b><span>'+usd(GL.total_market_cap.usd)+'</span>'+pc(GL.market_cap_change_percentage_24h_usd)+'</div><div class="mk"><b>'+t.dom+'</b><span>'+GL.market_cap_percentage.btc.toFixed(1)+'%</span></div>'}
+ $('strip').innerHTML=h;$('strip').style.display=h?'':'none';
+ var rows=WL.filter(function(x){return PX[x[1]]}).map(function(x){return[x[0],PX[x[1]].usd,PX[x[1]].usd_24h_change]}).sort(function(a,b){return(b[2]||0)-(a[2]||0)});
+ $('wl').innerHTML=rows.length?rows.map(function(x){return'<span>'+x[0]+'</span><span>'+usd(x[1])+'</span>'+(pc(x[2])||'<i></i>')}).join(''):'<span>—</span><span></span><span></span>'}
+function render(){var t=T[L];document.documentElement.lang=L;
+ document.querySelectorAll('.lang button').forEach(function(b){b.classList.toggle('on',b.dataset.l===L)});
+ $('plH').textContent=t.plH;$('plS').textContent=t.plS;$('wlS').textContent=t.wlS;$('rule').innerHTML=t.rule;$('foot').textContent=t.foot;strip();
+ if(!DAY){$('h1').textContent=t.none;['meta','items','quai','chips','players'].forEach(function(k){$(k).innerHTML=''});$('tldrb').style.display='none';return}
+ var k=IDX.indexOf(DAY.date),prev=IDX[k+1],next=IDX[k-1];
+ $('today').textContent=fdate(DAY.date,{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+ $('prev').className=prev?'':'off';$('prev').href=prev?'?d='+prev:'#';$('pd').textContent=prev?fdate(prev,{day:'numeric',month:'short'}):'';
+ $('next').className=next?'':'off';$('next').href=next?(k-1===0?'./':'?d='+next):'#';$('nd').textContent=next?fdate(next,{day:'numeric',month:'short'}):'';
+ var D=DAY[L]||DAY.en;$('h1').textContent=D.h1;document.title=D.h1+' · QNN Daily';
+ $('meta').textContent=t.meta(DAY.items.length,Math.max(1,Math.round(words()/220))).replace('08:00',DAY.updated||'08:00');
+ $('tldrb').style.display='';$('tlL').textContent=t.tlL;$('tl').textContent=D.tl;
+ var cnt={};DAY.items.forEach(function(x){cnt[x.c]=(cnt[x.c]||0)+1});var hasQ=!!(DAY.quai&&DAY.quai[L]);
+ $('chips').innerHTML=['all','market','reg','sec','players','wl','quai'].filter(function(k){return k==='all'||cnt[k]||(k==='quai')}).map(function(k){var n=k==='all'?DAY.items.length:(cnt[k]||0);return'<button data-c="'+k+'"'+(k===CAT?' class="on"':'')+'>'+t.cats[k]+(n?'<span>'+n+'</span>':'')+'</button>'}).join('');
+ var list=DAY.items.filter(function(x){return CAT==='all'||x.c===CAT}),num=0;
+ $('items').innerHTML=list.map(function(x){var o=x[L]||x.en;if(!x.bk)num++;
+  return'<article'+(x.bk?' class="br"':'')+'><div class="top">'+(x.bk?'<span class="bk">'+t.bk+'</span>':'<span class="n">'+String(num).padStart(2,'0')+'</span>')+'<span class="tp">'+t.cats[x.c]+'</span>'+(x.tags||[]).map(function(g){return'<span class="tag">'+esc(g)+'</span>'}).join('')+(x.t?'<span>· '+esc(x.t)+'</span>':'')+'</div>'+
+   '<h2>'+esc(o.h)+'</h2><p class="txt"><b>'+t.what+'</b>'+esc(o.w)+'</p><div class="why"><p class="txt"><b>'+t.why+'</b>'+esc(o.m)+'</p></div>'+(o.v?'<p class="view"><b>'+t.view+'</b>'+esc(o.v)+'</p>':'')+
+   '<div class="ft"><span>'+t.src+': '+(x.s||[]).map(function(s){return'<a href="'+esc(s[1])+'" target="_blank" rel="noopener">'+esc(s[0])+' ↗</a>'}).join(', ')+'</span><button class="cp" data-i="'+DAY.items.indexOf(x)+'">'+t.copy+'</button></div></article>'}).join('');
+ $('quai').innerHTML=hasQ?'<b>Quai:</b> '+esc(DAY.quai[L]):t.quai;$('quai').style.display=(CAT==='all'||CAT==='quai')?'':'none';
+ $('players').innerHTML=(DAY.players||[]).map(function(p){return'<div class="pl"><div class="h"><span><b>'+esc(p.n)+'</b><small>'+esc(p.k)+'</small></span><span class="act '+p.a+'">'+ACT[L][p.a]+'</span></div><p>'+esc(p[L]||p.en)+(p.s?' <a href="'+esc(p.s)+'" target="_blank" rel="noopener">↗</a>':'')+'</p></div>'}).join('')}
+document.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;
+ if(b.dataset.l){L=b.dataset.l;try{localStorage.setItem('qoge-lang',L)}catch(x){}render()}
+ else if(b.dataset.c){CAT=b.dataset.c;render()}
+ else if(b.classList.contains('cp')){var x=DAY.items[+b.dataset.i],o=x[L]||x.en,t=T[L];var s=(x.bk?'⚡ ':'')+o.h+'\n\n'+o.w+'\n\n'+t.why+' '+o.m+'\n\n'+(x.s||[]).map(function(s){return s[1]}).join('\n')+'\n\nqoge.fun/news';
+  try{navigator.clipboard.writeText(s)}catch(z){}b.textContent=t.copied;setTimeout(function(){b.textContent=t.copy},1500)}
+ else if(b.id==='thm'){var d=document.documentElement.classList.toggle('dk');try{localStorage.setItem('qoge-theme',d?'dark':'light')}catch(z){}}});
+load('data/index.js',function(){var d=want();if(!d){render();return}load('data/'+d+'.js',render)});
+var ids=['bitcoin','ethereum'].concat(WL.map(function(x){return x[1]})).join(',');
+fetch('https://api.coingecko.com/api/v3/simple/price?ids='+ids+'&vs_currencies=usd&include_24hr_change=true').then(function(r){return r.json()}).then(function(j){PX=j||{};strip()}).catch(function(){});
+fetch('https://api.coingecko.com/api/v3/global').then(function(r){return r.json()}).then(function(j){GL=j&&j.data;strip()}).catch(function(){});
+fetch('https://api.alternative.me/fng/?limit=1').then(function(r){return r.json()}).then(function(j){FG=j&&j.data&&j.data[0];strip()}).catch(function(){});
+// faint candles behind the page head (static, generated once)
+(function(){var W=1600,H=470,n=80,cw=W/n,p=260,r=7,out='';
+ function rnd(){r=(r*9301+49297)%233280;return r/233280}
+ for(var i=0;i<n;i++){var o=p,c=Math.max(60,Math.min(H-40,p+(rnd()-.53)*46+(i>50?7:0)));var hi=Math.min(o,c)-rnd()*22,lo=Math.max(o,c)+rnd()*22,k=c<=o?'u':'d',x=i*cw+cw/2;
+  out+='<line class="'+k+'" x1="'+x+'" x2="'+x+'" y1="'+hi+'" y2="'+lo+'" stroke-width="1.4"/><rect class="'+k+'" x="'+(x-cw*0.3)+'" y="'+Math.min(o,c)+'" width="'+(cw*0.6)+'" height="'+Math.max(2,Math.abs(c-o))+'" rx="1.5"/>';p=c}
+ document.getElementById('bgc').innerHTML='<svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="xMidYMid slice"><g>'+out+'</g></svg>'})();
+</script>
+</body>
+</html>
