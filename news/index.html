@@ -127,6 +127,15 @@ article{scroll-margin-top:80px}
 aside{display:flex;flex-direction:column;gap:18px}
 .box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
 .box h3{margin:0 0 4px;font:800 16px Archivo,sans-serif}
+.stt{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:6px}
+.stt div{border:1px solid var(--line);border-radius:12px;padding:8px 10px;background:var(--soft)}
+.stt small{display:block;font:500 10.5px 'IBM Plex Mono',monospace;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
+.stt b{font:800 18px Archivo,sans-serif}.stt i{display:block;font:500 11px 'IBM Plex Mono',monospace;color:var(--mut);font-style:normal}
+.sv{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line);font-size:13.5px}
+.sv small{font:500 11px 'IBM Plex Mono',monospace;color:var(--mut);margin-left:6px}.sv a{color:var(--or);text-decoration:none;white-space:nowrap;font:500 11.5px 'IBM Plex Mono',monospace}
+.pt{font:700 10.5px Archivo,sans-serif;padding:2px 7px;border-radius:999px;background:#fde4da;color:#b3400c;margin-left:6px;white-space:nowrap}
+html.dk .pt{background:#3a2216;color:#ff9a5c}
+.stn{font-size:12px;line-height:1.5;color:var(--mut);margin:10px 0 0}
 .box .sub{font:500 11.5px 'IBM Plex Mono',monospace;color:var(--mut);margin-bottom:12px}
 .pl{padding:11px 0;border-top:1px solid #f3efe7}
 .pl:first-of-type{border-top:0}
@@ -226,6 +235,7 @@ html.dk .mode a.on{color:#fff}
 <aside>
   <a class="tg" href="https://t.me/QOGEofficial" target="_blank" rel="noopener" id="tgA"></a>
   <div class="box" id="wkB"><div class="sub" id="wkS" style="margin-bottom:6px"></div><div id="wkC"></div></div>
+  <div class="box" id="stB" style="display:none"><h3 id="stH"></h3><div class="sub" id="stS"></div><div id="st"></div></div>
   <div class="box" id="nxB"><h3 id="nxH"></h3><div class="sub" id="nxS"></div><div id="nx"></div></div>
   <div class="box" id="plB"><h3 id="plH"></h3><div class="sub" id="plS"></div><div id="players"></div></div>
   <div class="box" id="wlB"><h3>Watchlist</h3><div class="sub" id="wlS"></div><div class="wl" id="wl"></div></div>
@@ -260,6 +270,9 @@ var ACT={en:{buy:'Buying',hold:'Holding',sell:'May sell',out:'Outflow'},ru:{buy:
 T.en.none='No issue for this day yet.';T.ru.none='Выпуска за этот день пока нет.';
 T.en.live='live';T.ru.live='сейчас';T.en.mkt='Market';T.ru.mkt='Рынок';T.en.fg='Fear & Greed';T.ru.fg='Страх и жадность';T.en.dom='BTC dom.';T.ru.dom='Доля BTC';
 T.en.wlS='24h · CoinGecko, live';T.ru.wlS='24 ч · CoinGecko, сейчас';T.en.fgw=['extreme fear','fear','neutral','greed','extreme greed'];T.ru.fgw=['крайний страх','страх','нейтрально','жадность','крайняя жадность'];
+T.en.stH="Coins from Satoshi's era";T.ru.stH='Монеты эпохи Сатоши';T.en.stS='2009–2010 mining rewards that moved · checked every 10 min';T.ru.stS='Награды майнинга 2009–2010, которые сдвинулись · проверка каждые 10 мин';
+T.en.stN='Satoshi is believed to hold about 1.1M BTC. <b>Patoshi?</b> means the block fits the pattern researchers link to Satoshi\'s miner — an estimate, not proof.';T.ru.stN='Считается, что у Сатоши около 1,1 млн BTC. <b>Patoshi?</b> — блок подходит под признак, который исследователи связывают с майнером Сатоши. Это оценка, не доказательство.';
+T.en.st0='Quiet: no old coins moved lately.';T.ru.st0='Тихо: старые монеты давно не двигались.';T.en.st24='24 hours';T.ru.st24='24 часа';T.en.st30='30 days';T.ru.st30='30 дней';T.en.stTx='tx';T.ru.stTx='транз.';T.en.stBl='block';T.ru.stBl='блок';
 T.en.nxH='Coming up';T.ru.nxH='Что впереди';T.en.nxS='Dates that can move the market';T.ru.nxS='Даты, которые могут двигать рынок';
 T.en.link='Link';T.ru.link='Ссылка';T.en.cont='Continued';T.ru.cont='Продолжение';T.en.tz='UTC+4';T.ru.tz='UTC+4';
 T.en.inD=function(n){return n===0?'today':n===1?'tomorrow':'in '+n+' d'};T.ru.inD=function(n){return n===0?'сегодня':n===1?'завтра':'через '+n+' дн.'};
@@ -320,7 +333,7 @@ function render(){var t=T[L];document.documentElement.lang=L;if(WMODE){document.
  document.querySelectorAll('.lang button').forEach(function(b){b.classList.toggle('on',b.dataset.l===L)});
  $('tgA').innerHTML=$('tgB').innerHTML=TGI+'<span><b>'+t.tgT+'</b><small>'+t.tgS+'</small></span>';$('nxH').textContent=t.nxH;$('nxS').textContent=t.nxS;$('plH').textContent=t.plH;$('plS').textContent=t.plS;$('wlS').textContent=t.wlS;$('rule').innerHTML=t.rule;$('foot').textContent=t.foot;strip();
  var bkI=DAY&&IDX[0]===DAY.date?DAY.items.filter(function(x){return x.bk})[0]:null,bkTs=bkI?Date.parse(DAY.date+'T'+(bkI.t||DAY.updated||'00:00')+':00+04:00'):0;
- if(bkI&&!WMODE&&Date.now()-bkTs<864e5&&Date.now()-bkTs>-36e5){var bo=bkI[L]||bkI.en;$('bkbar').style.display='';$('bkl').textContent='⚡ '+t.bk.toUpperCase();$('bkt').textContent=bo.h+(bkI.t?' · '+bkI.t+' UTC+4':'');$('bkbar').href='?d='+DAY.date+'#n'+(DAY.items.indexOf(bkI)+1)}else $('bkbar').style.display='none';
+ if(bkI&&!WMODE&&Date.now()-bkTs<864e5&&Date.now()-bkTs>-36e5){var bo=bkI[L]||bkI.en;$('bkbar').style.display='';$('bkl').textContent='⚡ '+t.bk.toUpperCase();$('bkt').textContent=bo.h+(bkI.t?' · '+bkI.t+' UTC+4':'');$('bkbar').href='?d='+DAY.date+'#n'+(DAY.items.indexOf(bkI)+1);$('bkbar').removeAttribute('target')}else if(!WMODE&&SAT&&SAT.big)satBk();else $('bkbar').style.display='none';satRender();
  var today=new Date(Date.now()+4*3600e3).toISOString().slice(0,10),ev=((DAY&&DAY.next)||[]).filter(function(e){return e.d>=today}).slice(0,5);
  $('nxB').style.display=ev.length?'':'none';
  $('nx').innerHTML=ev.map(function(e){var n=Math.round((Date.parse(e.d)-Date.parse(today))/864e5),o=e[L]||e.en;return'<div class="ev"><span class="dd">'+fdate(e.d,{day:'numeric',month:'short'})+'<small>'+(e.t?esc(e.t)+' · ':'')+t.inD(n)+'</small></span><span><b>'+esc(o.h)+'</b>'+(o.w?' — '+esc(o.w):'')+(e.s?' <a href="'+esc(e.s)+'" target="_blank" rel="noopener">↗</a>':'')+'</span></div>'}).join('');
@@ -348,6 +361,19 @@ document.addEventListener('click',function(e){var bb=e.target.closest('#bkbar');
  else if(b.classList.contains('cp')){var x=DAY.items[+b.dataset.i],o=x[L]||x.en,t=T[L];var s=(x.bk?'⚡ ':'')+o.h+'\n\n'+o.w+'\n\n'+t.why+' '+o.m+'\n\n'+(x.s||[]).map(function(s){return s[1]}).join('\n')+'\n\nqoge.fun/news/?d='+DAY.date+'#n'+(+b.dataset.i+1);
   try{navigator.clipboard.writeText(s)}catch(z){}b.textContent=t.copied;setTimeout(function(){b.textContent=t.copy},1500)}
  else if(b.id==='thm'){var d=document.documentElement.classList.toggle('dk');try{localStorage.setItem('qoge-theme',d?'dark':'light')}catch(z){}}});
+var SAT=null;
+function nf(v){return Number(v).toLocaleString(L==='ru'?'ru-RU':'en-US',{maximumFractionDigits:v>=100?0:2})}
+function ago(ts){var m=Math.max(1,Math.round((Date.now()/1e3-ts)/60)),ru=L==='ru';return m<60?m+(ru?' мин':' min'):m<2880?Math.round(m/60)+(ru?' ч':' h'):Math.round(m/1440)+(ru?' дн':' d')}
+function hm4(ts){return new Date(ts*1e3+4*3600e3).toISOString().slice(11,16)}
+function satBk(){var e=SAT.big,f=e.from[0],y=f.y,t=T[L];$('bkbar').style.display='';$('bkl').textContent='⚡ '+t.bk.toUpperCase();
+ $('bkt').textContent=(L==='ru'?'Сдвинулись '+nf(e.btc)+' BTC, намайненные в '+y+' (блок '+nf(f.h)+(e.p?', признак Patoshi':'')+')':nf(e.btc)+' BTC mined in '+y+' just moved (block '+nf(f.h)+(e.p?', fits the Patoshi pattern':'')+')')+' · '+hm4(e.t)+' UTC+4';
+ $('bkbar').href='https://mempool.space/tx/'+e.tx;$('bkbar').target='_blank'}
+function satRender(){var t=T[L];if(!SAT||SAT.error||WMODE){$('stB').style.display='none';return}$('stB').style.display='';$('stH').textContent=t.stH;$('stS').textContent=t.stS;
+ var u=PX.bitcoin&&PX.bitcoin.usd,h='<div class="stt"><div><small>'+t.st24+'</small><b>'+nf(SAT.s24)+' BTC</b><i>'+(SAT.n24?SAT.n24+' '+t.stTx+(u?' · '+usd(SAT.s24*u):''):'—')+'</i></div><div><small>'+t.st30+'</small><b>'+nf(SAT.s30)+' BTC</b><i>'+(u&&SAT.s30?usd(SAT.s30*u):'—')+'</i></div></div>';
+ h+=(SAT.ev||[]).length?SAT.ev.slice(0,5).map(function(e){var f=e.from[0];return'<div class="sv"><span><b>'+nf(e.btc)+' BTC</b><small>'+t.stBl+' '+nf(f.h)+' · '+f.y+'</small>'+(e.p?'<span class="pt">Patoshi?</span>':'')+'</span><a href="https://mempool.space/tx/'+esc(e.tx)+'" target="_blank" rel="noopener">'+ago(e.t)+' ↗</a></div>'}).join(''):'<div class="sv"><span>'+t.st0+'</span></div>';
+ $('st').innerHTML=h+'<p class="stn">'+t.stN+'</p>'}
+function satLoad(){fetch('../api/rug?sat=1').then(function(r){return r.json()}).then(function(j){if(j&&!j.error){SAT=j;if(IDX.length)render()}}).catch(function(){})}
+if(!/github\.io$/.test(location.hostname)){satLoad();setInterval(satLoad,6e5)}
 function first(){render();var h=location.hash&&document.getElementById(location.hash.slice(1));if(h){h.classList.add('hl');setTimeout(function(){h.scrollIntoView({block:'start'})},60)}}
 fetch('/api/telegram?action=issues&limit=50').then(function(r){return r.json()}).then(function(j){WK=(j&&j.issues||[]).filter(function(x){return x&&x.n&&x.t}).sort(function(a,b){return b.n-a.n});render()}).catch(function(){if(WMODE)render()});
 if(WMODE){render()}else load('data/index.js',function(){var d=want();if(!d){first();return}load('data/'+d+'.js',first)});

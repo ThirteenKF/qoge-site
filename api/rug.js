@@ -6,6 +6,7 @@
 //   GET /api/rug?chart=…    -> price candles of one market for the Screener
 //   GET /api/rug?info=…     -> token page extras: trades, holders, 1h/6h/24h/7d changes
 //   GET /api/rug?sparks=…   -> 30-day mini charts for up to 40 tokens of the Screener list
+//   GET /api/rug?sat=1      -> moves of 2009-2010 mining rewards for the news page (see api/_satoshi.js); ?sat=run scans now
 //
 // What is checked (public on-chain data only, nothing is stored):
 //   1. Contract powers: the function list is read from the deployed bytecode (works for unverified contracts too) and
@@ -19,6 +20,7 @@
 //   5. Age of the token, creator wallet and its share, verified source.
 // The verdict is a hint, not a guarantee: a contract can hide risks we do not detect (e.g. a sell block in custom code).
 export const config = { runtime: 'edge' };
+import { scan as satScan, state as satState } from './_satoshi.js';   // Satoshi-era coin watcher: ?sat=1, ?sat=run
 import { build as screenerList, candles as screenerCandles, sparks as screenerSparks, info as screenerInfo, INTERVALS } from './_screener.js';   // QOGE Screener: ?list=1, ?chart=
 
 const RPC = 'https://rpc.quai.network/cyprus1';
@@ -170,6 +172,12 @@ async function search(q) {
 
 export default async function handler(req) {
   const u = new URL(req.url), q = (u.searchParams.get('q') || '').trim();
+  if (u.searchParams.has('sat')) {
+    try {
+      if (u.searchParams.get('sat') === 'run') return json(await satScan(18000), 200, 'no-store');
+      return json(await satState(), 200, 'public, max-age=60, s-maxage=120, stale-while-revalidate=600');
+    } catch (e) { return json({ error: String(e.message || e) }, 502, 'no-store'); }
+  }
   if (u.searchParams.has('info')) {
     const A = /^0x[0-9a-f]{40}$/, g = n => lc(u.searchParams.get(n) || '');
     const a = g('info'), m = g('m'), t = g('t'), q = g('q'), k = (u.searchParams.get('k') || 'AMM').toUpperCase();

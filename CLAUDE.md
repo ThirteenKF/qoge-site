@@ -265,6 +265,12 @@ Posts for X/Telegram: always give EN + RU versions.
 - Weekly tab: header switch Daily | Weekly. `news/?w` = latest QNN Weekly, `?w=N` = issue N, rendered in the same design
   from GET /api/telegram?action=issues (Redis archive the bot fills on publish; Russian only). /weekly and /weekly/N
   now redirect there (vercel.json redirects); api/weekly.mjs is kept but no longer routed.
+- Satoshi-era watch: card "Coins from Satoshi's era" in the news rail + fallback for the breaking bar. `api/_satoshi.js`
+  (routed via api/rug.js: GET /api/rug?sat=1 for the page, ?sat=run to scan). Reads new BTC blocks raw from mempool.space,
+  finds spends of 2009-2010 coinbase P2PK outputs, "Patoshi?" = block <= 54,316 with nonce LSB 0-9/19-58 (estimate, never
+  "Satoshi moved"). State in Upstash Redis (sat:*). Telegram alert to the owner (no public posts) if Patoshi-like or >= 500 BTC
+  in one tx; the bar shows such a move for 24 h unless a news item with bk is active. Trigger: `.github/workflows/satoshi-watch.yml`
+  every 10 min (owner copies it from tools/ — the bridge can't write .github) + lazy scan on page load if the last scan is > 12 min old.
 
 ## Visitor stats
 - Vercel Web Analytics (free Hobby: 50K events/month, private dashboard on vercel.com -> project -> Analytics).
