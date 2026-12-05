@@ -679,6 +679,21 @@ class Component extends DCLogic {
     ns.src = 'assets/news.js?t=' + Math.floor(Date.now() / 3600000);
     ns.onload = () => this.setState({ newsReady: true });
     document.head.appendChild(ns);
+    // Breaking news from QNN Daily (news/data/*.js): first item marked "bk" within the last 24h goes first in the ticker
+    window.QNN_DAY = d => {
+      const it = d && (d.items || []).find(x => x.bk); if (!it) return;
+      const ts = Date.parse(d.date + 'T' + (it.t || d.updated || '00:00') + ':00+04:00');
+      if (!(Date.now() - ts < 864e5 && Date.now() - ts > -36e5)) return;
+      window.QNN_BREAKING = { en: (it.en || {}).h, ru: (it.ru || it.en || {}).h, url: 'news/?d=' + d.date + '#n' + ((d.items || []).indexOf(it) + 1), id: d.date + it.t };
+      this.tickerKey = null; this.setState({ breaking: true });
+    };
+    window.QNN_INDEX = a => {
+      const day = (a || []).slice().sort().pop(); if (!day) return;
+      const ds = document.createElement('script'); ds.src = 'news/data/' + day + '.js?t=' + Math.floor(Date.now() / 600000); document.head.appendChild(ds);
+    };
+    const qi = document.createElement('script');
+    qi.src = 'news/data/index.js?t=' + Math.floor(Date.now() / 600000);
+    document.head.appendChild(qi);
     this.hourTimer = setInterval(() => this.forceUpdate(), 60000);
     this.onDocClick = ev => { if (this.state.langOpen && this.langEl && !this.langEl.contains(ev.target)) this.setState({ langOpen: false }); };
     this.onKey = ev => { if (ev.key === 'Escape' && this.state.langOpen) this.setState({ langOpen: false }); };
@@ -1073,14 +1088,19 @@ class Component extends DCLogic {
     if (!picks.length) return { key: L + '|base', items: t.ticker.map(x => [x, false]) };
     const items = picks.map(x => [x, false]);
     live.forEach((x, i) => items.splice(1 + i * 3, 0, [x, true]));
-    return { key: [L, hour, m.updatedAt, bank.length].join('|'), items };
+    const bk = window.QNN_BREAKING, bh = bk && (bk[L] || bk.en);
+    if (bh) items.unshift([bh, 'bk']);
+    return { key: [L, hour, m.updatedAt, bank.length, bh ? bk.id : ''].join('|'), items };
   }
   renderTicker(t, L) {
     const { key, items } = this.tickerItems(t, L);
     if (this.tickerKey === key) return this.tickerEl;
     const e = React.createElement, RED = 'oklch(0.62 0.21 25)';
+    const BK = window.QNN_BREAKING, bkL = L === 'ru' ? 'СРОЧНО' : 'BREAKING';
     const run = k => items.flatMap(([txt, live], i) => [
-      e('span', { key: k + i }, live ? e('span', { style: { color: RED } }, '● ') : null, txt),
+      live === 'bk'
+        ? e('a', { key: k + i, href: BK.url, style: { color: '#ff9a3c', fontWeight: 700, textDecoration: 'none' } }, e('span', { style: { background: '#e8701f', color: '#fff', padding: '2px 8px', marginRight: 8, fontWeight: 900 } }, '⚡ ' + bkL), txt)
+        : e('span', { key: k + i }, live ? e('span', { style: { color: RED } }, '● ') : null, txt),
       e('span', { key: k + 's' + i, style: { color: RED } }, '✦')]);
     this.tickerKey = key;
     this.tickerEl = e('div', { key, style: { display: 'flex', gap: 28, paddingLeft: 18, whiteSpace: 'nowrap', fontSize: 15, animation: `qnnTicker ${Math.max(22, items.length * 6)}s linear infinite`, width: 'max-content' } }, run('a'), run('b'));

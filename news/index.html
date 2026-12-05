@@ -54,6 +54,14 @@ header.q a{text-decoration:none}
 .bgc g{opacity:.10}
 html.dk .bgc g{opacity:.13}
 body{position:relative;isolation:isolate}
+.bkbar{display:flex;align-items:center;gap:12px;background:#e8701f;color:#fff;padding:9px 32px;text-decoration:none;overflow:hidden}
+.bkl{flex:none;font:800 11px 'IBM Plex Mono',monospace;letter-spacing:.12em;background:#fff;color:#c2560e;padding:3px 9px;border-radius:999px}
+.bkt{flex:1;overflow:hidden;white-space:nowrap;font:700 15px Archivo,sans-serif}
+.bkt span{display:inline-block;padding-left:100%;animation:bkm 26s linear infinite}
+.bkbar:hover .bkt span,.bkbar:focus .bkt span,.bkbar:active .bkt span{animation-play-state:paused}
+@keyframes bkm{to{transform:translateX(-100%)}}
+@media (prefers-reduced-motion:reduce){.bkt span{animation:none;padding-left:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom}}
+@media (max-width:640px){.bkbar{padding:8px 14px}}
 /* market strip */
 .strip{display:flex;gap:10px;overflow-x:auto;padding:14px 32px;border-bottom:1px solid var(--line);scrollbar-width:none;background:var(--soft)}
 .strip::-webkit-scrollbar{display:none}
@@ -200,6 +208,7 @@ html.dk .mode a.on{color:#fff}
   </nav>
 </header>
 <div class="strip" id="strip"></div>
+<a class="bkbar" id="bkbar" href="#" style="display:none"><span class="bkl" id="bkl"></span><span class="bkt"><span id="bkt"></span></span></a>
 <div class="bgc" id="bgc" aria-hidden="true"></div>
 <div class="wrap">
 <main>
@@ -309,6 +318,8 @@ function strip(){var t=T[L],h='';
 function render(){var t=T[L];document.documentElement.lang=L;if(WMODE){document.querySelectorAll('.lang button').forEach(function(b){b.classList.toggle('on',b.dataset.l===L)});$('tgA').innerHTML=$('tgB').innerHTML=TGI+'<span><b>'+t.tgT+'</b><small>'+t.tgS+'</small></span>';$('rule').innerHTML=t.rule;$('foot').textContent=t.foot;renderWeek();return}$('mD').className='on';$('mW').className='';wkCard();
  document.querySelectorAll('.lang button').forEach(function(b){b.classList.toggle('on',b.dataset.l===L)});
  $('tgA').innerHTML=$('tgB').innerHTML=TGI+'<span><b>'+t.tgT+'</b><small>'+t.tgS+'</small></span>';$('nxH').textContent=t.nxH;$('nxS').textContent=t.nxS;$('plH').textContent=t.plH;$('plS').textContent=t.plS;$('wlS').textContent=t.wlS;$('rule').innerHTML=t.rule;$('foot').textContent=t.foot;strip();
+ var bkI=DAY&&IDX[0]===DAY.date?DAY.items.filter(function(x){return x.bk})[0]:null,bkTs=bkI?Date.parse(DAY.date+'T'+(bkI.t||DAY.updated||'00:00')+':00+04:00'):0;
+ if(bkI&&!WMODE&&Date.now()-bkTs<864e5&&Date.now()-bkTs>-36e5){var bo=bkI[L]||bkI.en;$('bkbar').style.display='';$('bkl').textContent='⚡ '+t.bk.toUpperCase();$('bkt').textContent=bo.h+(bkI.t?' · '+bkI.t+' UTC+4':'');$('bkbar').href='?d='+DAY.date+'#n'+(DAY.items.indexOf(bkI)+1)}else $('bkbar').style.display='none';
  var today=new Date(Date.now()+4*3600e3).toISOString().slice(0,10),ev=((DAY&&DAY.next)||[]).filter(function(e){return e.d>=today}).slice(0,5);
  $('nxB').style.display=ev.length?'':'none';
  $('nx').innerHTML=ev.map(function(e){var n=Math.round((Date.parse(e.d)-Date.parse(today))/864e5),o=e[L]||e.en;return'<div class="ev"><span class="dd">'+fdate(e.d,{day:'numeric',month:'short'})+'<small>'+(e.t?esc(e.t)+' · ':'')+t.inD(n)+'</small></span><span><b>'+esc(o.h)+'</b>'+(o.w?' — '+esc(o.w):'')+(e.s?' <a href="'+esc(e.s)+'" target="_blank" rel="noopener">↗</a>':'')+'</span></div>'}).join('');
@@ -329,7 +340,7 @@ function render(){var t=T[L];document.documentElement.lang=L;if(WMODE){document.
    '<div class="ft"><span>'+t.src+': '+(x.s||[]).map(function(s){return'<a href="'+esc(s[1])+'" target="_blank" rel="noopener">'+esc(s[0])+' ↗</a>'}).join(', ')+'</span><span><button class="lk" data-k="'+(ix+1)+'">'+t.link+'</button><button class="cp" data-i="'+ix+'">'+t.copy+'</button></span></div></article>'}).join('');
  $('quai').innerHTML=hasQ?'<b>Quai:</b> '+esc(DAY.quai[L]):t.quai;$('quai').style.display=(CAT==='all'||CAT==='quai')?'':'none';
  $('players').innerHTML=(DAY.players||[]).map(function(p){return'<div class="pl"><div class="h"><span><b>'+esc(p.n)+'</b><small>'+esc(p.k)+'</small></span><span class="act '+p.a+'">'+ACT[L][p.a]+'</span></div><p>'+esc(p[L]||p.en)+(p.s?' <a href="'+esc(p.s)+'" target="_blank" rel="noopener">↗</a>':'')+'</p></div>'}).join('')}
-document.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;
+document.addEventListener('click',function(e){var bb=e.target.closest('#bkbar');if(bb){var h=bb.getAttribute('href').split('#')[1],el=h&&document.getElementById(h);if(el){e.preventDefault();CAT='all';render();el=document.getElementById(h);el.classList.remove('hl');void el.offsetWidth;el.classList.add('hl');el.scrollIntoView({behavior:'smooth',block:'start'})}return}var b=e.target.closest('button');if(!b)return;
  if(b.dataset.l){L=b.dataset.l;try{localStorage.setItem('qoge-lang',L)}catch(x){}render()}
  else if(b.dataset.c){CAT=b.dataset.c;render()}
  else if(b.classList.contains('lk')){var u=location.origin+location.pathname+'?d='+DAY.date+'#n'+b.dataset.k,t2=T[L];try{navigator.clipboard.writeText(u)}catch(z){}history.replaceState(null,'','?d='+DAY.date+'#n'+b.dataset.k);b.textContent=t2.copied;setTimeout(function(){b.textContent=t2.link},1500)}
