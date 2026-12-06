@@ -304,6 +304,10 @@ button{font-family:inherit}
   <span>NO FIRE HYDRANTS</span><span>·</span><span>NO MAIL SERVICE</span><span>·</span><span>NO BACON</span><span>·</span><span style="color:#f4f0ec">ONE VERY GOOD BOY</span>
 </div>
 
+<!-- DAILY NEWS FEED (QNN Daily, live from the API) -->
+
+<section class="q-pr" id="feed" data-screen-label="Daily News Feed" style="background:#f4f0ec;color:#141110;padding:clamp(56px,8vw,112px) clamp(16px,4vw,56px);padding-right:clamp(112px,8vw,140px);border-top:4px solid #141110;border-bottom:4px solid #141110">{{ dailyNewsBlock }}</section>
+
 <!-- LEGEND (news) -->
 
 <section class="q-pr" id="legend" data-screen-label="Legend News" style="background:#f4f0ec;color:#141110;padding:clamp(72px,10vw,140px) clamp(16px,4vw,56px);padding-right:clamp(112px,8vw,140px);display:flex;flex-direction:column;gap:56px;border-bottom:4px solid #141110">
@@ -575,7 +579,7 @@ class Component extends DCLogic {
   setLang(l) { try { localStorage.setItem('qoge-lang', l); } catch (e) {} document.documentElement.lang = l; this.setState({ lang: l }); }
   dict(chain) {
     const en = {
-      loc: 'en-GB', c4tag: 'Exclusive · Family', c4live: '● LIVE', c4stamp: 'T−?? · EARTH · PACKING', c4ch: 'Big brother suits up: “I’m going to get him”', c4b: 'Big brother Doge took a three-day astronaut course (reward: one sausage), squeezed into a spacesuit two sizes too big and is recruiting a rescue crew. Requirement #1: don’t eat the onboard bacon.', c4q: '“He was always curious. I told him not to sniff rockets.” — big brother, 4 y/o, Earth', c4note: 'PARODY. NOT AFFILIATED WITH DOGECOIN, NASA OR ANY REAL PERSON.', live: '● LIVE FROM MARS', nav1: 'The scandal', nav2: 'Rocket', nav3: 'Numbers', nav4: 'Q&A', navLive: 'QUAI Dashboard', navGift: 'Gift', nav5: 'Research', nav6: 'Game', resLatest: '#05 · Injective: orderbook, burns and demand', resList: '#05 Injective: orderbook, burns and demand  ◆  #04 Noah’s Ark: a bunker for institutions  ◆  #03 Big Brother’s Shadow (NEAR)  ◆  #02 A Foundation on Bones (Starknet)  ◆  #01 QUAI tokenomics  ◆ ', resGo: 'Read', resBtn: 'Crypto Research', buyCta: 'Buy $QOGE',
+      loc: 'en-GB', fdTag: 'QNN Daily', fdTitle: 'Today’s issue', fd20: 'In 20 seconds', fdAll: 'All news', fdOpen: 'Open the news feed', fdUpd: 'updated', fdEmpty: 'The daily crypto digest — market, regulators, security and our watchlist.', c4tag: 'Exclusive · Family', c4live: '● LIVE', c4stamp: 'T−?? · EARTH · PACKING', c4ch: 'Big brother suits up: “I’m going to get him”', c4b: 'Big brother Doge took a three-day astronaut course (reward: one sausage), squeezed into a spacesuit two sizes too big and is recruiting a rescue crew. Requirement #1: don’t eat the onboard bacon.', c4q: '“He was always curious. I told him not to sniff rockets.” — big brother, 4 y/o, Earth', c4note: 'PARODY. NOT AFFILIATED WITH DOGECOIN, NASA OR ANY REAL PERSON.', live: '● LIVE FROM MARS', nav1: 'The scandal', nav2: 'Rocket', nav3: 'Numbers', nav4: 'Q&A', navLive: 'QUAI Dashboard', navGift: 'Gift', nav5: 'Research', nav6: 'Game', resLatest: '#05 · Injective: orderbook, burns and demand', resList: '#05 Injective: orderbook, burns and demand  ◆  #04 Noah’s Ark: a bunker for institutions  ◆  #03 Big Brother’s Shadow (NEAR)  ◆  #02 A Foundation on Bones (Starknet)  ◆  #01 QUAI tokenomics  ◆ ', resGo: 'Read', resBtn: 'Crypto Research', buyCta: 'Buy $QOGE',
       ngTag: 'Mint live · NFT', ngTitle: 'QOGE Mars Gum', ngText: 'Our first NFT collection: 100 sealed packs, 100 cards with real Mars rovers. 10 Legendary cards are still classified.', ngSoon: 'Holder mint is live on BAZARR Launch · 99 QUAI · 1 per wallet', ngMint: 'Mint on launchpad', ngTrade: 'Trade on BAZARR', ngHowH: 'How to mint (holders only)', ngS1: 'Buy $QOGE — step-by-step guide above.', ngS2: 'Join our Discord and connect your wallet in #connect-wallet to get the QOGE Holder role.', ngS3: 'Send your Quai wallet address with the /whitelist command in Discord.', ngS4: 'Once your address is on the list, open the launchpad, connect the same wallet and mint for 99 QUAI.', ngX: 'See the post on X', ngDiscord: 'Details in Discord',
       s2go: 'Where to buy QUAI', s4go: 'Join Discord', byWhyH: 'What holders get:', byWhy: 'the QOGE Holder role in Discord, all crew channels, and Mars Gum NFT news first.', ngHold: 'Become a holder',
       breaking: 'Breaking', h1a: 'Local puppy accidentally colonizes', h1b: 'Mars',
@@ -613,7 +617,7 @@ class Component extends DCLogic {
       lvHold: '{n} holders now in ground control', lvSteady: 'Fuel price steady, dog keeps building', lvUp: 'Fuel price up {n}% in 24h', lvDown: 'Fuel {n}% cheaper in 24h, building continues', lvVol: '{n} QUAI of fuel moved in 24h', lvBudget: 'Mission budget: ${n}'
     };
     const ru = {
-      loc: 'ru-RU', c4tag: 'Эксклюзив · Семья', c4live: '● ПРЯМОЙ ЭФИР', c4stamp: 'T−?? · ЗЕМЛЯ · СБОРЫ', c4ch: 'Старший брат надел скафандр: «Я лечу за ним»', c4b: 'Старший брат Доге прошёл трёхдневные курсы астронавтов (награда — одна сосиска), влез в скафандр на два размера больше и набирает спасательный экипаж. Требование №1: не есть бортовой бекон.', c4q: '«Он всегда был любопытным. Я говорил ему не нюхать ракеты» — старший брат, 4 года, Земля', c4note: 'ПАРОДИЯ. НЕ СВЯЗАНО С DOGECOIN, NASA ИЛИ РЕАЛЬНЫМИ ЛЮДЬМИ.', live: '● ПРЯМОЙ ЭФИР С МАРСА', nav1: 'Скандал', nav2: 'Ракета', nav3: 'Цифры', nav4: 'Вопросы', navLive: 'Дашборд QUAI', navGift: 'Подарок', nav5: 'Ресёрч', nav6: 'Игра', resLatest: '#05 · Injective: ордербук, сжигания и спрос', resList: '#05 Injective: ордербук, сжигания и спрос  ◆  #04 Ноев ковчег: бункер для институционалов  ◆  #03 Тень большого брата (NEAR)  ◆  #02 Фундамент на костях (Starknet)  ◆  #01 Токеномика QUAI  ◆ ', resGo: 'Читать', resBtn: 'Крипторесёрч', buyCta: 'Купить $QOGE',
+      loc: 'ru-RU', fdTag: 'QNN Daily', fdTitle: 'Сегодняшний выпуск', fd20: 'За 20 секунд', fdAll: 'Все новости', fdOpen: 'Открыть ленту новостей', fdUpd: 'обновлено', fdEmpty: 'Ежедневный крипто-дайджест — рынок, регуляторы, безопасность и наш список наблюдения.', c4tag: 'Эксклюзив · Семья', c4live: '● ПРЯМОЙ ЭФИР', c4stamp: 'T−?? · ЗЕМЛЯ · СБОРЫ', c4ch: 'Старший брат надел скафандр: «Я лечу за ним»', c4b: 'Старший брат Доге прошёл трёхдневные курсы астронавтов (награда — одна сосиска), влез в скафандр на два размера больше и набирает спасательный экипаж. Требование №1: не есть бортовой бекон.', c4q: '«Он всегда был любопытным. Я говорил ему не нюхать ракеты» — старший брат, 4 года, Земля', c4note: 'ПАРОДИЯ. НЕ СВЯЗАНО С DOGECOIN, NASA ИЛИ РЕАЛЬНЫМИ ЛЮДЬМИ.', live: '● ПРЯМОЙ ЭФИР С МАРСА', nav1: 'Скандал', nav2: 'Ракета', nav3: 'Цифры', nav4: 'Вопросы', navLive: 'Дашборд QUAI', navGift: 'Подарок', nav5: 'Ресёрч', nav6: 'Игра', resLatest: '#05 · Injective: ордербук, сжигания и спрос', resList: '#05 Injective: ордербук, сжигания и спрос  ◆  #04 Ноев ковчег: бункер для институционалов  ◆  #03 Тень большого брата (NEAR)  ◆  #02 Фундамент на костях (Starknet)  ◆  #01 Токеномика QUAI  ◆ ', resGo: 'Читать', resBtn: 'Крипторесёрч', buyCta: 'Купить $QOGE',
       ngTag: 'Минт идёт · NFT', ngTitle: 'QOGE Mars Gum', ngText: 'Наша первая NFT-коллекция: 100 запечатанных пачек, 100 вкладышей с настоящими марсоходами. 10 легендарных пока засекречены.', ngSoon: 'Минт для холдеров открыт на BAZARR Launch · 99 QUAI · 1 на кошелёк', ngMint: 'Минт на лаунчпаде', ngTrade: 'Торговать на BAZARR', ngHowH: 'Как заминтить (только для холдеров)', ngS1: 'Купи $QOGE — пошаговая инструкция выше.', ngS2: 'Зайди в наш Discord и подключи кошелёк в #connect-wallet — получишь роль QOGE Holder.', ngS3: 'Отправь адрес своего кошелька Quai командой /whitelist в Discord.', ngS4: 'Когда адрес попадёт в список, открой лаунчпад, подключи тот же кошелёк и минти за 99 QUAI.', ngX: 'Пост в X', ngDiscord: 'Подробности в Discord',
       s2go: 'Где купить QUAI', s4go: 'Войти в Discord', byWhyH: 'Что получает холдер:', byWhy: 'роль QOGE Holder в Discord, доступ ко всем каналам экипажа и первые новости о NFT Mars Gum.', ngHold: 'Стать холдером',
       breaking: 'Срочно', h1a: 'Обычный щенок случайно колонизировал', h1b: 'Марс',
@@ -681,19 +685,33 @@ class Component extends DCLogic {
     document.head.appendChild(ns);
     // Breaking news from QNN Daily (news/data/*.js): first item marked "bk" within the last 24h goes first in the ticker
     window.QNN_DAY = d => {
-      const it = d && (d.items || []).find(x => x.bk); if (!it) return;
-      const ts = Date.parse(d.date + 'T' + (it.t || d.updated || '00:00') + ':00+04:00');
-      if (!(Date.now() - ts < 864e5 && Date.now() - ts > -36e5)) return;
-      window.QNN_BREAKING = { en: (it.en || {}).h, ru: (it.ru || it.en || {}).h, url: 'news/?d=' + d.date + '#n' + ((d.items || []).indexOf(it) + 1), id: d.date + it.t };
-      this.tickerKey = null; this.setState({ breaking: true });
+      if (!d || !d.date) return;
+      window.QNN_LATEST = d; // full latest issue, used by the front-page "Today's issue" block
+      const it = (d.items || []).find(x => x.bk);
+      if (it) {
+        const ts = Date.parse(d.date + 'T' + (it.t || d.updated || '00:00') + ':00+04:00');
+        if (Date.now() - ts < 864e5 && Date.now() - ts > -36e5) {
+          window.QNN_BREAKING = { en: (it.en || {}).h, ru: (it.ru || it.en || {}).h, url: 'news/?d=' + d.date + '#n' + ((d.items || []).indexOf(it) + 1), id: d.date + it.t };
+          this.tickerKey = null;
+        }
+      }
+      this.setState({ breaking: true });
     };
-    window.QNN_INDEX = a => {
-      const day = (a || []).slice().sort().pop(); if (!day) return;
-      const ds = document.createElement('script'); ds.src = 'news/data/' + day + '.js?t=' + Math.floor(Date.now() / 600000); document.head.appendChild(ds);
-    };
-    const qi = document.createElement('script');
-    qi.src = 'news/data/index.js?t=' + Math.floor(Date.now() / 600000);
-    document.head.appendChild(qi);
+    const loadDayScript = day => { const ds = document.createElement('script'); ds.src = 'news/data/' + day + '.js?t=' + Math.floor(Date.now() / 600000); document.head.appendChild(ds); };
+    window.QNN_INDEX = a => { const day = (a || []).slice().sort().pop(); if (day) loadDayScript(day); };
+    const loadStaticDaily = () => { const qi = document.createElement('script'); qi.src = 'news/data/index.js?t=' + Math.floor(Date.now() / 600000); document.head.appendChild(qi); };
+    // prefer live issues from Redis (api/telegram?action=daily); fall back to the static files (and the github.io backup)
+    if (/github\.io$/.test(location.hostname)) {
+      loadStaticDaily();
+    } else {
+      fetch('/api/telegram?action=daily').then(r => r.json()).then(j => {
+        if (j && j.ok && j.index && j.index.length) {
+          const day = j.index.slice().sort().pop();
+          if (j.days && j.days[day]) window.QNN_DAY(j.days[day]);
+          else loadDayScript(day);
+        } else loadStaticDaily();
+      }).catch(loadStaticDaily);
+    }
     this.hourTimer = setInterval(() => this.forceUpdate(), 60000);
     this.onDocClick = ev => { if (this.state.langOpen && this.langEl && !this.langEl.contains(ev.target)) this.setState({ langOpen: false }); };
     this.onKey = ev => { if (ev.key === 'Escape' && this.state.langOpen) this.setState({ langOpen: false }); };
@@ -884,6 +902,39 @@ class Component extends DCLogic {
     if (n !== 1) return str;
     return str.replace(/\b1 days\b/g, '1 day').replace(/days in a row/gi, m => m[0] === 'D' ? 'DAY IN A ROW' : 'day in a row')
       .replace(/días seguidos/gi, m => m[0] === 'D' ? 'DÍA SEGUIDO' : 'día seguido').replace(/dias seguidos/gi, m => m[0] === 'D' ? 'DIA SEGUIDO' : 'dia seguido');
+  }
+  // Front-page "Today's issue": latest QNN Daily headlines, pulled live from the API (window.QNN_LATEST).
+  renderDailyNews(t, L) {
+    try {
+      const e = React.createElement, INK = '#141110', CREAM = '#f4f0ec', RED = 'oklch(0.62 0.21 25)';
+      const mono = "'IBM Plex Mono',monospace";
+      const d = (typeof window !== 'undefined' && window.QNN_LATEST) || null;
+      const tag = e('span', { style: { background: RED, color: CREAM, padding: '6px 14px', fontWeight: 900, fontSize: 14, textTransform: 'uppercase', whiteSpace: 'nowrap', transform: 'skewX(-8deg)', display: 'inline-block' } }, t.fdTag);
+      const allBtn = label => e('a', { href: 'news/', style: { display: 'inline-block', background: INK, color: CREAM, padding: '14px 22px', fontWeight: 900, fontSize: 15, textTransform: 'uppercase', border: '4px solid ' + INK, whiteSpace: 'nowrap' } }, label + ' →');
+      const title = txt => e('h2', { style: { margin: 0, fontWeight: 900, fontSize: 'clamp(28px,4vw,52px)', lineHeight: .98, letterSpacing: '-.02em', textTransform: 'uppercase' } }, txt);
+      if (!d) {
+        return e('div', { style: { display: 'flex', flexDirection: 'column', gap: 20 } },
+          e('div', { style: { display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' } }, tag),
+          title(t.fdTitle),
+          e('p', { style: { margin: 0, maxWidth: 680, fontSize: 18, lineHeight: 1.5 } }, t.fdEmpty),
+          e('div', null, allBtn(t.fdOpen)));
+      }
+      const D = d[L] || d.en || {};
+      const cats = { en: { market: 'Market', reg: 'Regulators', sec: 'Security', players: 'Big players', wl: 'Watchlist', quai: 'Quai' }, ru: { market: 'Рынок', reg: 'Регуляторы', sec: 'Безопасность', players: 'Главные игроки', wl: 'Watchlist', quai: 'Quai' } }[L === 'ru' ? 'ru' : 'en'];
+      const items = (d.items || []).slice(0, 4);
+      const card = (x, i) => { const o = x[L] || x.en || {}; const ix = (d.items || []).indexOf(x); return e('a', { key: i, href: 'news/?d=' + d.date + '#n' + (ix + 1), style: { display: 'flex', gap: 14, padding: '16px 0', borderTop: '2px solid ' + INK, textDecoration: 'none', color: INK, alignItems: 'baseline' } },
+        e('span', { style: { fontFamily: mono, fontWeight: 700, fontSize: 13, color: RED, flex: '0 0 auto', minWidth: 20 } }, x.bk ? '●' : String(i + 1).padStart(2, '0')),
+        e('span', null,
+          e('span', { style: { fontFamily: mono, fontSize: 11, letterSpacing: '.08em', textTransform: 'uppercase', color: '#6b635d', marginRight: 8 } }, (cats[x.c] || '') + (x.t ? ' · ' + x.t : '')),
+          e('span', { style: { fontWeight: 800, fontSize: 18, lineHeight: 1.3 } }, o.h))); };
+      return e('div', { style: { display: 'flex', flexDirection: 'column', gap: 20 } },
+        e('div', { style: { display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' } }, tag,
+          e('span', { style: { fontFamily: mono, fontSize: 12, letterSpacing: '.08em', color: '#6b635d' } }, t.fdUpd + ' ' + (d.updated || '08:00') + ' UTC+4')),
+        title(D.h1 || t.fdTitle),
+        D.tl ? e('p', { style: { margin: 0, maxWidth: 760, fontSize: 18, lineHeight: 1.55 } }, D.tl) : null,
+        e('div', { style: { display: 'flex', flexDirection: 'column' } }, items.map(card)),
+        e('div', null, allBtn(t.fdAll)));
+    } catch (err) { return null; }
   }
   // Daily block: ship's log entry of the day + streak card + changes since last visit / 24h.
   renderDaily(t, L) {
@@ -1186,7 +1237,7 @@ class Component extends DCLogic {
       })(),
       caShort: ca.slice(0, 6) + '…' + ca.slice(-4),
       copyLabel: this.state.copied ? t.copied : t.copy,
-      t, langPicker: this.renderLang(L), dailyBlock: this.renderDaily(t, L),
+      t, langPicker: this.renderLang(L), dailyBlock: this.renderDaily(t, L), dailyNewsBlock: this.renderDailyNews(t, L),
       copyCA: () => {
         navigator.clipboard && navigator.clipboard.writeText(ca).catch(() => {});
         this.setState({ copied: true });

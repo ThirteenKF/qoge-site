@@ -1,4 +1,10 @@
-Restyle research reports to news design (orange accent, Source Serif)
+Live daily issue via Telegram approval + front-page news block
+
+- api/telegram.mjs: accept daily payload in drafts, "publish to site" button,
+  saveDaily() to Redis and GET ?action=daily
+- news/ and home page: load daily issues from the API, static files as fallback
+- restyle research reports to the news design
+- QNN Daily instructions updated to the new (no publish.bat) flow
 
 Co-Authored-By: Claude Opus 4.8 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01K147gCJvatrcQ7zCd5Mvvq

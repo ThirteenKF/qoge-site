@@ -376,7 +376,21 @@ function satLoad(){fetch('../api/rug?sat=1').then(function(r){return r.json()}).
 if(!/github\.io$/.test(location.hostname)){satLoad();setInterval(satLoad,6e5)}
 function first(){render();var h=location.hash&&document.getElementById(location.hash.slice(1));if(h){h.classList.add('hl');setTimeout(function(){h.scrollIntoView({block:'start'})},60)}}
 fetch('/api/telegram?action=issues&limit=50').then(function(r){return r.json()}).then(function(j){WK=(j&&j.issues||[]).filter(function(x){return x&&x.n&&x.t}).sort(function(a,b){return b.n-a.n});render()}).catch(function(){if(WMODE)render()});
-if(WMODE){render()}else load('data/index.js',function(){var d=want();if(!d){first();return}load('data/'+d+'.js',first)});
+function loadStatic(){load('data/index.js',function(){var d=want();if(!d){first();return}load('data/'+d+'.js',first)})}
+// prefer live issues from Redis (api/telegram?action=daily); fall back to static data/*.js (also the github.io backup)
+function bootDaily(){
+ if(/github\.io$/.test(location.hostname))return loadStatic();
+ fetch('/api/telegram?action=daily').then(function(r){return r.json()}).then(function(j){
+  if(!(j&&j.ok&&j.index&&j.index.length))return loadStatic();
+  IDX=j.index.slice().sort().reverse();
+  var d=want();
+  if(j.days&&j.days[d]){DAY=j.days[d];first();return}
+  fetch('/api/telegram?action=daily&d='+d).then(function(r){return r.json()}).then(function(jj){
+   if(jj&&jj.ok&&jj.day){DAY=jj.day;first()}else loadStatic()
+  }).catch(loadStatic)
+ }).catch(loadStatic)
+}
+if(WMODE){render()}else bootDaily();
 var ids=['bitcoin','ethereum'].concat(WL.map(function(x){return x[1]})).join(',');
 fetch('https://api.coingecko.com/api/v3/simple/price?ids='+ids+'&vs_currencies=usd&include_24hr_change=true').then(function(r){return r.json()}).then(function(j){if(j&&j.bitcoin){PX=j;savePx()}strip()}).catch(function(){});
 fetch('https://api.coingecko.com/api/v3/global').then(function(r){return r.json()}).then(function(j){if(j&&j.data){GL=j.data;savePx()}strip()}).catch(function(){});

@@ -47,6 +47,8 @@ const LASTIMG = 'tg:lastimg'; // sticky cover: survives text corrections from th
 const WEEK = 7 * 24 * 3600;
 const ISSUES = 'tg:issues';   // list of published digests, JSON, newest first
 const ISSUE_NO = 'tg:issue_no';
+const DAILY_IDX = 'qnn:daily:index';          // list of daily-issue dates, newest first
+const dailyKey = (date) => 'qnn:daily:' + date; // one daily issue (QNN_DAY payload) per date
 
 // archive a published digest; never breaks publishing
 async function archive(d, msgId) {
@@ -67,6 +69,17 @@ async function archive(d, msgId) {
 export async function listIssues(limit = 10) {
   const raw = await redis('LRANGE', ISSUES, '0', String(Math.max(0, limit - 1)));
   return (raw || []).map(v => { try { return JSON.parse(v); } catch { return null; } }).filter(Boolean);
+}
+
+// ---------- daily issue (QNN Daily on the site) ----------
+// Stored in Redis only; the news page reads it via GET ?action=daily. No publish.bat needed.
+async function saveDaily(issue) {
+  const date = String(issue && issue.date || '').slice(0, 10);
+  if (!/^\d{4}-\d\d-\d\d$/.test(date)) throw new Error('daily: bad or missing date');
+  await redis('SET', dailyKey(date), JSON.stringify(issue));
+  await redis('LREM', DAILY_IDX, '0', date);   // de-dupe if the same day is re-approved
+  await redis('LPUSH', DAILY_IDX, date);
+  await redis('LTRIM', DAILY_IDX, '0', '120'); // keep ~4 months of issues
 }
 
 // ---------- Telegram Bot API ----------
@@ -108,42 +121,31 @@ async function publish(d) {
 async function getDraft(id) {
   const v = await redis('GET', DRAFT(id));
   if (!v) return null;
-  if (v.startsWith('{')) { try { const o = JSON.parse(v); return { t: o.t, img: o.img || '', title: o.title || '' }; } catch {} }
-  return { t: v, img: '', title: '' };
+  if (v.startsWith('{')) { try { const o = JSON.parse(v); return { t: o.t, img: o.img || '', title: o.title || '', daily: o.daily || null }; } catch {} }
+  return { t: v, img: '', title: '', daily: null };
 }
 
 // store a draft and show it to the owner with buttons (on the cover photo when present)
-async function newDraft(text, source, image = '', title = '') {
+// daily (QNN_DAY payload) present => the button publishes to the site, not the channel.
+async function newDraft(text, source, image = '', title = '', daily = null) {
   const id = Date.now().toString(36);
-  await redis('SET', DRAFT(id), JSON.stringify({ t: text, img: image, title }), 'EX', WEEK);
+  await redis('SET', DRAFT(id), JSON.stringify({ t: text, img: image, title, daily }), 'EX', WEEK);
   if (image) await redis('SET', LASTIMG, image, 'EX', WEEK);
   if (!OWNER) throw new Error('TELEGRAM_OWNER_ID is not set');
+  const pubBtn = daily
+    ? { text: '✅ Опубликовать на сайт', callback_data: 'pubsite:' + id }
+    : { text: '✅ Опубликовать в канал', callback_data: 'pub:' + id };
+  const kb = { inline_keyboard: [[ pubBtn, { text: '🗑 Отклонить', callback_data: 'del:' + id } ]] };
   if (image) {
-    await tg('sendPhoto', {
-      chat_id: OWNER,
-      photo: image,
-      caption: render(title || text.split('\n')[0]),
-      parse_mode: 'HTML',
-      reply_markup: { inline_keyboard: [[
-        { text: '✅ Опубликовать в канал', callback_data: 'pub:' + id },
-        { text: '🗑 Отклонить', callback_data: 'del:' + id },
-      ]] },
-    });
+    await tg('sendPhoto', { chat_id: OWNER, photo: image, caption: render(title || text.split('\n')[0]), parse_mode: 'HTML', reply_markup: kb });
   } else {
-    await tg('sendMessage', {
-      chat_id: OWNER,
-      text: render(text),
-      parse_mode: 'HTML',
-      link_preview_options: { is_disabled: true },
-      reply_markup: { inline_keyboard: [[
-        { text: '✅ Опубликовать в канал', callback_data: 'pub:' + id },
-        { text: '🗑 Отклонить', callback_data: 'del:' + id },
-      ]] },
-    });
+    await tg('sendMessage', { chat_id: OWNER, text: render(text), parse_mode: 'HTML', link_preview_options: { is_disabled: true }, reply_markup: kb });
   }
   await tg('sendMessage', {
     chat_id: OWNER,
-    text: `⬆️ Черновик (${source}), ${text.length} символов. Нажми «Опубликовать» или пришли исправленный текст целиком — сделаю новый черновик.`,
+    text: daily
+      ? `⬆️ Дневной выпуск (${source}), ${text.length} символов. Нажми «Опубликовать на сайт» — выпуск появится на qoge.fun/news и на главной.`
+      : `⬆️ Черновик (${source}), ${text.length} символов. Нажми «Опубликовать» или пришли исправленный текст целиком — сделаю новый черновик.`,
   });
   return id;
 }
@@ -157,15 +159,25 @@ async function draftEndpoint(request) {
   const text = String(body.text || '').trim();
   const image = String(body.image || '').trim();
   const title = String(body.title || '').trim();
+  const daily = (body.daily && typeof body.daily === 'object' && !Array.isArray(body.daily)) ? body.daily : null;
   if (text.length < 50) return json({ ok: false, error: 'text too short' }, 400);
   if (text.length > 4096) return json({ ok: false, error: `text too long: ${text.length} > 4096` }, 400);
   if (image && !/^https:\/\//.test(image)) return json({ ok: false, error: 'image must be an https URL' }, 400);
+  if (daily) {
+    if (!/^\d{4}-\d\d-\d\d$/.test(String(daily.date || ''))) return json({ ok: false, error: 'daily.date must be YYYY-MM-DD' }, 400);
+    if (JSON.stringify(daily).length > 120000) return json({ ok: false, error: 'daily payload too large' }, 400);
+  }
   if (env.TELEGRAM_AUTOPUBLISH === '1') {
+    if (daily) {
+      await saveDaily(daily);
+      if (OWNER) await tg('sendMessage', { chat_id: OWNER, text: `✅ Дневной выпуск опубликован на сайте (qoge.fun/news).` });
+      return json({ ok: true, published: true, site: true });
+    }
     const m = await publish({ t: text, img: image, title });
     if (OWNER) await tg('sendMessage', { chat_id: OWNER, text: `✅ Дайджест опубликован в канале (сообщение ${m.message_id}).` });
     return json({ ok: true, published: true, message_id: m.message_id });
   }
-  const id = await newDraft(text, 'QNN Weekly', image, title);
+  const id = await newDraft(text, daily ? 'QNN Daily' : 'QNN Weekly', image, title, daily);
   return json({ ok: true, published: false, draft: id });
 }
 
@@ -200,6 +212,11 @@ async function webhook(request) {
       const m = await publish(d);
       await tg('answerCallbackQuery', { callback_query_id: q.id, text: 'Опубликовано ✅' });
       await tg('editMessageReplyMarkup', { chat_id: q.message.chat.id, message_id: q.message.message_id, reply_markup: { inline_keyboard: [[{ text: `✅ Опубликовано (№${m.message_id})`, callback_data: 'done' }]] } });
+    } else if (act === 'pubsite') {
+      if (!d.daily) { await tg('answerCallbackQuery', { callback_query_id: q.id, text: 'Нет данных выпуска' }); return new Response('ok'); }
+      try { await saveDaily(d.daily); } catch (e) { await tg('answerCallbackQuery', { callback_query_id: q.id, text: 'Ошибка: ' + e.message }); return new Response('ok'); }
+      await tg('answerCallbackQuery', { callback_query_id: q.id, text: 'Опубликовано на сайте ✅' });
+      await tg('editMessageReplyMarkup', { chat_id: q.message.chat.id, message_id: q.message.message_id, reply_markup: { inline_keyboard: [[{ text: '✅ На сайте — qoge.fun/news', callback_data: 'done' }]] } });
     } else {
       await tg('answerCallbackQuery', { callback_query_id: q.id, text: 'Черновик отклонён' });
       await tg('editMessageReplyMarkup', { chat_id: q.message.chat.id, message_id: q.message.message_id, reply_markup: { inline_keyboard: [[{ text: '🗑 Отклонён', callback_data: 'done' }]] } });
@@ -248,6 +265,25 @@ export async function GET(request) {
       const limit = Math.min(52, Math.max(1, parseInt(q.get('limit') || '10', 10) || 10));
       const issues = await listIssues(limit);
       return new Response(JSON.stringify({ ok: true, count: issues.length, issues }), { headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 's-maxage=300', 'access-control-allow-origin': '*' } });
+    } catch (e) { return json({ ok: false, error: e.message }, 500); }
+  }
+  if (q.get('action') === 'daily') {
+    const apiHeaders = { 'content-type': 'application/json; charset=utf-8', 'cache-control': 's-maxage=30, stale-while-revalidate=120', 'access-control-allow-origin': '*' };
+    try {
+      const d = q.get('d');
+      if (d) {
+        if (!/^\d{4}-\d\d-\d\d$/.test(d)) return json({ ok: false, error: 'bad date' }, 400);
+        const raw = await redis('GET', dailyKey(d));
+        return new Response(JSON.stringify({ ok: true, day: raw ? JSON.parse(raw) : null }), { headers: apiHeaders });
+      }
+      const index = (await redis('LRANGE', DAILY_IDX, '0', '-1')) || [];
+      const recent = index.slice(0, 10);
+      const days = {};
+      if (recent.length) {
+        const vals = await redis('MGET', ...recent.map(dailyKey));
+        recent.forEach((dt, i) => { if (vals[i]) { try { days[dt] = JSON.parse(vals[i]); } catch {} } });
+      }
+      return new Response(JSON.stringify({ ok: true, index, days }), { headers: apiHeaders });
     } catch (e) { return json({ ok: false, error: e.message }, 500); }
   }
   if (q.get('action') !== 'setup') return new Response('QOGE Telegram bot is alive 🐶');
