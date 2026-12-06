@@ -1,4 +1,4 @@
-Polish screener: icon stat tiles, remove Verified badge/tab, fix panel scroll
+Add QNN Story: Rehearsal for the End of Money (research/end-of-money) + hub link
 
 Co-Authored-By: Claude Opus 4.8 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01K147gCJvatrcQ7zCd5Mvvq
