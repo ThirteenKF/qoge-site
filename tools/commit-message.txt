@@ -1,4 +1,0 @@
-Restyle QNN Research hub to match news design (light/dark, serif, orange)
-
-Co-Authored-By: Claude Opus 4.8 <noreply@anthropic.com>
-Claude-Session: https://claude.ai/code/session_01K147gCJvatrcQ7zCd5Mvvq
