@@ -2,136 +2,117 @@
 <html lang="en">
 <head>
 <script>(function(){var p=location.pathname;if(p.slice(-1)!=="/"&&!/\.[a-z0-9]+$/i.test(p))location.replace(p+"/"+location.search+location.hash)})();</script>
-
+<script>try{var _t=localStorage.getItem('qoge-theme');if(_t==='dark'||(!_t&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dk')}catch(e){}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>QNN Research · crypto project breakdowns by $QOGE</title>
 <meta name="description" content="Plain-language breakdowns of crypto projects from the $QOGE community: tokenomics, numbers, risks and scenarios. EN + RU. Not financial advice.">
-<meta name="theme-color" content="#141110">
+<meta name="theme-color" content="#f6f3ec">
 <link rel="icon" href="../assets/logo.jpg" type="image/jpeg">
-<meta property="og:type" content="article">
-<meta property="og:site_name" content="$QOGE · QNN Research">
+<meta property="og:type" content="website">
 <meta property="og:title" content="QNN Research · crypto project breakdowns by $QOGE">
-<meta property="og:description" content="Plain-language breakdowns of crypto projects from the $QOGE community: tokenomics, numbers, risks and scenarios. EN + RU. Not financial advice.">
+<meta property="og:description" content="Plain-language breakdowns of crypto projects from the $QOGE community. EN + RU.">
 <meta property="og:url" content="https://www.qoge.fun/research/">
 <meta property="og:image" content="https://www.qoge.fun/research/og.jpg">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:site" content="@QOGEofficial">
-<meta name="twitter:title" content="QNN Research · crypto project breakdowns by $QOGE">
-<meta name="twitter:description" content="Plain-language breakdowns of crypto projects from the $QOGE community: tokenomics, numbers, risks and scenarios. EN + RU. Not financial advice.">
 <meta name="twitter:image" content="https://www.qoge.fun/research/og.jpg">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=IBM+Plex+Mono:wght@400;500&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800;900&family=IBM+Plex+Mono:wght@500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
 <style>
-:root{--ink:#141110;--paper:#f4f0ec;--red:oklch(0.62 0.21 25);--yel:oklch(0.88 0.17 95);--mute:#a59e97;--line:#2a2523}
+:root{--bg:#f6f3ec;--card:#fff;--ink:#1b1a1f;--mut:#8b8678;--line:#e6e0d4;--soft:#fbf9f4;--or:#e8701f;--g:#1f9d55;--r:#d9480f;--yel:#e8701f}
 *{box-sizing:border-box}
-html,body{margin:0;background:var(--ink);color:var(--paper);font-family:'Archivo',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Archivo,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 a{color:inherit;text-decoration:none}
 .mono{font-family:'IBM Plex Mono',ui-monospace,monospace}
-header.q{position:sticky;top:0;z-index:20;display:flex;align-items:stretch;background:#0d0d0d;color:var(--paper);border-bottom:1px solid #232323;font-weight:700}
-header.q .logo{display:flex;align-items:center;gap:10px;background:#e3262b;color:var(--paper);padding:10px 18px;font-stretch:125%;font-size:20px;white-space:nowrap}
-header.q .logo img{width:32px;height:32px;border-radius:50%;border:2px solid var(--paper);object-fit:cover}
-header.q .crumb{flex:1;min-width:0;display:flex;align-items:center;gap:10px;padding:0 16px;font-size:13px;text-transform:uppercase;white-space:nowrap;overflow:hidden;color:#8f8f8f;font-family:'JetBrains Mono','IBM Plex Mono',ui-monospace,monospace}
-header.q .crumb span[data-en]{color:var(--paper)}
-header.q .crumb a:hover{color:#e3262b}
-header.q .crumb .sep{color:#6f6f6f}
-header.q .crumb a.fic{color:var(--yel);font-weight:700}header.q .crumb a.fic:hover{color:#fff}
-.lang{display:flex;align-items:stretch;border-left:1px solid #232323}
-.lang button{font:inherit;font-weight:700;font-size:13px;border:0;background:transparent;color:#8f8f8f;padding:0 14px;cursor:pointer;font-family:'JetBrains Mono','IBM Plex Mono',ui-monospace,monospace}
-.lang button[aria-pressed=true]{background:transparent;color:var(--paper);box-shadow:inset 0 -2px 0 #e3262b}
-.wrap{max-width:1760px;margin:0 auto;padding:0 clamp(16px,3vw,48px)}
-.tag{display:inline-block;background:var(--red);color:var(--paper);padding:6px 14px;font-weight:900;font-size:14px;text-transform:uppercase;transform:skewX(-8deg)}
-h1{margin:18px 0 0;font-weight:900;font-stretch:115%;font-size:clamp(36px,6vw,76px);line-height:.95;letter-spacing:-.01em;text-transform:uppercase;text-wrap:balance}
-h1 span{color:var(--yel)}
-.lead{max-width:720px;margin:18px 0 0;font-size:clamp(16px,2vw,19px);line-height:1.5;color:#cfc8c1;text-wrap:pretty}
-.meta{margin-top:16px;font-size:12px;letter-spacing:.12em;color:var(--mute);text-transform:uppercase}
-.btns{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
-.btn{display:inline-flex;align-items:center;gap:8px;padding:14px 20px;font-weight:900;font-size:14px;text-transform:uppercase;border:3px solid var(--yel);background:var(--yel);color:var(--ink)}
-.btn:hover{background:transparent;color:var(--yel)}
-.btn.ghost{background:transparent;color:var(--paper);border-color:var(--paper)}
-.btn.ghost:hover{background:var(--paper);color:var(--ink)}
-.btn.red{background:var(--red);border-color:var(--red);color:var(--paper)}
-.btn.red:hover{background:transparent;color:var(--red)}
-footer.q{margin-top:64px;border-top:1px solid #232323;padding:28px 16px 40px;font-size:11px;letter-spacing:.1em;color:#8a827b;text-transform:uppercase;line-height:1.7}
-footer.q .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
-@media (max-width:640px){header.q .logo span.t{display:none} header.q .crumb{font-size:12px;padding:0 10px} .lang button{padding:0 10px}}
-
-body{background:#050505}
-#qbg{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
-main,footer{position:relative;z-index:1}
-.hero{padding:44px 0 8px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:28px;margin-top:36px}
-.card{display:flex;flex-direction:column;background:#0d0d0d;border:1px solid #232323;transition:transform .15s,border-color .15s}
-.card:hover{transform:translate(-3px,-3px);border-color:#e3262b}
-.card img{display:block;width:100%;height:auto;aspect-ratio:16/9;border-bottom:1px solid #232323}
-.card .b{padding:18px 18px 22px;display:flex;flex-direction:column;gap:10px}
-.card h2{margin:0;font-weight:900;font-stretch:110%;font-size:26px;line-height:1.05;text-transform:uppercase}
-.card p{margin:0;color:#cfc8c1;font-size:15px;line-height:1.5}
-.card .m{font-size:11px;letter-spacing:.12em;color:var(--mute);text-transform:uppercase}
-.card .go{margin-top:4px;font-weight:900;color:var(--yel);text-transform:uppercase;font-size:14px}
-.soon{border:4px dashed #4a4340;box-shadow:none;justify-content:center;align-items:flex-start;gap:12px;padding:28px;min-height:260px}
-.soon p{margin:0;color:#cfc8c1;line-height:1.5}
-.soon:hover{transform:none}
-.soon h2{color:#8a827b}
-
-header.q .buy{display:flex;align-items:center;background:#e3262b;color:#fff;padding:0 18px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
-header.q .buy:hover{background:var(--paper);color:var(--ink)}
-.feat{display:grid;grid-template-columns:1.25fr 1fr;margin-top:36px;background:#0d0d0d;border:1px solid #232323;transition:transform .15s,border-color .15s}
-.feat:hover{transform:translate(-3px,-3px);border-color:#e3262b}
-.feat img{display:block;width:100%;height:100%;object-fit:cover;aspect-ratio:16/9;border-right:1px solid #232323}
-.feat .b{padding:24px 26px;display:flex;flex-direction:column;gap:12px;justify-content:center}
-.feat .new{align-self:flex-start;background:var(--yel);color:var(--ink);font-weight:900;font-size:13px;text-transform:uppercase;padding:5px 10px}
-.feat h2{margin:0;font-weight:900;font-stretch:115%;font-size:clamp(28px,3vw,40px);line-height:1;text-transform:uppercase}
-.feat .k{margin:0;font-size:19px;line-height:1.4;font-weight:700;color:var(--paper)}
-.feat .d{margin:0;font-size:15px;line-height:1.5;color:#cfc8c1}
-.feat .go.btn{margin-left:auto;padding:10px 16px;font-size:14px}
-.sub{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;margin-top:28px;padding:18px 22px;border:1px solid #232323;background:#0d0d0d}
-.sub b{display:block;font-size:18px;text-transform:uppercase;font-weight:900}
-.sub > div > span{display:block;margin-top:4px;font-size:15px;color:#cfc8c1}
-.filters{display:flex;flex-wrap:wrap;gap:8px;margin-top:36px}
-.filters button{font:inherit;font-weight:800;font-size:14px;padding:8px 14px;border:1px solid #232323;background:#0d0d0d;color:var(--paper);cursor:pointer}
-.filters button:hover{border-color:#8f8f8f}
-.filters button[aria-pressed=true]{background:var(--paper);color:var(--ink);border-color:var(--paper)}
-.grid{margin-top:20px!important}
-.card .b{flex:1}
-.card .m,.feat .m{font-size:13px!important;letter-spacing:.08em!important;color:#bdb5ad!important}
-.card .row,.feat .row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:auto;padding-top:6px}
-.card .row .go{margin-left:auto;margin-top:0}
-.chip{font-size:12px;font-weight:800;padding:3px 8px;border:1px solid #4a4340;color:#cfc8c1}
-.card p{font-size:16px;color:#e6e0da}
+header.q{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:20px;padding:12px 32px;background:rgba(246,243,236,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.logo{display:flex;align-items:center;gap:10px;font-weight:900;font-size:20px;flex:none}
+.logo img{width:32px;height:32px;border-radius:50%}
+.logo span{font:600 11px 'IBM Plex Mono',monospace;color:var(--or);letter-spacing:.12em;border:1px solid #f1c9a6;border-radius:999px;padding:3px 9px}
+.nav{display:flex;gap:16px;align-items:center;margin-left:auto;font:600 12px 'IBM Plex Mono',monospace;text-transform:uppercase;letter-spacing:.08em;color:#6b6676}
+.nav a:hover{color:var(--ink)}
+.nav a.fic{color:var(--or)}
+.lang{display:flex;gap:2px;background:#f3efe6;border:1px solid #e2dbcc;border-radius:999px;padding:2px}
+.lang button{font:600 11px 'IBM Plex Mono',monospace;border:0;background:transparent;color:#6b6676;padding:4px 9px;border-radius:999px;cursor:pointer}
+.lang button[aria-pressed=true]{background:var(--ink);color:#fff}
+.thm{display:grid;place-items:center;width:36px;height:36px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:#6b6676;cursor:pointer}
+.thm .su,html.dk .thm .mo{display:none}html.dk .thm .su{display:block}
+.wrap{max-width:1180px;margin:0 auto;padding:0 32px}
+.hero{padding:40px 0 6px}
+.tag{display:inline-block;background:var(--or);color:#fff;padding:6px 13px;font-weight:800;font-size:12px;text-transform:uppercase;letter-spacing:.06em;border-radius:999px}
+h1{margin:16px 0 0;font:900 clamp(34px,6vw,64px)/.98 Archivo,sans-serif;letter-spacing:-.015em;text-transform:uppercase}
+h1 span[data-en]{color:var(--or)}
+.lead{max-width:680px;margin:16px 0 0;font:400 18px/1.55 'Source Serif 4',Georgia,serif;color:#5b5866}
+.feat{display:grid;grid-template-columns:1.25fr 1fr;margin-top:30px;background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;transition:transform .15s,border-color .15s,box-shadow .15s}
+.feat:hover{transform:translateY(-3px);border-color:var(--or);box-shadow:0 12px 30px rgba(0,0,0,.07)}
+.feat img{display:block;width:100%;height:100%;object-fit:cover;aspect-ratio:16/9;border-right:1px solid var(--line)}
+.feat .b{padding:24px 26px;display:flex;flex-direction:column;gap:11px;justify-content:center}
+.feat .new{align-self:flex-start;background:#fff3cf;color:#8a5a00;font-weight:800;font-size:12px;text-transform:uppercase;padding:5px 11px;border-radius:999px}
+.feat .m{font:500 12.5px 'IBM Plex Mono',monospace;color:var(--mut)}
+.feat h2{margin:0;font:900 clamp(26px,3vw,38px)/1.02 Archivo,sans-serif;text-transform:uppercase}
+.feat .k{margin:0;font:700 18px Archivo,sans-serif;color:var(--ink)}
+.feat .d{margin:0;font:400 15.5px/1.55 'Source Serif 4',Georgia,serif;color:#5b5866}
+.feat .row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:4px}
+.chip{font:700 12px Archivo,sans-serif;padding:4px 10px;border:1px solid var(--line);border-radius:999px;color:#5b5866}
+.go{font-weight:800;color:var(--or);text-transform:uppercase;font-size:13px}
+.go.btn{margin-left:auto;background:var(--or);color:#fff;padding:9px 15px;border-radius:999px}
+.go.btn:hover{background:#cf6012}
+.sub{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;margin-top:24px;padding:16px 20px;border:1px solid var(--line);background:var(--card);border-radius:18px}
+.sub b{display:block;font:800 17px Archivo,sans-serif}
+.sub > div > span{display:block;margin-top:3px;font:400 15px 'Source Serif 4',Georgia,serif;color:#5b5866}
+.sub .btn{background:#229ed9;color:#fff;font-weight:800;font-size:13px;padding:11px 16px;border-radius:999px}
+.sub .btn:hover{background:#1b8bc0}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-top:30px}
+.filters button{font:700 13px Archivo,sans-serif;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:#5b5866;cursor:pointer}
+.filters button:hover{border-color:var(--or)}
+.filters button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:22px;margin-top:18px}
+.card{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;transition:transform .15s,border-color .15s,box-shadow .15s}
+.card:hover{transform:translateY(-3px);border-color:var(--or);box-shadow:0 12px 30px rgba(0,0,0,.07)}
+.card img{display:block;width:100%;height:auto;aspect-ratio:16/9;border-bottom:1px solid var(--line)}
+.card .b{padding:16px 18px 18px;display:flex;flex-direction:column;gap:9px;flex:1}
+.card .m{font:500 12px 'IBM Plex Mono',monospace;color:var(--mut)}
+.card h2{margin:0;font:900 22px/1.05 Archivo,sans-serif;text-transform:uppercase}
+.card p{margin:0;font:400 15.5px/1.5 'Source Serif 4',Georgia,serif;color:#5b5866}
+.card .row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:auto;padding-top:6px}
+.card .row .go{margin-left:auto}
+.card .tick{display:none}
+.soon{border:2px dashed #d9d1c2;background:transparent;justify-content:center;align-items:flex-start;gap:10px;padding:26px;min-height:220px}
+.soon:hover{transform:none;border-color:#d9d1c2;box-shadow:none}
+.soon h2{color:var(--mut)}
+.soon p{color:#5b5866;font:400 15px/1.5 'Source Serif 4',Georgia,serif}
 .card.hide,.feat.hide{display:none}
-.tick{display:none}
-.sub .btn{background:#5bd16a;color:#0b0b0b;border-color:#5bd16a}
-.sub .btn:hover{background:transparent;color:#5bd16a}
-@media (max-width:860px){.feat{grid-template-columns:1fr}.feat img{border-right:0;border-bottom:1px solid #232323;height:auto}}
-@media (max-width:640px){
- header.q .buy{padding:0 10px;font-size:12px}
- header.q .crumb{visibility:hidden}
- .grid{grid-template-columns:1fr!important;gap:14px!important}
- /* phones: full report cover on top of each card (the cover already shows the project and key numbers) */
- .card{min-width:0}
- .card:not(.soon) img{width:100%;height:auto}
- .card .b{padding:12px 12px 14px;gap:6px}
- .card h2{font-size:18px}
- .card p{font-size:14px;line-height:1.4}
- .card .m{font-size:12px!important}
- .card .chip{display:none}
- .feat .b{padding:18px}
- .feat .d{display:none}
-}
+footer.q{margin-top:50px;border-top:1px solid var(--line);padding:22px 32px 40px;font:500 11px 'IBM Plex Mono',monospace;letter-spacing:.06em;color:var(--mut);text-transform:uppercase}
+footer.q .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;padding:0}
+@media (max-width:860px){.feat{grid-template-columns:1fr}.feat img{border-right:0;border-bottom:1px solid var(--line)}}
+@media (max-width:640px){header.q{padding:10px 14px;gap:12px}.nav{gap:10px}.wrap{padding:0 16px}.grid{grid-template-columns:1fr;gap:14px}}
 </style>
-<script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script><script defer src="/_vercel/insights/script.js"></script>
+<style id="dk">
+html.dk{--bg:#111114;--card:#1b1b20;--ink:#ececf1;--mut:#8f8b9a;--line:#2b2b33;--soft:#17171c;--or:#e8701f;color-scheme:dark}
+html.dk header.q{background:rgba(17,17,20,.92)}
+html.dk .logo span{border:1px solid #6e4a2b}
+html.dk .nav{color:#a4a1a9}
+html.dk .lang{background:#2a292e;border:1px solid #3c3b43}
+html.dk .lang button{color:#a4a1a9}
+html.dk .lang button[aria-pressed=true]{background:#ececf1;color:#1b1b20}
+html.dk .thm{color:#a4a1a9}
+html.dk .lead,html.dk .feat .d,html.dk .card p,html.dk .sub>div>span,html.dk .soon p{color:#b3b1b8}
+html.dk .feat .new{background:#534725;color:#e8b85e}
+html.dk .chip{color:#b3b1b8}
+html.dk .filters button{color:#b3b1b8}
+html.dk .filters button[aria-pressed=true]{background:#ececf1;color:#1b1b20}
+html.dk .soon{border-color:#44434c}
+@media (max-width:860px){html.dk .feat img{border-bottom:1px solid var(--line)}}
+</style>
 </head>
 <body>
 <header class="q">
-  <a class="logo" href="../"><img src="../assets/logo.jpg" alt="$QOGE logo"><span class="t">QNN</span></a>
-  <nav class="crumb mono"><a href="../">$QOGE</a><span class="sep">/</span><span data-en="Crypto Research" data-ru="Крипторесёрч">Crypto Research</span><span class="sep">/</span><a class="fic" href="end-of-money/" data-en="Fiction" data-ru="Фантастика">Fiction</a></nav>
-  <div class="lang" role="group" aria-label="Language"><button type="button" data-l="en">EN</button><button type="button" data-l="ru">RU</button></div>
-  <a class="buy" href="../#buy" data-en="Buy $QOGE" data-ru="Купить $QOGE">Buy $QOGE</a>
+  <a class="logo" href="../"><img src="../assets/logo.jpg" alt="$QOGE logo">QNN <span>Research</span></a>
+  <nav class="nav"><a href="end-of-money/" class="fic" data-en="Fiction" data-ru="Фантастика">Fiction</a><a href="../news/" data-en="News" data-ru="Новости">News</a><a href="../screener/" data-en="Screener" data-ru="Скринер">Screener</a>
+   <div class="lang" role="group" aria-label="Language"><button type="button" data-l="en" aria-pressed="true">EN</button><button type="button" data-l="ru" aria-pressed="false">RU</button></div>
+   <button class="thm" id="thm" type="button" aria-label="Theme"><svg class="mo" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="su" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+  </nav>
 </header>
-
 <main class="wrap">
 <section class="hero">
   <span class="tag" data-en="QNN Research" data-ru="QNN Ресёрч">QNN Research</span>
@@ -232,34 +213,15 @@ header.q .buy:hover{background:var(--paper);color:var(--ink)}
   </div>
 </div>
 </main>
-<footer class="q mono"><div class="wrap"><span>© 2026 $QOGE · QNN Research</span><span  data-en="Not financial advice · DYOR" data-ru="Не финансовый совет · DYOR">Not financial advice · DYOR</span></div></footer>
+<footer class="q mono"><div class="wrap"><span>© 2026 $QOGE · QNN Research</span><span data-en="Not financial advice · DYOR" data-ru="Не финансовый совет · DYOR">Not financial advice · DYOR</span></div></footer>
 <script>
-window.render=function(l){document.querySelectorAll('[data-img]').forEach(function(i){i.src=i.dataset.img.replace('LANG',l)});
-document.title=(l==='ru'?'QNN Ресёрч · разборы криптопроектов от $QOGE':'QNN Research · crypto project breakdowns by $QOGE');};
-
-function getLang(){
-  var p=new URLSearchParams(location.search).get('lang');
-  if(p==='ru'||p==='en') return p;
-  var s=null; try{s=localStorage.getItem('qoge-lang')}catch(e){}
-  if(s) return s==='ru'?'ru':'en';
-  return (navigator.language||'en').slice(0,2)==='ru'?'ru':'en';
-}
-function setLang(l,save){
-  if(save){try{localStorage.setItem('qoge-lang',l)}catch(e){}}
-  document.documentElement.lang=l;
-  document.querySelectorAll('.lang button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.l===l)});
-  document.querySelectorAll('[data-en]').forEach(function(el){el.innerHTML=el.getAttribute('data-'+l)});
-  if(window.render) window.render(l);
-}
+window.render=function(l){document.querySelectorAll('[data-img]').forEach(function(i){i.src=i.dataset.img.replace('LANG',l)});document.title=(l==='ru'?'QNN Ресёрч · разборы криптопроектов от $QOGE':'QNN Research · crypto project breakdowns by $QOGE');};
+function getLang(){var p=new URLSearchParams(location.search).get('lang');if(p==='ru'||p==='en')return p;var s=null;try{s=localStorage.getItem('qoge-lang')}catch(e){}if(s)return s==='ru'?'ru':'en';return (navigator.language||'en').slice(0,2)==='ru'?'ru':'en';}
+function setLang(l,save){if(save){try{localStorage.setItem('qoge-lang',l)}catch(e){}}document.documentElement.lang=l;document.querySelectorAll('.lang button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.l===l)});document.querySelectorAll('[data-en]').forEach(function(el){el.innerHTML=el.getAttribute('data-'+l)});if(window.render)window.render(l);}
 document.querySelectorAll('.lang button').forEach(function(b){b.onclick=function(){setLang(b.dataset.l,true)}});
-
-document.querySelectorAll('.filters button').forEach(function(bt){bt.onclick=function(){var f=bt.dataset.f;
- document.querySelectorAll('.filters button').forEach(function(x){x.setAttribute('aria-pressed',x===bt)});
- document.querySelectorAll('.feat,.card:not(.soon)').forEach(function(c){var t=(c.dataset.t||'').split(' ');c.classList.toggle('hide',f!=='all'&&t.indexOf(f)<0)});};});
-
+document.getElementById('thm').onclick=function(){var d=document.documentElement.classList.toggle('dk');try{localStorage.setItem('qoge-theme',d?'dark':'light')}catch(z){}};
+document.querySelectorAll('.filters button').forEach(function(bt){bt.onclick=function(){var f=bt.dataset.f;document.querySelectorAll('.filters button').forEach(function(x){x.setAttribute('aria-pressed',x===bt)});document.querySelectorAll('.feat,.card:not(.soon)').forEach(function(c){var t=(c.dataset.t||'').split(' ');c.classList.toggle('hide',f!=='all'&&t.indexOf(f)<0)});};});
 setLang(getLang(),false);
 </script>
-<canvas id="qbg" aria-hidden="true"></canvas>
-<script src="../assets/quai-bg.js" defer></script>
 </body>
 </html>
