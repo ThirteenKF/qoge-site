@@ -1,8 +1,4 @@
-Fix mobile screener overflow, one Telegram button on news, faster Satoshi watcher
+Front-page daily news block: dark theme to match /news
 
-- screener: stat tiles no longer push the page wider than the phone screen
-- news: one "QOGE in Telegram" button per layout (was two on phones)
-- api/_satoshi.js: scan 4 blocks in parallel, all inputs per tx, count each tx once,
-  report lag; news card shows "catching up" while behind
-
-Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Co-Authored-By: Claude Opus 4.8 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01K147gCJvatrcQ7zCd5Mvvq
