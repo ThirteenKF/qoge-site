@@ -903,17 +903,34 @@ class Component extends DCLogic {
     return str.replace(/\b1 days\b/g, '1 day').replace(/days in a row/gi, m => m[0] === 'D' ? 'DAY IN A ROW' : 'day in a row')
       .replace(/días seguidos/gi, m => m[0] === 'D' ? 'DÍA SEGUIDO' : 'día seguido').replace(/dias seguidos/gi, m => m[0] === 'D' ? 'DIA SEGUIDO' : 'dia seguido');
   }
+  // Faint candlestick backdrop, same look as the /news page head; generated once and cached.
+  feedCandles() {
+    if (typeof window !== 'undefined' && window.__feedCandles) return window.__feedCandles;
+    let W = 1600, H = 470, n = 80, cw = W / n, p = 260, r = 7, out = '';
+    const rnd = () => { r = (r * 9301 + 49297) % 233280; return r / 233280; };
+    for (let i = 0; i < n; i++) {
+      const o = p, c = Math.max(60, Math.min(H - 40, p + (rnd() - .53) * 46 + (i > 50 ? 7 : 0)));
+      const hi = Math.min(o, c) - rnd() * 22, lo = Math.max(o, c) + rnd() * 22, col = c <= o ? '#66e19a' : '#e8855e', x = i * cw + cw / 2;
+      out += '<line x1="' + x + '" x2="' + x + '" y1="' + hi + '" y2="' + lo + '" stroke="' + col + '" stroke-width="1.4"/><rect x="' + (x - cw * 0.3) + '" y="' + Math.min(o, c) + '" width="' + (cw * 0.6) + '" height="' + Math.max(2, Math.abs(c - o)) + '" rx="1.5" fill="' + col + '"/>';
+      p = c;
+    }
+    const svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="xMidYMid slice" style="width:100%;height:100%;display:block"><g>' + out + '</g></svg>';
+    if (typeof window !== 'undefined') window.__feedCandles = svg;
+    return svg;
+  }
   // Front-page "Today's issue": latest QNN Daily headlines, pulled live from the API (window.QNN_LATEST).
   renderDailyNews(t, L) {
     try {
       const e = React.createElement, INK = '#141110', CREAM = '#f4f0ec', RED = 'oklch(0.62 0.21 25)';
       const mono = "'IBM Plex Mono',monospace";
       const d = (typeof window !== 'undefined' && window.QNN_LATEST) || null;
+      const bg = e('div', { 'aria-hidden': 'true', style: { position: 'absolute', inset: 0, zIndex: 0, opacity: .12, pointerEvents: 'none', overflow: 'hidden', WebkitMaskImage: 'linear-gradient(#000 0,#000 42%,transparent 100%)', maskImage: 'linear-gradient(#000 0,#000 42%,transparent 100%)' }, dangerouslySetInnerHTML: { __html: this.feedCandles() } });
+      const wrap = (...inner) => e('div', { style: { position: 'relative' } }, bg, e('div', { style: { position: 'relative', zIndex: 1, display: 'flex', flexDirection: 'column', gap: 20 } }, ...inner));
       const tag = e('span', { style: { background: RED, color: CREAM, padding: '6px 14px', fontWeight: 900, fontSize: 14, textTransform: 'uppercase', whiteSpace: 'nowrap', transform: 'skewX(-8deg)', display: 'inline-block' } }, t.fdTag);
       const allBtn = label => e('a', { href: 'news/', style: { display: 'inline-block', background: CREAM, color: INK, padding: '14px 22px', fontWeight: 900, fontSize: 15, textTransform: 'uppercase', border: '4px solid ' + CREAM, whiteSpace: 'nowrap' } }, label + ' →');
       const title = txt => e('h2', { style: { margin: 0, fontWeight: 900, fontSize: 'clamp(28px,4vw,52px)', lineHeight: .98, letterSpacing: '-.02em', textTransform: 'uppercase' } }, txt);
       if (!d) {
-        return e('div', { style: { display: 'flex', flexDirection: 'column', gap: 20 } },
+        return wrap(
           e('div', { style: { display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' } }, tag),
           title(t.fdTitle),
           e('p', { style: { margin: 0, maxWidth: 680, fontSize: 18, lineHeight: 1.5 } }, t.fdEmpty),
@@ -927,7 +944,7 @@ class Component extends DCLogic {
         e('span', null,
           e('span', { style: { fontFamily: mono, fontSize: 11, letterSpacing: '.08em', textTransform: 'uppercase', color: '#8f8b9a', marginRight: 8 } }, (cats[x.c] || '') + (x.t ? ' · ' + x.t : '')),
           e('span', { style: { fontWeight: 800, fontSize: 18, lineHeight: 1.3 } }, o.h))); };
-      return e('div', { style: { display: 'flex', flexDirection: 'column', gap: 20 } },
+      return wrap(
         e('div', { style: { display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' } }, tag,
           e('span', { style: { fontFamily: mono, fontSize: 12, letterSpacing: '.08em', color: '#8f8b9a' } }, t.fdUpd + ' ' + (d.updated || '08:00') + ' UTC+4')),
         title(D.h1 || t.fdTitle),

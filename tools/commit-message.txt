@@ -1,4 +1,4 @@
-Front-page daily news block: dark theme to match /news
+Front-page daily block: dark theme + faint candlestick backdrop (like /news)
 
 Co-Authored-By: Claude Opus 4.8 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01K147gCJvatrcQ7zCd5Mvvq
