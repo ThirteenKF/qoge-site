@@ -1,4 +1,4 @@
-Screener: show Quainance trade link for every token with a market (copies keep the risk warning)
+Home nav: swap News and Screener order (News first)
 
 Co-Authored-By: Claude Opus 4.8 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01K147gCJvatrcQ7zCd5Mvvq
