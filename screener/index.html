@@ -370,7 +370,7 @@ function side(t){var s=$('side');if(!t){s.innerHTML='<div class="empty">'+T('pic
  var now=Date.now()/1000,qp=t.p!=null&&DATA.quaiUsd?t.p/DATA.quaiUsd:null;
  var vn=t.copy?'<div class="vnote bad">⚠ '+esc(T('copyNote'))+'</div>':'';
  var why=t.why&&t.why.length?'<ul>'+t.why.map(function(w){return'<li>'+esc(T('why')[w]||w)+'</li>'}).join('')+'</ul>':'<div>'+esc(T('okWhy'))+'</div>';
- var buy=!t.copy&&(t.src==='quainance'||(!t.src&&t.p!=null))?'<a class="btn" href="https://www.quainance.com/'+t.a+'" target="_blank" rel="noopener">'+T('bBuy')+'</a>':'';
+ var buy=(t.src==='quainance'||(!t.src&&t.p!=null))?'<a class="btn" href="https://www.quainance.com/'+t.a+'" target="_blank" rel="noopener">'+T('bBuy')+'</a>':'';
  s.innerHTML='<button class="close" id="xclose" aria-label="close">×</button><div class="sh">'+icon(t,'ic',128)+'<div><h2>'+esc(t.s)+'</h2><small>'+esc(t.n)+(t.q?' · '+esc(t.s)+' / '+esc(t.q):'')+'</small></div></div>'+vn+
   '<div class="price"><b>'+price(t.p)+'</b><i title="'+esc(T('chTip'))+'">'+(t.ch!=null?pct(t.ch):'')+'</i></div>'+
   '<div class="pq">'+(qp!=null?fq(qp)+' '+T('inQuai'):'')+(t.pc!=null?' · '+T('vsPair')+' '+(t.q==='WQI'?'Qi':'QUAI')+' '+pct(t.pc):'')+(!t.tr&&!t.ver?(qp!=null?' · ':'')+T('noTr'):'')+'</div>'+
