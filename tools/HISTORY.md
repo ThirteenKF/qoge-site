@@ -166,3 +166,16 @@ Quai team; a proposal to the team was offered, not written yet.
 - Flop Labs testnet (Arthur Hayes, AI agents): owner interested in mining; needs NVIDIA GPU ≥ 23,774 MiB (24 GB),
   Ubuntu, Docker, public DNS with 80/443; agent role is free. Docs: docs.flop.network. Beware scam sites.
 - Optional: make the dashboard header sticky (a parent has overflow-x:hidden); reorder dashboard sections.
+
+### 2026-12-10 fixes
+- Screener mobile: stat tiles overflowed the screen (grid 1fr min-content) → page scrolled sideways. Now
+  minmax(0,1fr), labels wrap, icons hidden ≤420px, html/body overflow-x hidden ≤640px.
+- News page: two «QOGE в Telegram» buttons on phones (sidebar + under the issue). Now one per layout
+  (#tgA hidden ≤1020px, #tgB hidden on desktop).
+- Satoshi watcher was ~800 blocks (~5.5 days) behind (1 block per ~7 s, one at a time) → card showed 0 BTC/24h and
+  missed most of the Dec 2–5 sweep (The Block: 9,450 BTC; we had 4,050). Now 4 blocks in parallel, all inputs per tx
+  (old cap was 20), Patoshi check 1 request, every tx counted once (sat:x:<txid>), state returns behind/ht and the card
+  shows «Догоняем: проверено до блока N». Old under-count for Dec 4–5 fills in as it catches up.
+- Daily task «QNN Daily» was bound to the owner's PC and got suspended (device_absent) on Dec 7 → recreated as a
+  cloud task. No daily issue has ever been published via the bot (qnn:daily:index empty) — drafts need the button.
+- Weekly #3 (Dec 7) never reached the bot.

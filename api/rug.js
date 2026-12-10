@@ -174,7 +174,7 @@ export default async function handler(req) {
   const u = new URL(req.url), q = (u.searchParams.get('q') || '').trim();
   if (u.searchParams.has('sat')) {
     try {
-      if (u.searchParams.get('sat') === 'run') return json(await satScan(18000), 200, 'no-store');
+      if (u.searchParams.get('sat') === 'run') return json(await satScan(15000), 200, 'no-store'); // edge: answer within 25 s; blocks are fetched 4 at a time
       return json(await satState(), 200, 'public, max-age=60, s-maxage=120, stale-while-revalidate=600');
     } catch (e) { return json({ error: String(e.message || e) }, 502, 'no-store'); }
   }

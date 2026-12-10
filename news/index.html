@@ -154,7 +154,8 @@ html.dk .pt{background:#3a2216;color:#ff9a5c}
 .rule{font-size:13px;line-height:1.55;color:#5b5866}
 .rule b{color:var(--ink)}
 footer{border-top:1px solid var(--line);padding:22px 32px 36px;font:500 11px 'IBM Plex Mono',monospace;letter-spacing:.06em;color:var(--mut);text-transform:uppercase;line-height:1.7}
-@media (max-width:1020px){.wrap{grid-template-columns:minmax(0,1fr);gap:28px}main{max-width:none;min-width:0}}
+@media (max-width:1020px){.wrap{grid-template-columns:minmax(0,1fr);gap:28px}main{max-width:none;min-width:0}#tgA{display:none}}
+@media (min-width:1021px){#tgB{display:none!important}}
 @media (max-width:640px){.mode a{padding:4px 8px;letter-spacing:.06em}header.q{padding:10px 14px;gap:12px}.logo{font-size:17px}.logo span{display:none}.nav{gap:10px}.nav .hm{display:none}.strip{padding:10px 14px}.wrap{padding:18px 16px 40px}
  h2{font-size:20px}.txt{font-size:16.5px}.chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-left:-16px;margin-right:-16px;padding:0 16px}.chips button{flex:none}article.br{padding:18px 16px}.dnav{font-size:10.5px;letter-spacing:.04em}.dnav>span{text-align:center}footer{padding:20px 16px 30px}}
 </style>
@@ -272,7 +273,7 @@ T.en.live='live';T.ru.live='сейчас';T.en.mkt='Market';T.ru.mkt='Рынок
 T.en.wlS='24h · CoinGecko, live';T.ru.wlS='24 ч · CoinGecko, сейчас';T.en.fgw=['extreme fear','fear','neutral','greed','extreme greed'];T.ru.fgw=['крайний страх','страх','нейтрально','жадность','крайняя жадность'];
 T.en.stH="Coins from Satoshi's era";T.ru.stH='Монеты эпохи Сатоши';T.en.stS='2009–2010 mining rewards that moved · checked every 10 min';T.ru.stS='Награды майнинга 2009–2010, которые сдвинулись · проверка каждые 10 мин';
 T.en.stN='Satoshi is believed to hold about 1.1M BTC. <b>Patoshi?</b> means the block fits the pattern researchers link to Satoshi\'s miner — an estimate, not proof.';T.ru.stN='Считается, что у Сатоши около 1,1 млн BTC. <b>Patoshi?</b> — блок подходит под признак, который исследователи связывают с майнером Сатоши. Это оценка, не доказательство.';
-T.en.st0='Quiet: no old coins moved lately.';T.ru.st0='Тихо: старые монеты давно не двигались.';T.en.st24='24 hours';T.ru.st24='24 часа';T.en.st30='30 days';T.ru.st30='30 дней';T.en.stTx='tx';T.ru.stTx='транз.';T.en.stBl='block';T.ru.stBl='блок';
+T.en.st0='Quiet: no old coins moved lately.';T.ru.st0='Тихо: старые монеты давно не двигались.';T.en.stLag=function(n,d){return 'Catching up: checked up to block '+n+' ('+d+'). Recent moves are not counted yet.'};T.ru.stLag=function(n,d){return 'Догоняем: проверено до блока '+n+' ('+d+'). Самые свежие переводы ещё не учтены.'};T.en.st24='24 hours';T.ru.st24='24 часа';T.en.st30='30 days';T.ru.st30='30 дней';T.en.stTx='tx';T.ru.stTx='транз.';T.en.stBl='block';T.ru.stBl='блок';
 T.en.nxH='Coming up';T.ru.nxH='Что впереди';T.en.nxS='Dates that can move the market';T.ru.nxS='Даты, которые могут двигать рынок';
 T.en.link='Link';T.ru.link='Ссылка';T.en.cont='Continued';T.ru.cont='Продолжение';T.en.tz='UTC+4';T.ru.tz='UTC+4';
 T.en.inD=function(n){return n===0?'today':n===1?'tomorrow':'in '+n+' d'};T.ru.inD=function(n){return n===0?'сегодня':n===1?'завтра':'через '+n+' дн.'};
@@ -371,7 +372,8 @@ function satBk(){var e=SAT.big,f=e.from[0],y=f.y,t=T[L];$('bkbar').style.display
 function satRender(){var t=T[L];if(!SAT||SAT.error||WMODE){$('stB').style.display='none';return}$('stB').style.display='';$('stH').textContent=t.stH;$('stS').textContent=t.stS;
  var u=PX.bitcoin&&PX.bitcoin.usd,h='<div class="stt"><div><small>'+t.st24+'</small><b>'+nf(SAT.s24)+' BTC</b><i>'+(SAT.n24?SAT.n24+' '+t.stTx+(u?' · '+usd(SAT.s24*u):''):'—')+'</i></div><div><small>'+t.st30+'</small><b>'+nf(SAT.s30)+' BTC</b><i>'+(u&&SAT.s30?usd(SAT.s30*u):'—')+'</i></div></div>';
  h+=(SAT.ev||[]).length?SAT.ev.slice(0,5).map(function(e){var f=e.from[0];return'<div class="sv"><span><b>'+nf(e.btc)+' BTC</b><small>'+t.stBl+' '+nf(f.h)+' · '+f.y+'</small>'+(e.p?'<span class="pt">Patoshi?</span>':'')+'</span><a href="https://mempool.space/tx/'+esc(e.tx)+'" target="_blank" rel="noopener">'+ago(e.t)+' ↗</a></div>'}).join(''):'<div class="sv"><span>'+t.st0+'</span></div>';
- $('st').innerHTML=h+'<p class="stn">'+t.stN+'</p>'}
+ var lag=SAT.behind>6&&SAT.ht?'<p class="stn" style="color:var(--or,#e8701f)">⏳ '+t.stLag(nf(SAT.h),new Date(SAT.ht*1e3).toLocaleDateString(L==='ru'?'ru-RU':'en-US',{day:'numeric',month:'short'}))+'</p>':'';
+ $('st').innerHTML=lag+h+'<p class="stn">'+t.stN+'</p>'}
 function satLoad(){fetch('../api/rug?sat=1').then(function(r){return r.json()}).then(function(j){if(j&&!j.error){SAT=j;if(IDX.length)render()}}).catch(function(){})}
 if(!/github\.io$/.test(location.hostname)){satLoad();setInterval(satLoad,6e5)}
 function first(){render();var h=location.hash&&document.getElementById(location.hash.slice(1));if(h){h.classList.add('hl');setTimeout(function(){h.scrollIntoView({block:'start'})},60)}}
