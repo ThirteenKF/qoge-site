@@ -133,7 +133,7 @@ async function newDraft(text, source, image = '', title = '', daily = null) {
   if (image) await redis('SET', LASTIMG, image, 'EX', WEEK);
   if (!OWNER) throw new Error('TELEGRAM_OWNER_ID is not set');
   const pubBtn = daily
-    ? { text: '✅ Опубликовать на сайт', callback_data: 'pubsite:' + id }
+    ? { text: '✅ Опубликовать (сайт + канал)', callback_data: 'pubsite:' + id }
     : { text: '✅ Опубликовать в канал', callback_data: 'pub:' + id };
   const kb = { inline_keyboard: [[ pubBtn, { text: '🗑 Отклонить', callback_data: 'del:' + id } ]] };
   if (image) {
@@ -144,7 +144,7 @@ async function newDraft(text, source, image = '', title = '', daily = null) {
   await tg('sendMessage', {
     chat_id: OWNER,
     text: daily
-      ? `⬆️ Дневной выпуск (${source}), ${text.length} символов. Нажми «Опубликовать на сайт» — выпуск появится на qoge.fun/news и на главной.`
+      ? `⬆️ Дневной выпуск (${source}), ${text.length} символов. Нажми «Опубликовать» — выпуск появится на qoge.fun/news, на главной и в канале QOGE Official Community.`
       : `⬆️ Черновик (${source}), ${text.length} символов. Нажми «Опубликовать» или пришли исправленный текст целиком — сделаю новый черновик.`,
   });
   return id;
@@ -215,8 +215,13 @@ async function webhook(request) {
     } else if (act === 'pubsite') {
       if (!d.daily) { await tg('answerCallbackQuery', { callback_query_id: q.id, text: 'Нет данных выпуска' }); return new Response('ok'); }
       try { await saveDaily(d.daily); } catch (e) { await tg('answerCallbackQuery', { callback_query_id: q.id, text: 'Ошибка: ' + e.message }); return new Response('ok'); }
-      await tg('answerCallbackQuery', { callback_query_id: q.id, text: 'Опубликовано на сайте ✅' });
-      await tg('editMessageReplyMarkup', { chat_id: q.message.chat.id, message_id: q.message.message_id, reply_markup: { inline_keyboard: [[{ text: '✅ На сайте — qoge.fun/news', callback_data: 'done' }]] } });
+      // also post the issue to the public channel (no weekly archive). A channel failure must not undo the site publish.
+      try {
+        const chText = d.t + '\n\n👉 [Полный выпуск на сайте](https://www.qoge.fun/news)';
+        await tg('sendMessage', { chat_id: CHANNEL, text: render(chText), parse_mode: 'HTML', link_preview_options: { is_disabled: true } });
+      } catch (e) { if (OWNER) await tg('sendMessage', { chat_id: OWNER, text: '⚠️ Выпуск на сайте, но в канал не ушёл: ' + e.message }); }
+      await tg('answerCallbackQuery', { callback_query_id: q.id, text: 'Опубликовано ✅' });
+      await tg('editMessageReplyMarkup', { chat_id: q.message.chat.id, message_id: q.message.message_id, reply_markup: { inline_keyboard: [[{ text: '✅ На сайте и в канале — открыть', url: 'https://www.qoge.fun/news' }]] } });
     } else {
       await tg('answerCallbackQuery', { callback_query_id: q.id, text: 'Черновик отклонён' });
       await tg('editMessageReplyMarkup', { chat_id: q.message.chat.id, message_id: q.message.message_id, reply_markup: { inline_keyboard: [[{ text: '🗑 Отклонён', callback_data: 'done' }]] } });

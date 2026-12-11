@@ -117,6 +117,10 @@ a:hover{color:oklch(0.72 0.17 40)}
 .q-gf .q-tr{width:16px;height:19px;filter:drop-shadow(0 0 3px rgba(63,209,122,.5))}
 .q-gf .q-tr .st{animation:qgtw 1.8s ease-in-out infinite}
 @media (prefers-reduced-motion:reduce){.q-gf .q-gl i,.q-gf .q-tr .st{animation:none}}
+/* Gift relocated under the Buy button — desktop only; mobile keeps its own gift button unchanged */
+.q-buycol .q-gf-col{position:relative;width:100%;justify-content:center;border:0!important;border-top:3px solid #141110!important;padding:6px 14px!important;color:#ffd75e!important;text-shadow:0 0 8px rgba(255,200,70,.5)}
+.q-buycol .q-gf-col:hover{background:transparent!important;color:#fff3a6!important}
+@media (max-width:979px){.q-buycol .q-gf-col{display:none!important}}
 /* ---- header: dark floating glass bar + live stats (#qstat, built by script) ---- */
 .q-head{margin:10px 12px 0!important;top:10px!important;border-radius:14px!important;border:1px solid #2a2523!important;background:rgba(13,11,10,.78)!important;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:#f4f0ec!important;box-shadow:0 10px 30px rgba(0,0,0,.45)}
 .q-head > a:first-child{background:transparent!important;padding:8px 18px!important}
@@ -262,7 +266,6 @@ button{font-family:inherit}
     <a href="#mission" style="color:#141110" style-hover="color:oklch(0.62 0.21 25)">{{ t.nav2 }}</a>
     <a href="#tokenomics" style="color:#141110" style-hover="color:oklch(0.62 0.21 25)">{{ t.nav3 }}</a>
     <a href="#faq" style="color:#141110" style-hover="color:oklch(0.62 0.21 25)">{{ t.nav4 }}</a>
-    <a href="gift/" class="q-live q-gf"><span class="q-gl" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><svg class="q-tr" viewBox="0 0 20 24" aria-hidden="true"><path d="M10 3 L15 10 H12.5 L17 16 H14 L19 21 H1 L6 16 H3 L7.5 10 H5 Z" fill="#2fae5f" stroke="#1d7a40" stroke-width=".8" stroke-linejoin="round"/><rect x="8.6" y="21" width="2.8" height="3" fill="#8a5a2b"/><circle cx="8" cy="12" r="1.1" fill="#ff4d3d"/><circle cx="12.5" cy="14.5" r="1.1" fill="#ffcf4a"/><circle cx="6.5" cy="18" r="1.1" fill="#5ab8ff"/><circle cx="13.5" cy="18.5" r="1.1" fill="#ff7ad9"/><path class="st" d="M10 0.3 L10.9 2.3 L13 2.5 L11.4 3.8 L11.9 5.9 L10 4.8 L8.1 5.9 L8.6 3.8 L7 2.5 L9.1 2.3 Z" fill="#ffd75e"/></svg><span class="q-gt">{{ t.navGift }}</span></a>
     <a href="news/" class="q-live q-nw"><svg class="q-ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h13v14H6a2 2 0 0 1-2-2z"/><path d="M17 9h3v8a2 2 0 0 1-2 2"/><path d="M7.5 9h6M7.5 12.5h6M7.5 16h4"/></svg>News</a>
     <a href="screener/" class="q-live q-rr"><svg class="q-ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/></svg>Screener</a>
     <a href="research/quai-live/" class="q-live"><svg class="q-ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20h18"/><path d="M5 16l4-5 4 3 6-8"/></svg>{{ t.navLive }}<span class="q-tag">LIVE</span></a>
@@ -273,7 +276,10 @@ button{font-family:inherit}
   <a class="q-dash-m" href="research/quai-live/"><span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20h18"/><path d="M5 16l4-5 4 3 6-8"/></svg>{{ t.navLive }}</span></a>
   <a class="q-res" href="research/"><span class="q-pill"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6"><circle cx="10" cy="10" r="6.5"/><path d="M15 15l6 6"/></svg><span>{{ t.resBtn }}</span><span class="arr">→</span></span></a>
   <div class="q-lang" style="display:flex;align-items:center;padding:0 12px;border-left:4px solid #141110;position:relative">{{ langPicker }}</div>
-  <a href="#buy" style="display:flex;align-items:center;background:#5bd16a;color:#0b0b0b;padding:0 22px;border-left:4px solid #141110;font-size:15px;text-transform:uppercase;white-space:nowrap" style-hover="background:#141110;color:#5bd16a">{{ t.buyCta }}</a>
+  <div class="q-buycol" style="display:flex;flex-direction:column;border-left:4px solid #141110;min-width:0">
+    <a href="#buy" style="flex:1;display:flex;align-items:center;justify-content:center;background:#5bd16a;color:#0b0b0b;padding:11px 22px;font-size:15px;text-transform:uppercase;white-space:nowrap" style-hover="background:#141110;color:#5bd16a">{{ t.buyCta }}</a>
+    <a href="gift/" class="q-live q-gf q-gf-col"><span class="q-gl" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><svg class="q-tr" viewBox="0 0 20 24" aria-hidden="true"><path d="M10 3 L15 10 H12.5 L17 16 H14 L19 21 H1 L6 16 H3 L7.5 10 H5 Z" fill="#2fae5f" stroke="#1d7a40" stroke-width=".8" stroke-linejoin="round"/><rect x="8.6" y="21" width="2.8" height="3" fill="#8a5a2b"/><circle cx="8" cy="12" r="1.1" fill="#ff4d3d"/><circle cx="12.5" cy="14.5" r="1.1" fill="#ffcf4a"/><circle cx="6.5" cy="18" r="1.1" fill="#5ab8ff"/><circle cx="13.5" cy="18.5" r="1.1" fill="#ff7ad9"/><path class="st" d="M10 0.3 L10.9 2.3 L13 2.5 L11.4 3.8 L11.9 5.9 L10 4.8 L8.1 5.9 L8.6 3.8 L7 2.5 L9.1 2.3 Z" fill="#ffd75e"/></svg><span class="q-gt">{{ t.navGift }}</span></a>
+  </div>
 </header>
 <section id="top" data-screen-label="Hero News" style="background:linear-gradient(90deg,rgba(14,8,8,.85) 0%,rgba(14,8,8,.4) 55%,rgba(14,8,8,0) 100%),url(assets/mars-bg.webp) 88% bottom/cover no-repeat;color:#f4f0ec;border-bottom:4px solid #141110">
   <div class="q-pr q-hero" style="padding:clamp(24px,4vw,48px) clamp(16px,4vw,56px) 0;padding-right:clamp(112px,8vw,140px);display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(24px,3vw,40px);align-items:center">
@@ -1333,7 +1339,7 @@ class Component extends DCLogic {
     if(!el||el.parentNode!==nav){ el=document.createElement('div'); el.id='qstat'; nav.insertBefore(el,nav.firstChild); }
     var h=html(); if(el.dataset.h!==h){ el.innerHTML=h; el.dataset.h=h; }
     /* phone copy: a row under the buttons; placed before the buy link so it stays the header's last child */
-    var head=document.querySelector('.q-head'), buy=head&&head.querySelector(':scope > a[href="#buy"]'), m=document.getElementById('qstatm');
+    var head=document.querySelector('.q-head'), buy=head&&(head.querySelector(':scope > .q-buycol')||head.querySelector(':scope > a[href="#buy"]')), m=document.getElementById('qstatm');
     if(head&&buy&&(!m||m.parentNode!==head||m.nextElementSibling!==buy)){ if(!m){ m=document.createElement('div'); m.id='qstatm'; } head.insertBefore(m,buy); }
     if(m&&m.dataset.h!==h){ m.innerHTML=h; m.dataset.h=h; }
   }
