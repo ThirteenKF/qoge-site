@@ -47,6 +47,7 @@ a{color:inherit}
 .intro p{color:#5b5866;font-size:15px;margin-top:6px;max-width:720px}
 .upd{font:500 12px 'IBM Plex Mono',monospace;color:var(--mut)}
 .upd i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--g);margin-right:6px;vertical-align:0}
+.blipbar{display:none}
 .stats{grid-column:1/-1;display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
 .st{display:flex;align-items:center;gap:13px;background:linear-gradient(145deg,var(--card),var(--soft));border:1px solid var(--line);border-radius:16px;padding:14px 16px;transition:transform .13s ease,border-color .13s ease,box-shadow .13s ease}
 .st:hover{transform:translateY(-2px);border-color:color-mix(in srgb,var(--ac,var(--mut)) 55%,var(--line));box-shadow:0 8px 24px rgba(0,0,0,.06)}
@@ -134,7 +135,6 @@ html.dk .ph{background:hsl(var(--h) 30% 22%);color:hsl(var(--h) 60% 75%)}
 .ca:hover{background:#ece6da}
 .btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
 .btn{display:block;text-align:center;padding:11px 10px;border-radius:999px;font:800 14px Archivo,sans-serif;background:var(--or);color:#fff;text-decoration:none;border:0;cursor:pointer}
-.btn.blip{background:#13b5a9}
 .btn.gh{background:#fff;border:1px solid #d9d2c3;color:var(--ink)}
 .btn.full{grid-column:1/-1}
 .close{display:none}
@@ -153,6 +153,7 @@ section{min-width:0}.card{overflow-x:auto}
  html,body{overflow-x:hidden}
  .hd{flex-wrap:wrap;gap:10px;padding:10px 14px}.search{order:3;max-width:none;flex-basis:100%}.nav{gap:12px}.nav .hide{display:none}
  .wrap{padding:14px 12px 30px;gap:14px}.intro h1{font-size:23px}.intro p{font-size:14px}
+ .blipbar{display:flex;align-items:center;justify-content:center;gap:9px;grid-column:1/-1;background:#13b5a9;color:#fff;font:800 14.5px Archivo,sans-serif;text-decoration:none;padding:13px;border-radius:13px;box-shadow:0 4px 14px rgba(19,181,169,.3)}
  .stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.st{padding:10px;gap:9px;min-width:0}.st .sti{width:34px;height:34px;border-radius:10px}.st .sti svg{width:17px;height:17px}.st b{font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.st small{font-size:9px;white-space:normal;line-height:1.25}
  .c-l,.c-h,.n{display:none}td,th{padding:9px 5px}table{font-size:13.5px}td:first-child+td{padding-left:10px}.tk{gap:7px}.tk b{font-size:14px}.tk small{max-width:92px}.ic{width:26px;height:26px}.rk{font-size:10px;padding:3px 6px}.ver{width:14px;height:14px;font-size:9px}
  .tabs{flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px}.tabs button{flex:none;font-size:13px;padding:7px 12px}
@@ -244,6 +245,7 @@ html.dk{--bg:#111114;--card:#1b1b20;--ink:#ececf1;--mut:#8f8b9a;--line:#2b2b33;-
 
 <main class="wrap">
  <div class="intro"><div><h1 data-t="h1"></h1><p data-t="lead"></p></div><div class="upd" id="upd"></div></div>
+ <a class="blipbar" href="https://blippay.me/browser?url=https%3A%2F%2Fwww.qoge.fun%2Fscreener%2F"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10h18"/><circle cx="16.5" cy="14" r="1.1" fill="currentColor" stroke="none"/></svg>Open in Blip</a>
  <div class="stats" id="stats"></div>
  <section>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="gU" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1f9d55" stop-opacity=".28"/><stop offset="1" stop-color="#1f9d55" stop-opacity="0"/></linearGradient><linearGradient id="gD" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9480f" stop-opacity=".26"/><stop offset="1" stop-color="#d9480f" stop-opacity="0"/></linearGradient></defs></svg><div class="tabs" id="tabs"></div>
@@ -283,7 +285,7 @@ var D={en:{
   liq_small:'Pool liquidity under $2,000: big orders move the price a lot',liq_unknown:'Price comes from an old pool whose liquidity we cannot measure',few_holders:'Fewer than 30 holders'},
  okWhy:'Liquidity and holders look normal for Quai.',
  rNote:'A quick hint from liquidity, holders and the ticker. The contract itself is checked by Rug Radar.',
- bBuy:'Trade on Quainance',bBlip:'Open in Blip',bRug:'Full Rug Radar check',bExp:'Explorer',bShare:'Copy link',copied:'Copied',
+ bBuy:'Trade on Quainance',bRug:'Full Rug Radar check',bExp:'Explorer',bShare:'Copy link',copied:'Copied',
  chartNote:'24h price line from Quainance trades',noChart:'No trades in 24 hours',rg:{'1d':'1D','7d':'7D','30d':'30D','all':'All'},mLine:'Line',mCandle:'Candles',cNoHist:'No trades on this market yet',lastTr:'last trade',today:'today',noTrP:'no trades',cLoad:'Loading chart…',cNone:'no trades in this period',cNoSrc:'No price history for this market yet',cIn:'price in',cSrc:'candles: Quainance',cVolL:'vol',
  pick:'Pick a token in the list',
  foot:'Data: official Quai explorer (explorer.qu.ai) and Quainance. Not financial advice. Not affiliated with the Quai team.',
@@ -292,7 +294,6 @@ var D={en:{
 }};
 var L='en';
 function T(k){return D[L][k]}
-var IS_MOB=/Mobi|Android|iPhone/i.test(navigator.userAgent);
 function $(i){return document.getElementById(i)}
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 var DATA=null,TAB='all',SORT=null,DIR=-1,SHOW=60,SEL=null,Q='';
@@ -373,7 +374,6 @@ function side(t){var s=$('side');if(!t){s.innerHTML='<div class="empty">'+T('pic
  var vn=t.copy?'<div class="vnote bad">⚠ '+esc(T('copyNote'))+'</div>':'';
  var why=t.why&&t.why.length?'<ul>'+t.why.map(function(w){return'<li>'+esc(T('why')[w]||w)+'</li>'}).join('')+'</ul>':'<div>'+esc(T('okWhy'))+'</div>';
  var buy=(t.src==='quainance'||(!t.src&&t.p!=null))?'<a class="btn" href="https://www.quainance.com/'+t.a+'" target="_blank" rel="noopener">'+T('bBuy')+'</a>':'';
- var blip=(IS_MOB&&(t.src==='quainance'||(!t.src&&t.p!=null)))?'<a class="btn blip" href="https://blippay.me/browser?url='+encodeURIComponent('https://www.quainance.com/'+t.a)+'">'+T('bBlip')+'</a>':'';
  s.innerHTML='<button class="close" id="xclose" aria-label="close">×</button><div class="sh">'+icon(t,'ic',128)+'<div><h2>'+esc(t.s)+'</h2><small>'+esc(t.n)+(t.q?' · '+esc(t.s)+' / '+esc(t.q):'')+'</small></div></div>'+vn+
   '<div class="price"><b>'+price(t.p)+'</b><i title="'+esc(T('chTip'))+'">'+(t.ch!=null?pct(t.ch):'')+'</i></div>'+
   '<div class="pq">'+(qp!=null?fq(qp)+' '+T('inQuai'):'')+(t.pc!=null?' · '+T('vsPair')+' '+(t.q==='WQI'?'Qi':'QUAI')+' '+pct(t.pc):'')+(!t.tr&&!t.ver?(qp!=null?' · ':'')+T('noTr'):'')+'</div>'+
@@ -386,7 +386,7 @@ function side(t){var s=$('side');if(!t){s.innerHTML='<div class="empty">'+T('pic
   '<div><small>'+T('kAge')+'</small><b>'+(t.ts?T('ago')(now-t.ts):'—')+'</b></div><div><small>'+T('kVenue')+'</small><b>'+(t.src?esc(t.src.charAt(0).toUpperCase()+t.src.slice(1))+(t.ph?' · '+esc(T('phase')[t.ph]||t.ph):''):'—')+'</b></div></div>'+
   '<div class="sec"><div class="stabs" id="stabs"><button data-s="tr"'+(SEC==='tr'?' class="on"':'')+'>'+T('secTr')+'</button><button data-s="ho"'+(SEC==='ho'?' class="on"':'')+'>'+T('sHo')+'</button></div><div id="secb"><div class="msg">'+T('cLoad')+'</div></div></div>'+
   '<div class="ca" id="ca" title="copy">'+t.a+'</div>'+
-  '<div class="btns">'+buy+blip+'<a class="btn gh'+(buy?'':' full')+'" href="../radar/?t='+t.a+'">'+T('bRug')+'</a><a class="btn gh" href="https://quaiscan.io/token/'+t.a+'" target="_blank" rel="noopener">'+T('bExp')+'</a><button class="btn gh" id="shr">'+T('bShare')+'</button></div>';
+  '<div class="btns">'+buy+'<a class="btn gh'+(buy?'':' full')+'" href="../radar/?t='+t.a+'">'+T('bRug')+'</a><a class="btn gh" href="https://quaiscan.io/token/'+t.a+'" target="_blank" rel="noopener">'+T('bExp')+'</a><button class="btn gh" id="shr">'+T('bShare')+'</button></div>';
  $('ca').onclick=function(){copy(t.a,this)};$('shr').onclick=function(){copy(location.origin+location.pathname+'?t='+t.a,this)};
  $('xclose').onclick=closeSide;
  $('ivs').onclick=function(e){var b=e.target.closest('button');if(!b)return;RG=b.getAttribute('data-r');try{localStorage.setItem('qoge-scr-range',RG)}catch(x){}this.querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x===b)});chart(t)};

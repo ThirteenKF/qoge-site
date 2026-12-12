@@ -1,1 +1,1 @@
-Screener: add mobile "Open in Blip" button on token cards
+Screener: add mobile "Open in Blip" button (opens the screener in Blip)
