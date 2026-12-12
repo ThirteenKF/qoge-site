@@ -1,1 +1,1 @@
-QOGE AI widget: chat-bubble launcher icon + stop chat scroll from moving the page
+QOGE AI widget: follow site language (RU/EN) and switch live

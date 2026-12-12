@@ -11,6 +11,34 @@
   var busy = false;
   var opened = false;
 
+  // UI language follows the site (localStorage 'qoge-lang') and switches live
+  var STR = {
+    en: {
+      online: 'online', ph: 'Ask QOGE AI…', foot: 'QOGE AI · free for the community · Quai',
+      greet: "Hi! I'm QOGE AI 🐕 Ask me about $QOGE, Quai Network or any token — happy to help.",
+      sugg: ['How to buy $QOGE?', 'What is Quai?', 'Price now', 'How to mint Mars Gum?'],
+      aopen: 'Open QOGE AI chat', aclose: 'Close', asend: 'Send',
+      err: "Hmm, couldn't answer. Try again.", neterr: 'No connection to the server. Try again.'
+    },
+    ru: {
+      online: 'онлайн', ph: 'Спросить QOGE AI…', foot: 'QOGE AI · бесплатно для комьюнити · Quai',
+      greet: 'Привет! Я QOGE AI 🐕 Спроси про $QOGE, сеть Quai или любой токен — помогу разобраться.',
+      sugg: ['Как купить $QOGE?', 'Что такое Quai?', 'Цена сейчас', 'Как сминтить Mars Gum?'],
+      aopen: 'Открыть чат с QOGE AI', aclose: 'Закрыть', asend: 'Отправить',
+      err: 'Хм, не получилось ответить. Попробуй ещё раз.', neterr: 'Нет связи с сервером. Проверь интернет и попробуй снова.'
+    }
+  };
+  function curLang() {
+    try {
+      var v = (localStorage.getItem('qoge-lang') || '').toLowerCase();
+      if (v.indexOf('ru') === 0) return 'ru';
+      if (v.indexOf('en') === 0) return 'en';
+    } catch (e) {}
+    return ((navigator.language || 'en').toLowerCase().indexOf('ru') === 0) ? 'ru' : 'en';
+  }
+  var LANG = curLang();
+  function T() { return STR[LANG] || STR.en; }
+
   var css = ''
     + '.qai-launch{position:fixed;right:18px;bottom:18px;width:62px;height:62px;cursor:pointer;z-index:2147483000;transition:transform .15s}'
     + '.qai-launch:hover{transform:scale(1.06)}'
@@ -93,7 +121,19 @@
   var ta = panel.querySelector('#qai-ta');
   var sendBtn = panel.querySelector('#qai-send');
 
-  var SUGGEST = ['Как купить $QOGE?', 'Что такое Quai?', 'Цена сейчас', 'Как сминтить Mars Gum?'];
+  function applyLang() {
+    var t = T();
+    ta.placeholder = t.ph;
+    var small = panel.querySelector('.qai-ttl small'); if (small) small.textContent = t.online;
+    var note = panel.querySelector('.qai-note'); if (note) note.textContent = t.foot;
+    launch.setAttribute('aria-label', t.aopen);
+    var x = panel.querySelector('.qai-x'); if (x) x.setAttribute('aria-label', t.aclose);
+    sendBtn.setAttribute('aria-label', t.asend);
+    if (!history.length) {
+      renderChips();
+      var g = body.querySelector('.qai-a'); if (g) g.innerHTML = fmt(t.greet);
+    }
+  }
 
   function addMsg(role, text) {
     var m = document.createElement('div');
@@ -117,7 +157,7 @@
   function renderChips() {
     chips.innerHTML = '';
     if (history.length) return;
-    SUGGEST.forEach(function (q) {
+    T().sugg.forEach(function (q) {
       var c = document.createElement('div');
       c.className = 'qai-chip'; c.textContent = q;
       c.onclick = function () { send(q); };
@@ -128,7 +168,7 @@
   function open() {
     opened = true; panel.classList.add('on');
     if (!history.length && !body.children.length) {
-      addMsg('assistant', 'Привет! Я QOGE AI 🐕 Спроси про $QOGE, сеть Quai или любой токен — помогу разобраться.');
+      addMsg('assistant', T().greet);
     }
     renderChips();
     setTimeout(function () { ta.focus(); }, 50);
@@ -152,7 +192,7 @@
       var ct = r.headers.get('content-type') || '';
       if (ct.indexOf('application/json') >= 0 || !r.body || !r.body.getReader) {
         return r.json().catch(function () { return {}; }).then(function (d) {
-          addMsg('assistant', (d && d.reply) || 'Хм, не получилось ответить. Попробуй ещё раз.');
+          addMsg('assistant', (d && d.reply) || T().err);
         });
       }
       var bubble = addMsg('assistant', '');
@@ -162,7 +202,7 @@
       function pump() {
         return reader.read().then(function (res) {
           if (res.done) {
-            if (!acc.trim()) bubble.innerHTML = fmt('Хм, не получилось ответить. Попробуй ещё раз.');
+            if (!acc.trim()) bubble.innerHTML = fmt(T().err);
             else history.push({ role: 'assistant', content: acc });
             return;
           }
@@ -175,7 +215,7 @@
       return pump();
     }).catch(function () {
       typing(false);
-      addMsg('assistant', 'Нет связи с сервером. Проверь интернет и попробуй снова.');
+      addMsg('assistant', T().neterr);
     }).then(function () { busy = false; sendBtn.disabled = false; });
   }
 
@@ -187,4 +227,9 @@
     if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); }
   });
   ta.addEventListener('input', function () { ta.style.height = 'auto'; ta.style.height = Math.min(90, ta.scrollHeight) + 'px'; });
+
+  // apply the site language now, and follow it when the user switches languages
+  applyLang();
+  setInterval(function () { var l = curLang(); if (l !== LANG) { LANG = l; applyLang(); } }, 700);
+  window.addEventListener('storage', function (e) { if (e.key === 'qoge-lang') { var l = curLang(); if (l !== LANG) { LANG = l; applyLang(); } } });
 })();
