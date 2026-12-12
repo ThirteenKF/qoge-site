@@ -145,7 +145,7 @@ html.dk .ph{background:hsl(var(--h) 30% 22%);color:hsl(var(--h) 60% 75%)}
 @keyframes sk{to{background-position:-200% 0}}
 section{min-width:0}.card{overflow-x:auto}
 @media (max-width:1180px){.wrap{grid-template-columns:minmax(0,1fr)}
- .side{display:block;position:fixed;inset:0 0 0 auto;top:0;width:min(430px,94vw);height:100vh;height:100dvh;max-height:none;overflow:auto;-webkit-overflow-scrolling:touch;border-radius:18px 0 0 18px;z-index:40;transform:translateX(102%);visibility:hidden;transition:transform .28s ease,visibility .28s;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 64px);box-shadow:-10px 0 40px rgba(0,0,0,.2)}
+ .side{display:block;position:fixed;top:0;right:0;bottom:0;left:auto;width:min(430px,94vw);height:auto;max-height:none;overflow:auto;-webkit-overflow-scrolling:touch;border-radius:18px 0 0 18px;z-index:40;transform:translateX(102%);visibility:hidden;transition:transform .28s ease,visibility .28s;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 56px);box-shadow:-10px 0 40px rgba(0,0,0,.2)}
  .side.open{transform:translateX(0);visibility:visible}
  .side.open .close{display:block;position:absolute;right:14px;top:12px;background:#f3efe6;border:0;border-radius:999px;width:34px;height:34px;font-size:18px;cursor:pointer}
  .shade{display:none}.shade.open{display:block;position:fixed;inset:0;background:rgba(20,16,10,.35);z-index:30}}

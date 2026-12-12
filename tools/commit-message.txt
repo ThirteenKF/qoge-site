@@ -1,1 +1,1 @@
-Screener: open token card as a right side drawer on mobile
+Screener: force full-height side drawer on mobile (fix tiny panel in in-app browsers)
