@@ -1,1 +1,1 @@
-QOGE AI: stream replies live + skip rate-limited models (faster chat)
+QOGE AI widget: chat-bubble launcher icon + stop chat scroll from moving the page

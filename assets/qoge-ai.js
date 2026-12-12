@@ -12,11 +12,12 @@
   var opened = false;
 
   var css = ''
-    + '.qai-launch{position:fixed;right:18px;bottom:18px;width:60px;height:60px;border-radius:50%;cursor:pointer;z-index:2147483000;'
-    + 'border:2px solid #e8701f;background:#141110;overflow:hidden;box-shadow:0 6px 20px rgba(0,0,0,.4);transition:transform .15s}'
+    + '.qai-launch{position:fixed;right:18px;bottom:18px;width:62px;height:62px;cursor:pointer;z-index:2147483000;transition:transform .15s}'
     + '.qai-launch:hover{transform:scale(1.06)}'
-    + '.qai-launch img{width:100%;height:100%;object-fit:cover;display:block}'
-    + '.qai-launch .qai-dot{position:absolute;right:3px;top:3px;width:12px;height:12px;border-radius:50%;background:#3bc46a;border:2px solid #141110}'
+    + '.qai-launch .qai-face{width:100%;height:100%;border-radius:50%;overflow:hidden;border:2px solid #e8701f;background:#141110;box-shadow:0 6px 20px rgba(0,0,0,.45)}'
+    + '.qai-launch .qai-face img{width:100%;height:100%;object-fit:cover;display:block}'
+    + '.qai-launch .qai-badge{position:absolute;right:-3px;bottom:-3px;width:26px;height:26px;border-radius:50%;background:#e8701f;border:2px solid #141110;display:flex;align-items:center;justify-content:center;color:#2a1405;box-shadow:0 2px 6px rgba(0,0,0,.45)}'
+    + '.qai-launch .qai-badge svg{width:15px;height:15px;display:block}'
     + '.qai-panel{position:fixed;right:18px;bottom:18px;width:380px;max-width:calc(100vw - 24px);height:72vh;max-height:620px;z-index:2147483001;'
     + 'display:none;flex-direction:column;background:#141110;border:1px solid #332c26;border-radius:16px;overflow:hidden;'
     + 'box-shadow:0 12px 40px rgba(0,0,0,.5);font-family:Archivo,system-ui,-apple-system,sans-serif}'
@@ -30,7 +31,7 @@
     + '.qai-ttl small{display:block;color:#8fcf9f;font-size:11px}'
     + '.qai-x{color:#8a7d70;cursor:pointer;font-size:22px;line-height:1;padding:2px 4px}'
     + '.qai-x:hover{color:#f2eadf}'
-    + '.qai-body{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px;background:#141110}'
+    + '.qai-body{flex:1;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:14px;display:flex;flex-direction:column;gap:10px;background:#141110}'
     + '.qai-body::-webkit-scrollbar{width:7px}.qai-body::-webkit-scrollbar-thumb{background:#3a322b;border-radius:7px}'
     + '.qai-msg{max-width:86%;padding:9px 12px;font-size:13.5px;line-height:1.5;word-wrap:break-word}'
     + '.qai-u{align-self:flex-end;background:#e8701f;color:#2a1405;border-radius:12px 12px 2px 12px}'
@@ -65,7 +66,10 @@
   style.textContent = css;
   document.head.appendChild(style);
 
-  var launch = el('<div class="qai-launch" aria-label="Открыть QOGE AI" role="button" tabindex="0"><img src="' + LOGO + '" alt=""><span class="qai-dot"></span></div>');
+  var launch = el('<div class="qai-launch" aria-label="Открыть чат с QOGE AI" role="button" tabindex="0">'
+    + '<div class="qai-face"><img src="' + LOGO + '" alt=""></div>'
+    + '<div class="qai-badge"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20 2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h3v3.3a.7.7 0 0 0 1.12.56L13 18h7a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2z"></path></svg></div>'
+    + '</div>');
   var panel = el(''
     + '<div class="qai-panel" role="dialog" aria-label="QOGE AI">'
     + '  <div class="qai-head">'
