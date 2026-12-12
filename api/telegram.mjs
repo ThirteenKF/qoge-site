@@ -151,6 +151,21 @@ async function newDraft(text, source, image = '', title = '', daily = null) {
 }
 
 // ---------- 1) draft from the weekly Claude task ----------
+// Send a reminder/notification straight to the owner's Telegram (used by scheduled reminder tasks).
+// Additive and independent of the digest/Discord/publish flows. Secret-protected, owner-only.
+async function notifyEndpoint(request) {
+  const auth = (request.headers.get('authorization') || '').replace(/^Bearer\s+/i, '');
+  if (!env.DIGEST_SECRET || !timingSafeEq(auth, env.DIGEST_SECRET)) return json({ ok: false, error: 'unauthorized' }, 401);
+  let body;
+  try { body = await request.json(); } catch { return json({ ok: false, error: 'bad json' }, 400); }
+  const text = String(body.text || '').trim();
+  if (!text) return json({ ok: false, error: 'text required' }, 400);
+  if (text.length > 4096) return json({ ok: false, error: `text too long: ${text.length} > 4096` }, 400);
+  if (!OWNER) return json({ ok: false, error: 'TELEGRAM_OWNER_ID is not set' }, 500);
+  const m = await tg('sendMessage', { chat_id: OWNER, text: render('🔔 ' + text), parse_mode: 'HTML', link_preview_options: { is_disabled: true } });
+  return json({ ok: true, message_id: m.message_id });
+}
+
 async function draftEndpoint(request) {
   const auth = (request.headers.get('authorization') || '').replace(/^Bearer\s+/i, '');
   if (!env.DIGEST_SECRET || !timingSafeEq(auth, env.DIGEST_SECRET)) return json({ ok: false, error: 'unauthorized' }, 401);
@@ -256,10 +271,11 @@ export async function POST(request) {
   const action = new URL(request.url).searchParams.get('action');
   try {
     if (action === 'draft') return await draftEndpoint(request);
+    if (action === 'notify') return await notifyEndpoint(request);
     return await webhook(request);
   } catch (e) {
     console.error(e);
-    return action === 'draft' ? json({ ok: false, error: e.message }, 500) : new Response('ok'); // never make Telegram retry forever
+    return (action === 'draft' || action === 'notify') ? json({ ok: false, error: e.message }, 500) : new Response('ok'); // never make Telegram retry forever
   }
 }
 
