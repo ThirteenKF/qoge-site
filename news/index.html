@@ -404,5 +404,6 @@ fetch('https://api.alternative.me/fng/?limit=1').then(function(r){return r.json(
   out+='<line class="'+k+'" x1="'+x+'" x2="'+x+'" y1="'+hi+'" y2="'+lo+'" stroke-width="1.4"/><rect class="'+k+'" x="'+(x-cw*0.3)+'" y="'+Math.min(o,c)+'" width="'+(cw*0.6)+'" height="'+Math.max(2,Math.abs(c-o))+'" rx="1.5"/>';p=c}
  document.getElementById('bgc').innerHTML='<svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="xMidYMid slice"><g>'+out+'</g></svg>'})();
 </script>
+<script src="/assets/qoge-ai.js" defer></script>
 </body>
 </html>

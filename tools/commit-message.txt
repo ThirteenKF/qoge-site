@@ -1,1 +1,1 @@
-QOGE AI widget: follow site language (RU/EN) and switch live
+Add QOGE AI chat widget to screener, news, research, radar and gift pages

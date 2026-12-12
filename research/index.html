@@ -223,5 +223,6 @@ document.getElementById('thm').onclick=function(){var d=document.documentElement
 document.querySelectorAll('.filters button').forEach(function(bt){bt.onclick=function(){var f=bt.dataset.f;document.querySelectorAll('.filters button').forEach(function(x){x.setAttribute('aria-pressed',x===bt)});document.querySelectorAll('.feat,.card:not(.soon)').forEach(function(c){var t=(c.dataset.t||'').split(' ');c.classList.toggle('hide',f!=='all'&&t.indexOf(f)<0)});};});
 setLang(getLang(),false);
 </script>
+<script src="/assets/qoge-ai.js" defer></script>
 </body>
 </html>

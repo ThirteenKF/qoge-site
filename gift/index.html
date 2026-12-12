@@ -1151,5 +1151,6 @@ applyLang();route();loadGas();checkOld();checkThx();(backfill()||Promise.resolve
 if(window.pelagus&&!blipP())window.pelagus.request({method:'quai_accounts'}).then(function(a){if(a&&a[0]){S.acct=a[0];refreshBal().then(function(){if(vis('create'))renderForm()})}}).catch(function(){});
 })();
 </script>
+<script src="/assets/qoge-ai.js" defer></script>
 </body>
 </html>
