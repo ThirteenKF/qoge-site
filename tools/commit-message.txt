@@ -1,1 +1,1 @@
-Screener: force full-height side drawer on mobile (fix tiny panel in in-app browsers)
+Screener: hide "Open in Blip" button when already inside Blip

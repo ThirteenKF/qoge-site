@@ -48,6 +48,7 @@ a{color:inherit}
 .upd{font:500 12px 'IBM Plex Mono',monospace;color:var(--mut)}
 .upd i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--g);margin-right:6px;vertical-align:0}
 .blipbar{display:none}
+html.blip .blipbar{display:none!important}
 .stats{grid-column:1/-1;display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
 .st{display:flex;align-items:center;gap:13px;background:linear-gradient(145deg,var(--card),var(--soft));border:1px solid var(--line);border-radius:16px;padding:14px 16px;transition:transform .13s ease,border-color .13s ease,box-shadow .13s ease}
 .st:hover{transform:translateY(-2px);border-color:color-mix(in srgb,var(--ac,var(--mut)) 55%,var(--line));box-shadow:0 8px 24px rgba(0,0,0,.06)}
@@ -525,6 +526,17 @@ function load(){fetch('/api/rug?list=1').then(function(r){if(!r.ok)throw 0;retur
   render();allSparks();if(m)pick(m[1].toLowerCase(),false);else if(!window.matchMedia('(max-width:1180px)').matches){SEL=list()[0]||null;side(SEL);rowsHTML()}})
  .catch(function(){if(!DATA){$('rows').innerHTML='<tr><td colspan="9" class="empty">'+T('down')+'</td></tr>'}})}
 load();setInterval(function(){if(!document.hidden)load()},5*60*1000);
+</script>
+<script>
+/* Hide the "Open in Blip" button when the page is already open inside Blip */
+(function(){
+ function inBlip(){var p=window.quai||window.pelagus||window.ethereum;return !!(p&&(p.isBlip||p._isSwiftBlip));}
+ function chk(){if(inBlip())document.documentElement.classList.add('blip');}
+ chk();
+ window.addEventListener('load',chk);
+ [300,900,2000,4000].forEach(function(t){setTimeout(chk,t)});
+ window.addEventListener('eip6963:announceProvider',function(e){try{var p=e&&e.detail&&e.detail.provider;if(p&&(p.isBlip||p._isSwiftBlip))document.documentElement.classList.add('blip')}catch(x){}});
+})();
 </script>
 </body>
 </html>
