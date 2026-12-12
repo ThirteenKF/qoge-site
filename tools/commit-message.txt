@@ -1,1 +1,1 @@
-Screener: hide "Open in Blip" button when already inside Blip
+Screener: instant load from local cache + open links in same tab inside Blip

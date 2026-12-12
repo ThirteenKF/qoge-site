@@ -520,10 +520,14 @@ $('shade').onclick=closeSide;
 var qt;$('q').oninput=function(){clearTimeout(qt);var v=this.value;qt=setTimeout(function(){Q=v;SHOW=60;if(/^0x[0-9a-f]{40}$/i.test(v.trim())){TAB='all';render();pick(v.trim().toLowerCase())}else rowsHTML()},120)};
 $('thm').onclick=function(){var d=document.documentElement.classList.toggle('dk');try{localStorage.setItem('qoge-theme',d?'dark':'light')}catch(e){}};
 render();skeleton();
-function load(){fetch('/api/rug?list=1').then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){if(!d||!d.tokens)throw 0;DATA=d;
+function applyData(d){DATA=d;
   var m=location.search.match(/[?&]t=(0x[0-9a-fA-F]{40})/),q=location.search.match(/[?&]q=([^&]+)/);
-  if(q){Q=decodeURIComponent(q[1]);$('q').value=Q}
-  render();allSparks();if(m)pick(m[1].toLowerCase(),false);else if(!window.matchMedia('(max-width:1180px)').matches){SEL=list()[0]||null;side(SEL);rowsHTML()}})
+  if(q&&!Q){Q=decodeURIComponent(q[1]);$('q').value=Q}
+  render();allSparks();if(m)pick(m[1].toLowerCase(),false);else if(!window.matchMedia('(max-width:1180px)').matches){SEL=list()[0]||null;side(SEL);rowsHTML()}}
+function load(){
+  if(!DATA){try{var c=localStorage.getItem('qoge-scr-cache');if(c){var cd=JSON.parse(c);if(cd&&cd.tokens){DATA=cd;render()}}}catch(e){}}
+  fetch('/api/rug?list=1').then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){if(!d||!d.tokens)throw 0;
+    try{localStorage.setItem('qoge-scr-cache',JSON.stringify(d))}catch(e){}applyData(d)})
  .catch(function(){if(!DATA){$('rows').innerHTML='<tr><td colspan="9" class="empty">'+T('down')+'</td></tr>'}})}
 load();setInterval(function(){if(!document.hidden)load()},5*60*1000);
 </script>
@@ -536,6 +540,12 @@ load();setInterval(function(){if(!document.hidden)load()},5*60*1000);
  window.addEventListener('load',chk);
  [300,900,2000,4000].forEach(function(t){setTimeout(chk,t)});
  window.addEventListener('eip6963:announceProvider',function(e){try{var p=e&&e.detail&&e.detail.provider;if(p&&(p.isBlip||p._isSwiftBlip))document.documentElement.classList.add('blip')}catch(x){}});
+ /* Inside Blip, new-tab links (Quainance, explorer) often fail on first tap — open them in the same tab instead */
+ document.addEventListener('click',function(e){
+  if(!document.documentElement.classList.contains('blip'))return;
+  var a=e.target&&e.target.closest?e.target.closest('a[target="_blank"]'):null;
+  if(a&&a.href){e.preventDefault();window.location.href=a.href}
+ },true);
 })();
 </script>
 </body>
