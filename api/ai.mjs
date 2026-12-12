@@ -116,26 +116,33 @@ export async function POST(request) {
     const metrics = await metricsLine();
     const sys = SYSTEM + (metrics ? '\n\n' + metrics : '');
 
-    const payload = {
-      model: env.AI_MODEL || 'gpt-4o-mini',
-      messages: [{ role: 'system', content: sys }, ...msgs],
-      max_tokens: MAX_TOKENS,
-      temperature: 0.6,
-    };
     const base = (env.AI_BASE_URL || 'https://api.openai.com/v1').replace(/\/$/, '');
-    const r = await fetch(base + '/chat/completions', {
-      method: 'POST',
-      headers: { authorization: 'Bearer ' + env.AI_KEY, 'content-type': 'application/json' },
-      body: JSON.stringify(payload),
-    });
-    if (!r.ok) {
-      const t = await r.text().catch(() => '');
-      console.error('AI upstream', r.status, t.slice(0, 300));
-      return json({ ok: false, error: 'upstream', reply: 'ИИ сейчас недоступен, попробуй чуть позже.' }, 502);
+    // AI_MODEL can be a comma-separated list: try them in order, fall back if one is busy.
+    const models = (env.AI_MODEL || 'gpt-4o-mini').split(',').map((s) => s.trim()).filter(Boolean);
+    let lastStatus = 0, lastBody = '';
+    for (let i = 0; i < models.length; i++) {
+      const r = await fetch(base + '/chat/completions', {
+        method: 'POST',
+        headers: { authorization: 'Bearer ' + env.AI_KEY, 'content-type': 'application/json' },
+        body: JSON.stringify({
+          model: models[i],
+          messages: [{ role: 'system', content: sys }, ...msgs],
+          max_tokens: MAX_TOKENS,
+          temperature: 0.6,
+        }),
+      });
+      if (r.ok) {
+        const data = await r.json();
+        const reply = (data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content || '').trim() || '…';
+        return json({ ok: true, reply, model: models[i] });
+      }
+      lastStatus = r.status;
+      lastBody = (await r.text().catch(() => '')).slice(0, 300);
+      console.error('AI upstream', r.status, models[i], lastBody);
+      if (r.status === 401 || r.status === 403) break; // auth problem — same for every model, no point retrying
+      // otherwise (429 rate-limit, 5xx, model-specific 4xx) fall through to the next model
     }
-    const data = await r.json();
-    const reply = (data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content || '').trim() || '…';
-    return json({ ok: true, reply });
+    return json({ ok: false, error: 'upstream', status: lastStatus, reply: 'ИИ сейчас занят, попробуй через минуту.' }, 502);
   } catch (e) {
     console.error(e);
     return json({ ok: false, error: e.message, reply: 'Что-то пошло не так, попробуй ещё раз.' }, 500);
