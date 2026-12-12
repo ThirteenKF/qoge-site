@@ -1,1 +1,1 @@
-Screener: add mobile "Open in Blip" button (opens the screener in Blip)
+Screener: keep token-card buttons above the in-app browser bottom bar
