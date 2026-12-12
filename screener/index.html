@@ -144,8 +144,9 @@ html.dk .ph{background:hsl(var(--h) 30% 22%);color:hsl(var(--h) 60% 75%)}
 .skel td{color:transparent}.skel td span{display:block;height:14px;border-radius:6px;background:linear-gradient(90deg,#f1ece2,#f8f5ef,#f1ece2);background-size:200% 100%;animation:sk 1.2s infinite}
 @keyframes sk{to{background-position:-200% 0}}
 section{min-width:0}.card{overflow-x:auto}
-@media (max-width:1180px){.wrap{grid-template-columns:minmax(0,1fr)}.side{display:none}
- .side.open{display:block;position:fixed;inset:auto 0 0 0;top:auto;max-height:88vh;max-height:85dvh;overflow:auto;-webkit-overflow-scrolling:touch;border-radius:20px 20px 0 0;z-index:40;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 76px);box-shadow:0 -10px 40px rgba(0,0,0,.18)}
+@media (max-width:1180px){.wrap{grid-template-columns:minmax(0,1fr)}
+ .side{display:block;position:fixed;inset:0 0 0 auto;top:0;width:min(430px,94vw);height:100vh;height:100dvh;max-height:none;overflow:auto;-webkit-overflow-scrolling:touch;border-radius:18px 0 0 18px;z-index:40;transform:translateX(102%);visibility:hidden;transition:transform .28s ease,visibility .28s;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 64px);box-shadow:-10px 0 40px rgba(0,0,0,.2)}
+ .side.open{transform:translateX(0);visibility:visible}
  .side.open .close{display:block;position:absolute;right:14px;top:12px;background:#f3efe6;border:0;border-radius:999px;width:34px;height:34px;font-size:18px;cursor:pointer}
  .shade{display:none}.shade.open{display:block;position:fixed;inset:0;background:rgba(20,16,10,.35);z-index:30}}
 @media (max-width:900px){.c-sp,.c-v,.c-30{display:none}.stats{grid-template-columns:repeat(3,minmax(0,1fr))}.st{min-width:0}.stats .st:nth-child(n+4){display:none}}
@@ -228,7 +229,7 @@ html.dk .btn.gh{background:#1a191c;border:1px solid #44434b}
 html.dk .ft a{color:#b3b1b8}
 html.dk .err{background:#46291f;border:1px solid #6b3f30;color:#e8835e}
 html.dk .skel td span{background:linear-gradient(90deg,#2c2b31,#242327,#2c2b31)}
-@media (max-width:1180px){html.dk .side.open{box-shadow:0 -10px 40px rgba(0,0,0,.18)}
+@media (max-width:1180px){html.dk .side.open{box-shadow:-10px 0 40px rgba(0,0,0,.3)}
 html.dk .side.open .close{background:#2a292e}
 html.dk .shade.open{background:rgba(20,16,10,.35)}}
 html.dk{--bg:#111114;--card:#1b1b20;--ink:#ececf1;--mut:#8f8b9a;--line:#2b2b33;--soft:#17171c;color-scheme:dark}
