@@ -1,1 +1,1 @@
-QOGE AI: model fallback — try next model when one is rate-limited
+QOGE AI: stream replies live + skip rate-limited models (faster chat)

@@ -117,30 +117,85 @@ export async function POST(request) {
     const sys = SYSTEM + (metrics ? '\n\n' + metrics : '');
 
     const base = (env.AI_BASE_URL || 'https://api.openai.com/v1').replace(/\/$/, '');
-    // AI_MODEL can be a comma-separated list: try them in order, fall back if one is busy.
     const models = (env.AI_MODEL || 'gpt-4o-mini').split(',').map((s) => s.trim()).filter(Boolean);
-    let lastStatus = 0, lastBody = '';
-    for (let i = 0; i < models.length; i++) {
-      const r = await fetch(base + '/chat/completions', {
-        method: 'POST',
-        headers: { authorization: 'Bearer ' + env.AI_KEY, 'content-type': 'application/json' },
-        body: JSON.stringify({
-          model: models[i],
-          messages: [{ role: 'system', content: sys }, ...msgs],
-          max_tokens: MAX_TOKENS,
-          temperature: 0.6,
-        }),
-      });
-      if (r.ok) {
-        const data = await r.json();
-        const reply = (data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content || '').trim() || '…';
-        return json({ ok: true, reply, model: models[i] });
+
+    // remember a model that just got rate-limited, so we skip it for a few minutes
+    const busyKey = (m) => 'ai:busy:' + m;
+    async function isBusy(m) { try { return !!(await redis('GET', busyKey(m))); } catch (e) { return false; } }
+    async function markBusy(m) { try { await redis('SET', busyKey(m), '1', 'EX', '240'); } catch (e) {} }
+
+    // try not-busy models first, keep busy ones as a last resort
+    const fresh = [], stale = [];
+    for (const m of models) { (await isBusy(m)) ? stale.push(m) : fresh.push(m); }
+    const order = fresh.concat(stale);
+
+    let lastStatus = 0;
+    for (let i = 0; i < order.length; i++) {
+      const model = order[i];
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 20000); // give up on a stuck provider
+      let r;
+      try {
+        r = await fetch(base + '/chat/completions', {
+          method: 'POST',
+          headers: { authorization: 'Bearer ' + env.AI_KEY, 'content-type': 'application/json' },
+          body: JSON.stringify({
+            model,
+            messages: [{ role: 'system', content: sys }, ...msgs],
+            max_tokens: MAX_TOKENS,
+            temperature: 0.6,
+            stream: true,
+          }),
+          signal: ctrl.signal,
+        });
+      } catch (e) {
+        clearTimeout(timer);
+        console.error('AI fetch error', model, e.message);
+        continue;
       }
-      lastStatus = r.status;
-      lastBody = (await r.text().catch(() => '')).slice(0, 300);
-      console.error('AI upstream', r.status, models[i], lastBody);
-      if (r.status === 401 || r.status === 403) break; // auth problem — same for every model, no point retrying
-      // otherwise (429 rate-limit, 5xx, model-specific 4xx) fall through to the next model
+      if (!r.ok) {
+        clearTimeout(timer);
+        const t = (await r.text().catch(() => '')).slice(0, 200);
+        console.error('AI upstream', r.status, model, t);
+        lastStatus = r.status;
+        if (r.status === 429) await markBusy(model);
+        if (r.status === 401 || r.status === 403) break; // auth problem — same for every model
+        continue;
+      }
+      // connected — stream the answer, converting the provider's SSE into plain text deltas
+      clearTimeout(timer);
+      const upstream = r.body;
+      const enc = new TextEncoder();
+      const dec = new TextDecoder();
+      let buf = '';
+      const out = new ReadableStream({
+        async start(controller) {
+          const reader = upstream.getReader();
+          try {
+            while (true) {
+              const { done, value } = await reader.read();
+              if (done) break;
+              buf += dec.decode(value, { stream: true });
+              let nl;
+              while ((nl = buf.indexOf('\n')) >= 0) {
+                const line = buf.slice(0, nl).trim();
+                buf = buf.slice(nl + 1);
+                if (!line.startsWith('data:')) continue;
+                const payload = line.slice(5).trim();
+                if (payload === '[DONE]') { controller.close(); return; }
+                try {
+                  const j = JSON.parse(payload);
+                  const delta = j.choices && j.choices[0] && j.choices[0].delta && j.choices[0].delta.content;
+                  if (delta) controller.enqueue(enc.encode(delta));
+                } catch (e) { /* keepalive or partial line */ }
+              }
+            }
+          } catch (e) { /* upstream ended */ }
+          controller.close();
+        },
+        cancel() { try { upstream.cancel(); } catch (e) {} },
+      });
+      return new Response(out, { status: 200, headers: { 'content-type': 'text/plain; charset=utf-8', ...CORS, 'x-model': model } });
     }
     return json({ ok: false, error: 'upstream', status: lastStatus, reply: 'ИИ сейчас занят, попробуй через минуту.' }, 502);
   } catch (e) {

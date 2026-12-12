@@ -143,18 +143,36 @@
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ messages: history.slice(-6) }),
-    }).then(function (r) { return r.json().catch(function () { return {}; }); })
-      .then(function (d) {
-        typing(false);
-        var reply = (d && d.reply) || 'Хм, не получилось ответить. Попробуй ещё раз.';
-        addMsg('assistant', reply);
-        if (d && d.ok) history.push({ role: 'assistant', content: reply });
-      })
-      .catch(function () {
-        typing(false);
-        addMsg('assistant', 'Нет связи с сервером. Проверь интернет и попробуй снова.');
-      })
-      .then(function () { busy = false; sendBtn.disabled = false; });
+    }).then(function (r) {
+      typing(false);
+      var ct = r.headers.get('content-type') || '';
+      if (ct.indexOf('application/json') >= 0 || !r.body || !r.body.getReader) {
+        return r.json().catch(function () { return {}; }).then(function (d) {
+          addMsg('assistant', (d && d.reply) || 'Хм, не получилось ответить. Попробуй ещё раз.');
+        });
+      }
+      var bubble = addMsg('assistant', '');
+      var reader = r.body.getReader();
+      var dec = new TextDecoder();
+      var acc = '';
+      function pump() {
+        return reader.read().then(function (res) {
+          if (res.done) {
+            if (!acc.trim()) bubble.innerHTML = fmt('Хм, не получилось ответить. Попробуй ещё раз.');
+            else history.push({ role: 'assistant', content: acc });
+            return;
+          }
+          acc += dec.decode(res.value, { stream: true });
+          bubble.innerHTML = fmt(acc);
+          body.scrollTop = body.scrollHeight;
+          return pump();
+        });
+      }
+      return pump();
+    }).catch(function () {
+      typing(false);
+      addMsg('assistant', 'Нет связи с сервером. Проверь интернет и попробуй снова.');
+    }).then(function () { busy = false; sendBtn.disabled = false; });
   }
 
   launch.onclick = function () { opened ? close() : open(); };
