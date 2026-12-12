@@ -62,6 +62,8 @@ async function archive(d, msgId) {
       if (n > cur) await redis('SET', ISSUE_NO, String(n));
     } else n = await redis('INCR', ISSUE_NO);
     const entry = { n, date: new Date().toISOString().slice(0, 10), title: (d.title || head).slice(0, 200), t: d.t, msg: msgId };
+    if (d.t_en) entry.t_en = String(d.t_en);
+    if (d.title_en) entry.title_en = String(d.title_en).slice(0, 200);
     await redis('LPUSH', ISSUES, JSON.stringify(entry));
     await redis('LTRIM', ISSUES, '0', '199');
   } catch (e) { console.error('archive', e); }
@@ -121,15 +123,15 @@ async function publish(d) {
 async function getDraft(id) {
   const v = await redis('GET', DRAFT(id));
   if (!v) return null;
-  if (v.startsWith('{')) { try { const o = JSON.parse(v); return { t: o.t, img: o.img || '', title: o.title || '', daily: o.daily || null }; } catch {} }
-  return { t: v, img: '', title: '', daily: null };
+  if (v.startsWith('{')) { try { const o = JSON.parse(v); return { t: o.t, img: o.img || '', title: o.title || '', t_en: o.t_en || '', title_en: o.title_en || '', daily: o.daily || null }; } catch {} }
+  return { t: v, img: '', title: '', t_en: '', title_en: '', daily: null };
 }
 
 // store a draft and show it to the owner with buttons (on the cover photo when present)
 // daily (QNN_DAY payload) present => the button publishes to the site, not the channel.
-async function newDraft(text, source, image = '', title = '', daily = null) {
+async function newDraft(text, source, image = '', title = '', daily = null, text_en = '', title_en = '') {
   const id = Date.now().toString(36);
-  await redis('SET', DRAFT(id), JSON.stringify({ t: text, img: image, title, daily }), 'EX', WEEK);
+  await redis('SET', DRAFT(id), JSON.stringify({ t: text, img: image, title, daily, t_en: text_en, title_en }), 'EX', WEEK);
   if (image) await redis('SET', LASTIMG, image, 'EX', WEEK);
   if (!OWNER) throw new Error('TELEGRAM_OWNER_ID is not set');
   const pubBtn = daily
@@ -166,6 +168,32 @@ async function notifyEndpoint(request) {
   return json({ ok: true, message_id: m.message_id });
 }
 
+// ---------- add/replace the English version of an archived weekly issue ----------
+// Site only: does NOT touch the Telegram channel. Used to backfill EN on older issues.
+// POST ?action=issue-en  (Bearer DIGEST_SECRET)  body: { n, text_en, title_en }
+async function issueEnEndpoint(request) {
+  const auth = (request.headers.get('authorization') || '').replace(/^Bearer\s+/i, '');
+  if (!env.DIGEST_SECRET || !timingSafeEq(auth, env.DIGEST_SECRET)) return json({ ok: false, error: 'unauthorized' }, 401);
+  let body;
+  try { body = await request.json(); } catch { return json({ ok: false, error: 'bad json' }, 400); }
+  const n = parseInt(body.n, 10);
+  const text_en = String(body.text_en || '').trim();
+  const title_en = String(body.title_en || '').trim();
+  if (!n || n < 1) return json({ ok: false, error: 'n (issue number) required' }, 400);
+  if (text_en.length < 50) return json({ ok: false, error: 'text_en too short' }, 400);
+  if (text_en.length > 8000) return json({ ok: false, error: `text_en too long: ${text_en.length} > 8000` }, 400);
+  const raw = (await redis('LRANGE', ISSUES, '0', '199')) || [];
+  let idx = -1, entry = null;
+  for (let i = 0; i < raw.length; i++) {
+    try { const o = JSON.parse(raw[i]); if (o && o.n === n) { idx = i; entry = o; break; } } catch {}
+  }
+  if (idx < 0) return json({ ok: false, error: `issue #${n} not found` }, 404);
+  entry.t_en = text_en;
+  if (title_en) entry.title_en = title_en.slice(0, 200);
+  await redis('LSET', ISSUES, String(idx), JSON.stringify(entry));
+  return json({ ok: true, n, updated: true });
+}
+
 async function draftEndpoint(request) {
   const auth = (request.headers.get('authorization') || '').replace(/^Bearer\s+/i, '');
   if (!env.DIGEST_SECRET || !timingSafeEq(auth, env.DIGEST_SECRET)) return json({ ok: false, error: 'unauthorized' }, 401);
@@ -174,9 +202,12 @@ async function draftEndpoint(request) {
   const text = String(body.text || '').trim();
   const image = String(body.image || '').trim();
   const title = String(body.title || '').trim();
+  const text_en = String(body.text_en || '').trim();   // optional English body (weekly, site only)
+  const title_en = String(body.title_en || '').trim(); // optional English title
   const daily = (body.daily && typeof body.daily === 'object' && !Array.isArray(body.daily)) ? body.daily : null;
   if (text.length < 50) return json({ ok: false, error: 'text too short' }, 400);
   if (text.length > 4096) return json({ ok: false, error: `text too long: ${text.length} > 4096` }, 400);
+  if (text_en && text_en.length > 8000) return json({ ok: false, error: `text_en too long: ${text_en.length} > 8000` }, 400);
   if (image && !/^https:\/\//.test(image)) return json({ ok: false, error: 'image must be an https URL' }, 400);
   if (daily) {
     if (!/^\d{4}-\d\d-\d\d$/.test(String(daily.date || ''))) return json({ ok: false, error: 'daily.date must be YYYY-MM-DD' }, 400);
@@ -188,11 +219,11 @@ async function draftEndpoint(request) {
       if (OWNER) await tg('sendMessage', { chat_id: OWNER, text: `✅ Дневной выпуск опубликован на сайте (qoge.fun/news).` });
       return json({ ok: true, published: true, site: true });
     }
-    const m = await publish({ t: text, img: image, title });
+    const m = await publish({ t: text, img: image, title, t_en, title_en });
     if (OWNER) await tg('sendMessage', { chat_id: OWNER, text: `✅ Дайджест опубликован в канале (сообщение ${m.message_id}).` });
     return json({ ok: true, published: true, message_id: m.message_id });
   }
-  const id = await newDraft(text, daily ? 'QNN Daily' : 'QNN Weekly', image, title, daily);
+  const id = await newDraft(text, daily ? 'QNN Daily' : 'QNN Weekly', image, title, daily, text_en, title_en);
   return json({ ok: true, published: false, draft: id });
 }
 
@@ -272,10 +303,11 @@ export async function POST(request) {
   try {
     if (action === 'draft') return await draftEndpoint(request);
     if (action === 'notify') return await notifyEndpoint(request);
+    if (action === 'issue-en') return await issueEnEndpoint(request);
     return await webhook(request);
   } catch (e) {
     console.error(e);
-    return (action === 'draft' || action === 'notify') ? json({ ok: false, error: e.message }, 500) : new Response('ok'); // never make Telegram retry forever
+    return (action === 'draft' || action === 'notify' || action === 'issue-en') ? json({ ok: false, error: e.message }, 500) : new Response('ok'); // never make Telegram retry forever
   }
 }
 

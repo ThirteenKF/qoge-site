@@ -280,7 +280,7 @@ T.en.inD=function(n){return n===0?'today':n===1?'tomorrow':'in '+n+' d'};T.ru.in
 T.en.tgT='QOGE on Telegram';T.ru.tgT='QOGE в Telegram';T.en.tgS='QNN Weekly every Monday and the important news.';T.ru.tgS='QNN Weekly по понедельникам и важные новости.';
 var TGI='<svg viewBox="0 0 24 24" width="28" height="28" fill="#fff" aria-hidden="true"><path d="M21.9 4.3 18.6 19.8c-.2 1.1-.9 1.4-1.8.9l-5-3.7-2.4 2.3c-.3.3-.5.5-1 .5l.4-5.1 9.2-8.3c.4-.4-.1-.6-.6-.2L6 13.4l-4.9-1.5c-1.1-.3-1.1-1.1.2-1.6L20.5 3c.9-.3 1.7.2 1.4 1.3z"/></svg>';
 T.en.wkS='Weekly summary';T.ru.wkS='Итоги недели';T.en.wkAll='All weekly issues';T.ru.wkAll='Все недельные выпуски';T.en.iss='Issue';T.ru.iss='Выпуск';
-T.en.wkRu='The weekly issue is published in Russian only.';T.ru.wkRu='';T.en.wkNone='No weekly issues yet.';T.ru.wkNone='Недельных выпусков пока нет.';
+T.en.wkRu='This issue is available in Russian only.';T.ru.wkRu='Этот выпуск доступен только на русском.';T.en.wkNone='No weekly issues yet.';T.ru.wkNone='Недельных выпусков пока нет.';
 T.en.wkMeta=function(m){return 'every Monday · '+m+' min read'};T.ru.wkMeta=function(m){return 'каждый понедельник · '+m+' мин чтения'};
 T.en.wkTl='The week in one issue: what changed in crypto, AI and our watchlist, the rumour of the week and what is coming.';T.ru.wkTl='Неделя в одном выпуске: что изменилось в крипте, ИИ и нашем списке наблюдения, слух недели и что впереди.';
 var WK=[],WMODE=/[?&]w(=|&|$)/.test(location.search);
@@ -302,12 +302,14 @@ function renderWeek(){var t=T[L],w=wkWant();$('mD').className='';$('mW').classNa
  $('today').textContent=t.iss+' #'+w.n+' · '+fdate(w.date,{day:'numeric',month:'long',year:'numeric'});
  $('prev').className=prev?'':'off';$('prev').href=prev?'?w='+prev.n:'#';$('pd').textContent=prev?'#'+prev.n:'';
  $('next').className=next?'':'off';$('next').href=next?'?w='+next.n:'#';$('nd').textContent=next?'#'+next.n:'';
- $('h1').textContent=(w.title||'').replace(/^QNN Weekly\s*/,'QNN Weekly ');document.title=w.title+' · QNN';
- $('meta').textContent=t.wkMeta(Math.max(1,Math.round(String(w.t).split(/\s+/).length/220)));
+ var body=(L==='en'&&w.t_en)?w.t_en:w.t,ttl=(L==='en'&&w.title_en)?w.title_en:w.title;
+ $('h1').textContent=(ttl||'').replace(/^QNN Weekly\s*/,'QNN Weekly ');document.title=(ttl||'QNN Weekly')+' · QNN';
+ $('meta').textContent=t.wkMeta(Math.max(1,Math.round(String(body).split(/\s+/).length/220)));
  $('tldrb').style.display='';$('tlL').textContent=t.wkS;$('tl').textContent=t.wkTl;
- $('wk').innerHTML=(L==='en'?'<div class="wkn">'+t.wkRu+'</div>':'')+wkHTML(w.t)}
+ var note=(L==='en'&&!w.t_en)?'<div class="wkn">'+t.wkRu+'</div>':'';
+ $('wk').innerHTML=note+wkHTML(body)}
 function wkCard(){var t=T[L],w=WK[0];if(WMODE)return;$('wkB').style.display=w?'':'none';if(!w)return;$('wkS').textContent=t.wkS;$('wkC').className='';
- $('wkC').innerHTML='<a class="wkc" href="?w='+w.n+'"><b>QNN Weekly #'+w.n+' →</b><small>'+fdate(w.date,{day:'numeric',month:'long'})+(L==='en'?' · RU':'')+'</small></a>'}
+ $('wkC').innerHTML='<a class="wkc" href="?w='+w.n+'"><b>QNN Weekly #'+w.n+' →</b><small>'+fdate(w.date,{day:'numeric',month:'long'})+(L==='en'&&!w.t_en?' · RU':'')+'</small></a>'}
 var WL=[['QUAI','quai-network'],['INJ','injective-protocol'],['STRK','starknet'],['NEAR','near'],['QRL','quantum-resistant-ledger'],['QTC','quantus'],['ABEL','abelian'],['CKB','nervos-network'],['AVAX','avalanche-2'],['ICP','internet-computer'],['ALGO','algorand'],['ZEC','zcash'],['LINK','chainlink'],['DASH','dash'],['ATOM','cosmos'],['KSM','kusama'],['DOT','polkadot'],['LTC','litecoin'],['RUNE','thorchain']];
 var IDX=[],DAY=null,CAT='all',PX={},GL=null,FG=null;try{var _c=JSON.parse(localStorage.getItem('qnn-px')||'{}');PX=_c.px||{};GL=_c.gl||null;FG=_c.fg||null}catch(e){}
 function savePx(){try{localStorage.setItem('qnn-px',JSON.stringify({px:PX,gl:GL,fg:FG}))}catch(e){}}
