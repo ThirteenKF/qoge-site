@@ -1,0 +1,168 @@
+/* QOGE AI — floating chat widget. Self-contained, no dependencies.
+   Add to a page with:  <script src="/assets/qoge-ai.js" defer></script>
+   Talks to /api/ai (owner-funded, cheap model). */
+(function () {
+  if (window.__qogeAI) return;
+  window.__qogeAI = true;
+
+  var API = '/api/ai';
+  var LOGO = '/assets/logo.jpg';
+  var history = [];          // {role, content}
+  var busy = false;
+  var opened = false;
+
+  var css = ''
+    + '.qai-launch{position:fixed;right:18px;bottom:18px;width:60px;height:60px;border-radius:50%;cursor:pointer;z-index:2147483000;'
+    + 'border:2px solid #e8701f;background:#141110;overflow:hidden;box-shadow:0 6px 20px rgba(0,0,0,.4);transition:transform .15s}'
+    + '.qai-launch:hover{transform:scale(1.06)}'
+    + '.qai-launch img{width:100%;height:100%;object-fit:cover;display:block}'
+    + '.qai-launch .qai-dot{position:absolute;right:3px;top:3px;width:12px;height:12px;border-radius:50%;background:#3bc46a;border:2px solid #141110}'
+    + '.qai-panel{position:fixed;right:18px;bottom:18px;width:380px;max-width:calc(100vw - 24px);height:72vh;max-height:620px;z-index:2147483001;'
+    + 'display:none;flex-direction:column;background:#141110;border:1px solid #332c26;border-radius:16px;overflow:hidden;'
+    + 'box-shadow:0 12px 40px rgba(0,0,0,.5);font-family:Archivo,system-ui,-apple-system,sans-serif}'
+    + '.qai-panel.on{display:flex}'
+    + '.qai-head{display:flex;align-items:center;gap:10px;padding:11px 13px;background:#1c1713;border-bottom:1px solid #332c26}'
+    + '.qai-ava{width:34px;height:34px;border-radius:50%;overflow:hidden;border:1px solid #e8701f;flex:none}'
+    + '.qai-ava img{width:100%;height:100%;object-fit:cover}'
+    + '.qai-ttl{flex:1;min-width:0}'
+    + '.qai-ttl b{color:#f2eadf;font-weight:700;font-size:15px}'
+    + '.qai-beta{font-size:10px;letter-spacing:.04em;color:#e8701f;border:1px solid #5a3a1c;border-radius:6px;padding:1px 5px;margin-left:6px}'
+    + '.qai-ttl small{display:block;color:#8fcf9f;font-size:11px}'
+    + '.qai-x{color:#8a7d70;cursor:pointer;font-size:22px;line-height:1;padding:2px 4px}'
+    + '.qai-x:hover{color:#f2eadf}'
+    + '.qai-body{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px;background:#141110}'
+    + '.qai-body::-webkit-scrollbar{width:7px}.qai-body::-webkit-scrollbar-thumb{background:#3a322b;border-radius:7px}'
+    + '.qai-msg{max-width:86%;padding:9px 12px;font-size:13.5px;line-height:1.5;word-wrap:break-word}'
+    + '.qai-u{align-self:flex-end;background:#e8701f;color:#2a1405;border-radius:12px 12px 2px 12px}'
+    + '.qai-a{align-self:flex-start;background:#221d19;color:#e7ddd2;border:1px solid #332c26;border-radius:12px 12px 12px 2px}'
+    + '.qai-a a{color:#f6a35a}'
+    + '.qai-dots span{display:inline-block;width:6px;height:6px;margin:0 2px;border-radius:50%;background:#8a7d70;animation:qaiB 1s infinite}'
+    + '.qai-dots span:nth-child(2){animation-delay:.2s}.qai-dots span:nth-child(3){animation-delay:.4s}'
+    + '@keyframes qaiB{0%,60%,100%{opacity:.3}30%{opacity:1}}'
+    + '.qai-chips{display:flex;flex-wrap:wrap;gap:6px;padding:0 14px 6px}'
+    + '.qai-chip{font-size:12px;color:#e7ddd2;background:#221d19;border:1px solid #3a322b;border-radius:14px;padding:5px 10px;cursor:pointer}'
+    + '.qai-chip:hover{border-color:#e8701f;color:#f2eadf}'
+    + '.qai-foot{padding:10px 12px;border-top:1px solid #332c26;background:#1c1713}'
+    + '.qai-in{display:flex;align-items:flex-end;gap:8px;background:#141110;border:1px solid #3a322b;border-radius:10px;padding:6px 8px}'
+    + '.qai-in textarea{flex:1;resize:none;border:0;outline:0;background:transparent;color:#f2eadf;font:400 13.5px Archivo,system-ui,sans-serif;max-height:90px;line-height:1.4}'
+    + '.qai-in textarea::placeholder{color:#7d7064}'
+    + '.qai-send{width:32px;height:32px;flex:none;border:0;border-radius:8px;background:#e8701f;color:#2a1405;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center}'
+    + '.qai-send:disabled{opacity:.5;cursor:default}'
+    + '.qai-note{margin-top:8px;color:#8a7d70;font-size:10.5px;text-align:center}'
+    + '@media(max-width:480px){.qai-panel{right:8px;left:8px;bottom:8px;width:auto;height:80vh}.qai-launch{right:14px;bottom:14px;width:54px;height:54px}}';
+
+  function el(html) { var d = document.createElement('div'); d.innerHTML = html.trim(); return d.firstChild; }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]; }); }
+  function fmt(s) {
+    s = esc(s);
+    s = s.replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>');
+    s = s.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+    s = s.replace(/\n/g, '<br>');
+    return s;
+  }
+
+  var style = document.createElement('style');
+  style.textContent = css;
+  document.head.appendChild(style);
+
+  var launch = el('<div class="qai-launch" aria-label="Открыть QOGE AI" role="button" tabindex="0"><img src="' + LOGO + '" alt=""><span class="qai-dot"></span></div>');
+  var panel = el(''
+    + '<div class="qai-panel" role="dialog" aria-label="QOGE AI">'
+    + '  <div class="qai-head">'
+    + '    <div class="qai-ava"><img src="' + LOGO + '" alt=""></div>'
+    + '    <div class="qai-ttl"><b>QOGE AI</b><span class="qai-beta">BETA</span><small>онлайн</small></div>'
+    + '    <div class="qai-x" role="button" aria-label="Закрыть">×</div>'
+    + '  </div>'
+    + '  <div class="qai-body" id="qai-body"></div>'
+    + '  <div class="qai-chips" id="qai-chips"></div>'
+    + '  <div class="qai-foot">'
+    + '    <div class="qai-in"><textarea id="qai-ta" rows="1" placeholder="Спросить QOGE AI…"></textarea>'
+    + '      <button class="qai-send" id="qai-send" aria-label="Отправить">↑</button></div>'
+    + '    <div class="qai-note">QOGE AI · бесплатно для комьюнити · Quai</div>'
+    + '  </div>'
+    + '</div>');
+  document.body.appendChild(launch);
+  document.body.appendChild(panel);
+
+  var body = panel.querySelector('#qai-body');
+  var chips = panel.querySelector('#qai-chips');
+  var ta = panel.querySelector('#qai-ta');
+  var sendBtn = panel.querySelector('#qai-send');
+
+  var SUGGEST = ['Как купить $QOGE?', 'Что такое Quai?', 'Цена сейчас', 'Как сминтить Mars Gum?'];
+
+  function addMsg(role, text) {
+    var m = document.createElement('div');
+    m.className = 'qai-msg ' + (role === 'user' ? 'qai-u' : 'qai-a');
+    m.innerHTML = role === 'user' ? esc(text) : fmt(text);
+    body.appendChild(m);
+    body.scrollTop = body.scrollHeight;
+    return m;
+  }
+  function typing(on) {
+    var old = body.querySelector('.qai-typing');
+    if (old) old.remove();
+    if (on) {
+      var t = document.createElement('div');
+      t.className = 'qai-msg qai-a qai-typing';
+      t.innerHTML = '<span class="qai-dots"><span></span><span></span><span></span></span>';
+      body.appendChild(t);
+      body.scrollTop = body.scrollHeight;
+    }
+  }
+  function renderChips() {
+    chips.innerHTML = '';
+    if (history.length) return;
+    SUGGEST.forEach(function (q) {
+      var c = document.createElement('div');
+      c.className = 'qai-chip'; c.textContent = q;
+      c.onclick = function () { send(q); };
+      chips.appendChild(c);
+    });
+  }
+
+  function open() {
+    opened = true; panel.classList.add('on');
+    if (!history.length && !body.children.length) {
+      addMsg('assistant', 'Привет! Я QOGE AI 🐕 Спроси про $QOGE, сеть Quai или любой токен — помогу разобраться.');
+    }
+    renderChips();
+    setTimeout(function () { ta.focus(); }, 50);
+  }
+  function close() { opened = false; panel.classList.remove('on'); }
+
+  function send(text) {
+    text = (text != null ? text : ta.value).trim();
+    if (!text || busy) return;
+    ta.value = ''; ta.style.height = 'auto';
+    chips.innerHTML = '';
+    addMsg('user', text);
+    history.push({ role: 'user', content: text });
+    busy = true; sendBtn.disabled = true; typing(true);
+    fetch(API, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ messages: history.slice(-6) }),
+    }).then(function (r) { return r.json().catch(function () { return {}; }); })
+      .then(function (d) {
+        typing(false);
+        var reply = (d && d.reply) || 'Хм, не получилось ответить. Попробуй ещё раз.';
+        addMsg('assistant', reply);
+        if (d && d.ok) history.push({ role: 'assistant', content: reply });
+      })
+      .catch(function () {
+        typing(false);
+        addMsg('assistant', 'Нет связи с сервером. Проверь интернет и попробуй снова.');
+      })
+      .then(function () { busy = false; sendBtn.disabled = false; });
+  }
+
+  launch.onclick = function () { opened ? close() : open(); };
+  launch.onkeydown = function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); launch.onclick(); } };
+  panel.querySelector('.qai-x').onclick = close;
+  sendBtn.onclick = function () { send(); };
+  ta.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); }
+  });
+  ta.addEventListener('input', function () { ta.style.height = 'auto'; ta.style.height = Math.min(90, ta.scrollHeight) + 'px'; });
+})();
