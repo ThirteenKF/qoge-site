@@ -198,21 +198,32 @@
       var bubble = addMsg('assistant', '');
       var reader = r.body.getReader();
       var dec = new TextDecoder();
-      var acc = '';
-      function pump() {
-        return reader.read().then(function (res) {
-          if (res.done) {
+      var acc = '';          // text received so far
+      var shown = 0;         // chars printed on screen
+      var doneReading = false;
+      // typewriter: reveal characters smoothly, catching up on bursts
+      return new Promise(function (resolve) {
+        var tw = setInterval(function () {
+          if (shown < acc.length) {
+            var step = Math.max(2, Math.floor((acc.length - shown) / 22));
+            shown = Math.min(acc.length, shown + step);
+            bubble.innerHTML = fmt(acc.slice(0, shown));
+            body.scrollTop = body.scrollHeight;
+          } else if (doneReading) {
+            clearInterval(tw);
             if (!acc.trim()) bubble.innerHTML = fmt(T().err);
             else history.push({ role: 'assistant', content: acc });
-            return;
+            resolve();
           }
-          acc += dec.decode(res.value, { stream: true });
-          bubble.innerHTML = fmt(acc);
-          body.scrollTop = body.scrollHeight;
-          return pump();
-        });
-      }
-      return pump();
+        }, 16);
+        (function pump() {
+          reader.read().then(function (res) {
+            if (res.done) { doneReading = true; return; }
+            acc += dec.decode(res.value, { stream: true });
+            pump();
+          }).catch(function () { doneReading = true; });
+        })();
+      });
     }).catch(function () {
       typing(false);
       addMsg('assistant', T().neterr);

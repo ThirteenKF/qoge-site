@@ -12,7 +12,7 @@
 //
 // Keep the key only in Vercel env, never in the repo.
 
-export const config = { runtime: 'nodejs' };
+export const config = { runtime: 'edge' }; // edge streams the reply token-by-token (node buffers it)
 
 const env = process.env;
 
