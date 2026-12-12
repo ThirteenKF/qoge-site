@@ -1,4 +1,1 @@
-Bot: add secret-protected notify action to send reminders to the owner's Telegram
-
-Co-Authored-By: Claude Opus 4.8 <noreply@anthropic.com>
-Claude-Session: https://claude.ai/code/session_01K147gCJvatrcQ7zCd5Mvvq
+Screener: add mobile "Open in Blip" button on token cards
