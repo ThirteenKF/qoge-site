@@ -302,13 +302,15 @@
       var dec = new TextDecoder();
       var acc = '';          // real text received so far
       var shown = 0;         // chars printed on screen
+      var pos = 0;           // fractional typing position
       var doneReading = false;
       return new Promise(function (resolve) {
         var tw = setInterval(function () {
           if (acc.length && !bubble) { typing(false); bubble = addMsg('assistant', ''); }
           if (bubble && shown < acc.length) {
-            var step = Math.max(3, Math.floor((acc.length - shown) / 12)); // fast typing, catches up quickly
-            shown = Math.min(acc.length, shown + step);
+            // every answer types out in ~4 s (222 ticks × 18 ms); very short ones no slower than ~25 chars/s
+            pos += Math.max(acc.length / 222, 0.45);
+            shown = Math.min(acc.length, Math.max(shown, Math.floor(pos)));
             bubble.innerHTML = fmt(acc.slice(0, shown));
             body.scrollTop = body.scrollHeight;
           } else if (doneReading && shown >= acc.length) {
@@ -318,7 +320,7 @@
             else history.push({ role: 'assistant', content: acc });
             resolve();
           }
-        }, 16);
+        }, 18);
         (function pump() {
           reader.read().then(function (res) {
             if (res.done) { doneReading = true; return; }
