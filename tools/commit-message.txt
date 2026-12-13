@@ -1,1 +1,1 @@
-QOGE AI: faster replies (hedged model race, lean prompt, quicker typing) + link suggestions
+QNN Daily: fresh, non-repeating news in every block (news, players, calendar, Quai)
