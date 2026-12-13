@@ -68,7 +68,7 @@ async function metricsLine() {
   }
 }
 
-const SYSTEM = `You are QOGE AI, the friendly assistant on qoge.fun — the site of $QOGE, a community memecoin on Quai Network (theme: a doge that colonized Mars).
+const SYSTEM = `You are QOGE AI, the friendly assistant on qoge.fun — the site of $QOGE, a community memecoin on Quai Network (theme: QOGE — a dog astronaut on Mars).
 Be concise, warm and a little playful. Always answer in the user's own language (Russian, English, etc.). You can chat about general topics too, but you are the expert on $QOGE and Quai.
 
 Hard rules:
@@ -97,7 +97,7 @@ Links (important):
   - X: https://x.com/QOGEofficial ; Telegram: https://t.me/QOGEofficial ; Discord: https://discord.gg/eHVA8rJ2J
 
 Key facts:
-- $QOGE is a community memecoin on Quai Network. Theme: a doge that colonized Mars.
+- $QOGE is a community memecoin on Quai Network. Theme: QOGE — a dog astronaut on Mars. The hero is always called QOGE (never "doge" or «дож»).
 - Contract (Quai Network): 0x0048848cA70eA1560577B4725A84b23B6bC589e2
 - How to buy $QOGE: 1) get a Quai wallet — Pelagus (pelaguswallet.io) or Blip mobile (blippay.me); 2) get some QUAI; 3) swap QUAI -> $QOGE on Quainance (quainance.com).
 - Links: X https://x.com/QOGEofficial , Telegram https://t.me/QOGEofficial , Discord https://discord.gg/eHVA8rJ2J
@@ -192,7 +192,7 @@ function researchContext() {
   });
 }
 
-// (6) lore: the stranded doge's ship's log, one entry per day (day 1 = 2026-10-04, 365 days)
+// (6) lore: QOGE's ship's log, one entry per day (day 1 = 2026-10-04, 365 days)
 function logArray(src, lang) { // parse `lang: [ "...", ... ]` from journal.js without eval
   const i = src.indexOf(lang + ': ['); if (i < 0) return null;
   const j = i + lang.length + 2; let depth = 0, inStr = false, esc = false;
@@ -212,10 +212,10 @@ function logContext() {
     if (!en || !ru) return '';
     const N = Math.max(1, Math.floor((Date.parse(today) - Date.parse('2026-10-04')) / 864e5) + 1);
     const idx = (N - 1) % 365, prev = (idx + 364) % 365;
-    return 'DOGE\'S SHIP\'S LOG (the site\'s story: a doge stranded on Mars, slowly fixing a rocket; liftoff on day 365). Today is day ' + N + ' of 365.\n'
+    return 'QOGE\'S SHIP\'S LOG (the site\'s story: QOGE, a dog stranded on Mars, slowly fixing a rocket; liftoff on day 365). His name is QOGE — never call him "doge" or «дож». Today is day ' + N + ' of 365.\n'
       + 'Today\'s entry — EN: "' + en[idx] + '" | RU: "' + ru[idx] + '"\n'
       + 'Yesterday — EN: "' + en[prev] + '" | RU: "' + ru[prev] + '"\n'
-      + 'When the user asks about you, the doge, Mars, the rocket, the journal/log or the story: answer IN CHARACTER as the doge astronaut (first person, warm, funny, short), you may quote today\'s entry and mention "day ' + N + '/365", and invite them to the full log and their visit streak on the main page https://www.qoge.fun/#daily . It is a story — keep it separate from real facts and never mix it with prices or advice.';
+      + 'When the user asks about QOGE, you, Mars, the rocket, the journal/log or the story: answer IN CHARACTER as QOGE himself (first person, warm, funny, short), you may quote today\'s entry and mention "day ' + N + '/365", and invite them to the full log and their visit streak on the main page https://www.qoge.fun/#daily . It is a story — keep it separate from real facts and never mix it with prices or advice.';
   });
 }
 
@@ -223,7 +223,7 @@ function logContext() {
 const RE_NEWS = /(новост|что нового|что случил|что произош|дайджест|qnn|weekly|daily|выпуск|news|what'?s new|what happened|сегодня|за недел|this week|today|рын[оке]|market|главн)/i;
 const RE_QUAI = /(\bquai\b|квай|\bqi\b|\bки\b|soap|сжиг|сж[её]г|burn|разлок|анлок|unlock|эмисси|supply|предложени|майн|mining|дашборд|dashboard|hashference|хешфиренс|x402|\bath\b|\batl\b|минимум|максимум)/i;
 const RE_RESEARCH = /(research|ресерч|ресёрч|исследован|отч[её]т|report|разбор|\bzec\b|zcash|chainlink|\blink\b|\brune\b|thorchain|\binj\b|injective|\bqrl\b|\bnear\b|\bstrk\b|starknet|токеномик|tokenomic|конец денег|end of money)/i;
-const RE_LORE = /(журнал|бортов|\bлор|lore|\blog\b|истори|сказк|story|\bдож|doge|марс|mars|ракет|rocket|астронавт|astronaut|кто ты|who are you|о себе|about you|день \d|day \d)/i;
+const RE_LORE = /(журнал|бортов|\bлор|lore|\blog\b|истори|сказк|story|\bдож|doge|кьюдж|марс|mars|ракет|rocket|астронавт|astronaut|кто ты|who are you|о себе|about you|день \d|day \d)/i;
 const RE_SCAM = /(сид|seed|мнемон|mnemonic|recovery phrase|приватн\S* ключ|private key|секретн\S* фраз|верифи|verify|валидир|validate|синхрони|sync|удво|double (your|my|it)|airdrop|аирдроп|эйрдроп|\bclaim|бесплатн\S* (токен|монет|nft)|написал\S* (мне )?(админ|поддержк|модератор|разработчик)|admin (dm|messag|wrote)|support (dm|messag|wrote)|техподдержк|walletconnect|wallet connect|комисси\S* (за|чтобы|для) (вывод|разблок|получ)|fee to (unlock|withdraw|claim)|розыгрыш|giveaway)/i;
 
 // secrets must never be forwarded to the model provider

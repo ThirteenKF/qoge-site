@@ -16,7 +16,7 @@
     en: {
       online: 'online', ph: 'Ask QOGE AI…', foot: 'QOGE AI · free for the community · Quai',
       greet: "Hi! I'm QOGE AI 🐕 Ask me about $QOGE, Quai, today's crypto news, our research — or how I'm doing here on Mars.",
-      sugg: ['How to buy $QOGE?', "What's new today?", 'Price now', 'What is Quai?', "Doge's log", 'How to mint Mars Gum?'],
+      sugg: ['How to buy $QOGE?', "What's new today?", 'Price now', 'What is Quai?', "QOGE's log", 'How to mint Mars Gum?'],
       hidden: '🔒 (hidden — looks like a seed phrase or private key)',
       aopen: 'Open QOGE AI chat', aclose: 'Close', asend: 'Send',
       err: "Hmm, couldn't answer. Try again.", neterr: 'No connection to the server. Try again.'
@@ -24,7 +24,7 @@
     ru: {
       online: 'онлайн', ph: 'Спросить QOGE AI…', foot: 'QOGE AI · бесплатно для комьюнити · Quai',
       greet: 'Привет! Я QOGE AI 🐕 Спроси про $QOGE, Quai, крипто-новости дня, наш ресёрч — или как у меня дела на Марсе.',
-      sugg: ['Как купить $QOGE?', 'Что нового сегодня?', 'Цена сейчас', 'Что такое Quai?', 'Журнал дожа', 'Как сминтить Mars Gum?'],
+      sugg: ['Как купить $QOGE?', 'Что нового сегодня?', 'Цена сейчас', 'Что такое Quai?', 'Журнал QOGE', 'Как сминтить Mars Gum?'],
       hidden: '🔒 (скрыто — похоже на сид-фразу или приватный ключ)',
       aopen: 'Открыть чат с QOGE AI', aclose: 'Закрыть', asend: 'Отправить',
       err: 'Хм, не получилось ответить. Попробуй ещё раз.', neterr: 'Нет связи с сервером. Проверь интернет и попробуй снова.'
@@ -308,8 +308,8 @@
         var tw = setInterval(function () {
           if (acc.length && !bubble) { typing(false); bubble = addMsg('assistant', ''); }
           if (bubble && shown < acc.length) {
-            // every answer types out in ~4 s (222 ticks × 18 ms); very short ones no slower than ~25 chars/s
-            pos += Math.max(acc.length / 222, 0.45);
+            // every answer types out in ~12 s (666 ticks × 18 ms); very short ones no slower than ~8 chars/s
+            pos += Math.max(acc.length / 666, 0.15);
             shown = Math.min(acc.length, Math.max(shown, Math.floor(pos)));
             bubble.innerHTML = fmt(acc.slice(0, shown));
             body.scrollTop = body.scrollHeight;
