@@ -1,1 +1,1 @@
-QNN Daily: read memory from live API to stop repeated news
+QOGE AI: stream immediately (fix timeout) + instant answers for FAQ chips

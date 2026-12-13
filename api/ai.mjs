@@ -41,7 +41,7 @@ const json = (o, s = 200, h = {}) =>
 const DAILY_LIMIT = parseInt(env.AI_DAILY_LIMIT || '25', 10) || 25;
 const MAX_IN = 1500;    // max chars of a single user message
 const MAX_HISTORY = 6;  // keep only the last N turns (cost control)
-const MAX_TOKENS = 400; // cap reply length (cost control)
+const MAX_TOKENS = 300; // cap reply length (cost control + faster generation)
 
 // Compact live $QOGE metrics, cached 5 min, injected into the system prompt.
 async function metricsLine() {
@@ -129,75 +129,96 @@ export async function POST(request) {
     for (const m of models) { (await isBusy(m)) ? stale.push(m) : fresh.push(m); }
     const order = fresh.concat(stale);
 
-    let lastStatus = 0;
-    for (let i = 0; i < order.length; i++) {
-      const model = order[i];
-      const ctrl = new AbortController();
-      const timer = setTimeout(() => ctrl.abort(), 20000); // give up on a stuck provider
-      let r;
-      try {
-        r = await fetch(base + '/chat/completions', {
-          method: 'POST',
-          headers: { authorization: 'Bearer ' + env.AI_KEY, 'content-type': 'application/json' },
-          body: JSON.stringify({
-            model,
-            messages: [{ role: 'system', content: sys }, ...msgs],
-            max_tokens: MAX_TOKENS,
-            temperature: 0.6,
-            stream: true,
-          }),
-          signal: ctrl.signal,
-        });
-      } catch (e) {
-        clearTimeout(timer);
-        console.error('AI fetch error', model, e.message);
-        continue;
-      }
-      if (!r.ok) {
-        clearTimeout(timer);
-        const t = (await r.text().catch(() => '')).slice(0, 200);
-        console.error('AI upstream', r.status, model, t);
-        lastStatus = r.status;
-        if (r.status === 429) await markBusy(model);
-        if (r.status === 401 || r.status === 403) break; // auth problem — same for every model
-        continue;
-      }
-      // connected — stream the answer, converting the provider's SSE into plain text deltas
-      clearTimeout(timer);
-      const upstream = r.body;
-      const enc = new TextEncoder();
-      const dec = new TextDecoder();
-      let buf = '';
-      const out = new ReadableStream({
-        async start(controller) {
-          const reader = upstream.getReader();
-          try {
-            while (true) {
-              const { done, value } = await reader.read();
-              if (done) break;
-              buf += dec.decode(value, { stream: true });
-              let nl;
-              while ((nl = buf.indexOf('\n')) >= 0) {
-                const line = buf.slice(0, nl).trim();
-                buf = buf.slice(nl + 1);
-                if (!line.startsWith('data:')) continue;
-                const payload = line.slice(5).trim();
-                if (payload === '[DONE]') { controller.close(); return; }
-                try {
-                  const j = JSON.parse(payload);
-                  const delta = j.choices && j.choices[0] && j.choices[0].delta && j.choices[0].delta.content;
-                  if (delta) controller.enqueue(enc.encode(delta));
-                } catch (e) { /* keepalive or partial line */ }
-              }
+    const enc = new TextEncoder();
+    const dec = new TextDecoder();
+    const KA = '​'; // zero-width keepalive: flushed right away so the connection opens before the
+    //                      provider replies — otherwise a slow provider makes Vercel kill the function
+    //                      (FUNCTION_INVOCATION_TIMEOUT). The widget strips these zero-width chars.
+
+    const out = new ReadableStream({
+      async start(controller) {
+        controller.enqueue(enc.encode(KA)); // first byte immediately
+        let alive = true;
+        const ka = setInterval(() => { if (alive) { try { controller.enqueue(enc.encode(KA)); } catch (e) {} } }, 8000);
+        let got = false, lastStatus = 0;
+        try {
+          for (let i = 0; i < order.length; i++) {
+            const model = order[i];
+            const ctrl = new AbortController();
+            const timer = setTimeout(() => ctrl.abort(), 20000); // give up on a stuck provider
+            let r;
+            try {
+              r = await fetch(base + '/chat/completions', {
+                method: 'POST',
+                headers: { authorization: 'Bearer ' + env.AI_KEY, 'content-type': 'application/json' },
+                body: JSON.stringify({
+                  model,
+                  messages: [{ role: 'system', content: sys }, ...msgs],
+                  max_tokens: MAX_TOKENS,
+                  temperature: 0.6,
+                  stream: true,
+                }),
+                signal: ctrl.signal,
+              });
+            } catch (e) {
+              clearTimeout(timer);
+              console.error('AI fetch error', model, e.message);
+              continue;
             }
-          } catch (e) { /* upstream ended */ }
-          controller.close();
-        },
-        cancel() { try { upstream.cancel(); } catch (e) {} },
-      });
-      return new Response(out, { status: 200, headers: { 'content-type': 'text/plain; charset=utf-8', ...CORS, 'x-model': model } });
-    }
-    return json({ ok: false, error: 'upstream', status: lastStatus, reply: 'ИИ сейчас занят, попробуй через минуту.' }, 502);
+            if (!r.ok) {
+              clearTimeout(timer);
+              const t = (await r.text().catch(() => '')).slice(0, 200);
+              console.error('AI upstream', r.status, model, t);
+              lastStatus = r.status;
+              if (r.status === 429) await markBusy(model);
+              if (r.status === 401 || r.status === 403) break; // auth problem — same for every model
+              continue;
+            }
+            // connected — convert the provider's SSE into plain text deltas
+            const reader = r.body.getReader();
+            let buf = '', done2 = false;
+            try {
+              while (!done2) {
+                const { done, value } = await reader.read();
+                if (done) break;
+                buf += dec.decode(value, { stream: true });
+                let nl;
+                while ((nl = buf.indexOf('\n')) >= 0) {
+                  const line = buf.slice(0, nl).trim();
+                  buf = buf.slice(nl + 1);
+                  if (!line.startsWith('data:')) continue;
+                  const payload = line.slice(5).trim();
+                  if (payload === '[DONE]') { got = true; done2 = true; break; }
+                  try {
+                    const j = JSON.parse(payload);
+                    const delta = j.choices && j.choices[0] && j.choices[0].delta && j.choices[0].delta.content;
+                    if (delta) { got = true; controller.enqueue(enc.encode(delta)); }
+                  } catch (e) { /* keepalive or partial line */ }
+                }
+              }
+            } catch (e) { /* upstream ended */ }
+            clearTimeout(timer);
+            if (got) break;
+          }
+          if (!got) {
+            controller.enqueue(enc.encode(lastStatus === 429
+              ? 'ИИ сейчас очень загружен, попробуй через минуту 🐕'
+              : 'ИИ сейчас недоступен, попробуй чуть позже.'));
+          }
+        } catch (e) {
+          console.error('AI stream error', e.message);
+          try { controller.enqueue(enc.encode('Что-то пошло не так, попробуй ещё раз.')); } catch (e2) {}
+        } finally {
+          alive = false;
+          clearInterval(ka);
+          try { controller.close(); } catch (e) {}
+        }
+      },
+    });
+    return new Response(out, {
+      status: 200,
+      headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-cache, no-transform', 'x-accel-buffering': 'no', ...CORS },
+    });
   } catch (e) {
     console.error(e);
     return json({ ok: false, error: e.message, reply: 'Что-то пошло не так, попробуй ещё раз.' }, 500);

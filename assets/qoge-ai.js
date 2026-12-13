@@ -39,6 +39,40 @@
   var LANG = curLang();
   function T() { return STR[LANG] || STR.en; }
 
+  // Standard questions answered instantly, WITHOUT calling the AI (saves the slow/rate-limited
+  // provider for real questions). Matched against the suggestion chips (exact text, either language).
+  var CONTRACT = '0x0048848cA70eA1560577B4725A84b23B6bC589e2';
+  var FAQ = [
+    { ru: 'Как купить $QOGE?', en: 'How to buy $QOGE?',
+      aru: '**Как купить $QOGE:**\n1. Поставь кошелёк Quai — [Pelagus](https://www.pelaguswallet.io) или мобильный [Blip](https://blippay.me).\n2. Пополни немного QUAI.\n3. Свапни QUAI → $QOGE на [Quainance](https://www.quainance.com).\n\nКонтракт: ' + CONTRACT,
+      aen: '**How to buy $QOGE:**\n1. Get a Quai wallet — [Pelagus](https://www.pelaguswallet.io) or [Blip](https://blippay.me) (mobile).\n2. Get some QUAI.\n3. Swap QUAI → $QOGE on [Quainance](https://www.quainance.com).\n\nContract: ' + CONTRACT },
+    { ru: 'Что такое Quai?', en: 'What is Quai?',
+      aru: 'Quai Network — масштабируемый PoW-блокчейн первого уровня с двумя токенами: **QUAI** (EVM, программируемый) и **Qi** (UTXO, «энергетическая» единица расчёта). $QOGE живёт на Quai. Подробнее: [qu.ai](https://qu.ai)',
+      aen: 'Quai Network is a scalable Proof-of-Work Layer-1 with two tokens: **QUAI** (EVM, programmable) and **Qi** (UTXO, an energy-based unit of account). $QOGE lives on Quai. More: [qu.ai](https://qu.ai)' },
+    { ru: 'Цена сейчас', en: 'Price now', live: true },
+    { ru: 'Как сминтить Mars Gum?', en: 'How to mint Mars Gum?',
+      aru: 'Минт **Mars Gum** открыт для холдеров (whitelist): **99 QUAI**, 1 на кошелёк, через [лаунчпад Bazarr](https://launchpad.bazarr.xyz/mint/0x003880cbfaeb5050edbb61dcc4f8fd226826f4d8). Торговля на [bazarr.xyz](https://www.bazarr.xyz).\nШаги: купи $QOGE → получи роль холдера в [Discord](https://discord.gg/eHVA8rJ2J) → подай адрес → сминть.',
+      aen: '**Mars Gum** mint is live for holders (whitelist): **99 QUAI**, 1 per wallet, via the [Bazarr launchpad](https://launchpad.bazarr.xyz/mint/0x003880cbfaeb5050edbb61dcc4f8fd226826f4d8). Trading on [bazarr.xyz](https://www.bazarr.xyz).\nSteps: buy $QOGE → get the holder role in [Discord](https://discord.gg/eHVA8rJ2J) → submit your address → mint.' }
+  ];
+  function cannedFor(text) {
+    var n = String(text).trim().toLowerCase();
+    for (var i = 0; i < FAQ.length; i++) {
+      if (n === FAQ[i].ru.toLowerCase() || n === FAQ[i].en.toLowerCase()) return FAQ[i];
+    }
+    return null;
+  }
+  function nfmt(v) { try { return Math.round(v).toLocaleString('en-US'); } catch (e) { return String(Math.round(v)); } }
+  function priceAnswer(m) {
+    var pu = (m.priceUsd >= 1 ? m.priceUsd.toFixed(4) : Number(m.priceUsd).toPrecision(3));
+    var pq = Number(m.priceQuai).toFixed(6);
+    if (LANG === 'ru') {
+      return '💰 **$QOGE сейчас**\nЦена: $' + pu + ' (' + pq + ' QUAI)\nМаркет-кап: $' + nfmt(m.marketCapUsd)
+        + '\nЛиквидность: $' + nfmt(m.liquidityUsd) + '\nХолдеры: ' + m.holders + '\n\nДанные с Quainance.';
+    }
+    return '💰 **$QOGE right now**\nPrice: $' + pu + ' (' + pq + ' QUAI)\nMarket cap: $' + nfmt(m.marketCapUsd)
+      + '\nLiquidity: $' + nfmt(m.liquidityUsd) + '\nHolders: ' + m.holders + '\n\nData from Quainance.';
+  }
+
   var css = ''
     + '.qai-launch{position:fixed;right:18px;bottom:18px;width:62px;height:62px;cursor:pointer;z-index:2147483000;transition:transform .15s}'
     + '.qai-launch:hover{transform:scale(1.06)}'
@@ -175,6 +209,25 @@
   }
   function close() { opened = false; panel.classList.remove('on'); }
 
+  // instant answer for a standard question — no AI call
+  function answerCanned(entry) {
+    busy = true; sendBtn.disabled = true; typing(true);
+    function finish(ans) {
+      typing(false);
+      addMsg('assistant', ans);
+      history.push({ role: 'assistant', content: ans });
+      busy = false; sendBtn.disabled = false;
+    }
+    if (entry.live) {
+      fetch('/api/metrics', { headers: { 'cache-control': 'no-cache' } })
+        .then(function (r) { return r.json(); })
+        .then(function (m) { setTimeout(function () { finish(priceAnswer(m)); }, 250); })
+        .catch(function () { setTimeout(function () { finish(LANG === 'ru' ? 'Не удалось получить цену, попробуй ещё раз.' : "Couldn't load the price, try again."); }, 250); });
+    } else {
+      setTimeout(function () { finish(LANG === 'ru' ? entry.aru : entry.aen); }, 300);
+    }
+  }
+
   function send(text) {
     text = (text != null ? text : ta.value).trim();
     if (!text || busy) return;
@@ -182,36 +235,41 @@
     chips.innerHTML = '';
     addMsg('user', text);
     history.push({ role: 'user', content: text });
+    var fq = cannedFor(text);
+    if (fq) { answerCanned(fq); return; } // standard question — answer instantly, skip the AI
     busy = true; sendBtn.disabled = true; typing(true);
     fetch(API, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ messages: history.slice(-6) }),
     }).then(function (r) {
-      typing(false);
       var ct = r.headers.get('content-type') || '';
       if (ct.indexOf('application/json') >= 0 || !r.body || !r.body.getReader) {
+        typing(false);
         return r.json().catch(function () { return {}; }).then(function (d) {
           addMsg('assistant', (d && d.reply) || T().err);
         });
       }
-      var bubble = addMsg('assistant', '');
+      // streaming text/plain. The server flushes zero-width keepalives while it waits for the model,
+      // so keep the "typing…" dots until the first REAL character arrives, and strip the keepalives.
+      var bubble = null;
       var reader = r.body.getReader();
       var dec = new TextDecoder();
-      var acc = '';          // text received so far
+      var acc = '';          // real text received so far
       var shown = 0;         // chars printed on screen
       var doneReading = false;
-      // typewriter: reveal characters smoothly, catching up on bursts
       return new Promise(function (resolve) {
         var tw = setInterval(function () {
-          if (shown < acc.length) {
+          if (acc.length && !bubble) { typing(false); bubble = addMsg('assistant', ''); }
+          if (bubble && shown < acc.length) {
             var step = Math.max(2, Math.floor((acc.length - shown) / 22));
             shown = Math.min(acc.length, shown + step);
             bubble.innerHTML = fmt(acc.slice(0, shown));
             body.scrollTop = body.scrollHeight;
-          } else if (doneReading) {
+          } else if (doneReading && shown >= acc.length) {
             clearInterval(tw);
-            if (!acc.trim()) bubble.innerHTML = fmt(T().err);
+            typing(false);
+            if (!acc.trim()) { if (!bubble) bubble = addMsg('assistant', ''); bubble.innerHTML = fmt(T().err); }
             else history.push({ role: 'assistant', content: acc });
             resolve();
           }
@@ -219,7 +277,7 @@
         (function pump() {
           reader.read().then(function (res) {
             if (res.done) { doneReading = true; return; }
-            acc += dec.decode(res.value, { stream: true });
+            acc += dec.decode(res.value, { stream: true }).replace(/​/g, '');
             pump();
           }).catch(function () { doneReading = true; });
         })();
