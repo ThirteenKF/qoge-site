@@ -42,10 +42,11 @@
   // Standard questions answered instantly, WITHOUT calling the AI (saves the slow/rate-limited
   // provider for real questions). Matched against the suggestion chips (exact text, either language).
   var CONTRACT = '0x0048848cA70eA1560577B4725A84b23B6bC589e2';
+  var QNC = 'https://www.quainance.com/0x0048848ca70ea1560577b4725a84b23b6bc589e2';
   var FAQ = [
     { ru: 'Как купить $QOGE?', en: 'How to buy $QOGE?',
-      aru: '**Как купить $QOGE:**\n1. Поставь кошелёк Quai — [Pelagus](https://www.pelaguswallet.io) или мобильный [Blip](https://blippay.me).\n2. Пополни немного QUAI.\n3. Свапни QUAI → $QOGE на [Quainance](https://www.quainance.com).\n\nКонтракт: ' + CONTRACT,
-      aen: '**How to buy $QOGE:**\n1. Get a Quai wallet — [Pelagus](https://www.pelaguswallet.io) or [Blip](https://blippay.me) (mobile).\n2. Get some QUAI.\n3. Swap QUAI → $QOGE on [Quainance](https://www.quainance.com).\n\nContract: ' + CONTRACT },
+      aru: '**Как купить $QOGE:**\n1. Поставь кошелёк Quai — [Pelagus](https://www.pelaguswallet.io) или мобильный [Blip](https://blippay.me).\n2. Пополни немного QUAI.\n3. Свапни QUAI → $QOGE на [Quainance](' + QNC + ').\n\nКонтракт: ' + CONTRACT,
+      aen: '**How to buy $QOGE:**\n1. Get a Quai wallet — [Pelagus](https://www.pelaguswallet.io) or [Blip](https://blippay.me) (mobile).\n2. Get some QUAI.\n3. Swap QUAI → $QOGE on [Quainance](' + QNC + ').\n\nContract: ' + CONTRACT },
     { ru: 'Что такое Quai?', en: 'What is Quai?',
       aru: 'Quai Network — масштабируемый PoW-блокчейн первого уровня с двумя токенами: **QUAI** (EVM, программируемый) и **Qi** (UTXO, «энергетическая» единица расчёта). $QOGE живёт на Quai. Подробнее: [qu.ai](https://qu.ai)',
       aen: 'Quai Network is a scalable Proof-of-Work Layer-1 with two tokens: **QUAI** (EVM, programmable) and **Qi** (UTXO, an energy-based unit of account). $QOGE lives on Quai. More: [qu.ai](https://qu.ai)' },
@@ -67,10 +68,12 @@
     var pq = Number(m.priceQuai).toFixed(6);
     if (LANG === 'ru') {
       return '💰 **$QOGE сейчас**\nЦена: $' + pu + ' (' + pq + ' QUAI)\nМаркет-кап: $' + nfmt(m.marketCapUsd)
-        + '\nЛиквидность: $' + nfmt(m.liquidityUsd) + '\nХолдеры: ' + m.holders + '\n\nДанные с Quainance.';
+        + '\nЛиквидность: $' + nfmt(m.liquidityUsd) + '\nХолдеры: ' + m.holders
+        + '\n\n👉 [График и покупка на Quainance](' + QNC + ') · [Скринер](https://www.qoge.fun/screener/)';
     }
     return '💰 **$QOGE right now**\nPrice: $' + pu + ' (' + pq + ' QUAI)\nMarket cap: $' + nfmt(m.marketCapUsd)
-      + '\nLiquidity: $' + nfmt(m.liquidityUsd) + '\nHolders: ' + m.holders + '\n\nData from Quainance.';
+      + '\nLiquidity: $' + nfmt(m.liquidityUsd) + '\nHolders: ' + m.holders
+      + '\n\n👉 [Chart & buy on Quainance](' + QNC + ') · [Screener](https://www.qoge.fun/screener/)';
   }
 
   var css = ''
@@ -116,12 +119,26 @@
 
   function el(html) { var d = document.createElement('div'); d.innerHTML = html.trim(); return d.firstChild; }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]; }); }
+  // plain text piece: escape, **bold**, and make bare https:// links clickable
+  function fmtPlain(t) {
+    t = esc(t);
+    t = t.replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>');
+    t = t.replace(/https?:\/\/[^\s<]*[^\s<.,;:!?)\]'"»]/g, function (u) {
+      return '<a href="' + u + '" target="_blank" rel="noopener">' + u.replace(/^https?:\/\/(www\.)?/, '') + '</a>';
+    });
+    return t;
+  }
+  // markdown links [text](https://…) become links; everything else goes through fmtPlain
   function fmt(s) {
-    s = esc(s);
-    s = s.replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>');
-    s = s.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
-    s = s.replace(/\n/g, '<br>');
-    return s;
+    s = String(s);
+    var re = /\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, out = '', last = 0, m;
+    while ((m = re.exec(s))) {
+      out += fmtPlain(s.slice(last, m.index));
+      out += '<a href="' + esc(m[2]) + '" target="_blank" rel="noopener">' + esc(m[1]).replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>') + '</a>';
+      last = re.lastIndex;
+    }
+    out += fmtPlain(s.slice(last));
+    return out.replace(/\n/g, '<br>');
   }
 
   var style = document.createElement('style');
@@ -262,7 +279,7 @@
         var tw = setInterval(function () {
           if (acc.length && !bubble) { typing(false); bubble = addMsg('assistant', ''); }
           if (bubble && shown < acc.length) {
-            var step = Math.max(2, Math.floor((acc.length - shown) / 22));
+            var step = Math.max(3, Math.floor((acc.length - shown) / 12)); // fast typing, catches up quickly
             shown = Math.min(acc.length, shown + step);
             bubble.innerHTML = fmt(acc.slice(0, shown));
             body.scrollTop = body.scrollHeight;

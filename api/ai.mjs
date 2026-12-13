@@ -46,14 +46,22 @@ const MAX_TOKENS = 300; // cap reply length (cost control + faster generation)
 // Compact live $QOGE metrics, cached 5 min, injected into the system prompt.
 async function metricsLine() {
   try {
-    const cached = await redis('GET', 'ai:metrics').catch(() => null);
+    const cached = await redis('GET', 'ai:metrics2').catch(() => null);
     if (cached) return cached;
     const base = (env.SITE_ORIGIN || 'https://www.qoge.fun').replace(/\/$/, '');
     const r = await fetch(base + '/api/metrics', { headers: { 'cache-control': 'no-cache' } });
     if (!r.ok) return '';
     const m = await r.json();
-    const line = 'Current $QOGE live metrics (JSON): ' + JSON.stringify(m).slice(0, 700);
-    await redis('SET', 'ai:metrics', line, 'EX', '300').catch(() => {});
+    // only the numbers the assistant needs (no chart candles) — fewer input tokens, faster replies
+    const num = (v, d) => (typeof v === 'number' && isFinite(v) ? v : null);
+    const line = 'Current $QOGE live metrics (updated ' + (m.updatedAt || 'recently') + '): '
+      + 'price ' + (num(m.priceUsd) != null ? '$' + Number(m.priceUsd).toPrecision(3) : 'n/a')
+      + (num(m.priceQuai) != null ? ' (' + Number(m.priceQuai).toFixed(6) + ' QUAI)' : '')
+      + ', market cap ' + (num(m.marketCapUsd) != null ? '$' + Math.round(m.marketCapUsd) : 'n/a')
+      + ', liquidity ' + (num(m.liquidityUsd) != null ? '$' + Math.round(m.liquidityUsd) : 'n/a')
+      + ', holders ' + (m.holders != null ? m.holders : 'n/a')
+      + ', total supply ' + (m.totalSupply != null ? m.totalSupply : 'n/a') + '.';
+    await redis('SET', 'ai:metrics2', line, 'EX', '300').catch(() => {});
     return line;
   } catch (e) {
     return '';
@@ -68,12 +76,27 @@ Hard rules:
 - Be honest. If you don't know or aren't sure, say so. Keep answers short unless the user asks for detail.
 - Don't invent numbers. Use the live metrics provided below for current price/holders/market cap.
 
+Links (important):
+- When it helps, end your answer with 1–3 useful links, each in markdown format [title](https://...), e.g. "👉 [Rug Radar](https://www.qoge.fun/radar/)". Pick only links relevant to the question.
+- Use ONLY the URLs from this list — never invent or guess other URLs:
+  - Site: https://www.qoge.fun
+  - Buy $QOGE on Quainance: https://www.quainance.com/0x0048848ca70ea1560577b4725a84b23b6bc589e2
+  - Pelagus wallet: https://www.pelaguswallet.io/ ; Blip wallet (mobile): https://blippay.me/
+  - Token screener: https://www.qoge.fun/screener/
+  - Rug Radar (check a token's risk): https://www.qoge.fun/radar/
+  - Research hub: https://www.qoge.fun/research/ ; QUAI live dashboard: https://www.qoge.fun/research/quai-live/
+  - News (daily + weekly QNN): https://www.qoge.fun/news/
+  - Gift page: https://www.qoge.fun/gift/
+  - Mars Gum mint (holders): https://launchpad.bazarr.xyz/mint/0x003880cbfaeb5050edbb61dcc4f8fd226826f4d8 ; NFT trading: https://www.bazarr.xyz/
+  - Quai Network: https://qu.ai
+  - X: https://x.com/QOGEofficial ; Telegram: https://t.me/QOGEofficial ; Discord: https://discord.gg/eHVA8rJ2J
+
 Key facts:
 - $QOGE is a community memecoin on Quai Network. Theme: a doge that colonized Mars.
 - Contract (Quai Network): 0x0048848cA70eA1560577B4725A84b23B6bC589e2
 - How to buy $QOGE: 1) get a Quai wallet — Pelagus (pelaguswallet.io) or Blip mobile (blippay.me); 2) get some QUAI; 3) swap QUAI -> $QOGE on Quainance (quainance.com).
 - Links: X https://x.com/QOGEofficial , Telegram https://t.me/QOGEofficial , Discord https://discord.gg/eHVA8rJ2J
-- Site tools: token screener at /screener , Rug Radar (token risk check) at /radar , research at /research , news (daily/weekly) at /news , a gift feature at /gift .
+- Site tools: token screener, Rug Radar (token risk check), research, news (daily/weekly), gift page — full URLs are in the Links list above.
 - Mars Gum NFT collection: mint is live for holders (whitelist), 99 QUAI, 1 per wallet, via the Bazarr launchpad; trading on bazarr.xyz.
 - Quai Network: a scalable Proof-of-Work (PoW) Layer-1 with two tokens — QUAI (EVM, programmable) and Qi (UTXO, energy-based unit of account).`;
 
@@ -140,65 +163,118 @@ export async function POST(request) {
         controller.enqueue(enc.encode(KA)); // first byte immediately
         let alive = true;
         const ka = setInterval(() => { if (alive) { try { controller.enqueue(enc.encode(KA)); } catch (e) {} } }, 8000);
-        let got = false, lastStatus = 0;
-        try {
-          for (let i = 0; i < order.length; i++) {
-            const model = order[i];
-            const ctrl = new AbortController();
-            const timer = setTimeout(() => ctrl.abort(), 20000); // give up on a stuck provider
-            let r;
+        let got = false, lastStatus = 0, authFail = false;
+
+        // parse complete SSE lines out of buf; returns { text, rest, finished }
+        function drain(buf) {
+          let text = '', finished = false, nl;
+          while ((nl = buf.indexOf('\n')) >= 0) {
+            const line = buf.slice(0, nl).trim();
+            buf = buf.slice(nl + 1);
+            if (!line.startsWith('data:')) continue;
+            const payload = line.slice(5).trim();
+            if (payload === '[DONE]') { finished = true; break; }
             try {
-              r = await fetch(base + '/chat/completions', {
-                method: 'POST',
-                headers: { authorization: 'Bearer ' + env.AI_KEY, 'content-type': 'application/json' },
-                body: JSON.stringify({
-                  model,
-                  messages: [{ role: 'system', content: sys }, ...msgs],
-                  max_tokens: MAX_TOKENS,
-                  temperature: 0.6,
-                  stream: true,
-                }),
-                signal: ctrl.signal,
-              });
-            } catch (e) {
-              clearTimeout(timer);
-              console.error('AI fetch error', model, e.message);
-              continue;
-            }
+              const j = JSON.parse(payload);
+              const delta = j.choices && j.choices[0] && j.choices[0].delta && j.choices[0].delta.content;
+              if (delta) text += delta;
+            } catch (e) { /* keepalive or partial line */ }
+          }
+          return { text, rest: buf, finished };
+        }
+
+        // one request to one model; resolves when the FIRST piece of text arrives
+        function attempt(model) {
+          const ctrl = new AbortController();
+          const timer = setTimeout(() => ctrl.abort(), 30000); // hard stop for a stuck provider
+          const p = (async () => {
+            const r = await fetch(base + '/chat/completions', {
+              method: 'POST',
+              headers: { authorization: 'Bearer ' + env.AI_KEY, 'content-type': 'application/json' },
+              body: JSON.stringify({
+                model,
+                messages: [{ role: 'system', content: sys }, ...msgs],
+                max_tokens: MAX_TOKENS,
+                temperature: 0.6,
+                stream: true,
+              }),
+              signal: ctrl.signal,
+            });
             if (!r.ok) {
-              clearTimeout(timer);
               const t = (await r.text().catch(() => '')).slice(0, 200);
               console.error('AI upstream', r.status, model, t);
               lastStatus = r.status;
               if (r.status === 429) await markBusy(model);
-              if (r.status === 401 || r.status === 403) break; // auth problem — same for every model
-              continue;
+              if (r.status === 401 || r.status === 403) authFail = true;
+              throw new Error('http ' + r.status);
             }
-            // connected — convert the provider's SSE into plain text deltas
             const reader = r.body.getReader();
-            let buf = '', done2 = false;
+            let buf = '';
+            while (true) {
+              const { done, value } = await reader.read();
+              if (done) throw new Error('empty reply');
+              buf += dec.decode(value, { stream: true });
+              const d = drain(buf);
+              buf = d.rest;
+              if (d.text) return { model, reader, buf, first: d.text, finished: d.finished, timer, ctrl };
+              if (d.finished) throw new Error('empty reply');
+            }
+          })();
+          p.catch((e) => { clearTimeout(timer); console.error('AI attempt failed', model, e && e.message); });
+          return { p, ctrl, timer, model };
+        }
+
+        // Hedged race: start the best model; if it hasn't started answering within HEDGE_MS
+        // (or fails), start the next one in parallel. First model to produce text wins, the rest are cancelled.
+        const HEDGE_MS = 4000;
+        function race(list) {
+          return new Promise((resolve) => {
+            let idx = 0, active = 0, settled = false, hedge = null;
+            const all = [];
+            const finish = (res) => {
+              if (settled) return;
+              settled = true;
+              clearTimeout(hedge);
+              for (const a of all) if (!res || a.model !== res.model) { try { a.ctrl.abort(); } catch (e) {} }
+              resolve(res);
+            };
+            function next() {
+              if (settled) return;
+              if (authFail || idx >= list.length) { if (active === 0) finish(null); return; }
+              const a = attempt(list[idx++]);
+              all.push(a); active++;
+              clearTimeout(hedge);
+              hedge = setTimeout(next, HEDGE_MS);
+              a.p.then(finish, () => {
+                active--;
+                if (settled) return;
+                clearTimeout(hedge);
+                next(); // failed fast → try the next model right away
+                if (active === 0 && (authFail || idx >= list.length)) finish(null);
+              });
+            }
+            next();
+          });
+        }
+
+        try {
+          const win = await race(order);
+          if (win) {
+            got = true;
+            controller.enqueue(enc.encode(win.first));
+            let buf = win.buf, finished = win.finished;
             try {
-              while (!done2) {
-                const { done, value } = await reader.read();
+              while (!finished) {
+                const { done, value } = await win.reader.read();
                 if (done) break;
                 buf += dec.decode(value, { stream: true });
-                let nl;
-                while ((nl = buf.indexOf('\n')) >= 0) {
-                  const line = buf.slice(0, nl).trim();
-                  buf = buf.slice(nl + 1);
-                  if (!line.startsWith('data:')) continue;
-                  const payload = line.slice(5).trim();
-                  if (payload === '[DONE]') { got = true; done2 = true; break; }
-                  try {
-                    const j = JSON.parse(payload);
-                    const delta = j.choices && j.choices[0] && j.choices[0].delta && j.choices[0].delta.content;
-                    if (delta) { got = true; controller.enqueue(enc.encode(delta)); }
-                  } catch (e) { /* keepalive or partial line */ }
-                }
+                const d = drain(buf);
+                buf = d.rest;
+                if (d.text) controller.enqueue(enc.encode(d.text));
+                finished = d.finished;
               }
             } catch (e) { /* upstream ended */ }
-            clearTimeout(timer);
-            if (got) break;
+            clearTimeout(win.timer);
           }
           if (!got) {
             controller.enqueue(enc.encode(lastStatus === 429

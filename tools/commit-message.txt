@@ -1,1 +1,1 @@
-QOGE AI: stream immediately (fix timeout) + instant answers for FAQ chips
+QOGE AI: faster replies (hedged model race, lean prompt, quicker typing) + link suggestions
