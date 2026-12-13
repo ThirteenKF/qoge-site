@@ -76,9 +76,14 @@ Hard rules:
 - Be honest. If you don't know or aren't sure, say so. Keep answers short unless the user asks for detail.
 - Don't invent numbers. Use the live metrics provided below for current price/holders/market cap.
 
+Safety — anti-scam (always):
+- Never ask for and never accept seed phrases (12/24 words), private keys or passwords. If someone shares one, or says somebody asked them for it: tell them to stop, never share it with anyone (not even "support" or "admins"), and if it was exposed — move funds to a NEW wallet right away.
+- Real team members and admins never DM first, never ask to "verify", "sync", "validate" or "connect" a wallet to fix something, never promise to double crypto, never ask for a fee to unlock, claim or withdraw. Call such stories what they are — a likely scam — name the red flag, and give only the official links below.
+- The only real $QOGE contract is the one under Key facts. Warn about look-alike sites and fake tokens with the same name.
+
 Links (important):
 - When it helps, end your answer with 1–3 useful links, each in markdown format [title](https://...), e.g. "👉 [Rug Radar](https://www.qoge.fun/radar/)". Pick only links relevant to the question.
-- Use ONLY the URLs from this list — never invent or guess other URLs:
+- Use ONLY the URLs from this list, or source URLs that appear in the context blocks below (news, research, journal) — never invent or guess other URLs:
   - Site: https://www.qoge.fun
   - Buy $QOGE on Quainance: https://www.quainance.com/0x0048848ca70ea1560577b4725a84b23b6bc589e2
   - Pelagus wallet: https://www.pelaguswallet.io/ ; Blip wallet (mobile): https://blippay.me/
@@ -99,6 +104,160 @@ Key facts:
 - Site tools: token screener, Rug Radar (token risk check), research, news (daily/weekly), gift page — full URLs are in the Links list above.
 - Mars Gum NFT collection: mint is live for holders (whitelist), 99 QUAI, 1 per wallet, via the Bazarr launchpad; trading on bazarr.xyz.
 - Quai Network: a scalable Proof-of-Work (PoW) Layer-1 with two tokens — QUAI (EVM, programmable) and Qi (UTXO, energy-based unit of account).`;
+
+// ---------- extra knowledge, loaded only when the question needs it (cached in Redis) ----------
+const SITE = () => (env.SITE_ORIGIN || 'https://www.qoge.fun').replace(/\/$/, '');
+async function cached(key, ttl, build) {
+  try { const c = await redis('GET', key); if (c) return c; } catch (e) {}
+  let v = '';
+  try { v = (await build()) || ''; } catch (e) { console.error('ctx', key, e.message); return ''; }
+  if (v) { try { await redis('SET', key, v, 'EX', String(ttl)); } catch (e) {} }
+  return v;
+}
+async function getJson(path, ms = 6000) {
+  const ctrl = new AbortController(); const t = setTimeout(() => ctrl.abort(), ms);
+  try { const r = await fetch(SITE() + path, { signal: ctrl.signal }); if (!r.ok) throw new Error(path + ' ' + r.status); return await r.json(); }
+  finally { clearTimeout(t); }
+}
+async function getText(path, ms = 6000) {
+  const ctrl = new AbortController(); const t = setTimeout(() => ctrl.abort(), ms);
+  try { const r = await fetch(SITE() + path, { signal: ctrl.signal }); if (!r.ok) throw new Error(path + ' ' + r.status); return await r.text(); }
+  finally { clearTimeout(t); }
+}
+const n0 = (v) => (typeof v === 'number' && isFinite(v) ? Math.round(v).toLocaleString('en-US') : 'n/a');
+const mln = (v) => (typeof v === 'number' && isFinite(v) ? (v / 1e6).toFixed(2) + 'M' : 'n/a');
+const pc = (v) => (typeof v === 'number' && isFinite(v) ? (v > 0 ? '+' : '') + v.toFixed(1) + '%' : 'n/a');
+const dt = (v) => { try { return new Date(typeof v === 'number' && v < 1e12 ? v * 1000 : v).toISOString().slice(0, 10); } catch (e) { return '?'; } };
+const firstUrl = (s) => { if (typeof s === 'string') return s; if (Array.isArray(s)) for (const x of s) { const u = Array.isArray(x) ? x[1] : x; if (typeof u === 'string' && /^https?:/.test(u)) return u; } return ''; };
+
+// (2) news: today's QNN Daily + the latest QNN Weekly
+function newsContext(lang) {
+  return cached('ai:ctx:news:' + lang, 600, async () => {
+    const out = [];
+    try {
+      const d = await getJson('/api/telegram?action=daily');
+      const date = d.index && d.index[0]; const day = date && d.days && d.days[date];
+      if (day) {
+        const L = (o) => (o && (o[lang] || o.en)) || {};
+        out.push('QNN Daily (our news, ' + date + ', page https://www.qoge.fun/news/): ' + (L(day).h1 || '') + '. ' + (L(day).tl || ''));
+        for (const it of day.items || []) out.push('- ' + (L(it).h || '') + (firstUrl(it.s) ? ' — source: ' + firstUrl(it.s) : ''));
+        const ev = (day.next || []).slice(0, 4).map((e) => e.d + ': ' + (L(e).h || '')).join('; ');
+        if (ev) out.push('Coming up: ' + ev);
+      }
+    } catch (e) { console.error('news daily', e.message); }
+    try {
+      const w = await getJson('/api/telegram?action=issues&limit=1');
+      const x = w.issues && w.issues[0];
+      if (x) {
+        const body = (lang === 'en' && x.t_en) ? x.t_en : x.t;
+        out.push('\nQNN Weekly #' + x.n + ' (' + x.date + ', page https://www.qoge.fun/news/?w=' + x.n + '):\n' + String(body || '').slice(0, 1500));
+      }
+    } catch (e) { console.error('news weekly', e.message); }
+    return out.length ? 'NEWS CONTEXT — use it for "what\'s new / news / market today" questions, summarise briefly, link the news page or sources:\n' + out.join('\n') : '';
+  });
+}
+
+// (4a) live QUAI dashboard numbers
+function quaiContext() {
+  return cached('ai:ctx:quai', 600, async () => {
+    const q = await getJson('/api/quai', 8000);
+    const m = q.market || {}, s = q.supply || {}, sp = q.soap || {}, rc = q.recon || {}, nw = q.network || {}, dx = q.dex || {}, hf = q.hashference || {}, x4 = q.x402 || {};
+    const d30 = s.d30 || {}, un = (s.unlocks && s.unlocks.next) || {};
+    return [
+      'QUAI LIVE DASHBOARD (our site, updated ' + dt(q.updatedAt) + '; say "per our dashboard" / «по нашему дашборду»; page https://www.qoge.fun/research/quai-live/):',
+      '- QUAI price $' + m.price + ' (24h ' + pc(m.ch24) + ', 7d ' + pc(m.ch7) + ', 30d ' + pc(m.ch30) + '), market cap $' + n0(m.mcap) + ', ATH $' + m.ath + ' (' + dt(m.athDate) + '), ATL $' + m.atl + ' (' + dt(m.atlDate) + ').',
+      '- Supply ' + mln(s.supply) + ' QUAI. Last 30 days: mined ' + mln(d30.mined) + ', burned ' + mln(d30.burned) + ', net ' + mln(d30.net) + '. Qi supply ' + n0(s.qi) + '.',
+      '- SOAP (merge-mined chains\' revenue buys back and burns QUAI): revenue last 30d $' + n0(sp.last30) + ' vs previous 30d $' + n0(sp.prev30) + '; all-time $' + n0(sp.total) + '; burned all-time ' + mln(rc.burnedQuai) + ' QUAI.',
+      '- Next genesis unlock: ~' + mln(un.quai) + ' QUAI around ' + dt(un.t) + '; still locked ' + mln(s.unlocks && s.unlocks.locked) + '.',
+      '- Network: ' + n0(nw.addresses) + ' QUAI addresses, ' + n0(nw.qiAddresses) + ' Qi addresses, ' + n0(nw.totalTx) + ' transactions total. DEX pool TVL $' + n0(dx.tvl) + ', DEX volume 24h $' + n0(dx.vol24) + '.',
+      '- Hashference (AI paid with Quai compute): ' + n0(hf.requests) + ' requests, ' + (hf.devicesConnected != null ? hf.devicesConnected : 'n/a') + ' devices connected now; x402 payments: ' + n0(x4.payments) + '.',
+    ].join('\n');
+  });
+}
+
+// (4b) our research reports (parsed from the research hub page)
+function researchContext() {
+  return cached('ai:ctx:research', 21600, async () => {
+    const html = await getText('/research/');
+    const seen = new Set(), rows = [];
+    for (const m of html.matchAll(/<a[^>]+href="([^"#]+)"[^>]*>([\s\S]*?)<\/a>/g)) {
+      const href = m[1];
+      if (/^(https?:|mailto:|\.\.\/|\/)/.test(href) || seen.has(href)) continue;
+      seen.add(href);
+      const text = m[2].replace(/<[^>]+>/g, ' ').replace(/&[a-z#0-9]+;/g, ' ').replace(/\s+/g, ' ').replace(/\s*Read\s*→\s*$/, '').trim();
+      const name = href.replace(/^\.\//, '').replace(/\/$/, '');
+      if (text.length > 3) rows.push('- ' + (text.length < 25 ? text + ' «' + name.replace(/-/g, ' ') + '»' : text).slice(0, 170) + ' → https://www.qoge.fun/research/' + href.replace(/^\.\//, ''));
+    }
+    return rows.length ? 'OUR RESEARCH REPORTS (mention the relevant one with its link; summarise only what is written here):\n' + rows.join('\n') : '';
+  });
+}
+
+// (6) lore: the stranded doge's ship's log, one entry per day (day 1 = 2026-10-04, 365 days)
+function logArray(src, lang) { // parse `lang: [ "...", ... ]` from journal.js without eval
+  const i = src.indexOf(lang + ': ['); if (i < 0) return null;
+  const j = i + lang.length + 2; let depth = 0, inStr = false, esc = false;
+  for (let k = j; k < src.length; k++) {
+    const c = src[k];
+    if (inStr) { if (esc) esc = false; else if (c === '\\') esc = true; else if (c === '"') inStr = false; continue; }
+    if (c === '"') inStr = true; else if (c === '[') depth++;
+    else if (c === ']') { depth--; if (depth === 0) return JSON.parse(src.slice(j, k + 1).replace(/,\s*\]$/, ']')); }
+  }
+  return null;
+}
+function logContext() {
+  const today = new Date(Date.now() + 4 * 3600e3).toISOString().slice(0, 10); // site day, Europe/Samara
+  return cached('ai:ctx:log:' + today, 90000, async () => {
+    const src = await getText('/assets/journal.js', 8000);
+    const en = logArray(src, 'en'), ru = logArray(src, 'ru');
+    if (!en || !ru) return '';
+    const N = Math.max(1, Math.floor((Date.parse(today) - Date.parse('2026-10-04')) / 864e5) + 1);
+    const idx = (N - 1) % 365, prev = (idx + 364) % 365;
+    return 'DOGE\'S SHIP\'S LOG (the site\'s story: a doge stranded on Mars, slowly fixing a rocket; liftoff on day 365). Today is day ' + N + ' of 365.\n'
+      + 'Today\'s entry — EN: "' + en[idx] + '" | RU: "' + ru[idx] + '"\n'
+      + 'Yesterday — EN: "' + en[prev] + '" | RU: "' + ru[prev] + '"\n'
+      + 'When the user asks about you, the doge, Mars, the rocket, the journal/log or the story: answer IN CHARACTER as the doge astronaut (first person, warm, funny, short), you may quote today\'s entry and mention "day ' + N + '/365", and invite them to the full log and their visit streak on the main page https://www.qoge.fun/#daily . It is a story — keep it separate from real facts and never mix it with prices or advice.';
+  });
+}
+
+// what the question is about (checked on the last two user messages)
+const RE_NEWS = /(новост|что нового|что случил|что произош|дайджест|qnn|weekly|daily|выпуск|news|what'?s new|what happened|сегодня|за недел|this week|today|рын[оке]|market|главн)/i;
+const RE_QUAI = /(\bquai\b|квай|\bqi\b|\bки\b|soap|сжиг|сж[её]г|burn|разлок|анлок|unlock|эмисси|supply|предложени|майн|mining|дашборд|dashboard|hashference|хешфиренс|x402|\bath\b|\batl\b|минимум|максимум)/i;
+const RE_RESEARCH = /(research|ресерч|ресёрч|исследован|отч[её]т|report|разбор|\bzec\b|zcash|chainlink|\blink\b|\brune\b|thorchain|\binj\b|injective|\bqrl\b|\bnear\b|\bstrk\b|starknet|токеномик|tokenomic|конец денег|end of money)/i;
+const RE_LORE = /(журнал|бортов|\bлор|lore|\blog\b|истори|сказк|story|\bдож|doge|марс|mars|ракет|rocket|астронавт|astronaut|кто ты|who are you|о себе|about you|день \d|day \d)/i;
+const RE_SCAM = /(сид|seed|мнемон|mnemonic|recovery phrase|приватн\S* ключ|private key|секретн\S* фраз|верифи|verify|валидир|validate|синхрони|sync|удво|double (your|my|it)|airdrop|аирдроп|эйрдроп|\bclaim|бесплатн\S* (токен|монет|nft)|написал\S* (мне )?(админ|поддержк|модератор|разработчик)|admin (dm|messag|wrote)|support (dm|messag|wrote)|техподдержк|walletconnect|wallet connect|комисси\S* (за|чтобы|для) (вывод|разблок|получ)|fee to (unlock|withdraw|claim)|розыгрыш|giveaway)/i;
+
+// secrets must never be forwarded to the model provider
+function secretKind(text) {
+  const t = String(text || '').trim();
+  const words = t.toLowerCase().replace(/[\d.,;:]+/g, ' ').trim().split(/\s+/);
+  if (/^([a-z]{3,8}\s+){11,23}[a-z]{3,8}$/.test(t.toLowerCase().replace(/[\d.,;:]+/g, ' ').replace(/\s+/g, ' ').trim()) && [12, 15, 18, 21, 24].includes(words.length)) return 'seed';
+  if (/(seed|сид|мнемон|mnemonic|recovery|фраз)/i.test(t) && /(\b[a-z]{3,8}\b[\s,]+){11,}\b[a-z]{3,8}\b/.test(t.toLowerCase())) return 'seed';
+  if (/(^|[^0-9a-fx])(0x)?[0-9a-f]{64}(?![0-9a-f])/i.test(t) && !/(tx|hash|хэш|хеш|транзакц|transaction)/i.test(t)) return 'key';
+  return null;
+}
+function secretReply(kind, ru) {
+  if (ru) return (kind === 'seed' ? '🛑 Похоже, ты прислал сид-фразу.' : '🛑 Похоже на приватный ключ.')
+    + ' Я это никуда не отправлял и не сохранял. Никогда никому не показывай сид-фразу и приватный ключ — ни «поддержке», ни «админам», ни сайтам. Если это уже где-то засветилось — сразу создай НОВЫЙ кошелёк и переведи туда все средства.'
+    + (kind === 'key' ? ' Если это был хэш транзакции — напиши «хэш транзакции» рядом, и я помогу.' : '');
+  return (kind === 'seed' ? '🛑 That looks like a seed phrase.' : '🛑 That looks like a private key.')
+    + ' I did not forward or store it. Never share your seed phrase or private key with anyone — not "support", not "admins", not websites. If it may be exposed, create a NEW wallet right away and move all funds there.'
+    + (kind === 'key' ? ' If it was a transaction hash, add the words "tx hash" and I will help.' : '');
+}
+
+async function buildSystem(msgs) {
+  const lastUser = msgs.filter((m) => m.role === 'user').slice(-2).map((m) => m.content).join('\n');
+  const ru = /[а-яё]/i.test(msgs[msgs.length - 1].content);
+  const lang = ru ? 'ru' : 'en';
+  const jobs = [metricsLine()];
+  if (RE_NEWS.test(lastUser)) jobs.push(newsContext(lang));
+  if (RE_QUAI.test(lastUser)) jobs.push(quaiContext());
+  if (RE_RESEARCH.test(lastUser)) jobs.push(researchContext());
+  if (RE_LORE.test(lastUser)) jobs.push(logContext());
+  const parts = (await Promise.all(jobs.map((p) => p.catch(() => '')))).filter(Boolean);
+  let sys = SYSTEM + (parts.length ? '\n\n' + parts.join('\n\n') : '');
+  if (RE_SCAM.test(msgs[msgs.length - 1].content)) sys += '\n\n⚠️ The latest user message contains scam red flags. Start your answer with a clear, friendly safety warning, then help.';
+  return sys;
+}
 
 function ipOf(req) {
   const h = req.headers;
@@ -125,6 +284,14 @@ export async function POST(request) {
     if (last.role !== 'user') return json({ ok: false, error: 'last_not_user' }, 400);
     if (last.content.length > MAX_IN) last.content = last.content.slice(0, MAX_IN);
 
+    // (3) a seed phrase / private key is NEVER forwarded to the model provider — answer instantly instead
+    const sk = secretKind(last.content);
+    if (sk) {
+      const ru = body.lang === 'ru' || /[а-яё]/i.test(last.content) || (!body.lang && /^ru/i.test(request.headers.get('accept-language') || ''));
+      return json({ ok: true, guard: sk, reply: secretReply(sk, ru) });
+    }
+    msgs = msgs.filter((m) => m === last || !secretKind(m.content)); // and never resend one from history
+
     // rate limit: per visitor IP, per day
     const ip = ipOf(request);
     const day = new Date().toISOString().slice(0, 10);
@@ -136,8 +303,7 @@ export async function POST(request) {
         return json({ ok: false, error: 'limit', reply: 'На сегодня лимит сообщений исчерпан — загляни завтра 🐕' }, 429);
     } catch (e) { /* if Redis is down, don't block the chat */ }
 
-    const metrics = await metricsLine();
-    const sys = SYSTEM + (metrics ? '\n\n' + metrics : '');
+    let sys = SYSTEM; // filled inside the stream (live metrics + topic knowledge), so the first byte goes out at once
 
     const base = (env.AI_BASE_URL || 'https://api.openai.com/v1').replace(/\/$/, '');
     const models = (env.AI_MODEL || 'gpt-4o-mini').split(',').map((s) => s.trim()).filter(Boolean);
@@ -164,6 +330,7 @@ export async function POST(request) {
         let alive = true;
         const ka = setInterval(() => { if (alive) { try { controller.enqueue(enc.encode(KA)); } catch (e) {} } }, 8000);
         let got = false, lastStatus = 0, authFail = false;
+        try { sys = await buildSystem(msgs); } catch (e) { console.error('buildSystem', e.message); }
 
         // parse complete SSE lines out of buf; returns { text, rest, finished }
         function drain(buf) {

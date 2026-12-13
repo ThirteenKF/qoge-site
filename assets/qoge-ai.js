@@ -15,15 +15,17 @@
   var STR = {
     en: {
       online: 'online', ph: 'Ask QOGE AI…', foot: 'QOGE AI · free for the community · Quai',
-      greet: "Hi! I'm QOGE AI 🐕 Ask me about $QOGE, Quai Network or any token — happy to help.",
-      sugg: ['How to buy $QOGE?', 'What is Quai?', 'Price now', 'How to mint Mars Gum?'],
+      greet: "Hi! I'm QOGE AI 🐕 Ask me about $QOGE, Quai, today's crypto news, our research — or how I'm doing here on Mars.",
+      sugg: ['How to buy $QOGE?', "What's new today?", 'Price now', 'What is Quai?', "Doge's log", 'How to mint Mars Gum?'],
+      hidden: '🔒 (hidden — looks like a seed phrase or private key)',
       aopen: 'Open QOGE AI chat', aclose: 'Close', asend: 'Send',
       err: "Hmm, couldn't answer. Try again.", neterr: 'No connection to the server. Try again.'
     },
     ru: {
       online: 'онлайн', ph: 'Спросить QOGE AI…', foot: 'QOGE AI · бесплатно для комьюнити · Quai',
-      greet: 'Привет! Я QOGE AI 🐕 Спроси про $QOGE, сеть Quai или любой токен — помогу разобраться.',
-      sugg: ['Как купить $QOGE?', 'Что такое Quai?', 'Цена сейчас', 'Как сминтить Mars Gum?'],
+      greet: 'Привет! Я QOGE AI 🐕 Спроси про $QOGE, Quai, крипто-новости дня, наш ресёрч — или как у меня дела на Марсе.',
+      sugg: ['Как купить $QOGE?', 'Что нового сегодня?', 'Цена сейчас', 'Что такое Quai?', 'Журнал дожа', 'Как сминтить Mars Gum?'],
+      hidden: '🔒 (скрыто — похоже на сид-фразу или приватный ключ)',
       aopen: 'Открыть чат с QOGE AI', aclose: 'Закрыть', asend: 'Отправить',
       err: 'Хм, не получилось ответить. Попробуй ещё раз.', neterr: 'Нет связи с сервером. Проверь интернет и попробуй снова.'
     }
@@ -226,6 +228,25 @@
   }
   function close() { opened = false; panel.classList.remove('on'); }
 
+  // (anti-scam) a seed phrase / private key never leaves the browser
+  function secretKind(text) {
+    var t = String(text || '').trim();
+    var flat = t.toLowerCase().replace(/[\d.,;:]+/g, ' ').replace(/\s+/g, ' ').trim();
+    var n = flat ? flat.split(' ').length : 0;
+    if (/^([a-z]{3,8} ){11,23}[a-z]{3,8}$/.test(flat) && [12, 15, 18, 21, 24].indexOf(n) >= 0) return 'seed';
+    if (/(seed|сид|мнемон|mnemonic|recovery|фраз)/i.test(t) && /(\b[a-z]{3,8}\b[\s,]+){11,}\b[a-z]{3,8}\b/.test(t.toLowerCase())) return 'seed';
+    if (/(^|[^0-9a-fx])(0x)?[0-9a-f]{64}(?![0-9a-f])/i.test(t) && !/(tx|hash|хэш|хеш|транзакц|transaction)/i.test(t)) return 'key';
+    return null;
+  }
+  function secretWarn(kind) {
+    if (LANG === 'ru') return (kind === 'seed' ? '🛑 Похоже, ты прислал сид-фразу.' : '🛑 Похоже на приватный ключ.')
+      + ' Я **не отправил** это никуда — оно осталось только на твоём экране.\nНикогда никому не показывай сид-фразу и приватный ключ — ни «поддержке», ни «админам», ни сайтам. Если это уже где-то засветилось — сразу создай **новый кошелёк** и переведи туда все средства.'
+      + (kind === 'key' ? '\nЕсли это был хэш транзакции — напиши рядом «хэш транзакции», и я помогу.' : '');
+    return (kind === 'seed' ? '🛑 That looks like a seed phrase.' : '🛑 That looks like a private key.')
+      + ' I did **not send** it anywhere — it stayed on your screen only.\nNever share your seed phrase or private key with anyone — not "support", not "admins", not websites. If it may be exposed, create a **new wallet** right away and move all funds there.'
+      + (kind === 'key' ? '\nIf it was a transaction hash, add the words "tx hash" and I will help.' : '');
+  }
+
   // instant answer for a standard question — no AI call
   function answerCanned(entry) {
     busy = true; sendBtn.disabled = true; typing(true);
@@ -250,6 +271,13 @@
     if (!text || busy) return;
     ta.value = ''; ta.style.height = 'auto';
     chips.innerHTML = '';
+    var sk = secretKind(text);
+    if (sk) { // never shown in the chat log, never added to history, never sent
+      addMsg('user', T().hidden);
+      typing(true);
+      setTimeout(function () { typing(false); addMsg('assistant', secretWarn(sk)); }, 250);
+      return;
+    }
     addMsg('user', text);
     history.push({ role: 'user', content: text });
     var fq = cannedFor(text);
@@ -258,7 +286,7 @@
     fetch(API, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ messages: history.slice(-6) }),
+      body: JSON.stringify({ messages: history.slice(-6), lang: LANG }),
     }).then(function (r) {
       var ct = r.headers.get('content-type') || '';
       if (ct.indexOf('application/json') >= 0 || !r.body || !r.body.getReader) {
