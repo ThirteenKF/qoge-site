@@ -84,6 +84,114 @@ async function saveDaily(issue) {
   await redis('LTRIM', DAILY_IDX, '0', '120'); // keep ~4 months of issues
 }
 
+// ---------- repeat check for daily drafts (shown to the owner before publishing) ----------
+// Compares a new QNN Daily issue with the previous published issues and lists likely repeats:
+// same story in items, the same deal in players, a far calendar event shown again, the same Quai fact.
+const RC_STOP = new Set(('the and for with from that this into over after amid their about been have more than were will '
+  + 'года году году после перед ради этот этой эти также более около ещё теперь своих свой своя всех будет было были '
+  + 'новый новая новые сегодня неделю неделе').split(' '));
+function rcWords(s) {
+  return new Set(String(s || '').toLowerCase()
+    .replace(/[^\p{L}\p{N}\s]/gu, ' ')
+    .split(/\s+/).filter((w) => w.length >= 4 && !RC_STOP.has(w))
+    .map((w) => w.slice(0, 5))); // crude stem: «подняла/поднял», «bitcoin/bitcoins» match
+}
+function rcSim(a, b) { // Jaccard similarity of word sets
+  const A = rcWords(a), B = rcWords(b);
+  if (!A.size || !B.size) return 0;
+  let n = 0; for (const w of A) if (B.has(w)) n++;
+  return n / (A.size + B.size - n);
+}
+function rcNums(s) { // significant numbers (3+ digits, thousands separators removed; years 2024–2028 ignored)
+  const out = new Set();
+  const t = String(s || '').replace(/(\d)[\s  ,.](?=\d{3}\b)/g, '$1');
+  for (const m of t.matchAll(/\d+(?:[.,]\d+)?/g)) {
+    const v = m[0].replace(',', '.');
+    const digits = v.replace(/\D/g, '');
+    if (digits.length < 3) continue;
+    if (/^202[4-8]$/.test(v)) continue;
+    out.add(v);
+  }
+  return out;
+}
+function rcShareNum(a, b) { const B = rcNums(b); for (const n of rcNums(a)) if (B.has(n)) return true; return false; }
+// all https links of a source field: a string, or a list of [name, url] pairs
+function rcUrls(s) {
+  const out = new Set();
+  const add = (u) => { if (typeof u === 'string' && /^https?:\/\//.test(u)) out.add(u.replace(/[?#].*$/, '').replace(/\/$/, '')); };
+  if (Array.isArray(s)) for (const x of s) { if (Array.isArray(x)) x.forEach(add); else add(x); }
+  else add(s);
+  return out;
+}
+function rcSameUrl(a, b) { const B = rcUrls(b); for (const u of rcUrls(a)) if (B.has(u)) return true; return false; }
+const rcTxt = (x) => (typeof x === 'string' ? x : x ? [x.h, x.w].filter(Boolean).join(' ') : '');
+const rcHead = (it) => (it && (it.ru && it.ru.h)) || (it && it.en && it.en.h) || '';
+const rcDays = (a, b) => Math.round((Date.parse(a) - Date.parse(b)) / 864e5);
+
+function compareDaily(issue, prev) {
+  const out = [];
+  const fmtD = (d) => d.slice(8, 10) + '.' + d.slice(5, 7);
+  // items: same source link, or very similar headline, or similar + same significant number
+  for (const it of issue.items || []) {
+    let hit = null;
+    for (const p of prev) {
+      for (const o of p.items || []) {
+        const sim = Math.max(rcSim(it.en && it.en.h, o.en && o.en.h), rcSim(it.ru && it.ru.h, o.ru && o.ru.h));
+        const body = Math.max(rcSim(rcTxt(it.en), rcTxt(o.en)), rcSim(rcTxt(it.ru), rcTxt(o.ru)));
+        const num = rcShareNum(rcTxt(it.en) + ' ' + rcTxt(it.ru), rcTxt(o.en) + ' ' + rcTxt(o.ru));
+        if (rcSameUrl(it.s, o.s) || sim >= 0.4 || body >= 0.35 || ((sim >= 0.2 || body >= 0.2) && num)) { hit = p.date; break; }
+      }
+      if (hit) break;
+    }
+    if (hit) out.push('📰 ' + rcHead(it) + ' — похоже на новость от ' + fmtD(hit) + (it.cont ? ' (помечена как продолжение — есть ли новый факт?)' : ''));
+  }
+  // players: same company + same source / same numbers / similar text
+  for (const pl of issue.players || []) {
+    let hit = null;
+    for (const p of prev) {
+      for (const o of p.players || []) {
+        if (String(o.n || '').toLowerCase() !== String(pl.n || '').toLowerCase()) continue;
+        const same = rcSameUrl(pl.s, o.s) || rcShareNum(pl.en + ' ' + pl.ru, o.en + ' ' + o.ru)
+          || Math.max(rcSim(pl.en, o.en), rcSim(pl.ru, o.ru)) >= 0.4;
+        if (same) { hit = p.date; break; }
+      }
+      if (hit) break;
+    }
+    if (hit) out.push('🏦 ' + pl.n + ': ' + (pl.ru || pl.en || '') + ' — та же сделка была ' + fmtD(hit));
+  }
+  // calendar: a far event (> 7 days ahead) already announced; or the same event with a different date
+  for (const ev of issue.next || []) {
+    const ahead = rcDays(ev.d, issue.date);
+    for (const p of prev) {
+      const o = (p.next || []).find((x) => Math.max(rcSim(x.en && x.en.h, ev.en && ev.en.h), rcSim(x.ru && x.ru.h, ev.ru && ev.ru.h)) >= 0.5);
+      if (!o) continue;
+      if (o.d !== ev.d) { out.push('📅 ' + rcHead(ev) + ' — дата изменилась: было ' + fmtD(o.d) + ', теперь ' + fmtD(ev.d) + ' (проверь источник)'); break; }
+      if (ahead > 7) { out.push('📅 ' + rcHead(ev) + ' (' + fmtD(ev.d) + ') — дальнее событие уже анонсировали ' + fmtD(p.date)); break; }
+      break; // near event (≤ 7 days) — countdown, allowed
+    }
+  }
+  // Quai block: the same fact as before
+  if (issue.quai) {
+    for (const p of prev) {
+      if (!p.quai) continue;
+      const sim = Math.max(rcSim(issue.quai.en, p.quai.en), rcSim(issue.quai.ru, p.quai.ru));
+      if (sim >= 0.35) { out.push('⛏ Блок Quai во многом повторяет выпуск от ' + fmtD(p.date)); break; }
+    }
+  }
+  return out;
+}
+
+// previous published issues (up to 3, older than this one) -> list of human-readable repeat warnings
+async function dailyRepeats(issue) {
+  const date = String(issue && issue.date || '').slice(0, 10);
+  const idx = ((await redis('LRANGE', DAILY_IDX, '0', '20')) || []).filter((d) => d < date).sort().reverse().slice(0, 3);
+  if (!idx.length) return [];
+  const vals = (await redis('MGET', ...idx.map(dailyKey))) || [];
+  const prev = [];
+  for (const v of vals) { try { const o = JSON.parse(v); if (o && o.date) prev.push(o); } catch (e) {} }
+  return compareDaily(issue, prev);
+}
+
 // ---------- Telegram Bot API ----------
 async function tg(method, payload) {
   const res = await fetch(`https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/${method}`, {
@@ -223,8 +331,20 @@ async function draftEndpoint(request) {
     if (OWNER) await tg('sendMessage', { chat_id: OWNER, text: `✅ Дайджест опубликован в канале (сообщение ${m.message_id}).` });
     return json({ ok: true, published: true, message_id: m.message_id });
   }
+  // repeat check for daily issues: compare with the last 3 published issues before the owner decides
+  let repeats = [];
+  if (daily) { try { repeats = await dailyRepeats(daily); } catch (e) { console.error('repeat check', e.message); } }
   const id = await newDraft(text, daily ? 'QNN Daily' : 'QNN Weekly', image, title, daily, text_en, title_en);
-  return json({ ok: true, published: false, draft: id });
+  if (daily && OWNER) {
+    const shown = repeats.slice(0, 12);
+    const msg = repeats.length
+      ? '⚠️ Возможные повторы с прошлыми выпусками (' + repeats.length + '):\n\n' + shown.map((r) => '• ' + r).join('\n')
+        + (repeats.length > shown.length ? '\n• …и ещё ' + (repeats.length - shown.length) : '')
+        + '\n\nПроверь перед публикацией. Можно опубликовать как есть, отклонить или прислать исправленный текст.'
+      : '✅ Проверка повторов: с тремя прошлыми выпусками совпадений не найдено.';
+    try { await tg('sendMessage', { chat_id: OWNER, text: msg.slice(0, 4000), link_preview_options: { is_disabled: true } }); } catch (e) { console.error('repeat msg', e.message); }
+  }
+  return json({ ok: true, published: false, draft: id, repeats: repeats.length, repeat_list: repeats.slice(0, 20) });
 }
 
 // ---------- 2) Telegram webhook ----------
