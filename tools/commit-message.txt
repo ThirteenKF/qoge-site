@@ -1,1 +1,1 @@
-QOGE AI: call the hero QOGE + slower typing (about 12 s per answer)
+QUAI dashboard: clearer liquidity card (snapshot time, 7-day average, real order-book impact, +5/+10% depth)

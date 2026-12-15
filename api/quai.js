@@ -223,9 +223,13 @@ SOURCES.books = async function books(get) {
     const b = bids.map(([p, q]) => [N(p), N(q)]).sort((x, y) => y[0] - x[0]), a = asks.map(([p, q]) => [N(p), N(q)]).sort((x, y) => x[0] - y[0]);
     if (!b.length || !a.length) return null;
     const mid = (b[0][0] + a[0][0]) / 2;
+    const sumUp = k => a.filter(x => x[0] <= mid * (1 + k)).reduce((s, x) => s + x[0] * x[1], 0);
+    const sumDn = k => b.filter(x => x[0] >= mid * (1 - k)).reduce((s, x) => s + x[0] * x[1], 0);
     return { bid: b[0][0], ask: a[0][0], mid, spread: (a[0][0] - b[0][0]) / mid * 100,
-      up: a.filter(x => x[0] <= mid * 1.02).reduce((s, x) => s + x[0] * x[1], 0),
-      down: b.filter(x => x[0] >= mid * 0.98).reduce((s, x) => s + x[0] * x[1], 0) };
+      up: sumUp(0.02), down: sumDn(0.02), up5: sumUp(0.05), down5: sumDn(0.05), up10: sumUp(0.10), down10: sumDn(0.10),
+      // the book as [distance from mid in %, USD] — used to walk a real market order through it (not sent to the page)
+      askL: a.filter(x => x[0] <= mid * 1.5).map(x => [(x[0] / mid - 1) * 100, x[0] * x[1]]),
+      bidL: b.filter(x => x[0] >= mid * 0.5).map(x => [(1 - x[0] / mid) * 100, x[0] * x[1]]) };
   };
   const one = async (ex, pair, fn) => { try { const r = await fn(); return r ? { ex, pair, ...r } : null; } catch (e) { return null; } };
   const list = (await Promise.all([
@@ -350,9 +354,28 @@ function assemble(p) {
     const best = m.tickers.slice().sort((a, b) => b.vol - a.vol)[0];
     // Linear estimate: cost_to_move_up_usd buys a 2% move.
     const impact = (usd, depth) => depth > 0 ? 2 * usd / depth : null;
+    // Real impact: walk a market order through the live books level by level (MEXC, Gate, Kraken).
+    // pct = how far the price ends up from the mid; beyond = the book ran out before the order was filled.
+    const live = ok('books') ? p.books : [];
+    const walk = (levels, usd) => {
+      if (!levels || !levels.length) return null;
+      let left = usd, last = 0;
+      for (const [pc, u] of levels) { if (left <= 0) break; last = pc; left -= u; }
+      return { pct: Math.max(0, last), beyond: left > 0 };
+    };
+    const merged = side => live.flatMap(b => b[side] || []).sort((x, y) => x[0] - y[0]);
+    const big = live.slice().sort((a, b) => b.vol - a.vol)[0];
+    const sumLive = k => live.reduce((a, b) => a + (b[k] || 0), 0);
     out.market = {
       ...m, depthUp: up, depthDown: down,
       impact: [500, 5000].map(usd => ({ usd, oneEx: best ? impact(usd, best.up) : null, allEx: impact(usd, up) })),
+      ...(live.length ? {
+        booksEx: live.map(b => b.ex),
+        depthLive: { up2: sumLive('up'), down2: sumLive('down'), up5: sumLive('up5'), down5: sumLive('down5'), up10: sumLive('up10'), down10: sumLive('down10') },
+        impactReal: [500, 5000].map(usd => ({ usd,
+          buyAll: walk(merged('askL'), usd), sellAll: walk(merged('bidL'), usd),
+          oneEx: big ? big.ex : null, buyOne: big ? walk(big.askL, usd) : null, sellOne: big ? walk(big.bidL, usd) : null })),
+      } : {}),
     };
   }
 
