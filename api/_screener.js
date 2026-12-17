@@ -166,6 +166,25 @@ export async function candles({ token, market, quote, kind, interval, count = 30
 // 30-day mini charts for the list: 4-hour closes (181 points), forward-filled over hours without trades.
 //   GET /api/rug?sparks=<token,token,…> (max 40)  -> { days, sp: { token: [30 closes] | null }, lt: { token: last trade day } }   (edge-cached 1 h)
 // The token list is rebuilt from the explorer at most once per 2 min per warm function instance.
+// ---------- Redis (Upstash REST): ready-made mini charts per token + the last good token list ----------
+const ENV = (typeof process !== 'undefined' && process.env) || {};
+const R_URL = (ENV.KV_REST_API_URL || ENV.UPSTASH_REDIS_REST_URL || '').replace(/\/$/, '');
+const R_TOK = ENV.KV_REST_API_TOKEN || ENV.UPSTASH_REDIS_REST_TOKEN || '';
+async function rcmd(cmd, ms = 2500) {
+  if (!R_URL || !R_TOK) return null;
+  try {
+    const r = await fetch(R_URL, { method: 'POST', headers: { authorization: 'Bearer ' + R_TOK, 'content-type': 'application/json' }, body: JSON.stringify(cmd), signal: AbortSignal.timeout(ms) });
+    const j = await r.json(); return j.result ?? null;
+  } catch (e) { return null; }
+}
+async function rpipe(cmds) {
+  if (!R_URL || !R_TOK || !cmds.length) return;
+  try { await fetch(R_URL + '/pipeline', { method: 'POST', headers: { authorization: 'Bearer ' + R_TOK, 'content-type': 'application/json' }, body: JSON.stringify(cmds), signal: AbortSignal.timeout(3000) }); } catch (e) {}
+}
+// last good ?list=1 answer: { t: ms, v: list }
+export async function listFromCache() { const v = await rcmd(['GET', 'scr:list']); try { return v ? JSON.parse(v) : null; } catch (e) { return null; } }
+export async function listToCache(v) { if (v && Array.isArray(v.tokens)) await rcmd(['SET', 'scr:list', JSON.stringify({ t: Date.now(), v }), 'EX', '172800'], 4000); }
+
 let LIST_MEMO = null;
 async function listCached(get, listUrl) {
   if (LIST_MEMO && Date.now() - LIST_MEMO.t < 120000) return LIST_MEMO.v;
@@ -181,14 +200,23 @@ export async function sparks(tokens, get = getJSON, listUrl = null) {
   const day = 86400, STEP = 14400, end = Math.floor(Date.now() / 1000 / STEP) * STEP, start = end - 30 * day;
   const out = {}, lt = {}, fail = [], queue = tokens.filter(a => by[a] && by[a].c);
   for (const a of tokens) out[a] = null;
+  // ready-made charts from Redis: one per token and 4-hour bucket, so ANY batch is assembled from the cache
+  const key = a => 'scr:sp:' + end + ':' + a;
+  const hit = queue.length ? await rcmd(['MGET', ...queue.map(key)]) : null;
+  const todo = [], done = [];
+  queue.forEach((a, j) => {
+    const v = Array.isArray(hit) ? hit[j] : null;
+    if (v) { try { const o = JSON.parse(v); out[a] = o.s || null; if (o.lt) lt[a] = o.lt; return; } catch (e) {} }
+    todo.push(a);
+  });
   let i = 0;
   async function worker() {
-    while (i < queue.length) {
-      const a = queue[i++], c = by[a].c;
+    while (i < todo.length) {
+      const a = todo[i++], c = by[a].c;
       try {
         const q = { token: c.t, market: c.m, quote: c.q, kind: c.k, interval: STEP, count: 200 };
         const r = await candles(q, get).catch(() => new Promise(ok => setTimeout(ok, 400)).then(() => candles(q, get)));
-        let cs = r.candles; if (!cs.length) continue;
+        let cs = r.candles; if (!cs.length) { done.push(a); continue; }
         lt[a] = cs[cs.length - 1][0];
         if (c.inv) cs = cs.map(x => [x[0], 1 / x[1], 1 / x[3], 1 / x[2], 1 / x[4], x[5]]);
         const series = []; let k = 0, last = null;
@@ -199,11 +227,14 @@ export async function sparks(tokens, get = getJSON, listUrl = null) {
         }
         const first = series.findIndex(v => v != null);
         out[a] = first < 0 ? null : series.map(v => v == null ? null : Number(v.toPrecision(4)));
+        done.push(a);
       } catch (e) { fail.push(a); }
     }
   }
-  await Promise.all(Array.from({ length: Math.min(8, queue.length) }, worker));
-  return { days: 30, step: STEP, start, sp: out, lt, fail };
+  await Promise.all(Array.from({ length: Math.min(8, todo.length) }, worker));
+  // keep what we just built until the next 4-hour bucket (+1 h of slack)
+  await rpipe(done.map(a => ['SET', key(a), JSON.stringify({ s: out[a], lt: lt[a] || null }), 'EX', String(STEP + 3600)]));
+  return { days: 30, step: STEP, start, sp: out, lt, fail, cached: queue.length - todo.length };
 }
 
 // Token page extras: recent trades, holders, price changes.

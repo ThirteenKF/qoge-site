@@ -1,1 +1,1 @@
-QUAI dashboard: clearer liquidity card (snapshot time, 7-day average, real order-book impact, +5/+10% depth)
+Screener: faster loading (Redis cache for mini charts and token list, charts kept in the browser)

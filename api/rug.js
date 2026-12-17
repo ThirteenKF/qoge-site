@@ -21,7 +21,7 @@
 // The verdict is a hint, not a guarantee: a contract can hide risks we do not detect (e.g. a sell block in custom code).
 export const config = { runtime: 'edge' };
 import { scan as satScan, state as satState } from './_satoshi.js';   // Satoshi-era coin watcher: ?sat=1, ?sat=run
-import { build as screenerList, candles as screenerCandles, sparks as screenerSparks, info as screenerInfo, INTERVALS } from './_screener.js';   // QOGE Screener: ?list=1, ?chart=
+import { build as screenerList, candles as screenerCandles, sparks as screenerSparks, info as screenerInfo, INTERVALS, listFromCache, listToCache } from './_screener.js';   // QOGE Screener: ?list=1, ?chart=
 
 const RPC = 'https://rpc.quai.network/cyprus1';
 const EXP = 'https://explorer.qu.ai/api';
@@ -170,7 +170,7 @@ async function search(q) {
     .map(x => ({ address: lc(x.address), name: x.name, symbol: x.symbol })).slice(0, 10);
 }
 
-export default async function handler(req) {
+export default async function handler(req, ctx) {
   const u = new URL(req.url), q = (u.searchParams.get('q') || '').trim();
   if (u.searchParams.has('sat')) {
     try {
@@ -200,8 +200,18 @@ export default async function handler(req) {
     catch (e) { return json({ error: 'sources_down' }, 502, 'no-store'); }
   }
   if (u.searchParams.has('list')) {
-    try { return json(await screenerList(), 200, 'public, max-age=60, s-maxage=300, stale-while-revalidate=86400'); }
-    catch (e) { return json({ error: 'sources_down', detail: String(e && e.message || e).slice(0, 200) }, 502, 'no-store'); }
+    // The list takes ~5 s to build from the explorer. Serve the last good copy from Redis at once and rebuild it
+    // in the background when it is older than 4 min; build in the request only when there is no usable copy.
+    const LIST_CC = 'public, max-age=60, s-maxage=300, stale-while-revalidate=86400';
+    const c = await listFromCache(), age = c ? Date.now() - c.t : Infinity;
+    const rebuild = () => screenerList().then(listToCache).catch(() => {});
+    if (c && age < 240000) return json(c.v, 200, LIST_CC);
+    if (c && age < 3 * 3600e3 && ctx && typeof ctx.waitUntil === 'function') { ctx.waitUntil(rebuild()); return json(c.v, 200, LIST_CC); }
+    try { const v = await screenerList(); await listToCache(v); return json(v, 200, LIST_CC); }
+    catch (e) {
+      if (c) return json(c.v, 200, 'public, max-age=60, s-maxage=60');
+      return json({ error: 'sources_down', detail: String(e && e.message || e).slice(0, 200) }, 502, 'no-store');
+    }
   }
   if (q && !/^0x[0-9a-f]{40}$/i.test(q)) {
     if (q.length < 2 || q.length > 40) return json({ error: 'bad_query' }, 400, 'no-store');

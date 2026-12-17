@@ -350,20 +350,23 @@ function rowsHTML(){var r=list(),h='';
  document.querySelectorAll('th[data-k]').forEach(function(th){th.classList.toggle('sorted',SORT===th.getAttribute('data-k'))});
  needSparks(r.slice(0,SHOW))}
 /* ---------- 30-day mini charts (loaded in chunks of 40, same chunks for everyone = good cache) ---------- */
-var SPK={},SPQ={},LT={},BYA={},SPF={},SPR={};
+var SPK={},SPQ={},LT={},BYA={},SPF={},SPR={},SPS={};
+/* last mini charts are kept in the browser: shown at once on the next visit, refreshed in the background */
+try{var spc=JSON.parse(localStorage.getItem('qoge-scr-spk')||'null');if(spc&&Date.now()-spc.t<12*3600e3){SPK=spc.sp||{};LT=spc.lt||{}}}catch(e){}
+var spSaveT;function spSave(){clearTimeout(spSaveT);spSaveT=setTimeout(function(){try{localStorage.setItem('qoge-scr-spk',JSON.stringify({t:Date.now(),sp:SPK,lt:LT}))}catch(e){}},1500)}
 function retrySparks(addrs){fetch('/api/rug?sparks='+addrs.join(',')).then(function(r){return r.json()}).then(function(d){var F={};(d.fail||[]).forEach(function(a){F[a]=1});
- addrs.forEach(function(a){if(F[a])return;delete SPF[a];SPK[a]=d.sp&&d.sp[a]||null;if(d.lt&&d.lt[a])LT[a]=d.lt[a];var s=(SPK[a]||[]).filter(function(v){return v!=null}),t=BYA[a];if(t)t.c30=s.length>1&&s[0]?Math.round((s[s.length-1]/s[0]-1)*1000)/10:null});sparksIn(addrs)}).catch(function(){})}
+ addrs.forEach(function(a){if(F[a])return;delete SPF[a];SPS[a]=1;SPK[a]=d.sp&&d.sp[a]||null;if(d.lt&&d.lt[a])LT[a]=d.lt[a];var s=(SPK[a]||[]).filter(function(v){return v!=null}),t=BYA[a];if(t)t.c30=s.length>1&&s[0]?Math.round((s[s.length-1]/s[0]-1)*1000)/10:null});spSave();sparksIn(addrs)}).catch(function(){})}
 function moved(a){var s=(SPK[a]||[]).filter(function(v){return v!=null});return s.length>1&&Math.max.apply(0,s)!==Math.min.apply(0,s)}
 function act(t){return t.tr>0||moved(t.a)||(LT[t.a]&&Date.now()/1000-LT[t.a]<30*86400)}
 function spCell(t){if(t.c&&!(t.a in SPK))return'<span class="spl"></span>';
  if(t.c&&moved(t.a))return spark(SPK[t.a].filter(function(v){return v!=null}));
  if(SPF[t.a])return'<span class="quiet">—</span>';var l=LT[t.a];return'<span class="quiet">'+(l?T('qLast')+'<br>'+T('ago')(Date.now()/1000-l):T('qNever'))+'</span>'}
 function needSparks(rows){if(!DATA)return;var idx={};DATA.tokens.forEach(function(t,i){idx[t.a]=i});
- var chunks={};rows.forEach(function(t){if(t.c&&!(t.a in SPK))chunks[Math.floor(idx[t.a]/40)]=1});
+ var chunks={};rows.forEach(function(t){if(t.c&&!SPS[t.a])chunks[Math.floor(idx[t.a]/40)]=1});
  Object.keys(chunks).forEach(function(k){if(SPQ[k])return;SPQ[k]=1;
   var addrs=DATA.tokens.slice(k*40,k*40+40).filter(function(t){return t.c}).map(function(t){return t.a});if(!addrs.length)return;
   fetch('/api/rug?sparks='+addrs.join(',')).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){
-   var F={};(d.fail||[]).forEach(function(a){F[a]=1});if(d.fail&&d.fail.length&&!SPR[k]){SPR[k]=1;setTimeout(function(){retrySparks(d.fail)},2500)}addrs.forEach(function(a){if(F[a]){SPF[a]=1}SPK[a]=d.sp&&d.sp[a]||null;if(d.lt&&d.lt[a])LT[a]=d.lt[a];var s=(SPK[a]||[]).filter(function(v){return v!=null}),t=BYA[a];if(t)t.c30=s.length>1&&s[0]?Math.round((s[s.length-1]/s[0]-1)*1000)/10:null});sparksIn(addrs)}).catch(function(){addrs.forEach(function(a){SPK[a]=null});sparksIn(addrs)})})}
+   var F={};(d.fail||[]).forEach(function(a){F[a]=1});if(d.fail&&d.fail.length&&!SPR[k]){SPR[k]=1;setTimeout(function(){retrySparks(d.fail)},2500)}addrs.forEach(function(a){SPS[a]=1;if(F[a]){SPF[a]=1;if(SPK[a])return}SPK[a]=d.sp&&d.sp[a]||null;if(d.lt&&d.lt[a])LT[a]=d.lt[a];var s=(SPK[a]||[]).filter(function(v){return v!=null}),t=BYA[a];if(t)t.c30=s.length>1&&s[0]?Math.round((s[s.length-1]/s[0]-1)*1000)/10:null});spSave();sparksIn(addrs)}).catch(function(){addrs.forEach(function(a){if(!(a in SPK))SPK[a]=null});sparksIn(addrs)})})}
 // all chunks are loaded up front: the default order puts tokens that actually traded in the last 30 days first
 function allSparks(){if(!DATA)return;DATA.tokens.forEach(function(t){BYA[t.a]=t;if(t.a in SPK){var s=(SPK[t.a]||[]).filter(function(v){return v!=null});t.c30=s.length>1&&s[0]?Math.round((s[s.length-1]/s[0]-1)*1000)/10:null}});needSparks(DATA.tokens)}
 var spT;function sparksIn(addrs){if(!SORT&&!Q&&(TAB==='all'||TAB==='act')){clearTimeout(spT);spT=setTimeout(rowsHTML,150)}else paintSparks(addrs)}
