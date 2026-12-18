@@ -11,14 +11,14 @@
 //   KV_REST_API_URL + KV_REST_API_TOKEN  (already set for the bot) — used for rate limiting + metrics cache
 //   HASHGATE_ENABLED      (optional) "1" = every question needs a small browser proof of work (HashGate, Quai x402)
 //   HASHGATE_PAY_TO       Cyprus-1 address that the work is credited to
-//   HASHGATE_COOKIE_SECRET random string, 32+ chars (required by the HashGate module)
+//   HASHGATE_COOKIE_SECRET (not used any more, can stay)
 //   HASHGATE_AMOUNT       (optional) expected hashes per question, default 256 (~1 s on a PC)
 //
 // Keep the key only in Vercel env, never in the repo.
 
 export const config = { runtime: 'edge' }; // edge streams the reply token-by-token (node buffers it)
 
-import { createHashGateNextMiddleware } from './_hashgate.mjs';
+import { createWorkGate } from './_hashgate.mjs';
 
 const env = process.env;
 
@@ -53,13 +53,9 @@ function getGate() {
   hgInit = 'off:' + (env.HASHGATE_ENABLED === '1' ? 'enabled' : 'not-enabled') + (env.HASHGATE_PAY_TO ? '' : ',no-pay-to');
   if (String(env.HASHGATE_ENABLED || '').trim() === '1' && env.HASHGATE_PAY_TO) {
     try {
-      gate = createHashGateNextMiddleware({
-        payTo: env.HASHGATE_PAY_TO,
-        amount: String(env.HASHGATE_AMOUNT || '256'),
-        enforcement: 'enforce',
-        protectedPrefixes: ['/api/ai'],
-        bypassPrefixes: [],
-        cookieSecret: env.HASHGATE_COOKIE_SECRET,
+      gate = createWorkGate({
+        payTo: env.HASHGATE_PAY_TO.trim(),
+        amount: String(env.HASHGATE_AMOUNT || '256').trim(),
         ...(env.HASHGATE_FACILITATOR_URL ? { facilitatorUrl: env.HASHGATE_FACILITATOR_URL } : {}),
       });
       hgInit = 'on';
@@ -330,14 +326,15 @@ export async function POST(request) {
     let hgState = hgInit;
     if (g) {
       try {
-        const d = await g(request);
+        const u = new URL(request.url);
+        const d = await g(request, u.origin + u.pathname);
         if (d instanceof Response) {
           const h = new Headers(d.headers);
           for (const [k, v] of Object.entries(CORS)) h.set(k, v);
           h.set('x-hashgate', 'challenge');
           return new Response(d.body, { status: d.status, headers: h });
         }
-        hgState = d && d.authorized ? 'paid' : 'pass';
+        hgState = d && d.paid ? 'paid' : 'pass';
       } catch (e) { hgState = 'fail-open:' + e.message; console.error('hashgate fail-open:', e.message); }
     }
 
