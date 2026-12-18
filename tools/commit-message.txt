@@ -1,1 +1,0 @@
-QOGE AI: optional HashGate proof of work per question (Quai x402, off until HASHGATE_ENABLED=1)
