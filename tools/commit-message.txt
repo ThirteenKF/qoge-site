@@ -1,0 +1,1 @@
+QOGE AI: x-hashgate status header for checking the HashGate gate

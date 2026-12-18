@@ -46,10 +46,12 @@ const CORS = {
 // HashGate: a short proof of work per question (bots pay with CPU, people wait ~1 s).
 // Off unless HASHGATE_ENABLED=1. If the facilitator is down, the chat keeps working without it.
 let gate;
+let hgInit = 'off'; // why the gate is (not) active — sent back in the x-hashgate header for checks
 function getGate() {
   if (gate !== undefined) return gate;
   gate = null;
-  if (env.HASHGATE_ENABLED === '1' && env.HASHGATE_PAY_TO) {
+  hgInit = 'off:' + (env.HASHGATE_ENABLED === '1' ? 'enabled' : 'not-enabled') + (env.HASHGATE_PAY_TO ? '' : ',no-pay-to');
+  if (String(env.HASHGATE_ENABLED || '').trim() === '1' && env.HASHGATE_PAY_TO) {
     try {
       gate = createHashGateNextMiddleware({
         payTo: env.HASHGATE_PAY_TO,
@@ -60,10 +62,12 @@ function getGate() {
         cookieSecret: env.HASHGATE_COOKIE_SECRET,
         ...(env.HASHGATE_FACILITATOR_URL ? { facilitatorUrl: env.HASHGATE_FACILITATOR_URL } : {}),
       });
-    } catch (e) { console.error('hashgate disabled:', e.message); }
+      hgInit = 'on';
+    } catch (e) { hgInit = 'init-error:' + e.message; console.error('hashgate disabled:', e.message); }
   }
   return gate;
 }
+const hgTag = (x) => String(x).replace(/[^\w .:/,-]/g, '').slice(0, 120);
 const json = (o, s = 200, h = {}) =>
   new Response(JSON.stringify(o), { status: s, headers: { 'content-type': 'application/json; charset=utf-8', ...CORS, ...h } });
 
@@ -323,15 +327,18 @@ export async function POST(request) {
 
     // proof of work (HashGate) before anything that costs money
     const g = getGate();
+    let hgState = hgInit;
     if (g) {
       try {
         const d = await g(request);
         if (d instanceof Response) {
           const h = new Headers(d.headers);
           for (const [k, v] of Object.entries(CORS)) h.set(k, v);
+          h.set('x-hashgate', 'challenge');
           return new Response(d.body, { status: d.status, headers: h });
         }
-      } catch (e) { console.error('hashgate fail-open:', e.message); }
+        hgState = d && d.authorized ? 'paid' : 'pass';
+      } catch (e) { hgState = 'fail-open:' + e.message; console.error('hashgate fail-open:', e.message); }
     }
 
     // rate limit: per visitor IP, per day
@@ -502,7 +509,7 @@ export async function POST(request) {
     });
     return new Response(out, {
       status: 200,
-      headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-cache, no-transform', 'x-accel-buffering': 'no', ...CORS },
+      headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-cache, no-transform', 'x-accel-buffering': 'no', 'x-hashgate': hgTag(hgState), ...CORS },
     });
   } catch (e) {
     console.error(e);
