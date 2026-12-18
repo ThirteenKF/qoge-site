@@ -9,10 +9,16 @@
 //   AI_DAILY_LIMIT(optional)  messages per visitor (IP) per day, default 25
 //   SITE_ORIGIN   (optional)  default https://www.qoge.fun  (used to read /api/metrics)
 //   KV_REST_API_URL + KV_REST_API_TOKEN  (already set for the bot) — used for rate limiting + metrics cache
+//   HASHGATE_ENABLED      (optional) "1" = every question needs a small browser proof of work (HashGate, Quai x402)
+//   HASHGATE_PAY_TO       Cyprus-1 address that the work is credited to
+//   HASHGATE_COOKIE_SECRET random string, 32+ chars (required by the HashGate module)
+//   HASHGATE_AMOUNT       (optional) expected hashes per question, default 256 (~1 s on a PC)
 //
 // Keep the key only in Vercel env, never in the repo.
 
 export const config = { runtime: 'edge' }; // edge streams the reply token-by-token (node buffers it)
+
+import { createHashGateNextMiddleware } from './_hashgate.mjs';
 
 const env = process.env;
 
@@ -33,8 +39,31 @@ async function redis(...cmd) {
 const CORS = {
   'access-control-allow-origin': '*',
   'access-control-allow-methods': 'POST, OPTIONS',
-  'access-control-allow-headers': 'content-type',
+  'access-control-allow-headers': 'content-type, payment-signature',
+  'access-control-expose-headers': 'payment-required, payment-response',
 };
+
+// HashGate: a short proof of work per question (bots pay with CPU, people wait ~1 s).
+// Off unless HASHGATE_ENABLED=1. If the facilitator is down, the chat keeps working without it.
+let gate;
+function getGate() {
+  if (gate !== undefined) return gate;
+  gate = null;
+  if (env.HASHGATE_ENABLED === '1' && env.HASHGATE_PAY_TO) {
+    try {
+      gate = createHashGateNextMiddleware({
+        payTo: env.HASHGATE_PAY_TO,
+        amount: String(env.HASHGATE_AMOUNT || '256'),
+        enforcement: 'enforce',
+        protectedPrefixes: ['/api/ai'],
+        bypassPrefixes: [],
+        cookieSecret: env.HASHGATE_COOKIE_SECRET,
+        ...(env.HASHGATE_FACILITATOR_URL ? { facilitatorUrl: env.HASHGATE_FACILITATOR_URL } : {}),
+      });
+    } catch (e) { console.error('hashgate disabled:', e.message); }
+  }
+  return gate;
+}
 const json = (o, s = 200, h = {}) =>
   new Response(JSON.stringify(o), { status: s, headers: { 'content-type': 'application/json; charset=utf-8', ...CORS, ...h } });
 
@@ -291,6 +320,19 @@ export async function POST(request) {
       return json({ ok: true, guard: sk, reply: secretReply(sk, ru) });
     }
     msgs = msgs.filter((m) => m === last || !secretKind(m.content)); // and never resend one from history
+
+    // proof of work (HashGate) before anything that costs money
+    const g = getGate();
+    if (g) {
+      try {
+        const d = await g(request);
+        if (d instanceof Response) {
+          const h = new Headers(d.headers);
+          for (const [k, v] of Object.entries(CORS)) h.set(k, v);
+          return new Response(d.body, { status: d.status, headers: h });
+        }
+      } catch (e) { console.error('hashgate fail-open:', e.message); }
+    }
 
     // rate limit: per visitor IP, per day
     const ip = ipOf(request);

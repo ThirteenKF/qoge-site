@@ -252,6 +252,20 @@ Posts for X/Telegram: always give EN + RU versions.
   Header on phones/tablets: the desktop .q-nav is hidden, so .q-mb buttons (Gift, Rug Radar) sit next to
   .q-dash-m and .q-res; on phones they form a 2x2 grid: Gift | Rug Radar / Dashboard | Research.
 
+## QOGE AI + HashGate (proof of work per question)
+- `api/ai.mjs` calls `api/_hashgate.mjs` (HashGate 0.1.0 `packages/next/index.mjs`, Apache-2.0, vendored; one change:
+  throws when the facilitator gives no usable offer, and ai.mjs then lets the request through = fail-open).
+  Stateless: challenge + settle go to the Quai facilitator `https://x402.qu.ai/v1/facilitator`. No gateway process.
+- Browser: `assets/qoge-ai.js` `aiFetch()` — on HTTP 402 it lazy-loads `assets/hashgate-fetch.js` (HashGate
+  `packages/fetch/index.mjs` unchanged, Scrypt WASM in Web Workers) and retries with `PAYMENT-SIGNATURE`.
+- Vercel env: `HASHGATE_ENABLED=1` (off when missing), `HASHGATE_PAY_TO=0x004d46bb973CF4160C95cd8F88cbDDb581201Dfe`,
+  `HASHGATE_COOKIE_SECRET` (32+ random chars), optional `HASHGATE_AMOUNT` (default 256 ≈ 1 s on a PC; 1024 ≈ 4 s),
+  optional `HASHGATE_FACILITATOR_URL` (tests). Turn off instantly: delete HASHGATE_ENABLED + redeploy.
+- Gate runs after the seed-phrase guard and before the per-IP rate limit and the model call.
+- The work is real Quai block-template work (a workshare lottery ticket); in 0.1.0 no settlement to payTo is
+  documented, so this is bot protection, not income. Source zip checked 2026-12-18 (sha256 f3af0aec…df29).
+- Tested only with a mock facilitator (402 → solve → 200 stream, forged proof → 402, facilitator down → 200).
+
 ## QNN Daily (www.qoge.fun/news)
 - Daily digest page: `news/index.html` (static, no function). Content per day in `news/data/YYYY-MM-DD.js`
   (`QNN_DAY({...})`), list of days in `news/data/index.js` (`QNN_INDEX([...])`), works from file:// too.

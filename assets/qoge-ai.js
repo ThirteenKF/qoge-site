@@ -6,6 +6,23 @@
   window.__qogeAI = true;
 
   var API = '/api/ai';
+  // If the server asks for a proof of work (HTTP 402, HashGate), the browser solves it in the
+  // background (~1 s, Web Worker) and repeats the request. The solver is loaded only when needed.
+  var hgMod = null;
+  function aiFetch(url, init) {
+    return fetch(url, init).then(function (r) {
+      if (r.status !== 402) return r;
+      if (!hgMod) hgMod = import('/assets/hashgate-fetch.js');
+      return hgMod.then(function (m) {
+        return m.hashGateFetch(url, init, {
+          maxPrice: { 'quai/scrypt-v1': 8192 },
+          maxMilliseconds: 30000,
+          // the first request was already sent: hand its 402 to the client instead of sending it again
+          fetch: function (u, i) { return new Headers((i && i.headers) || {}).has('payment-signature') ? fetch(u, i) : Promise.resolve(r); },
+        });
+      }).catch(function (e) { console.warn('QOGE AI: proof of work failed', e); return r; });
+    });
+  }
   var LOGO = '/assets/logo.jpg';
   var history = [];          // {role, content}
   var busy = false;
@@ -283,7 +300,7 @@
     var fq = cannedFor(text);
     if (fq) { answerCanned(fq); return; } // standard question — answer instantly, skip the AI
     busy = true; sendBtn.disabled = true; typing(true);
-    fetch(API, {
+    aiFetch(API, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ messages: history.slice(-6), lang: LANG }),

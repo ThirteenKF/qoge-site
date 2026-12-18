@@ -15,3 +15,6 @@ backup/
 
 # Vercel function dependencies (installed by Vercel on deploy)
 node_modules/
+
+# local downloads, never commit
+hashgate-source.zip
