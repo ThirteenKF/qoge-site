@@ -191,6 +191,20 @@ pre{font:inherit;white-space:pre}
       <div class="d" style="font-size:12px;margin-top:6px" data-t="swNote"></div>
      </div>
     </div>
+    <div class="sec" id="pass">
+     <h3>pass.exe</h3>
+     <div class="box"><span class="lbl" data-t="psL"></span>
+      <div class="d" style="font-size:13px" data-t="psP"></div>
+      <div class="kv" style="grid-template-columns:1fr;margin-top:8px">
+       <div><span data-t="psPrice"></span><span class="dots"></span><b id="psPx">—</b></div>
+       <div><span data-t="psDisc"></span><span class="dots"></span><b id="psDc">—</b></div>
+       <div><span data-t="psSup"></span><span class="dots"></span><b id="psSu">—</b></div>
+      </div>
+      <button class="k go" id="psGo" data-t="psBuy" style="margin-top:8px"></button>
+      <div class="log hide" id="psLog" style="height:auto"></div>
+      <div class="d" style="font-size:12px;margin-top:6px" data-t="psNote"></div>
+     </div>
+    </div>
     <div class="sec" id="ads">
      <h3>ads.exe</h3>
      <div class="box"><span class="lbl" data-t="adL"></span>
@@ -328,6 +342,7 @@ function T(k){return (D[lang]&&D[lang][k])||D.en[k]||k}
 function applyLang(){
  try{if(typeof renderDocs==='function'&&$('docList'))renderDocs()}catch(e){}
  try{if(!TEST&&typeof SW!=='undefined'&&SW)swSide(SW.side)}catch(e){}
+ try{if(typeof psRender==='function')psRender()}catch(e){}
  document.documentElement.lang=lang;$('bLang').textContent=lang==='ru'?'EN':'RU';
  document.querySelectorAll('[data-t]').forEach(function(el){el.innerHTML=T(el.getAttribute('data-t'))});
  document.querySelectorAll('[data-ph]').forEach(function(el){el.placeholder=T(el.getAttribute('data-ph'))});
@@ -655,6 +670,40 @@ $('adGo').onclick=function(){if(TEST)return;
  }).catch(function(e){adLog(esc(shortErr(e)),'bad')}).then(function(){$('adGo').disabled=false});
 };
 if(TEST)$('ads').classList.add('hide');
+
+
+/* ---------------- QOGE Fuel Pass: monthly support, Discord role "Fuel Pass" (#research) ---------------- */
+Object.assign(D.en,{psL:' FUEL PASS · 30 DAYS ',psP:'Support QOGE for a month. Half of the Fuel burns, half feeds the reactor that buys $QOGE. Holders get the Fuel Pass role in Discord: it opens #research.',psPrice:'Price for 30 days',psDisc:'Discord account',psSup:'Supporters now',psBuy:'Buy Fuel Pass',
+ psNoDisc:'not linked',psLinked:'linked ✓',psActive:'linked ✓ · active until {t}',
+ psNote:'For the Discord role, type /pass in the QOGE Discord and open your personal link. Without it the Pass is a symbolic donation. It is support, not an investment: it gives no share and no profit.',
+ psApprove:'Step 1 of 2: allow the Furnace to take {n} Fuel. Confirm in Pelagus…',psPay:'Step 2 of 2: pay {n} Fuel. Confirm in Pelagus…',psClaim:'Payment confirmed. Activating…',psOk:'Thank you! Fuel Pass is active until {t}.',psRole:' The Discord role is given.',psRoleErr:' The role could not be given automatically: write to an admin in Discord.',psLow:'Not enough Fuel: you have {h}, need {n}. Buy Fuel in swap.exe.'});
+Object.assign(D.ru,{psL:' FUEL PASS · 30 ДНЕЙ ',psP:'Поддержи QOGE на месяц. Половина Fuel сгорает, половина кормит реактор, который покупает $QOGE. Владельцы получают роль Fuel Pass в Discord: она открывает канал #research.',psPrice:'Цена за 30 дней',psDisc:'Аккаунт Discord',psSup:'Поддерживают сейчас',psBuy:'Купить Fuel Pass',
+ psNoDisc:'не привязан',psLinked:'привязан ✓',psActive:'привязан ✓ · активен до {t}',
+ psNote:'Чтобы получить роль в Discord, напиши /pass в Discord QOGE и открой свою личную ссылку. Без неё Pass — просто символическая поддержка. Это поддержка, а не вложение: доли и дохода он не даёт.',
+ psApprove:'Шаг 1 из 2: разреши печи взять {n} Fuel. Подтверди в Pelagus…',psPay:'Шаг 2 из 2: оплати {n} Fuel. Подтверди в Pelagus…',psClaim:'Оплата прошла. Активирую…',psOk:'Спасибо! Fuel Pass активен до {t}',psRole:' Роль в Discord выдана.',psRoleErr:' Роль не выдалась автоматически: напиши админу в Discord.',psLow:'Не хватает Fuel: у тебя {h}, нужно {n}. Купи Fuel в swap.exe.'});
+var PS={uid:(qs.get('pass')||'').replace(/\D/g,'').slice(0,22),q:null,until:null};
+function psDate(ms){return new Date(ms).toLocaleDateString(lang==='ru'?'ru-RU':'en-US',{day:'numeric',month:'long',year:'numeric'})}
+function psLog(h,c){var l=$('psLog');l.classList.remove('hide');l.innerHTML='<span class="'+(c||'')+'">'+h+'</span>'}
+function psRender(){if(!$('psDc'))return;$('psDc').textContent=!PS.uid?T('psNoDisc'):PS.until&&PS.until>Date.now()?T('psActive').replace('{t}',psDate(PS.until)):T('psLinked');
+ if(PS.q)$('psPx').textContent=Number(PS.q.fuel).toLocaleString(lang==='ru'?'ru-RU':'en-US')+' FUEL ($'+PS.q.priceUsd+')'}
+function psLoad(){if(TEST)return;
+ fetch('/api/pass?action=quote&uid='+(PS.uid||'0')).then(function(r){return r.json()}).then(function(j){if(!j.error){PS.q=j;psRender()}}).catch(function(){});
+ fetch('/api/pass').then(function(r){return r.json()}).then(function(j){if(j&&j.supporters!=null)$('psSu').textContent=j.supporters}).catch(function(){});
+ if(PS.uid)fetch('/api/pass?action=status&uid='+PS.uid).then(function(r){return r.json()}).then(function(j){PS.until=j.until;psRender()}).catch(function(){})}
+function psClaim(tx,tries){return fetch('/api/pass',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({tx:tx,uid:PS.uid||'0'})}).then(function(r){return r.json().then(function(j){
+  if(r.status===409&&/not confirmed/.test(j.error||'')&&tries<8)return sleep(5000).then(function(){return psClaim(tx,tries+1)});if(!j.ok)throw new Error(j.error||'error');return j})})}
+$('psGo').onclick=function(){if(TEST)return;
+ var go=S.acct?Promise.resolve():connect();
+ go.then(function(){if(!S.acct)return;var q=PS.q;if(!q){psLoad();return}
+  $('psGo').disabled=true;var need=BigInt(q.fuelWei),fmtN=Number(q.fuel).toLocaleString(lang==='ru'?'ru-RU':'en-US');
+  return call(N.fuel,SEL.bal+pad(S.acct)).then(function(b){if(big(b)<need)throw new Error(T('psLow').replace('{h}',fmt(big(b),0)).replace('{n}',fmtN));
+   return call(N.fuel,'0xdd62ed3e'+pad(S.acct)+pad(N.furnace))}).then(function(al){if(big(al)>=need)return;psLog(T('psApprove').replace('{n}',fmtN),'y');
+   return adSend(N.fuel,'0x095ea7b3'+pad(N.furnace)+pad(need)).then(waitTx)}).then(function(){psLog(T('psPay').replace('{n}',fmtN),'y');
+   return adSend(N.furnace,'0xb3a49eae'+pad(need)+pad(q.itemId))}).then(function(h){psLog('<span class="d">…</span> '+txLink(h));return waitTx(h).then(function(){psLog(T('psClaim'),'y');return psClaim(h,0)})})
+   .then(function(j){PS.until=j.until;psRender();psLog(T('psOk').replace('{t}',psDate(j.until))+(j.role==='given'?T('psRole'):/^error/.test(j.role||'')?T('psRoleErr'):''),'ok');poll(true);psLoad()});
+ }).catch(function(e){psLog(esc(shortErr(e)),'bad')}).then(function(){$('psGo').disabled=false});
+};
+if(TEST)$('pass').classList.add('hide');else psLoad();
 
 /* ---------------- contracts box + start ---------------- */
 function aLink(lbl,a){return lbl+': <a href="'+N.scan+'/address/'+a+'" target="_blank" rel="noopener">'+a+'</a>'}

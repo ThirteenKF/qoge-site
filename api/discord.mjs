@@ -3,6 +3,7 @@
 // POST /api/discord  <- Discord "Interactions Endpoint URL" (signed requests from Discord)
 //   /whitelist address:<0x00…>  register / replace your wallet (QOGE Holder role required)
 //   /whitelist-me                show your registered wallet
+//   /pass                        personal link to buy the QOGE Fuel Pass (role "Fuel Pass", opens #research)
 //   /wl-admin action:<status|export|close|open-next>   (only members with Manage Server;
 //                                                       export = CSV file, visible only to the admin)
 // GET  /api/discord?action=setup   registers the commands + finds the QOGE Holder role
@@ -323,11 +324,27 @@ export async function POST(request) {
     if (i.data.name === 'whitelist-me') return await me(i, t);
     if (i.data.name === 'wl-admin') return await admin(i);
     if (i.data.name === 'giveaway') return await giveaway(i);
+    if (i.data.name === 'pass') return await passCmd(i);
     return reply('Unknown command');
   } catch (e) {
     console.error(e);
     return reply(t.oops);
   }
+}
+
+// ---------- /pass: QOGE Fuel Pass (paid in Fuel on qoge.fun/fuel, role given by api/pass.mjs) ----------
+async function passCmd(i) {
+  const uid = i.member.user.id;
+  const until = Number(await redis('ZSCORE', 'pass:exp', uid)) || 0;
+  const link = `https://www.qoge.fun/fuel/?pass=${uid}#pass`;
+  const d = until > Date.now() ? new Date(until).toISOString().slice(0, 10) : null;
+  return reply(
+    (d ? `✅ Fuel Pass активен до **${d}**. Продлить можно по ссылке ниже: +30 дней.\n\n` : '') +
+    `⛽ **Fuel Pass** — поддержка QOGE на 30 дней за $3 в Fuel. Половина Fuel сгорает, половина уходит в реактор (покупает $QOGE). Роль **Fuel Pass** открывает канал #research.\n` +
+    `Твоя личная ссылка (оплати с неё, чтобы роль пришла этому аккаунту):\n${link}\n\n` +
+    (d ? `✅ Fuel Pass is active until **${d}**. Renew with the link: +30 days.\n\n` : '') +
+    `⛽ **Fuel Pass** supports QOGE for 30 days for $3 in Fuel. Half of the Fuel burns, half goes to the reactor (buys $QOGE). The **Fuel Pass** role opens #research.\n` +
+    `Your personal link (pay from it so the role goes to this account):\n${link}`);
 }
 
 // ---------- admin endpoints ----------
@@ -363,6 +380,10 @@ const COMMANDS = [
       { type: 1, name: 'draw', description: 'Выбрать победителей / Pick the winners' },
       { type: 1, name: 'status', description: 'Сколько участников / Entrants count' },
     ],
+  },
+  {
+    name: 'pass', type: 1, contexts: [0],
+    description: 'Fuel Pass: поддержать QOGE и открыть #research / Support QOGE and open #research',
   },
   { name: CMD_DRAW, type: 3, contexts: [0], default_member_permissions: MANAGE_GUILD },
   { name: CMD_CLOSE, type: 3, contexts: [0], default_member_permissions: MANAGE_GUILD },
