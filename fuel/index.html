@@ -195,6 +195,11 @@ pre{font:inherit;white-space:pre}
      <h3>reactor.exe</h3>
      <div class="box"><span class="lbl" data-t="bbL"></span>
       <div class="d" data-t="bbP"></div>
+      <div class="kv" style="grid-template-columns:1fr;margin-top:8px">
+       <div><span data-t="rfL"></span><span class="dots"></span><b id="rfV">…</b></div>
+      </div>
+      <div class="prog" id="rfBar" style="margin-top:2px"></div>
+      <div class="d" style="font-size:12px" id="rfHint"></div>
       <div class="cd" id="bbCd">…</div>
       <button class="k go" id="bBuy" data-t="bbB" disabled></button>
       <div class="log hide" id="bbLog" style="height:auto"></div>
@@ -588,11 +593,21 @@ function pollPrice(){if(!N.pair)return;
  call(N.pair,'0x0902f1ac').then(function(r){var h=r.slice(2);var a=BigInt('0x'+h.slice(0,64)),b=BigInt('0x'+h.slice(64,128));
   return call(N.pair,'0x0dfe1681').then(function(t0){var fuelFirst=t0.slice(-40).toLowerCase()===N.fuel.slice(2).toLowerCase();PX.f=fuelFirst?a:b;PX.q=fuelFirst?b:a;renderPrice()})}).catch(function(){});
 }
-function renderPrice(){if(PX.f==null||!$('vPrice'))return;var p=Number(PX.q)/Number(PX.f);
+function renderPrice(){if(PX.f==null||!$('vPrice'))return;if(!PX.r1){PX.r1=1;try{pollReactor()}catch(e){}}var p=Number(PX.q)/Number(PX.f);
  var t=(p<0.01?p.toPrecision(3):p.toFixed(4))+' QUAI';if(PX.usd)t+=' · $'+(p*PX.usd).toPrecision(2);$('vPrice').textContent=t;
  $('vPool').textContent=fmt(PX.q,0)+' QUAI · '+fmt(PX.f,0)+' FUEL'}
 if(!TEST){try{fetch('/api/metrics').then(function(r){return r.json()}).then(function(m){if(m&&m.priceUsd&&m.priceQuai){PX.usd=m.priceUsd/m.priceQuai;renderPrice()}}).catch(function(){})}catch(e){}
  pollPrice();setInterval(pollPrice,15000)}else{$('vPrice').textContent='—';$('vPool').textContent='—'}
+
+
+/* ---------------- Fuel waiting in the reactor ---------------- */
+Object.assign(D.en,{rfL:'Fuel waiting in the reactor',rfOk:'Enough for a full step: a buyback is worth its gas now.',rfWait:'One step takes up to {m} Fuel (0.5% of the pool). A buyback costs about 12 QUAI of gas, so wait until about {m} Fuel gather.'});
+Object.assign(D.ru,{rfL:'Fuel ждёт в реакторе',rfOk:'Набралось на полный шаг: выкуп сейчас стоит своего газа.',rfWait:'За один шаг уходит до {m} Fuel (0,5% пула). Выкуп стоит около 12 QUAI газа, поэтому лучше дождаться, пока наберётся около {m} Fuel.'});
+function pollReactor(){call(N.fuel,SEL.bal+pad(N.reactor)).then(function(r){var have=big(r);var mx=PX.f!=null?PX.f*50n/10000n:null;
+ $('rfV').textContent=fmt(have,1)+(mx?' / '+fmt(mx,0):'')+' FUEL';
+ if(mx){var p=Number(have)/Number(mx);$('rfBar').textContent=asciiBar(Math.min(1,p),24)+' '+Math.min(100,p*100).toFixed(0)+'%';
+  $('rfHint').textContent=p>=0.9?T('rfOk'):T('rfWait').split('{m}').join(fmt(mx,0))}}).catch(function(){})}
+pollReactor();setInterval(pollReactor,30000);
 
 /* ---------------- contracts box + start ---------------- */
 function aLink(lbl,a){return lbl+': <a href="'+N.scan+'/address/'+a+'" target="_blank" rel="noopener">'+a+'</a>'}

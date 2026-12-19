@@ -1,1 +1,1 @@
-Fuel page: lore for the saga canon, Fuel price and pool in status
+Fuel page: reactor Fuel meter; add QOGE RIGS metadata endpoint
