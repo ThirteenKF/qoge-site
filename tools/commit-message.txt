@@ -1,0 +1,1 @@
+Launch QOGE Fuel: miner page on mainnet, logo, Fuel link in nav
