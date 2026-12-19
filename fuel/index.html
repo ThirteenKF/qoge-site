@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script>(function(){var p=location.pathname;if(p.slice(-1)!=="/"&&!/\.[a-z0-9]+$/i.test(p))location.replace(p+"/"+location.search+location.hash)})();</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>QOGE Fuel · mine Fuel, feed the reactor</title>
+<meta name="description" content="QOGE Fuel is a mineable token on Quai. Mine it right in the browser: 75% of every block goes to the miner, 25% to the reactor that buys $QOGE and keeps it forever.">
+<meta name="theme-color" content="#141110">
+<link rel="icon" href="../assets/logo.jpg" type="image/jpeg">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="$QOGE">
+<meta property="og:title" content="QOGE Fuel: mine it in your browser">
+<meta property="og:description" content="Every block feeds the reactor that buys $QOGE and never sells it.">
+<meta property="og:url" content="https://www.qoge.fun/fuel/">
+<meta property="og:image" content="https://www.qoge.fun/assets/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@QOGEofficial">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=VT323&display=swap" rel="stylesheet">
+<style>
+:root{--fg:#c8c8c8;--dim:#6f6f6f;--gr:#3dff6e;--grd:#1f7a38;--am:#ffb000;--red:#ff5050;--cy:#4fe3ff;--bg:#0b0b0b;--win:#000}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:#1b1410;-webkit-text-size-adjust:100%}
+body{min-height:100vh;color:var(--fg);font:15px/1.55 'IBM Plex Mono',ui-monospace,Consolas,monospace;background:radial-gradient(1000px 600px at 70% -10%,rgba(228,87,46,.25),transparent 60%),#140f0d;padding:28px 20px 60px}
+a{color:var(--cy)}
+.win{max-width:1080px;margin:0 auto;border:1px solid #3c3c3c;box-shadow:0 30px 90px rgba(0,0,0,.7);background:var(--win)}
+.tb{display:flex;align-items:center;gap:10px;background:#f0f0f0;color:#111;font:13px 'Segoe UI',system-ui,sans-serif;height:32px;padding-left:10px;user-select:none}
+.tb .ic{width:18px;height:14px;background:#111;border:1px solid #777;color:#ddd;font:9px/12px 'IBM Plex Mono';text-align:center}
+.tb .t{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tb .b{width:46px;height:32px;display:flex;align-items:center;justify-content:center;font-size:15px;color:#111;text-decoration:none}
+.tb .b.x:hover{background:#e81123;color:#fff}.tb .b:not(.x):hover{background:#ddd}
+.tb button.b{border:0;background:none;cursor:pointer;font:600 12px 'Segoe UI',sans-serif}
+.scr{padding:18px 24px 26px;position:relative;overflow:hidden}
+.scr:after{content:'';position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0 1px,transparent 1px 3px)}
+pre{font:inherit;white-space:pre}
+.ban{color:var(--am);font:700 13px/1.15 'IBM Plex Mono',monospace;text-shadow:0 0 12px rgba(255,176,0,.45);overflow-x:auto}
+.g{color:var(--gr)}.a{color:var(--am)}.r{color:var(--red)}.c{color:var(--cy)}.d{color:var(--dim)}.w{color:#fff}
+.glow{text-shadow:0 0 10px currentColor}
+.sec{margin-top:22px}
+.sec>h3{font:inherit;color:var(--am);margin-bottom:6px}
+.sec>h3:before{content:'C:\\MARS-BASE> '; color:var(--dim)}
+.kv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 40px}
+.kv div{display:flex;gap:8px;white-space:nowrap;overflow:hidden}
+.kv div span:first-child{color:var(--dim)}
+.kv div span.dots{flex:1;overflow:hidden;color:#333}
+.kv div span.dots:before{content:'..............................................................................'}
+.kv b{font-weight:600;color:#fff}
+.cols{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:26px;align-items:start}
+.box{border:1px solid #2a2a2a;padding:14px 16px;position:relative}
+.box>.lbl{position:absolute;top:-10px;left:12px;background:#000;padding:0 6px;color:var(--dim);font-size:12px}
+.hr{font:64px/1 VT323,monospace;color:var(--gr);margin:6px 0 2px}
+.hr small{font-size:30px;color:var(--grd)}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+.k{font:600 15px 'IBM Plex Mono',monospace;background:none;border:0;color:var(--w,#fff);cursor:pointer;padding:6px 4px}
+.k:before{content:'[ '; color:var(--dim)}.k:after{content:' ]';color:var(--dim)}
+.k:hover:not([disabled]){background:#1d1d1d}
+.k[disabled]{color:#444;cursor:not-allowed}
+.k.go{color:var(--gr)}.k.go:hover:not([disabled]){background:var(--gr);color:#000}
+.k.stop{color:var(--red)}
+.k.sm{padding:2px 2px}
+.thr{display:flex;align-items:center;gap:4px;color:var(--dim)}
+.thr b{color:#fff;min-width:22px;text-align:center}
+.prog{color:var(--am);margin-top:6px;white-space:pre;overflow:hidden;text-overflow:clip}.rem p{overflow-wrap:anywhere}
+.log{margin-top:10px;height:170px;overflow:auto;font-size:13px;line-height:1.55;display:flex;flex-direction:column-reverse}
+.log div span:first-child{color:var(--dim)}
+.log .ok{color:var(--gr)}.log .bad{color:var(--red)}.log .y{color:var(--am)}
+.cur{display:inline-block;width:9px;height:16px;background:var(--fg);vertical-align:-3px;animation:bl 1s steps(1) infinite}
+@keyframes bl{50%{opacity:0}}
+.grid .row{display:grid;grid-template-columns:150px minmax(0,1fr) 48px;gap:10px;white-space:nowrap}
+.grid .row .bar{overflow:hidden}
+.grid .on{color:var(--gr)}.grid .off{color:#5a2a2a}
+.base{display:flex;gap:16px;align-items:flex-end;margin-top:10px}
+.base img{width:88px;height:88px;image-rendering:pixelated;filter:saturate(.6) brightness(.35);transition:filter 1s}
+.base img.lit{filter:none}
+.base p{font-size:13px}
+.rem{color:var(--dim)}
+.rem p{margin:2px 0 8px}.rem p span{display:block;padding-left:4ch}.rem p:before{content:'REM '; color:#4a4a4a}
+.warn{color:var(--am);margin:8px 0;border-left:2px solid var(--am);padding-left:10px}
+.warn a{color:var(--am)}
+.addr{font-size:13px;word-break:break-all}
+.cd{font:46px/1 VT323,monospace;color:var(--cy);margin:4px 0}
+.ft{max-width:1080px;margin:14px auto 0;color:#8a7d75;font-size:12px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.ft a{color:#8a7d75}
+.hide{display:none!important}
+@media (max-width:900px){.cols{grid-template-columns:minmax(0,1fr)}.kv{grid-template-columns:1fr}}
+@media (max-width:600px){body{padding:10px 6px 40px;font-size:14px}.scr{padding:14px 12px}.ban{font-size:7.6px}.hr{font-size:52px}.grid .row{grid-template-columns:110px 1fr 40px}.tb .b:not(.x):not(button){display:none}}
+</style>
+</head>
+<body>
+<div class="win">
+ <div class="tb"><span class="ic">C:\</span><span class="t" id="ttl">C:\WINDOWS\system32\cmd.exe - fuel-miner.bat</span><button class="b" id="bLang">RU</button><a class="b" href="../">─</a><span class="b">☐</span><a class="b x" href="../">✕</a></div>
+ <div class="scr">
+<pre class="ban">
+ ██████   ██████   ██████  ███████     ███████ ██    ██ ███████ ██
+██    ██ ██    ██ ██       ██          ██      ██    ██ ██      ██
+██    ██ ██    ██ ██   ███ █████       █████   ██    ██ █████   ██
+██ ▄▄ ██ ██    ██ ██    ██ ██          ██      ██    ██ ██      ██
+ ██████   ██████   ██████  ███████     ██       ██████  ███████ ███████
+    ▀▀</pre>
+  <div class="d" style="margin-top:6px"><span data-t="ver"></span> · <span id="netName"></span></div>
+  <div class="w" style="margin-top:8px" data-t="intro"></div>
+  <div class="warn hide" id="wTest" data-t="testNote"></div>
+
+  <div class="sec">
+   <h3>status.exe</h3>
+   <div class="kv">
+    <div><span data-t="sReward"></span><span class="dots"></span><b id="vReward">…</b></div>
+    <div><span data-t="sBlocks"></span><span class="dots"></span><b id="vBlocks">…</b></div>
+    <div><span data-t="sMined"></span><span class="dots"></span><b id="vMined">…</b></div>
+    <div><span data-t="sRet"></span><span class="dots"></span><b id="vRet">…</b></div>
+    <div><span data-t="sDiff"></span><span class="dots"></span><b id="vDiff">…</b></div>
+    <div><span data-t="sQoge"></span><span class="dots"></span><b id="vQoge">…</b></div>
+    <div><span data-t="sStart"></span><span class="dots"></span><b id="vStart">…</b></div>
+    <div><span data-t="sSplit"></span><span class="dots"></span><b>75% / 25%</b></div>
+   </div>
+  </div>
+
+  <div class="cols">
+   <div>
+    <div class="sec">
+     <h3>miner.exe</h3>
+     <div class="box"><span class="lbl" data-t="rigL"></span>
+      <div><span class="d" data-t="wallet"></span> <span id="acct" class="w" data-t="noAcct"></span></div>
+      <div class="warn hide" id="wNet"></div>
+      <div class="warn hide" id="wNoPel"></div>
+      <div class="hr glow" id="hrate">0 <small>kH/s</small></div>
+      <div class="btns">
+       <button class="k" id="bConn" data-t="connect"></button>
+       <button class="k go" id="bMine" data-t="start" disabled></button>
+       <span class="thr"><span data-t="threads"></span> <button class="k sm" id="tMinus">-</button><b id="tVal">2</b><button class="k sm" id="tPlus">+</button></span>
+      </div>
+      <div class="kv" style="grid-template-columns:1fr">
+       <div><span data-t="rEta"></span><span class="dots"></span><b id="rEta">—</b></div>
+       <div><span data-t="rFound"></span><span class="dots"></span><b id="rFound">0</b></div>
+       <div><span data-t="rBal"></span><span class="dots"></span><b id="rBal">—</b></div>
+      </div>
+      <div class="prog" id="bar"></div>
+      <div class="log" id="log"></div>
+      <div><span class="g">C:\MARS-BASE&gt;</span><span class="cur"></span></div>
+     </div>
+    </div>
+    <div class="sec rem">
+     <h3>readme.txt</h3>
+     <p data-t="n1"></p><p data-t="n2"></p><p data-t="n3"></p>
+    </div>
+   </div>
+
+   <div>
+    <div class="sec">
+     <h3>powergrid.exe</h3>
+     <div class="box grid"><span class="lbl" data-t="gridL"></span>
+      <div id="gridRows"></div>
+      <div class="base"><img id="doge" src="../assets/doge.gif" alt=""><p class="d" id="baseMsg"></p></div>
+     </div>
+    </div>
+    <div class="sec">
+     <h3>reactor.exe</h3>
+     <div class="box"><span class="lbl" data-t="bbL"></span>
+      <div class="d" data-t="bbP"></div>
+      <div class="cd" id="bbCd">…</div>
+      <button class="k go" id="bBuy" data-t="bbB" disabled></button>
+      <div class="log hide" id="bbLog" style="height:auto"></div>
+     </div>
+    </div>
+    <div class="sec rem">
+     <h3>how.txt</h3>
+     <p data-t="h1s"></p><p data-t="h2s"></p><p data-t="h3s"></p><p data-t="h4s"></p>
+    </div>
+    <div class="sec">
+     <h3>dir contracts</h3>
+     <div class="addr" id="addrs"></div>
+    </div>
+   </div>
+  </div>
+ </div>
+</div>
+<div class="ft"><span data-t="foot"></span><a href="../" data-t="home"></a></div>
+
+<script>
+(function(){
+'use strict';
+var $=function(id){return document.getElementById(id)};
+
+/* ---------------- networks ----------------
+   After the mainnet launch: fill FUEL / REACTOR / FURNACE in NETS.main.
+   While NETS.main.fuel is empty the page uses the Orchard testnet. ?net=orchard forces the testnet. */
+var NETS={
+ main:{id:'main',chain:9,rpc:'https://rpc.quai.network/cyprus1',scan:'https://quaiscan.io',fuel:'',reactor:'',furnace:''},
+ orchard:{id:'orchard',chain:15000,rpc:'https://orchard.rpc.quai.network/cyprus1',scan:'https://orchard.quaiscan.io',
+  fuel:'0x00325cf3232C7c063e4D7Fd63A3531520d167c4a',reactor:'0x00296Dd66922eB55a61bd47817a93973AFb4AEa8',furnace:'0x00434c6354996310347cb561B535EfbB5E62A63E'}
+};
+var qs=new URLSearchParams(location.search);
+var N=(qs.get('net')==='orchard'||!NETS.main.fuel)?NETS.orchard:NETS.main;
+var TEST=N.id==='orchard';
+
+/* ---------------- i18n ---------------- */
+var D={
+en:{home:'Home',h1:'Mine <em>Fuel</em>.<br>Feed the reactor.',
+sub:'QOGE Fuel is a mineable token on Quai, like Bitcoin but tiny and Martian. Your computer searches for a hash, you get Fuel, and a quarter of every block goes to the reactor that buys $QOGE.',
+f1:'Fuel to the miner for every block',f2:'Fuel to the reactor: it sells them for QUAI and buys $QOGE',f3:'$QOGE stays in the reactor forever: the contract has no way to take it out',
+sReward:'Block reward',sBlocks:'Blocks mined',sMined:'Fuel mined',sOf:'of 21,024,000',sDiff:'Difficulty',sDiffU:'hashes per block, on average',sQoge:'Locked in reactor',sStart:'Mining',
+started:'is on',startsIn:'starts in',retIn:'difficulty update in {n} blocks',
+mH:'Browser miner',mP:'Works in this tab while it is open. Connect Pelagus: the Fuel you find goes to that address.',
+noAcct:'Wallet not connected',connect:'Connect Pelagus',start:'⛏ Start mining',stop:'■ Stop',threads:'Threads',
+rEta:'Block, on average',rFound:'Found by you',rBal:'Your Fuel',
+n1:'When a block is found, Pelagus asks you to confirm a transaction. It costs a little QUAI for gas (about 75,000 gas). If someone else is faster, the page simply keeps mining.',
+n2:'Mining loads the processor, so the fan may get louder. On a laptop, plug in the charger. It is a lottery: no one is guaranteed to find a block.',
+noPel:'Pelagus not found. Install it on a computer: <a href="https://www.pelaguswallet.io/" target="_blank" rel="noopener">pelaguswallet.io</a>. On a phone, browser mining with confirmation is not available yet.',
+wrongNet:'Pelagus is on another network. Switch it to <b>{net}</b> and press Connect again.',
+testTag:'TESTNET',netMain:'Quai Mainnet',netTest:'Orchard testnet',
+testNote:'This is the test network (Orchard): test coins only, they cost nothing. Get free test QUAI for gas at <a href="https://orchard.faucet.quai.network" target="_blank" rel="noopener">orchard.faucet.quai.network</a>.',
+hH:'How it works',
+h1s:'Your computer searches for a hash<span>The puzzle changes after every block. Your address is inside the hash, so no one can steal your solution.</span>',
+h2s:'A block gives 10 Fuel<span>7.5 to you, 2.5 to the reactor. The reward halves every 1,051,200 blocks.</span>',
+h3s:'Once an hour the reactor buys $QOGE<span>Small steps only (no more than 0.5% of the pool) and only when the price is calm.</span>',
+h4s:'$QOGE never leaves the reactor<span>The contracts have no owner and no withdraw button. Nobody can change the rules.</span>',
+bbH:'Start the reactor',bbP:'Anyone can launch a buyback once an hour and gets 0.5% of the Fuel batch for it.',bbB:'Launch buyback',bbReady:'ready now',bbBusy:'Waiting for Pelagus…',
+cH:'Contracts',cP:'No owner, no admin keys. Check the code and every transaction in the explorer.',
+foot:'QOGE Fuel is a memecoin experiment. Fuel has no promised price, and mining costs electricity and gas. Do your own research.',
+l_conn:'Wallet connected: {a}',l_start:'Mining started: {t} threads',l_stop:'Mining stopped',l_job:'New puzzle (block #{n})',
+l_found:'Solution found! Confirm it in Pelagus…',l_stale:'Too late: someone found this block first. Mining on.',l_sent:'Sent: {h}',l_ok:'Block confirmed! +{r} Fuel',l_err:'Error: {e}',l_wait:'Mining has not started yet. It will open at {t}.',
+needAcct:'Connect Pelagus first'},
+ru:{home:'Главная',h1:'Майни <em>Fuel</em>.<br>Корми реактор.',
+sub:'QOGE Fuel — токен на Quai, который майнится, как биткоин, только маленький и марсианский. Твой компьютер ищет хеш, ты получаешь Fuel, а четверть каждого блока уходит в реактор, который покупает $QOGE.',
+f1:'Fuel майнеру за каждый блок',f2:'Fuel реактору: он продаёт их за QUAI и покупает $QOGE',f3:'$QOGE остаётся в реакторе навсегда: у контракта нет способа его вывести',
+sReward:'Награда за блок',sBlocks:'Блоков намайнено',sMined:'Fuel намайнено',sOf:'из 21 024 000',sDiff:'Сложность',sDiffU:'хешей на блок в среднем',sQoge:'Заперто в реакторе',sStart:'Майнинг',
+started:'идёт',startsIn:'старт через',retIn:'пересчёт сложности через {n} блоков',
+mH:'Майнер в браузере',mP:'Работает в этой вкладке, пока она открыта. Подключи Pelagus: найденный Fuel придёт на этот адрес.',
+noAcct:'Кошелёк не подключён',connect:'Подключить Pelagus',start:'⛏ Начать майнинг',stop:'■ Стоп',threads:'Потоки',
+rEta:'Блок в среднем',rFound:'Найдено тобой',rBal:'Твой Fuel',
+n1:'Когда блок найден, Pelagus попросит подтвердить транзакцию. Она стоит немного QUAI на газ (около 75 000 газа). Если кто-то успел раньше, страница просто майнит дальше.',
+n2:'Майнинг нагружает процессор, вентилятор может шуметь сильнее. На ноутбуке подключи зарядку. Это лотерея: найти блок никому не гарантировано.',
+noPel:'Pelagus не найден. Установи его на компьютер: <a href="https://www.pelaguswallet.io/" target="_blank" rel="noopener">pelaguswallet.io</a>. С телефона майнинг с подтверждением пока недоступен.',
+wrongNet:'Pelagus подключён к другой сети. Переключи его на <b>{net}</b> и нажми «Подключить» ещё раз.',
+testTag:'ТЕСТОВАЯ СЕТЬ',netMain:'Quai Mainnet',netTest:'Orchard testnet',
+testNote:'Это тестовая сеть Orchard: монеты тестовые и ничего не стоят. Бесплатные тестовые QUAI на газ: <a href="https://orchard.faucet.quai.network" target="_blank" rel="noopener">orchard.faucet.quai.network</a>.',
+hH:'Как это работает',
+h1s:'Компьютер ищет хеш<span>Задача меняется после каждого блока. Твой адрес зашит в хеш, поэтому решение никто не украдёт.</span>',
+h2s:'Блок даёт 10 Fuel<span>7,5 тебе, 2,5 реактору. Награда делится пополам каждые 1 051 200 блоков.</span>',
+h3s:'Раз в час реактор покупает $QOGE<span>Только маленькими шагами (не больше 0,5% пула) и только когда цена спокойная.</span>',
+h4s:'$QOGE не покидает реактор<span>У контрактов нет владельца и нет кнопки вывода. Правила не может поменять никто.</span>',
+bbH:'Запусти реактор',bbP:'Запустить выкуп может кто угодно раз в час и получает за это 0,5% от партии Fuel.',bbB:'Запустить выкуп',bbReady:'можно сейчас',bbBusy:'Ждём Pelagus…',
+cH:'Контракты',cP:'Без владельца и админских ключей. Код и все транзакции видно в обозревателе.',
+foot:'QOGE Fuel — эксперимент мемкоина. Цена Fuel ничем не обещана, а майнинг стоит электричества и газа. Разбирайся сам.',
+l_conn:'Кошелёк подключён: {a}',l_start:'Майнинг запущен: потоков {t}',l_stop:'Майнинг остановлен',l_job:'Новая задача (блок №{n})',
+l_found:'Решение найдено! Подтверди в Pelagus…',l_stale:'Не успели: этот блок уже нашёл кто-то другой. Майним дальше.',l_sent:'Отправлено: {h}',l_ok:'Блок засчитан! +{r} Fuel',l_err:'Ошибка: {e}',l_wait:'Майнинг ещё не открыт. Старт в {t}.',
+needAcct:'Сначала подключи Pelagus'}
+};
+
+Object.assign(D.en,{ver:'QOGE Mars Base power plant v1.0',intro:'The doge on Mars lives on Fuel: light, heat, oxygen, the workshop. Mine Fuel with your computer. 75% of every block is yours, 25% goes to the reactor that buys $QOGE and never sells it.',
+sRet:'Difficulty update in',sSplit:'Miner / reactor',rigL:' RIG ',wallet:'WALLET:',gridL:' BASE POWER GRID ',bbL:' REACTOR ',blocksU:'blocks',
+gLight:'LIGHT',gHeat:'HEATING',gO2:'OXYGEN',gFarm:'GREENHOUSE',gShop:'WORKSHOP',gRocket:'ROCKET BAY',
+b0:'Base is dark. Press START: the doge is cold.',b1:'Lights on. The doge can see.',b2:'Warm inside. The doge took off the spacesuit.',b3:'Oxygen flowing. The doge breathes freely.',b4:'The greenhouse grows Martian potatoes.',b5:'The workshop is humming. The doge is building something.',b6:'Rocket bay powered. Next stop: home.',
+n3:'Grid lights depend on YOUR hashrate in this tab. It is decoration: every hash has the same chance.',
+cell:'FUEL CELL DELIVERED TO THE BASE',pr:'SEARCH'});
+Object.assign(D.ru,{ver:'Электростанция марсианской базы QOGE v1.0',intro:'Собака на Марсе живёт на Fuel: свет, тепло, кислород, мастерская. Майни Fuel своим компьютером. 75% каждого блока твои, 25% уходят в реактор, который покупает $QOGE и никогда его не продаёт.',
+sRet:'Пересчёт сложности через',sSplit:'Майнеру / реактору',rigL:' УСТАНОВКА ',wallet:'КОШЕЛЁК:',gridL:' ЭНЕРГОСЕТЬ БАЗЫ ',bbL:' РЕАКТОР ',blocksU:'блоков',
+gLight:'СВЕТ',gHeat:'ОБОГРЕВ',gO2:'КИСЛОРОД',gFarm:'ТЕПЛИЦА',gShop:'МАСТЕРСКАЯ',gRocket:'АНГАР РАКЕТЫ',
+b0:'На базе темно. Жми СТАРТ: собаке холодно.',b1:'Свет включён. Собака видит.',b2:'Внутри тепло. Собака сняла скафандр.',b3:'Пошёл кислород. Собака дышит свободно.',b4:'В теплице растёт марсианская картошка.',b5:'Мастерская гудит. Собака что-то мастерит.',b6:'Ангар ракеты под током. Следующая остановка — дом.',
+n3:'Огни энергосети зависят от ТВОЕГО хешрейта в этой вкладке. Это украшение: у каждого хеша одинаковый шанс.',
+cell:'ТОПЛИВНЫЙ ЭЛЕМЕНТ ДОСТАВЛЕН НА БАЗУ',pr:'ПОИСК'});
+var GRID=[['gLight',1],['gHeat',50e3],['gO2',100e3],['gFarm',200e3],['gShop',400e3],['gRocket',800e3]];
+function asciiBar(p,n){n=n||20;var f=Math.max(0,Math.min(n,Math.round(p*n)));return '['+'█'.repeat(f)+'░'.repeat(n-f)+']'}
+function renderGrid(){var r=S.mining?S.rate:0,lvl=0,h='';
+ GRID.forEach(function(g,i){var prev=i?GRID[i-1][1]:0,p=r>=g[1]?1:r<=prev?0:(r-prev)/(g[1]-prev);var on=r>=g[1];if(on)lvl=i+1;
+  h+='<div class="row"><span class="'+(on?'on':'d')+'">'+T(g[0])+'</span><span class="bar '+(on?'on':p>0?'a':'off')+'">'+asciiBar(p,16)+'</span><span class="'+(on?'on glow':'r')+'">'+(on?'ON':'OFF')+'</span></div>'});
+ $('gridRows').innerHTML=h;$('doge').classList.toggle('lit',lvl>0);$('baseMsg').textContent=T('b'+lvl)}
+var lang=(function(){try{var p=qs.get('lang');if(p==='ru'||p==='en')return p;var s=localStorage.getItem('qoge-lang');if(s==='ru'||s==='en')return s}catch(e){}return /^ru|^uk|^be|^kk/i.test(navigator.language||'')?'ru':'en'})();
+function T(k){return (D[lang]&&D[lang][k])||D.en[k]||k}
+function applyLang(){
+ document.documentElement.lang=lang;$('bLang').textContent=lang==='ru'?'EN':'RU';
+ document.querySelectorAll('[data-t]').forEach(function(el){el.innerHTML=T(el.getAttribute('data-t'))});
+ $('bMine').textContent=S.mining?T('stop'):T('start');$('netName').textContent=TEST?T('netTest'):T('netMain');$('ttl').textContent='C:\\WINDOWS\\system32\\cmd.exe - fuel-miner.bat'+(TEST?' --orchard':'');
+ if(S.acct)$('acct').textContent=short(S.acct);
+  render();
+}
+$('bLang').onclick=function(){lang=lang==='ru'?'en':'ru';try{localStorage.setItem('qoge-lang',lang)}catch(e){}applyLang()};
+
+/* ---------------- rpc ---------------- */
+var rid=0;
+function rpc(m,p){return fetch(N.rpc,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:++rid,method:m,params:p||[]})}).then(function(r){return r.json()}).then(function(j){if(j.error){var e=new Error(j.error.message||'rpc error');e.data=j.error.data;throw e}return j.result})}
+var SEL={challenge:'0xd2ef7398',target:'0x8a769d35',reward:'0x07621eca',epochs:'0x829965cc',mined:'0x5556db65',start:'0x78e97925',bal:'0x70a08231',mint:'0xa0712d68',qoge:'0xab184dcc',last:'0x3dd788a1',buy:'0xf8ec6911'};
+function pad(x){return (typeof x==='string'?x.replace(/^0x/,''):x.toString(16)).toLowerCase().padStart(64,'0')}
+function call(to,data,from){var o={to:to,data:data};if(from)o.from=from;return rpc('quai_call',[o,'latest'])}
+function big(h){return BigInt(h&&h!=='0x'?h:'0x0')}
+function fmt(v,dp){var s=v<0n?'-':'';if(v<0n)v=-v;var w=v/10n**18n,f=v%10n**18n;var fs=f.toString().padStart(18,'0').slice(0,dp||0).replace(/0+$/,'');return s+w.toLocaleString(lang==='ru'?'ru-RU':'en-US')+(fs?(lang==='ru'?',':'.')+fs:'')}
+function human(n){var u=['','K','M','G','T','P','E'],i=0;while(n>=1000&&i<u.length-1){n/=1000;i++}return (n<10?n.toFixed(2):n<100?n.toFixed(1):Math.round(n))+' '+u[i]}
+function dur(s){if(!isFinite(s))return '—';s=Math.max(0,Math.round(s));var d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60),x=s%60;var ru=lang==='ru';
+ if(d)return d+(ru?' д ':'d ')+h+(ru?' ч':'h');if(h)return h+(ru?' ч ':'h ')+m+(ru?' мин':'m');if(m)return m+(ru?' мин ':'m ')+x+(ru?' с':'s');return x+(ru?' с':'s')}
+function short(a){return a.slice(0,8)+'…'+a.slice(-6)}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function shortErr(e){var m=(e&&(e.shortMessage||e.reason||e.message))||String(e);return m.length>140?m.slice(0,140)+'…':m}
+function sleep(ms){return new Promise(function(r){setTimeout(r,ms)})}
+function waitTx(h){var end=Date.now()+180000;return (function loop(){return rpc('quai_getTransactionReceipt',[h]).then(function(r){if(r&&r.status!=null){if(r.status==='0x1'||r.status===1)return r;throw new Error('transaction failed')}if(Date.now()>end)throw new Error('timeout');return sleep(2000).then(loop)},function(e){if(Date.now()>end)throw e;return sleep(2000).then(loop)})})()}
+
+/* ---------------- state ---------------- */
+var S={acct:null,mining:false,threads:Math.max(1,Math.min(8,Math.floor((navigator.hardwareConcurrency||4)/2))),workers:[],job:null,jobId:0,
+ hashes:0,rate:0,rateT:performance.now(),rateH:0,found:0,submitting:false,ch:null,target:null,reward:null,epochs:null,mined:null,start:null,qoge:null,last:null,bal:null,seen:{}};
+try{var tv=+localStorage.getItem('qoge-fuel-threads');if(tv>0&&tv<=64)S.threads=tv}catch(e){}
+
+function log(k,v,cls){var el=$('log'),d=document.createElement('div');var t=new Date().toLocaleTimeString(lang==='ru'?'ru-RU':'en-US',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+ var s=T(k);if(v)Object.keys(v).forEach(function(x){s=s.replace('{'+x+'}',v[x])});d.innerHTML='<span>'+t+'</span> '+s;if(cls)d.className=cls;el.prepend(d);while(el.children.length>60)el.lastChild.remove()}
+function txLink(h){return '<a href="'+N.scan+'/tx/'+h+'" target="_blank" rel="noopener">'+h.slice(0,10)+'…</a>'}
+
+function hashesPerBlock(){return S.target==null?null:Number((2n**256n)/(S.target+1n))}
+function render(){
+ if(S.reward!=null)$('vReward').textContent=fmt(S.reward,2);
+ if(S.epochs!=null){$('vBlocks').textContent=Number(S.epochs).toLocaleString(lang==='ru'?'ru-RU':'en-US');$('vRet').textContent=(1024-Number(S.epochs%1024n))+' '+T('blocksU')}
+ if(S.mined!=null)$('vMined').textContent=fmt(S.mined,0);
+ var hpb=hashesPerBlock();if(hpb)$('vDiff').textContent=human(hpb);
+ if(S.qoge!=null)$('vQoge').textContent=fmt(S.qoge,0);
+ var now=Date.now()/1000;
+ if(S.start!=null){var st=Number(S.start);if(st>now){$('vStart').textContent=T('startsIn')+' '+dur(st-now);$('vStart').style.color='var(--am)'}else{$('vStart').textContent='● '+T('started').toUpperCase();$('vStart').style.color='var(--gr)'}}
+ if(S.bal!=null)$('rBal').textContent=fmt(S.bal,2);
+ $('rFound').textContent=S.found;
+ $('hrate').innerHTML=(S.rate>=1e6?(S.rate/1e6).toFixed(2)+' <small>MH/s</small>':Math.round(S.rate/1000)+' <small>kH/s</small>');
+ $('rEta').textContent=(S.mining&&S.rate>0&&hpb)?dur(hpb/S.rate):'—';
+ if(S.last!=null){var left=Number(S.last)+3600-now;$('bbCd').textContent=left>0?dur(left):T('bbReady');$('bBuy').disabled=!(left<=0)||S.buying}
+ $('tVal').textContent=S.threads;
+ renderGrid();
+}
+
+/* ---------------- chain polling ---------------- */
+function poll(full){
+ var ps=[call(N.fuel,SEL.challenge),call(N.fuel,SEL.target)];
+ if(full){ps.push(call(N.fuel,SEL.reward),call(N.fuel,SEL.epochs),call(N.fuel,SEL.mined),S.start==null?call(N.fuel,SEL.start):Promise.resolve(null),call(N.reactor,SEL.qoge),call(N.reactor,SEL.last),S.acct?call(N.fuel,SEL.bal+pad(S.acct)):Promise.resolve(null))}
+ return Promise.all(ps).then(function(r){
+  var ch=r[0],tg=big(r[1]);
+  if(full){S.reward=big(r[2]);S.epochs=big(r[3]);S.mined=big(r[4]);if(r[5]!=null)S.start=big(r[5]);S.qoge=big(r[6]);S.last=big(r[7]);if(r[8]!=null)S.bal=big(r[8])}
+  if(ch!==S.ch||S.target==null||tg!==S.target){S.ch=ch;S.target=tg;if(S.mining)newJob(true)}
+  render();
+ }).catch(function(){});
+}
+
+/* ---------------- workers ---------------- */
+function newJob(announce){
+ if(!S.acct||!S.ch||S.target==null)return;
+ S.jobId++;S.job={id:S.jobId,challenge:S.ch,miner:S.acct,target:S.target.toString()};
+ S.workers.forEach(function(w){w.postMessage(S.job)});
+ if(announce&&S.epochs!=null&&!S.seen[S.ch]){S.seen[S.ch]=1;log('l_job',{n:(Number(S.epochs)+1).toLocaleString()})}
+}
+function spawn(){
+ while(S.workers.length<S.threads){var w=new Worker('worker.js');w.onmessage=onWorker;if(S.job)w.postMessage(S.job);S.workers.push(w)}
+ while(S.workers.length>S.threads){S.workers.pop().terminate()}
+}
+function onWorker(e){var m=e.data;
+ if(m.hashes){S.rateH+=m.hashes;S.hashes+=m.hashes;return}
+ if(m.found&&S.job&&m.id===S.job.id)submit(m.found,S.job);
+}
+setInterval(function(){var t=performance.now(),dt=(t-S.rateT)/1000;if(dt>0){S.rate=S.mining?(S.rate?S.rate*0.6+0.4*S.rateH/dt:S.rateH/dt):0}S.rateH=0;S.rateT=t;
+ var hpb=hashesPerBlock();if(S.mining&&hpb){var p=1-Math.exp(-S.hashes/hpb);$('bar').textContent=T('pr')+' '+asciiBar(p,30)+' '+(p*100).toFixed(1)+'%'}render()},2000);
+
+function startMining(){
+ if(!S.acct){log('needAcct',null,'bad');return}
+ if(S.start!=null&&Number(S.start)>Date.now()/1000){log('l_wait',{t:new Date(Number(S.start)*1000).toLocaleTimeString(lang==='ru'?'ru-RU':'en-US',{hour:'2-digit',minute:'2-digit'})},'y');return}
+ S.mining=true;S.hashes=0;spawn();newJob(false);
+ $('bMine').textContent=T('stop');$('bMine').className='k stop';log('l_start',{t:S.threads},'y');
+}
+function stopMining(){S.mining=false;S.workers.forEach(function(w){w.terminate()});S.workers=[];S.rate=0;$('bMine').textContent=T('start');$('bMine').className='k go';$('bar').textContent='';log('l_stop');render()}
+$('bMine').onclick=function(){S.mining?stopMining():startMining()};
+$('tMinus').onclick=function(){S.threads=Math.max(1,S.threads-1);saveT()};
+$('tPlus').onclick=function(){S.threads=Math.min(navigator.hardwareConcurrency||8,S.threads+1);saveT()};
+function saveT(){try{localStorage.setItem('qoge-fuel-threads',S.threads)}catch(e){}if(S.mining)spawn();render()}
+window.addEventListener('beforeunload',function(e){if(S.mining&&S.submitting){e.preventDefault();e.returnValue=''}});
+
+/* ---------------- submit a block ---------------- */
+function submit(nonce,job){
+ if(S.submitting)return;S.submitting=true;
+ var data=SEL.mint+pad(BigInt(nonce));
+ // dry run first: if the puzzle already changed, do not bother the wallet
+ call(N.fuel,data,S.acct).then(function(){
+  if(S.ch!==job.challenge)throw {stale:1};
+  log('l_found',null,'y');
+  return window.pelagus.request({method:'quai_sendTransaction',params:[{from:S.acct,to:N.fuel,data:data,value:'0x0'}]});
+ }).then(function(h){
+  log('l_sent',{h:txLink(h)});return waitTx(h);
+ }).then(function(){
+  S.found++;S.hashes=0;log('l_ok',{r:S.reward!=null?fmt(S.reward*3n/4n,2):'7.5'},'ok');log('cell',null,'ok');return poll(true);
+ }).catch(function(e){
+  var msg=e&&e.stale?'':shortErr(e);
+  if(e&&e.stale||/BadSolution|revert|execution reverted|0x[0-9a-f]{8}/i.test(msg))log('l_stale');
+  else log('l_err',{e:esc(msg)},'bad');
+ }).then(function(){S.submitting=false;poll(false)});
+}
+
+/* ---------------- wallet ---------------- */
+function connect(){
+ if(!window.pelagus){$('wNoPel').innerHTML=T('noPel');$('wNoPel').classList.remove('hide');return Promise.resolve()}
+ return window.pelagus.request({method:'quai_requestAccounts'}).then(function(a){
+  var acct=a&&a[0];if(!acct)return;
+  return window.pelagus.request({method:'quai_chainId'}).catch(function(){return null}).then(function(cid){
+   if(cid!=null&&Number(cid)!==N.chain){$('wNet').innerHTML=T('wrongNet').replace('{net}',TEST?T('netTest'):T('netMain'));$('wNet').classList.remove('hide');return}
+   $('wNet').classList.add('hide');
+   S.acct=acct;$('acct').textContent=short(acct);$('bConn').classList.add('hide');$('bMine').disabled=false;log('l_conn',{a:short(acct)},'ok');poll(true);
+  });
+ }).catch(function(e){log('l_err',{e:esc(shortErr(e))},'bad')});
+}
+$('bConn').onclick=connect;
+if(window.pelagus){window.pelagus.request({method:'quai_accounts'}).then(function(a){if(a&&a[0])connect()}).catch(function(){});
+ if(window.pelagus.on)try{window.pelagus.on('accountsChanged',function(a){if(S.mining)stopMining();S.acct=null;$('bConn').classList.remove('hide');$('bMine').disabled=true;$('acct').textContent=T('noAcct');if(a&&a[0])connect()});window.pelagus.on('chainChanged',function(){location.reload()})}catch(e){}}
+else{$('wNoPel').innerHTML=T('noPel');$('wNoPel').classList.remove('hide')}
+
+/* ---------------- buyback ---------------- */
+$('bBuy').onclick=function(){
+ var go=S.acct?Promise.resolve():connect();
+ go.then(function(){if(!S.acct)return;
+  S.buying=true;render();var bl=$('bbLog');bl.classList.remove('hide');bl.innerHTML=T('bbBusy');
+  return call(N.reactor,SEL.buy,S.acct).then(function(){return window.pelagus.request({method:'quai_sendTransaction',params:[{from:S.acct,to:N.reactor,data:SEL.buy,value:'0x0'}]})})
+   .then(function(h){bl.innerHTML=T('l_sent').replace('{h}',txLink(h));return waitTx(h).then(function(){bl.innerHTML='<span class="ok">✓</span> '+txLink(h)})})
+   .catch(function(e){bl.innerHTML='<span class="bad">'+esc(shortErr(e))+'</span>'});
+ }).then(function(){S.buying=false;poll(true)});
+};
+
+/* ---------------- contracts box + start ---------------- */
+function aLink(lbl,a){return lbl+': <a href="'+N.scan+'/address/'+a+'" target="_blank" rel="noopener">'+a+'</a>'}
+$('addrs').innerHTML=[aLink('Fuel',N.fuel),aLink('Reactor',N.reactor),aLink('Furnace',N.furnace)].join('<br>');
+applyLang();
+$('wTest').classList.toggle('hide',!TEST);
+poll(true);setInterval(function(){poll(false)},3000);setInterval(function(){poll(true)},15000);
+})();
+</script>
+</body>
+</html>
