@@ -67,7 +67,7 @@ pre{font:inherit;white-space:pre}
 .prog{color:var(--am);margin-top:6px;white-space:pre;overflow:hidden;text-overflow:clip}.rem p{overflow-wrap:anywhere}
 .log{margin-top:10px;height:170px;overflow:auto;font-size:13px;line-height:1.55;display:flex;flex-direction:column-reverse}
 .log div span:first-child{color:var(--dim)}
-.log .ok{color:var(--gr)}.log .bad{color:var(--red)}.log .y{color:var(--am)}
+.log .ok{color:var(--gr)}.log .bad{color:var(--red)}.log .y{color:var(--am)}.log .d{color:#7a8a7d}
 .cur{display:inline-block;width:9px;height:16px;background:var(--fg);vertical-align:-3px;animation:bl 1s steps(1) infinite}
 @keyframes bl{50%{opacity:0}}
 .grid .row{display:grid;grid-template-columns:150px minmax(0,1fr) 48px;gap:10px;white-space:nowrap}
@@ -245,7 +245,7 @@ bbH:'Start the reactor',bbP:'Anyone can launch a buyback once an hour and gets 0
 cH:'Contracts',cP:'No owner, no admin keys. Check the code and every transaction in the explorer.',
 foot:'QOGE Fuel is a memecoin experiment. Fuel has no promised price, and mining costs electricity and gas. Do your own research.',
 l_conn:'Wallet connected: {a}',l_start:'Mining started: {t} threads',l_stop:'Mining stopped',l_job:'New puzzle (block #{n})',
-l_found:'Solution found! Confirm it in Pelagus…',l_stale:'Too late: someone found this block first. Mining on.',l_sent:'Sent: {h}',l_ok:'Block confirmed! +{r} Fuel',l_err:'Error: {e}',l_wait:'Mining has not started yet. It will open at {t}.',
+l_found:'Solution found! Confirm it in Pelagus…',l_stale:'Too late: someone found this block first. Mining on.',l_sent:'Sent: {h}',l_ok:'Block confirmed! +{r} Fuel',l_err:'Error: {e}',l_wait:'Mining opens at {t}. The miner will start by itself.',
 needAcct:'Connect Pelagus first'},
 ru:{home:'Главная',h1:'Майни <em>Fuel</em>.<br>Корми реактор.',
 sub:'QOGE Fuel — токен на Quai, который майнится, как биткоин, только маленький и марсианский. Твой компьютер ищет хеш, ты получаешь Fuel, а четверть каждого блока уходит в реактор, который покупает $QOGE.',
@@ -270,7 +270,7 @@ bbH:'Запусти реактор',bbP:'Запустить выкуп може�
 cH:'Контракты',cP:'Без владельца и админских ключей. Код и все транзакции видно в обозревателе.',
 foot:'QOGE Fuel — эксперимент мемкоина. Цена Fuel ничем не обещана, а майнинг стоит электричества и газа. Разбирайся сам.',
 l_conn:'Кошелёк подключён: {a}',l_start:'Майнинг запущен: потоков {t}',l_stop:'Майнинг остановлен',l_job:'Новая задача (блок №{n})',
-l_found:'Решение найдено! Подтверди в Pelagus…',l_stale:'Не успели: этот блок уже нашёл кто-то другой. Майним дальше.',l_sent:'Отправлено: {h}',l_ok:'Блок засчитан! +{r} Fuel',l_err:'Ошибка: {e}',l_wait:'Майнинг ещё не открыт. Старт в {t}.',
+l_found:'Решение найдено! Подтверди в Pelagus…',l_stale:'Не успели: этот блок уже нашёл кто-то другой. Майним дальше.',l_sent:'Отправлено: {h}',l_ok:'Блок засчитан! +{r} Fuel',l_err:'Ошибка: {e}',l_wait:'Майнинг откроется в {t}. Майнер запустится сам.',
 needAcct:'Сначала подключи Pelagus'}
 };
 
@@ -279,13 +279,13 @@ sRet:'Difficulty update in',sSplit:'Miner / reactor',rigL:' RIG ',wallet:'WALLET
 gLight:'LIGHT',gHeat:'HEATING',gO2:'OXYGEN',gFarm:'GREENHOUSE',gShop:'WORKSHOP',gRocket:'ROCKET BAY',
 b0:'Base is dark. Press START: the doge is cold.',b1:'Lights on. The doge can see.',b2:'Warm inside. The doge took off the spacesuit.',b3:'Oxygen flowing. The doge breathes freely.',b4:'The greenhouse grows Martian potatoes.',b5:'The workshop is humming. The doge is building something.',b6:'Rocket bay powered. Next stop: home.',
 n3:'Grid lights depend on YOUR hashrate in this tab. It is decoration: every hash has the same chance.',
-cell:'FUEL CELL DELIVERED TO THE BASE',trade:'Pool on Quaiscan',copy:'Copy Fuel address',copied:'Copied',pr:'SEARCH'});
+cell:'FUEL CELL DELIVERED TO THE BASE',l_tick:'speed {r} | hashes {h} | best {b}/{n} zero bits | search {p}%',trade:'Pool on Quaiscan',copy:'Copy Fuel address',copied:'Copied',pr:'SEARCH'});
 Object.assign(D.ru,{ver:'Электростанция марсианской базы QOGE v1.0',intro:'Собака на Марсе живёт на Fuel: свет, тепло, кислород, мастерская. Майни Fuel своим компьютером. 75% каждого блока твои, 25% уходят в реактор, который покупает $QOGE и никогда его не продаёт.',
 sRet:'Пересчёт сложности через',sSplit:'Майнеру / реактору',rigL:' УСТАНОВКА ',wallet:'КОШЕЛЁК:',gridL:' ЭНЕРГОСЕТЬ БАЗЫ ',bbL:' РЕАКТОР ',blocksU:'блоков',
 gLight:'СВЕТ',gHeat:'ОБОГРЕВ',gO2:'КИСЛОРОД',gFarm:'ТЕПЛИЦА',gShop:'МАСТЕРСКАЯ',gRocket:'АНГАР РАКЕТЫ',
 b0:'На базе темно. Жми СТАРТ: собаке холодно.',b1:'Свет включён. Собака видит.',b2:'Внутри тепло. Собака сняла скафандр.',b3:'Пошёл кислород. Собака дышит свободно.',b4:'В теплице растёт марсианская картошка.',b5:'Мастерская гудит. Собака что-то мастерит.',b6:'Ангар ракеты под током. Следующая остановка — дом.',
 n3:'Огни энергосети зависят от ТВОЕГО хешрейта в этой вкладке. Это украшение: у каждого хеша одинаковый шанс.',
-cell:'ТОПЛИВНЫЙ ЭЛЕМЕНТ ДОСТАВЛЕН НА БАЗУ',trade:'Пул в Quaiscan',copy:'Скопировать адрес Fuel',copied:'Скопировано',pr:'ПОИСК'});
+cell:'ТОПЛИВНЫЙ ЭЛЕМЕНТ ДОСТАВЛЕН НА БАЗУ',l_tick:'скорость {r} | хешей {h} | лучший {b}/{n} нулевых бит | поиск {p}%',trade:'Пул в Quaiscan',copy:'Скопировать адрес Fuel',copied:'Скопировано',pr:'ПОИСК'});
 var GRID=[['gLight',1],['gHeat',50e3],['gO2',100e3],['gFarm',200e3],['gShop',400e3],['gRocket',800e3]];
 function asciiBar(p,n){n=n||20;var f=Math.max(0,Math.min(n,Math.round(p*n)));return '['+'█'.repeat(f)+'░'.repeat(n-f)+']'}
 function renderGrid(){var r=S.mining?S.rate:0,lvl=0,h='';
@@ -373,19 +373,23 @@ function spawn(){
  while(S.workers.length>S.threads){S.workers.pop().terminate()}
 }
 function onWorker(e){var m=e.data;
- if(m.hashes){S.rateH+=m.hashes;S.hashes+=m.hashes;S.tot=(S.tot||0)+m.hashes;return}
+ if(m.hashes){S.rateH+=m.hashes;S.hashes+=m.hashes;S.tot=(S.tot||0)+m.hashes;if(m.best>(S.best||0))S.best=m.best;return}
  if(m.found&&S.job&&m.id===S.job.id)submit(m.found,S.job);
 }
 setInterval(function(){var t=performance.now(),dt=(t-S.rateT)/1000;if(dt>0){S.rate=S.mining?(S.rate?S.rate*0.6+0.4*S.rateH/dt:S.rateH/dt):0}S.rateH=0;S.rateT=t;
  var hpb=hashesPerBlock();if(S.mining&&hpb){var p=1-Math.exp(-S.hashes/hpb);$('bar').textContent=T('pr')+' '+asciiBar(p,30)+' '+(p*100).toFixed(1)+'%'}render()},2000);
 
+
+function needBits(){if(S.target==null)return 0;return 256-S.target.toString(2).length}
+function tick(){if(!S.mining)return;var hpb=hashesPerBlock(),p=hpb?(1-Math.exp(-S.hashes/hpb))*100:0;
+ log('l_tick',{r:S.rate>=1e6?(S.rate/1e6).toFixed(2)+' MH/s':Math.round(S.rate/1000)+' kH/s',h:human(S.tot||0),b:S.best||0,n:needBits(),p:p.toFixed(1)},'d')}
 function startMining(){
  if(!S.acct){log('needAcct',null,'bad');return}
- if(S.start!=null&&Number(S.start)>Date.now()/1000){log('l_wait',{t:new Date(Number(S.start)*1000).toLocaleTimeString(lang==='ru'?'ru-RU':'en-US',{hour:'2-digit',minute:'2-digit'})},'y');return}
- S.mining=true;S.hashes=0;HW.t0=Date.now();spawn();newJob(false);
+ if(S.start!=null&&Number(S.start)>Date.now()/1000){var ms=Number(S.start)*1000-Date.now()+1500;log('l_wait',{t:new Date(Number(S.start)*1000).toLocaleTimeString(lang==='ru'?'ru-RU':'en-US',{hour:'2-digit',minute:'2-digit',second:'2-digit'})},'y');clearTimeout(S.armT);S.armT=setTimeout(startMining,ms);return}
+ S.mining=true;S.hashes=0;S.best=0;HW.t0=Date.now();spawn();clearInterval(S.tick);S.tick=setInterval(tick,15000);newJob(false);
  $('bMine').textContent=T('stop');$('bMine').className='k stop';log('l_start',{t:S.threads},'y');
 }
-function stopMining(){if(HW.t0){HW.mt+=Date.now()-HW.t0;HW.t0=0}S.mining=false;S.workers.forEach(function(w){w.terminate()});S.workers=[];S.rate=0;$('bMine').textContent=T('start');$('bMine').className='k go';$('bar').textContent='';log('l_stop');render()}
+function stopMining(){clearInterval(S.tick);if(HW.t0){HW.mt+=Date.now()-HW.t0;HW.t0=0}S.mining=false;S.workers.forEach(function(w){w.terminate()});S.workers=[];S.rate=0;$('bMine').textContent=T('start');$('bMine').className='k go';$('bar').textContent='';log('l_stop');render()}
 $('bMine').onclick=function(){S.mining?stopMining():startMining()};
 $('tMinus').onclick=function(){S.threads=Math.max(1,S.threads-1);saveT()};
 $('tPlus').onclick=function(){S.threads=Math.min(navigator.hardwareConcurrency||8,S.threads+1);saveT()};
@@ -420,14 +424,14 @@ function connect(){
   return window.pelagus.request({method:'quai_chainId'}).catch(function(){return null}).then(function(cid){
    if(cid!=null&&Number(cid)!==N.chain){$('wNet').innerHTML=T('wrongNet').replace('{net}',TEST?T('netTest'):T('netMain'));$('wNet').classList.remove('hide');return}
    $('wNet').classList.add('hide');
-   S.acct=acct;$('acct').textContent=short(acct);$('bConn').classList.add('hide');$('bMine').disabled=false;log('l_conn',{a:short(acct)},'ok');poll(true);
+   S.acct=acct;$('wNoPel').classList.add('hide');$('acct').textContent=short(acct);$('bConn').classList.add('hide');$('bMine').disabled=false;log('l_conn',{a:short(acct)},'ok');poll(true);
   });
  }).catch(function(e){log('l_err',{e:esc(shortErr(e))},'bad')});
 }
 $('bConn').onclick=connect;
 if(window.pelagus){window.pelagus.request({method:'quai_accounts'}).then(function(a){if(a&&a[0])connect()}).catch(function(){});
  if(window.pelagus.on)try{window.pelagus.on('accountsChanged',function(a){if(S.mining)stopMining();S.acct=null;$('bConn').classList.remove('hide');$('bMine').disabled=true;$('acct').textContent=T('noAcct');if(a&&a[0])connect()});window.pelagus.on('chainChanged',function(){location.reload()})}catch(e){}}
-else{$('wNoPel').innerHTML=T('noPel');$('wNoPel').classList.remove('hide')}
+else{setTimeout(function(){if(!window.pelagus){$('wNoPel').innerHTML=T('noPel');$('wNoPel').classList.remove('hide')}else{$('wNoPel').classList.add('hide');connect()}},1500)}
 
 /* ---------------- buyback ---------------- */
 $('bBuy').onclick=function(){
@@ -445,10 +449,10 @@ $('bBuy').onclick=function(){
 /* ---------------- hardware panel ---------------- */
 Object.assign(D.en,{hwL:' HARDWARE ',hwCpu:'CPU threads',hwLoad:'Miner load',hwPress:'CPU state',hwMem:'Memory',hwGpu:'Graphics',hwPow:'Power',hwPer:'Per thread',hwTime:'Mining time',hwTot:'Hashes done',
  pN:'NORMAL',pF:'MODERATE',pS:'HIGH',pC:'CRITICAL',pNA:'browser does not tell',idle:'idle',ac:'plugged in',bat:'battery',chg:'charging',
- hwHot:'The processor is overloaded. Remove a thread or two: speed drops a little, the computer stays cool.',hwBat:'Running on battery. Plug in the charger or lower the threads.',hwNote:'Temperature is hidden from websites by the browser.'});
+ hwHot:'The processor is overloaded. Remove a thread or two: speed drops a little, the computer stays cool.',hwBat:'Running on battery. Plug in the charger or lower the threads.',hwNote:'Temperature is hidden from websites by the browser.',gpuSoon:'GPU mining soon'});
 Object.assign(D.ru,{hwL:' АППАРАТУРА ',hwCpu:'Потоков процессора',hwLoad:'Нагрузка майнера',hwPress:'Состояние процессора',hwMem:'Память',hwGpu:'Видеокарта',hwPow:'Питание',hwPer:'На один поток',hwTime:'Время майнинга',hwTot:'Хешей перебрано',
  pN:'НОРМА',pF:'УМЕРЕННО',pS:'ВЫСОКАЯ',pC:'КРИТИЧНО',pNA:'браузер не сообщает',idle:'простой',ac:'от сети',bat:'батарея',chg:'заряжается',
- hwHot:'Процессор перегружен. Убери один-два потока: скорость упадёт немного, а компьютер останется холодным.',hwBat:'Работаешь от батареи. Подключи зарядку или уменьши потоки.',hwNote:'Температуру браузер от сайтов скрывает.'});
+ hwHot:'Процессор перегружен. Убери один-два потока: скорость упадёт немного, а компьютер останется холодным.',hwBat:'Работаешь от батареи. Подключи зарядку или уменьши потоки.',hwNote:'Температуру браузер от сайтов скрывает.',gpuSoon:'майнинг на GPU скоро'});
 var HW={cores:navigator.hardwareConcurrency||0,mem:navigator.deviceMemory||0,gpu:'',press:null,bat:null,t0:0,mt:0,tot:0};
 try{var gl=document.createElement('canvas').getContext('webgl');var di=gl&&gl.getExtension('WEBGL_debug_renderer_info');HW.gpu=di?gl.getParameter(di.UNMASKED_RENDERER_WEBGL):(gl?gl.getParameter(gl.RENDERER):'');
  HW.gpu=String(HW.gpu).replace(/^ANGLE \(|\)$/g,'').replace(/ Direct3D.*$/,'').replace(/, ?vs_.*$/,'').split(',').slice(-1)[0].trim()}catch(e){}
@@ -462,7 +466,7 @@ function renderHW(){
  var pm={nominal:['pN','g'],fair:['pF','g'],serious:['pS','a'],critical:['pC','r']}[HW.press];
  h+=kv('hwPress',pm?T(pm[0]):'<span class="d">'+T('pNA')+'</span>',pm?pm[1]:'');
  if(HW.mem)h+=kv('hwMem',(HW.mem>=8?'8+':HW.mem)+(lang==='ru'?' ГБ':' GB'));
- if(HW.gpu)h+=kv('hwGpu',esc(HW.gpu.length>34?HW.gpu.slice(0,34)+'…':HW.gpu));
+ if(HW.gpu){var gn=HW.gpu.replace(/\s*\(0x[0-9a-f]+\)/i,'');h+=kv('hwGpu',esc(gn.length>24?gn.slice(0,24)+'…':gn)+' <span class="a">· '+T('gpuSoon')+'</span>')}
  if(HW.bat)h+=kv('hwPow',HW.bat.charging?T('ac')+' · '+Math.round(HW.bat.level*100)+'%':T('bat')+' '+Math.round(HW.bat.level*100)+'%',HW.bat.charging?'':'a');
  h+=kv('hwPer',S.mining&&S.threads?Math.round(S.rate/S.threads/1000)+' kH/s':'—');
  var mt=HW.mt+(S.mining&&HW.t0?Date.now()-HW.t0:0);h+=kv('hwTime',mt?dur(mt/1000):'—');

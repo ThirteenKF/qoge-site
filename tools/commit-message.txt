@@ -1,1 +1,1 @@
-Fuel page: buy/sell Fuel via Quainance router
+Fuel page: progress log, best hash, auto-start, GPU soon label
