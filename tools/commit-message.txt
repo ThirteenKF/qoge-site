@@ -1,1 +1,1 @@
-Screener: Fuel chart reads the chain in steps within the time limit, error details
+Fuel page: pool.exe to add/remove liquidity, POOL.TXT
