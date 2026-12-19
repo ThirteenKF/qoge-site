@@ -71,7 +71,7 @@ This repo is public: never write keys, seed phrases or secrets here.
 
 ## Paid in Fuel
 ### Ticker ads — api/ads.mjs
-- $2 in Fuel per 24 h, text 10–90 chars, filter (no links/@/wallet/seed words), max 3 at once (then queue).
+- $1 in Fuel per 24 h (was $2 until 2026-12-19 evening), text 10–90 chars, filter (no links/@/wallet/seed words), max 3 at once (then queue).
 - GET active; `?action=quote&text=` → itemId = keccak("qoge-ad:"+text) + Fuel amount; POST {tx,text} verifies receipt +
   Spent log (≥85% of price, ≤3 h old, tx used once via SET NX); `?action=remove&id&key=ADS_ADMIN_KEY`.
 ### Fuel Pass — api/pass.mjs + /pass in Discord
@@ -117,3 +117,14 @@ This repo is public: never write keys, seed phrases or secrets here.
 - Ideas the owner liked but not built: Pass perks on the site (QOGE AI without limits, screener/Rug Radar premium,
   free premium Gift cards, ads discount, Pass badge on share cards, supporters wall), premium Gift cards for Fuel
   (themes Terminal / Dump / Reactor, $0.5), crafting game (no paid chance), GPU miner, making mining worth the gas.
+
+## Reactor price check (learned on launch day)
+- Both first buyback() calls were Skipped: Fuel spot was 26% / 8.9% away from the TWAP since the previous call
+  (the owner's own small buys move the tiny pool >5%). A skipped call still restarts the 1-hour cooldown.
+- reactor.exe recomputes the check in the browser from storage: OZ 5.6 ReentrancyGuard is namespaced, so Reactor
+  slot0 = lastBuyback, slot1 = fuelCumLast, slot2 = qogeCumLast, slot3 = obsTime (verified in a hardhat test).
+  It shows "will be SKIPPED ... passes in ~N min" or "goes through", checks QUAI for gas before sending, and after the
+  receipt tells Skipped vs Buyback (data words: fuelSold, quaiOut, quaiSpent, qogeBought, reward).
+- LiquidityLock (contracts/LiquidityLock.sol in qoge-fuel, 8 tests): pool.exe adds liquidity only through it, locked
+  90 days, unlock by the same wallet returns Fuel + QUAI. Site has `var LOCK=''` until the owner runs `npm run lock-deploy`;
+  then put the address into LOCK (fuel/index.html) and into POOL.TXT.

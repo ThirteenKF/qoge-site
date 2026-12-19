@@ -19,7 +19,7 @@ const FUEL = '0x0063269abdc50e2d838606df54460dd4156beac2';
 const FURNACE = '0x004f88a84b955f64878c18b43d9e84b7a35ae8e9';
 const PAIR = '0x002f4b9e89310b68df601f32b5149c2372da2c8c'; // Fuel/WQUAI, token0 = Fuel
 const SPENT = '0xe8591e9373e8c4801ffc5bb031277889e3e771aee8c55961028bfc65728c9ba9';
-const PRICE_USD = 2;      // per ad
+const PRICE_USD = 1;      // per ad (1 dollar, paid in Fuel at the pool rate)
 const HOURS = 24;         // how long an ad runs
 const MAX_LIVE = 3;       // ads at the same time
 const TOLERANCE = 0.85;   // the price may move between payment and check

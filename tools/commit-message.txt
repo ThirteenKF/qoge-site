@@ -1,1 +1,1 @@
-Fuel page: realistic powergrid (live load, kW, ON/PEAK/LOW/OFF)
+Ads: $1 in Fuel per 24 h; reactor.exe: gas check, price-check warning, skipped vs bought result
