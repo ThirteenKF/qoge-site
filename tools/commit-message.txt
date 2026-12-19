@@ -1,1 +1,1 @@
-Fuel page: pool.exe to add/remove liquidity, POOL.TXT
+Fuel page: pool.exe adds liquidity through a 90-day LiquidityLock (contract pending), POOL.TXT
