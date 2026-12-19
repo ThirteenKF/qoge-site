@@ -1,1 +1,1 @@
-Fuel page: reactor.exe explains the $QOGE buyback, shows next batch and $QOGE locked
+Fuel page: realistic powergrid (live load, kW, ON/PEAK/LOW/OFF)
