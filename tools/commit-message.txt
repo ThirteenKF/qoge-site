@@ -1,1 +1,1 @@
-Fuel page: pool.exe adds liquidity through a 90-day LiquidityLock (contract pending), POOL.TXT
+Header: Fuel price from the pool next to $QOGE

@@ -149,7 +149,9 @@ a:hover{color:oklch(0.72 0.17 40)}
 #qstat .qd{width:7px;height:7px;border-radius:50%;background:#5bd16a;box-shadow:0 0 0 3px rgba(91,209,106,.2);margin-right:4px;flex:none}
 #qstat .up{color:#5bd16a;font-weight:700}
 #qstat .dn{color:#e3262b;font-weight:700}
+#qstat .qs-fuel,#qstatm .qs-fuel{color:#8a827b;text-decoration:none}#qstat .qs-fuel b,#qstatm .qs-fuel b{color:#ffb000}#qstat .qs-fuel:hover b{text-shadow:0 0 8px rgba(255,176,0,.6)}
 @media (max-width:1199px){#qstat .qs-quai{display:none}}
+@media (max-width:1499px){#qstat .qs-hold,#qstat .qs-u{display:none}}
 #qstatm{display:none}
 @media (max-width:767px){
   .q-head{margin:8px 8px 0!important;top:8px!important}
@@ -1455,13 +1457,14 @@ class Component extends DCLogic {
 <script>
 /* QOGE header stats: $QOGE price + holders (window.QOGE_METRICS) and QUAI price (/api/quai, Vercel only). Re-inserted if React re-renders. */
 (function(){
-  var quai=null;
+  var quai=null, fuel=null;
   function lang(){ return document.documentElement.lang==='ru'?'ru':'en'; }
   function plural(n){ var a=n%10,b=n%100; return a===1&&b!==11?'холдер':(a>=2&&a<=4&&(b<12||b>14))?'холдера':'холдеров'; }
   function html(){
     var M=window.QOGE_METRICS; if(!M||!M.priceQuai) return '';
-    var L=lang(), h='<span class="qd"></span><span>$QOGE</span><b>'+M.priceQuai.toFixed(6)+'</b><span>QUAI</span>';
-    if(M.holders!=null) h+='<i>·</i><b>'+M.holders+'</b><span>'+(L==='ru'?plural(M.holders):'holders')+'</span>';
+    var L=lang(), h='<span class="qd"></span><span>$QOGE</span><b>'+M.priceQuai.toFixed(6)+'</b><span class="qs-u">QUAI</span>';
+    if(fuel!=null) h+='<i>·</i><a href="fuel/" class="qs-fuel">⛽ FUEL <b>'+(fuel>=0.01?fuel.toFixed(4):fuel.toPrecision(3))+'</b><span class="qs-u"> QUAI</span></a>';
+    if(M.holders!=null) h+='<span class="qs-hold"><i>·</i><b>'+M.holders+'</b> <span>'+(L==='ru'?plural(M.holders):'holders')+'</span></span>';
     if(quai&&quai.price){ var c=quai.ch24; h+='<span class="qs-quai"><i>·</i><span>QUAI</span> <b class="w">$'+quai.price.toFixed(4)+'</b>'+(c!=null?' <span class="'+(c>=0?'up':'dn')+'">'+(c>=0?'▲':'▼')+Math.abs(c).toFixed(1)+'%</span>':'')+'</span>'; }
     return h;
   }
@@ -1479,6 +1482,12 @@ class Component extends DCLogic {
     if(/github\.io$/.test(location.hostname)) return;
     fetch('/api/quai').then(function(r){ return r.json(); }).then(function(j){ if(j&&j.market){ quai=j.market; mount(); } }).catch(function(){});
   }
+  /* Fuel price straight from the Fuel/WQUAI pool (token0 = Fuel): QUAI per Fuel */
+  function loadFuel(){
+    fetch('https://rpc.quai.network/cyprus1',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'quai_call',params:[{to:'0x002F4B9e89310B68DF601F32B5149C2372DA2C8c',data:'0x0902f1ac'},'latest']})})
+      .then(function(r){ return r.json(); }).then(function(j){ var h=(j&&j.result||'').slice(2); if(h.length<128) return; var f=Number(BigInt('0x'+h.slice(0,64)))/1e18, q=Number(BigInt('0x'+h.slice(64,128)))/1e18; if(f>0){ fuel=q/f; mount(); } }).catch(function(){});
+  }
+  loadFuel(); setInterval(loadFuel,2*60*1000);
   loadQuai(); setInterval(loadQuai,5*60*1000);
   setInterval(mount,1000); mount();
 })();
