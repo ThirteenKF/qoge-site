@@ -1,1 +1,0 @@
-Ticker ads paid in Fuel: /api/ads, ads.exe on the Fuel page, AD label in the main ticker
