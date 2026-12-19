@@ -20,10 +20,12 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=VT323&display=swap" rel="stylesheet">
 <style>
-:root{--fg:#c8c8c8;--dim:#6f6f6f;--gr:#3dff6e;--grd:#1f7a38;--am:#ffb000;--red:#ff5050;--cy:#4fe3ff;--bg:#0b0b0b;--win:#000}
+:root{--fg:#c8c8c8;--dim:#6f6f6f;--gr:#3dff6e;--grd:#1f7a38;--am:#ffb000;--red:#ff5050;--cy:#4fe3ff;--bg:#0b0b0b;--win:rgba(0,0,0,.93)}
 *{box-sizing:border-box;margin:0;padding:0}
-html{background:#1b1410;-webkit-text-size-adjust:100%}
-body{min-height:100vh;color:var(--fg);font:15px/1.55 'IBM Plex Mono',ui-monospace,Consolas,monospace;background:radial-gradient(1000px 600px at 70% -10%,rgba(228,87,46,.25),transparent 60%),#140f0d;padding:28px 20px 60px}
+html{background:#000;-webkit-text-size-adjust:100%}
+body{min-height:100vh;color:var(--fg);font:15px/1.55 'IBM Plex Mono',ui-monospace,Consolas,monospace;background:transparent;padding:28px 20px 60px}
+#rain{position:fixed;inset:0;width:100%;height:100%;z-index:-1;display:block}
+body:before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at center,transparent 50%,rgba(0,0,0,.6) 100%)}
 a{color:var(--cy)}
 .win{max-width:1080px;margin:0 auto;border:1px solid #3c3c3c;box-shadow:0 30px 90px rgba(0,0,0,.7);background:var(--win)}
 .tb{display:flex;align-items:center;gap:10px;background:#f0f0f0;color:#111;font:13px 'Segoe UI',system-ui,sans-serif;height:32px;padding-left:10px;user-select:none}
@@ -48,8 +50,8 @@ pre{font:inherit;white-space:pre}
 .kv div span.dots:before{content:'..............................................................................'}
 .kv b{font-weight:600;color:#fff}
 .cols{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:26px;align-items:start}
-.box{border:1px solid #2a2a2a;padding:14px 16px;position:relative}
-.box>.lbl{position:absolute;top:-10px;left:12px;background:#000;padding:0 6px;color:var(--dim);font-size:12px}
+.box{border:1px solid #2a2a2a;padding:14px 16px;position:relative;background:rgba(0,0,0,.6)}
+.box>.lbl{position:absolute;top:-10px;left:12px;background:#050505;padding:0 6px;color:var(--dim);font-size:12px}
 .hr{font:64px/1 VT323,monospace;color:var(--gr);margin:6px 0 2px}
 .hr small{font-size:30px;color:var(--grd)}
 .btns{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
@@ -81,14 +83,15 @@ pre{font:inherit;white-space:pre}
 .warn a{color:var(--am)}
 .addr{font-size:13px;word-break:break-all}
 .cd{font:46px/1 VT323,monospace;color:var(--cy);margin:4px 0}
-.ft{max-width:1080px;margin:14px auto 0;color:#8a7d75;font-size:12px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.ft a{color:#8a7d75}
+.ft{max-width:1080px;margin:14px auto 0;color:#7a8a7d;text-shadow:0 0 4px #000;font-size:12px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.ft a{color:#7a8a7d}
 .hide{display:none!important}
 @media (max-width:900px){.cols{grid-template-columns:minmax(0,1fr)}.kv{grid-template-columns:1fr}}
 @media (max-width:600px){body{padding:10px 6px 40px;font-size:14px}.scr{padding:14px 12px}.ban{font-size:7.6px}.hr{font-size:52px}.grid .row{grid-template-columns:110px 1fr 40px}.tb .b:not(.x):not(button){display:none}}
 </style>
 </head>
 <body>
+<canvas id="rain"></canvas>
 <div class="win">
  <div class="tb"><span class="ic">C:\</span><span class="t" id="ttl">C:\WINDOWS\system32\cmd.exe - fuel-miner.bat</span><button class="b" id="bLang">RU</button><a class="b" href="../">─</a><span class="b">☐</span><a class="b x" href="../">✕</a></div>
  <div class="scr">
@@ -141,6 +144,13 @@ pre{font:inherit;white-space:pre}
       <div><span class="g">C:\MARS-BASE&gt;</span><span class="cur"></span></div>
      </div>
     </div>
+    <div class="sec">
+     <h3>hardware.exe</h3>
+     <div class="box"><span class="lbl" data-t="hwL"></span>
+      <div class="kv" style="grid-template-columns:1fr" id="hw"></div>
+      <div class="warn hide" id="hwWarn"></div>
+     </div>
+    </div>
     <div class="sec rem">
      <h3>readme.txt</h3>
      <p data-t="n1"></p><p data-t="n2"></p><p data-t="n3"></p>
@@ -187,7 +197,7 @@ var $=function(id){return document.getElementById(id)};
    After the mainnet launch: fill FUEL / REACTOR / FURNACE in NETS.main.
    While NETS.main.fuel is empty the page uses the Orchard testnet. ?net=orchard forces the testnet. */
 var NETS={
- main:{id:'main',chain:9,rpc:'https://rpc.quai.network/cyprus1',scan:'https://quaiscan.io',fuel:'',reactor:'',furnace:''},
+ main:{id:'main',chain:9,rpc:'https://rpc.quai.network/cyprus1',scan:'https://quaiscan.io',fuel:'0x0063269AbdC50e2d838606DF54460Dd4156BeaC2',reactor:'0x0011BB45A9E31d06bF2c842E3AE29905aeE02D62',furnace:'0x004F88A84B955f64878c18B43d9e84B7a35aE8e9',pair:'0x002F4B9e89310B68DF601F32B5149C2372DA2C8c'},
  orchard:{id:'orchard',chain:15000,rpc:'https://orchard.rpc.quai.network/cyprus1',scan:'https://orchard.quaiscan.io',
   fuel:'0x00325cf3232C7c063e4D7Fd63A3531520d167c4a',reactor:'0x00296Dd66922eB55a61bd47817a93973AFb4AEa8',furnace:'0x00434c6354996310347cb561B535EfbB5E62A63E'}
 };
@@ -254,13 +264,13 @@ sRet:'Difficulty update in',sSplit:'Miner / reactor',rigL:' RIG ',wallet:'WALLET
 gLight:'LIGHT',gHeat:'HEATING',gO2:'OXYGEN',gFarm:'GREENHOUSE',gShop:'WORKSHOP',gRocket:'ROCKET BAY',
 b0:'Base is dark. Press START: the doge is cold.',b1:'Lights on. The doge can see.',b2:'Warm inside. The doge took off the spacesuit.',b3:'Oxygen flowing. The doge breathes freely.',b4:'The greenhouse grows Martian potatoes.',b5:'The workshop is humming. The doge is building something.',b6:'Rocket bay powered. Next stop: home.',
 n3:'Grid lights depend on YOUR hashrate in this tab. It is decoration: every hash has the same chance.',
-cell:'FUEL CELL DELIVERED TO THE BASE',pr:'SEARCH'});
+cell:'FUEL CELL DELIVERED TO THE BASE',trade:'Buy / sell on Quainance',copy:'Copy Fuel address',copied:'Copied',pr:'SEARCH'});
 Object.assign(D.ru,{ver:'Электростанция марсианской базы QOGE v1.0',intro:'Собака на Марсе живёт на Fuel: свет, тепло, кислород, мастерская. Майни Fuel своим компьютером. 75% каждого блока твои, 25% уходят в реактор, который покупает $QOGE и никогда его не продаёт.',
 sRet:'Пересчёт сложности через',sSplit:'Майнеру / реактору',rigL:' УСТАНОВКА ',wallet:'КОШЕЛЁК:',gridL:' ЭНЕРГОСЕТЬ БАЗЫ ',bbL:' РЕАКТОР ',blocksU:'блоков',
 gLight:'СВЕТ',gHeat:'ОБОГРЕВ',gO2:'КИСЛОРОД',gFarm:'ТЕПЛИЦА',gShop:'МАСТЕРСКАЯ',gRocket:'АНГАР РАКЕТЫ',
 b0:'На базе темно. Жми СТАРТ: собаке холодно.',b1:'Свет включён. Собака видит.',b2:'Внутри тепло. Собака сняла скафандр.',b3:'Пошёл кислород. Собака дышит свободно.',b4:'В теплице растёт марсианская картошка.',b5:'Мастерская гудит. Собака что-то мастерит.',b6:'Ангар ракеты под током. Следующая остановка — дом.',
 n3:'Огни энергосети зависят от ТВОЕГО хешрейта в этой вкладке. Это украшение: у каждого хеша одинаковый шанс.',
-cell:'ТОПЛИВНЫЙ ЭЛЕМЕНТ ДОСТАВЛЕН НА БАЗУ',pr:'ПОИСК'});
+cell:'ТОПЛИВНЫЙ ЭЛЕМЕНТ ДОСТАВЛЕН НА БАЗУ',trade:'Купить / продать на Quainance',copy:'Скопировать адрес Fuel',copied:'Скопировано',pr:'ПОИСК'});
 var GRID=[['gLight',1],['gHeat',50e3],['gO2',100e3],['gFarm',200e3],['gShop',400e3],['gRocket',800e3]];
 function asciiBar(p,n){n=n||20;var f=Math.max(0,Math.min(n,Math.round(p*n)));return '['+'█'.repeat(f)+'░'.repeat(n-f)+']'}
 function renderGrid(){var r=S.mining?S.rate:0,lvl=0,h='';
@@ -320,6 +330,7 @@ function render(){
  if(S.last!=null){var left=Number(S.last)+3600-now;$('bbCd').textContent=left>0?dur(left):T('bbReady');$('bBuy').disabled=!(left<=0)||S.buying}
  $('tVal').textContent=S.threads;
  renderGrid();
+ if(typeof renderHW==='function')renderHW();
 }
 
 /* ---------------- chain polling ---------------- */
@@ -346,7 +357,7 @@ function spawn(){
  while(S.workers.length>S.threads){S.workers.pop().terminate()}
 }
 function onWorker(e){var m=e.data;
- if(m.hashes){S.rateH+=m.hashes;S.hashes+=m.hashes;return}
+ if(m.hashes){S.rateH+=m.hashes;S.hashes+=m.hashes;S.tot=(S.tot||0)+m.hashes;return}
  if(m.found&&S.job&&m.id===S.job.id)submit(m.found,S.job);
 }
 setInterval(function(){var t=performance.now(),dt=(t-S.rateT)/1000;if(dt>0){S.rate=S.mining?(S.rate?S.rate*0.6+0.4*S.rateH/dt:S.rateH/dt):0}S.rateH=0;S.rateT=t;
@@ -355,10 +366,10 @@ setInterval(function(){var t=performance.now(),dt=(t-S.rateT)/1000;if(dt>0){S.ra
 function startMining(){
  if(!S.acct){log('needAcct',null,'bad');return}
  if(S.start!=null&&Number(S.start)>Date.now()/1000){log('l_wait',{t:new Date(Number(S.start)*1000).toLocaleTimeString(lang==='ru'?'ru-RU':'en-US',{hour:'2-digit',minute:'2-digit'})},'y');return}
- S.mining=true;S.hashes=0;spawn();newJob(false);
+ S.mining=true;S.hashes=0;HW.t0=Date.now();spawn();newJob(false);
  $('bMine').textContent=T('stop');$('bMine').className='k stop';log('l_start',{t:S.threads},'y');
 }
-function stopMining(){S.mining=false;S.workers.forEach(function(w){w.terminate()});S.workers=[];S.rate=0;$('bMine').textContent=T('start');$('bMine').className='k go';$('bar').textContent='';log('l_stop');render()}
+function stopMining(){if(HW.t0){HW.mt+=Date.now()-HW.t0;HW.t0=0}S.mining=false;S.workers.forEach(function(w){w.terminate()});S.workers=[];S.rate=0;$('bMine').textContent=T('start');$('bMine').className='k go';$('bar').textContent='';log('l_stop');render()}
 $('bMine').onclick=function(){S.mining?stopMining():startMining()};
 $('tMinus').onclick=function(){S.threads=Math.max(1,S.threads-1);saveT()};
 $('tPlus').onclick=function(){S.threads=Math.min(navigator.hardwareConcurrency||8,S.threads+1);saveT()};
@@ -377,7 +388,7 @@ function submit(nonce,job){
  }).then(function(h){
   log('l_sent',{h:txLink(h)});return waitTx(h);
  }).then(function(){
-  S.found++;S.hashes=0;log('l_ok',{r:S.reward!=null?fmt(S.reward*3n/4n,2):'7.5'},'ok');log('cell',null,'ok');return poll(true);
+  S.found++;S.hashes=0;log('l_ok',{r:S.reward!=null?fmt(S.reward*3n/4n,2):'7.5'},'ok');log('cell',null,'ok');RAIN.block();return poll(true);
  }).catch(function(e){
   var msg=e&&e.stale?'':shortErr(e);
   if(e&&e.stale||/BadSolution|revert|execution reverted|0x[0-9a-f]{8}/i.test(msg))log('l_stale');
@@ -413,9 +424,70 @@ $('bBuy').onclick=function(){
  }).then(function(){S.buying=false;poll(true)});
 };
 
+
+
+/* ---------------- hardware panel ---------------- */
+Object.assign(D.en,{hwL:' HARDWARE ',hwCpu:'CPU threads',hwLoad:'Miner load',hwPress:'CPU state',hwMem:'Memory',hwGpu:'Graphics',hwPow:'Power',hwPer:'Per thread',hwTime:'Mining time',hwTot:'Hashes done',
+ pN:'NORMAL',pF:'MODERATE',pS:'HIGH',pC:'CRITICAL',pNA:'browser does not tell',idle:'idle',ac:'plugged in',bat:'battery',chg:'charging',
+ hwHot:'The processor is overloaded. Remove a thread or two: speed drops a little, the computer stays cool.',hwBat:'Running on battery. Plug in the charger or lower the threads.',hwNote:'Temperature is hidden from websites by the browser.'});
+Object.assign(D.ru,{hwL:' АППАРАТУРА ',hwCpu:'Потоков процессора',hwLoad:'Нагрузка майнера',hwPress:'Состояние процессора',hwMem:'Память',hwGpu:'Видеокарта',hwPow:'Питание',hwPer:'На один поток',hwTime:'Время майнинга',hwTot:'Хешей перебрано',
+ pN:'НОРМА',pF:'УМЕРЕННО',pS:'ВЫСОКАЯ',pC:'КРИТИЧНО',pNA:'браузер не сообщает',idle:'простой',ac:'от сети',bat:'батарея',chg:'заряжается',
+ hwHot:'Процессор перегружен. Убери один-два потока: скорость упадёт немного, а компьютер останется холодным.',hwBat:'Работаешь от батареи. Подключи зарядку или уменьши потоки.',hwNote:'Температуру браузер от сайтов скрывает.'});
+var HW={cores:navigator.hardwareConcurrency||0,mem:navigator.deviceMemory||0,gpu:'',press:null,bat:null,t0:0,mt:0,tot:0};
+try{var gl=document.createElement('canvas').getContext('webgl');var di=gl&&gl.getExtension('WEBGL_debug_renderer_info');HW.gpu=di?gl.getParameter(di.UNMASKED_RENDERER_WEBGL):(gl?gl.getParameter(gl.RENDERER):'');
+ HW.gpu=String(HW.gpu).replace(/^ANGLE \(|\)$/g,'').replace(/ Direct3D.*$/,'').replace(/, ?vs_.*$/,'').split(',').slice(-1)[0].trim()}catch(e){}
+try{if('PressureObserver' in window){var po=new PressureObserver(function(r){HW.press=r[r.length-1].state;renderHW()});po.observe('cpu',{sampleInterval:2000}).catch(function(){})}}catch(e){}
+try{if(navigator.getBattery)navigator.getBattery().then(function(b){HW.bat=b;b.addEventListener('levelchange',renderHW);b.addEventListener('chargingchange',renderHW);renderHW()})}catch(e){}
+function kv(k,v,cls){return '<div><span>'+T(k)+'</span><span class="dots"></span><b'+(cls?' class="'+cls+'"':'')+'>'+v+'</b></div>'}
+function renderHW(){
+ var el=$('hw');if(!el)return;var load=HW.cores?Math.min(1,(S.mining?S.threads:0)/HW.cores):0,h='';
+ h+=kv('hwCpu',HW.cores||'?');
+ h+=kv('hwLoad',S.mining?'<span class="'+(load>.75?'r':load>.5?'a':'g')+'">'+asciiBar(load,12)+'</span> '+Math.round(load*100)+'%':T('idle'));
+ var pm={nominal:['pN','g'],fair:['pF','g'],serious:['pS','a'],critical:['pC','r']}[HW.press];
+ h+=kv('hwPress',pm?T(pm[0]):'<span class="d">'+T('pNA')+'</span>',pm?pm[1]:'');
+ if(HW.mem)h+=kv('hwMem',(HW.mem>=8?'8+':HW.mem)+(lang==='ru'?' ГБ':' GB'));
+ if(HW.gpu)h+=kv('hwGpu',esc(HW.gpu.length>34?HW.gpu.slice(0,34)+'…':HW.gpu));
+ if(HW.bat)h+=kv('hwPow',HW.bat.charging?T('ac')+' · '+Math.round(HW.bat.level*100)+'%':T('bat')+' '+Math.round(HW.bat.level*100)+'%',HW.bat.charging?'':'a');
+ h+=kv('hwPer',S.mining&&S.threads?Math.round(S.rate/S.threads/1000)+' kH/s':'—');
+ var mt=HW.mt+(S.mining&&HW.t0?Date.now()-HW.t0:0);h+=kv('hwTime',mt?dur(mt/1000):'—');
+ h+=kv('hwTot',S.tot?human(S.tot):'—');
+ el.innerHTML=h;
+ var w=$('hwWarn');
+ if(S.mining&&(HW.press==='serious'||HW.press==='critical')){w.textContent=T('hwHot');w.classList.remove('hide')}
+ else if(S.mining&&HW.bat&&!HW.bat.charging){w.textContent=T('hwBat');w.classList.remove('hide')}
+ else{w.textContent=T('hwNote');w.classList.remove('hide');w.style.color='var(--dim)';w.style.borderColor='#333';return}
+ w.style.color='';w.style.borderColor='';
+}
+
+/* ---------------- background: scrolling miner log ---------------- */
+var RAIN=(function(){
+ var cv=$('rain'),cx=cv.getContext('2d'),lh=20,W=0,H=0,lines=[],off=0,last=0,cnt=0,still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ function hx(n){var s='';for(var i=0;i<n;i++)s+='0123456789abcdef'[Math.random()*16|0];return s}
+ function ts(){var d=new Date();return [d.getHours(),d.getMinutes(),d.getSeconds()].map(function(x){return String(x).padStart(2,'0')}).join(':')}
+ function mk(){cnt++;var r=Math.random(),t='['+ts()+'] ';
+  if(r<.04)return {t:t+'stratum: new job #'+(1000+cnt)+'  challenge 0x'+hx(16)+'…',c:1};
+  if(r<.10)return {t:t+'speed '+(S.mining&&S.rate?(S.rate/1000).toFixed(1):'0.0')+' kH/s  threads '+(S.mining?S.threads:0)+'  rejected 0',c:1};
+  var n='cpu#'+(Math.random()*8|0)+'  nonce 0x'+hx(12)+'  hash 0x'+hx(4)+hx(20)+'…  > target';
+  return {t:t+n+'      '+'nonce 0x'+hx(12)+'  hash 0x'+hx(24)+'…',c:0}}
+ function size(){var d=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0);
+  var n=Math.ceil(H/lh)+2;while(lines.length<n)lines.unshift(mk());draw()}
+ function draw(){cx.fillStyle='#000';cx.fillRect(0,0,W,H);cx.font='13px "IBM Plex Mono",monospace';cx.textBaseline='top';
+  var y0=H-lines.length*lh+lh-off;
+  for(var i=0;i<lines.length;i++){var L=lines[i],y=y0+i*lh;if(y<-lh)continue;
+   var fade=Math.max(0,Math.min(1,y/H));
+   cx.fillStyle=L.c===2?'rgba(255,180,0,'+(.35+.4*fade)+')':L.c===1?'rgba(120,200,150,'+(.10+.18*fade)+')':'rgba(70,150,95,'+(.06+.14*fade)+')';
+   cx.fillText(L.t,24,y);var x2=24+cx.measureText(L.t).width+48;if(x2<W){var L2=lines[(i+11)%lines.length];if(L2.c!==2)cx.fillText(L2.t,x2,y)}}}
+ function frame(t){requestAnimationFrame(frame);if(document.hidden){last=t;return}var dt=Math.min(100,t-last||16);last=t;
+  off+=dt*(S.mining?0.05:0.018);while(off>=lh){off-=lh;lines.push(mk());if(lines.length>Math.ceil(H/lh)+3)lines.shift()}draw()}
+ size();addEventListener('resize',size);
+ if(!still)requestAnimationFrame(frame);
+ return {block:function(){lines.push({t:'['+ts()+'] *** BLOCK FOUND *** fuel cell delivered to the base  +7.5 FUEL',c:2});if(still)draw()}};
+})();
+
 /* ---------------- contracts box + start ---------------- */
 function aLink(lbl,a){return lbl+': <a href="'+N.scan+'/address/'+a+'" target="_blank" rel="noopener">'+a+'</a>'}
-$('addrs').innerHTML=[aLink('Fuel',N.fuel),aLink('Reactor',N.reactor),aLink('Furnace',N.furnace)].join('<br>');
+$('addrs').innerHTML=[aLink('Fuel',N.fuel),aLink('Reactor',N.reactor),aLink('Furnace',N.furnace)].concat(N.pair?[aLink('Fuel/WQUAI',N.pair)]:[]).join('<br>')+(TEST?'':'<div class="btns"><a class="k go" href="https://www.quainance.com/'+N.fuel.toLowerCase()+'" target="_blank" rel="noopener">'+T('trade')+'</a><button class="k" id="bCopy">'+T('copy')+'</button></div>');
+if($('bCopy'))$('bCopy').onclick=function(){try{navigator.clipboard.writeText(N.fuel);this.textContent=T('copied')}catch(e){}};
 applyLang();
 $('wTest').classList.toggle('hide',!TEST);
 poll(true);setInterval(function(){poll(false)},3000);setInterval(function(){poll(true)},15000);

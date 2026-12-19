@@ -1,1 +1,1 @@
-Add Fuel browser miner page (Orchard testnet)
+Fuel miner page: mainnet launch, console style, hardware panel
