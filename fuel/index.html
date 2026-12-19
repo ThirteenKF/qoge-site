@@ -254,8 +254,10 @@ pre{font:inherit;white-space:pre}
      <h3>reactor.exe</h3>
      <div class="box"><span class="lbl" data-t="bbL"></span>
       <div class="d" data-t="bbP"></div>
-      <div class="kv" style="grid-template-columns:1fr;margin-top:8px">
+      <div class="kv wr" style="grid-template-columns:1fr;margin-top:8px">
        <div><span data-t="rfL"></span><span class="dots"></span><b id="rfV">…</b></div>
+       <div><span data-t="rfS"></span><span class="dots"></span><b id="rfStep">…</b></div>
+       <div><span data-t="rfQ"></span><span class="dots"></span><b id="rfQoge">…</b></div>
       </div>
       <div class="prog" id="rfBar" style="margin-top:2px"></div>
       <div class="d" style="font-size:12px" id="rfHint"></div>
@@ -316,7 +318,7 @@ h1s:'Your computer searches for a hash<span>The puzzle changes after every block
 h2s:'A block gives 10 Fuel<span>7.5 to you, 2.5 to the reactor. The reward halves every 1,051,200 blocks.</span>',
 h3s:'Once an hour the reactor buys $QOGE<span>Small steps only (no more than 0.5% of the pool) and only when the price is calm.</span>',
 h4s:'$QOGE never leaves the reactor<span>The contracts have no owner and no withdraw button. Nobody can change the rules.</span>',
-bbH:'Start the reactor',bbP:'Anyone can launch a buyback once an hour and gets 0.5% of the Fuel batch for it.',bbB:'Launch buyback',bbReady:'ready now',bbBusy:'Waiting for Pelagus…',
+bbH:'Start the reactor',bbP:'A $QOGE buyback: the Reactor sells part of its Fuel for QUAI and buys $QOGE with it. That $QOGE stays in the Reactor forever. Anyone can start it once an hour: you pay the gas (about 12 QUAI) and get 0.5% of the Fuel batch.',bbB:'Launch $QOGE buyback',bbReady:'ready now',bbBusy:'Waiting for Pelagus…',
 cH:'Contracts',cP:'No owner, no admin keys. Check the code and every transaction in the explorer.',
 foot:'QOGE Fuel is a memecoin experiment. Fuel has no promised price, and mining costs electricity and gas. Do your own research.',
 l_conn:'Wallet connected: {a}',l_start:'Mining started: {t} threads',l_stop:'Mining stopped',l_job:'New puzzle (block #{n})',
@@ -341,7 +343,7 @@ h1s:'Компьютер ищет хеш<span>Задача меняется по�
 h2s:'Блок даёт 10 Fuel<span>7,5 тебе, 2,5 реактору. Награда делится пополам каждые 1 051 200 блоков.</span>',
 h3s:'Раз в час реактор покупает $QOGE<span>Только маленькими шагами (не больше 0,5% пула) и только когда цена спокойная.</span>',
 h4s:'$QOGE не покидает реактор<span>У контрактов нет владельца и нет кнопки вывода. Правила не может поменять никто.</span>',
-bbH:'Запусти реактор',bbP:'Запустить выкуп может кто угодно раз в час и получает за это 0,5% от партии Fuel.',bbB:'Запустить выкуп',bbReady:'можно сейчас',bbBusy:'Ждём Pelagus…',
+bbH:'Запусти реактор',bbP:'Выкуп $QOGE: реактор продаёт часть своего Fuel за QUAI и на эти QUAI покупает $QOGE. Этот $QOGE остаётся в реакторе навсегда. Запустить выкуп может кто угодно раз в час: газ (около 12 QUAI) платит нажавший, а получает он 0,5% от партии Fuel.',bbB:'Запустить выкуп $QOGE',bbReady:'можно сейчас',bbBusy:'Ждём Pelagus…',
 cH:'Контракты',cP:'Без владельца и админских ключей. Код и все транзакции видно в обозревателе.',
 foot:'QOGE Fuel — эксперимент мемкоина. Цена Fuel ничем не обещана, а майнинг стоит электричества и газа. Разбирайся сам.',
 l_conn:'Кошелёк подключён: {a}',l_start:'Майнинг запущен: потоков {t}',l_stop:'Майнинг остановлен',l_job:'Новая задача (блок №{n})',
@@ -350,13 +352,13 @@ needAcct:'Сначала подключи Pelagus'}
 };
 
 Object.assign(D.en,{ver:'QOGE Mars Base power plant v1.0',intro:'QOGE lives on Fuel on Mars: light, heat, oxygen, the workshop. Mine Fuel with your computer. 75% of every block is yours, 25% goes to the reactor that buys $QOGE and never sells it.',
-sRet:'Difficulty update in',sSplit:'Miner / reactor',rigL:' RIG ',wallet:'WALLET:',gridL:' BASE POWER GRID ',bbL:' REACTOR ',blocksU:'blocks',
+sRet:'Difficulty update in',sSplit:'Miner / reactor',rigL:' RIG ',wallet:'WALLET:',gridL:' BASE POWER GRID ',bbL:' REACTOR · $QOGE BUYBACK ',blocksU:'blocks',
 gLight:'LIGHT',gHeat:'HEATING',gO2:'OXYGEN',gFarm:'GREENHOUSE',gShop:'WORKSHOP',gRocket:'ROCKET BAY',
 b0:'The base is dark. Press START: QOGE is cold.',b1:'Lights on. QOGE can see.',b2:'Warm inside. QOGE took off the helmet.',b3:'Oxygen flowing. QOGE breathes freely.',b4:'The greenhouse grows Martian potatoes.',b5:'The workshop is humming. QOGE is building something.',b6:'Rocket bay powered. Next stop: home.',
 n3:'Grid lights depend on YOUR hashrate in this tab. It is decoration: every hash has the same chance.',
 cell:'FUEL CELL DELIVERED TO THE BASE',l_tick:'speed {r} | hashes {h} | best {b}/{n} zero bits | search {p}%',trade:'Pool on Quaiscan',tradeQ:'Fuel on Quainance',copy:'Copy Fuel address',copied:'Copied',pr:'SEARCH'});
 Object.assign(D.ru,{ver:'Электростанция марсианской базы QOGE v1.0',intro:'QOGE живёт на Марсе на Fuel: свет, тепло, кислород, мастерская. Майни Fuel своим компьютером. 75% каждого блока твои, 25% уходят в реактор, который покупает $QOGE и никогда его не продаёт.',
-sRet:'Пересчёт сложности через',sSplit:'Майнеру / реактору',rigL:' УСТАНОВКА ',wallet:'КОШЕЛЁК:',gridL:' ЭНЕРГОСЕТЬ БАЗЫ ',bbL:' РЕАКТОР ',blocksU:'блоков',
+sRet:'Пересчёт сложности через',sSplit:'Майнеру / реактору',rigL:' УСТАНОВКА ',wallet:'КОШЕЛЁК:',gridL:' ЭНЕРГОСЕТЬ БАЗЫ ',bbL:' РЕАКТОР · ВЫКУП $QOGE ',blocksU:'блоков',
 gLight:'СВЕТ',gHeat:'ОБОГРЕВ',gO2:'КИСЛОРОД',gFarm:'ТЕПЛИЦА',gShop:'МАСТЕРСКАЯ',gRocket:'АНГАР РАКЕТЫ',
 b0:'На базе темно. Жми СТАРТ: QOGE холодно.',b1:'Свет включён. QOGE всё видит.',b2:'Внутри тепло. QOGE снял шлем.',b3:'Пошёл кислород. QOGE дышит свободно.',b4:'В теплице растёт марсианская картошка.',b5:'Мастерская гудит. QOGE что-то мастерит.',b6:'Ангар ракеты под током. Следующая остановка — дом.',
 n3:'Огни энергосети зависят от ТВОЕГО хешрейта в этой вкладке. Это украшение: у каждого хеша одинаковый шанс.',
@@ -730,13 +732,15 @@ if(!TEST){try{fetch('/api/metrics').then(function(r){return r.json()}).then(func
 
 
 /* ---------------- Fuel waiting in the reactor ---------------- */
-Object.assign(D.en,{rfL:'Fuel waiting in the reactor',rfOk:'Enough for a full step: a buyback is worth its gas now.',rfWait:'One step takes up to {m} Fuel (0.5% of the pool). A buyback costs about 12 QUAI of gas, so wait until about {m} Fuel gather.'});
-Object.assign(D.ru,{rfL:'Fuel ждёт в реакторе',rfOk:'Набралось на полный шаг: выкуп сейчас стоит своего газа.',rfWait:'За один шаг уходит до {m} Fuel (0,5% пула). Выкуп стоит около 12 QUAI газа, поэтому лучше дождаться, пока наберётся около {m} Fuel.'});
+Object.assign(D.en,{rfS:'Next buyback, about',rfQ:'$QOGE locked in the reactor',rfL:'Fuel waiting in the reactor',rfOk:'Enough for a full step: a buyback is worth its gas now.',rfWait:'One step takes up to {m} Fuel (0.5% of the pool). A buyback costs about 12 QUAI of gas, so wait until about {m} Fuel gather.'});
+Object.assign(D.ru,{rfS:'Следующий выкуп, примерно',rfQ:'$QOGE заперто в реакторе',rfL:'Fuel ждёт в реакторе',rfOk:'Набралось на полный шаг: выкуп сейчас стоит своего газа.',rfWait:'За один шаг уходит до {m} Fuel (0,5% пула). Выкуп стоит около 12 QUAI газа, поэтому лучше дождаться, пока наберётся около {m} Fuel.'});
 function pollReactor(){call(N.fuel,SEL.bal+pad(N.reactor)).then(function(r){var have=big(r);var mx=PX.f!=null?PX.f*50n/10000n:null;
  $('rfV').textContent=fmt(have,1)+(mx?' / '+fmt(mx,0):'')+' FUEL';
+ if(mx&&PX.f&&PX.q){var bt=have<mx?have:mx,sold=bt*9950n/10000n,qo=sold*997n*PX.q/(PX.f*1000n+sold*997n);$('rfStep').textContent=bt>0n?fmt(sold,0)+' FUEL → '+fmt(qo,2)+' QUAI → $QOGE':'—'}
  if(mx){var p=Number(have)/Number(mx);$('rfBar').textContent=asciiBar(Math.min(1,p),24)+' '+Math.min(100,p*100).toFixed(0)+'%';
   $('rfHint').textContent=p>=0.9?T('rfOk'):T('rfWait').split('{m}').join(fmt(mx,0))}}).catch(function(){})}
-pollReactor();setInterval(pollReactor,30000);
+function pollQoge(){call('0x0048848cA70eA1560577B4725A84b23B6bC589e2',SEL.bal+pad(N.reactor)).then(function(r){$('rfQoge').textContent=fmt(big(r),0)+' QOGE'}).catch(function(){})}
+pollReactor();setInterval(pollReactor,30000);if(!TEST){pollQoge();setInterval(pollQoge,60000)}else $('rfQoge').textContent='—';
 
 
 /* ---------------- ads in the main-page news ticker, paid in Fuel ---------------- */
