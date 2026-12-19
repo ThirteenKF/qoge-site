@@ -179,3 +179,17 @@ Quai team; a proposal to the team was offered, not written yet.
 - Daily task «QNN Daily» was bound to the owner's PC and got suspended (device_absent) on Dec 7 → recreated as a
   cloud task. No daily issue has ever been published via the bot (qnn:daily:index empty) — drafts need the button.
 - Weekly #3 (Dec 7) never reached the bot.
+
+### 2026-12-19 — QOGE Fuel launch day (full map: tools/fuel.md)
+- Fuel tested on Orchard, then deployed to mainnet; mining opened 06:02:20 UTC. Owner bought ~99k FUEL early.
+- qoge.fun/fuel built in cmd/.bat style (owner rejected the first design; liked "старая школа, батник").
+  Background "rain" was too harsh → miner log, shown only while mining. Docs + lore (hero = QOGE, not "собака").
+  Docs collapsible; HOWTO_BUY.TXT added; own link preview fuel/og.jpg; translate="no".
+- QOGE RIGS NFT (1,998 × 250 QUAI) live on Bazarr; metadata/images via api/rigs.js because Pinata free tier blocked.
+  Owner: 80% of mint money → buys Fuel by hand (team promise, not code), 20% team.
+- Paid in Fuel: ticker ads (api/ads.mjs, demo line when slots free), Fuel Pass (api/pass.mjs + /pass; owner bought
+  the first one), /vote for Pass holders. Discord: roles Fuel Pass + QOGE Bot, private #research.
+- Main page: one Fuel hub in cmd style (#fuelhub) + highlighted FUEL stop on the rocket rail.
+- Screener shows FUEL from on-chain pool data. Quainance has an empty token page; owner must ask them for Trade Zone.
+- Postponed by the owner: premium Gift cards, game with NFT prizes (only free/crafting, art. 171.2), GPU miner.
+

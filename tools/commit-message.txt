@@ -1,1 +1,1 @@
-Screener: add QOGE Fuel with on-chain pool price
+Fuel: full TOKENOMICS.TXT, reactor nuances; docs for Claude (tools/fuel.md, CLAUDE.md, HISTORY.md)

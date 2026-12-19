@@ -11,6 +11,7 @@ Everything needed lives in this repo; nothing depends on a particular Claude acc
    - QUAI Live dashboard → `tools/quai-dashboard.md` (sources, formulas, Redis history, design and EN/RU rules, backlog);
    - QNN Weekly digest → `tools/qnn-weekly.md`;
    - daily Mars videos for X/Telegram (dog + Soviet robot Elektron-1, tied to the ship's log) → `tools/mars-saga.md`.
+   - QOGE Fuel (mineable token, qoge.fun/fuel, Reactor/Furnace, Fuel Pass, ticker ads, /vote, QOGE RIGS NFT, screener) → **`tools/fuel.md`**.
    Keep HISTORY.md up to date at the end of every working session (what changed, what the owner decided).
 3. Secrets (Vercel env: Discord/Telegram tokens, Upstash Redis, DIGEST_SECRET) are only in Vercel, never in the repo;
    the new account does not need them to edit the site.
@@ -251,6 +252,14 @@ Posts for X/Telegram: always give EN + RU versions.
 - Mobile layout: `@media (max-width:767px)` block in index.html helmet styles.
   Header on phones/tablets: the desktop .q-nav is hidden, so .q-mb buttons (Gift, Rug Radar) sit next to
   .q-dash-m and .q-res; on phones they form a 2x2 grid: Gift | Rug Radar / Dashboard | Research.
+
+## QOGE Fuel ecosystem (since 2026-12-19) — details in tools/fuel.md
+- `fuel/` = cmd-style mining page (worker.js, docs, LORE, swap.exe, pass.exe, ads.exe, reactor.exe), og.jpg preview.
+- Main page `#fuelhub` = one cmd window: tokenomics, QOGE RIGS, how to get Fuel, Fuel Pass; amber ⛽ FUEL stop on the rocket rail.
+- `api/ads.mjs` (ticker ads for $2 in Fuel), `api/pass.mjs` (Fuel Pass $3/30 days → Discord role "Fuel Pass" → #research),
+  `api/discord.mjs` (/pass, /vote for Pass holders), `api/rigs.js` (QOGE RIGS metadata + IPFS image proxy),
+  `api/_screener.js` (FUEL from on-chain pool).
+- Contracts live in a separate folder `C:\Users\0x13kf\Desktop\qoge-fuel` (not in this repo).
 
 ## QOGE AI + HashGate (proof of work per question)
 - `api/_hashgate.mjs` = our own small gate `createWorkGate()` on the Quai work facilitator
