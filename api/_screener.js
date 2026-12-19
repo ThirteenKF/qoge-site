@@ -371,17 +371,18 @@ export async function fuelPoints(call = rpc, cache = { get: async () => rcmd(['G
   if (!st || !Array.isArray(st.p)) st = { b: 0, p: [] };
   const head = Number(await call('quai_blockNumber', []));
   let from = st.b ? st.b + 1 : Math.max(0, head - 60000);   // first run: the last ~60k blocks (pool is younger)
-  const logs = [];
-  let step = 5000, rounds = 0;
-  while (from <= head && rounds < 40) {
+  const logs = [], t0 = Date.now();
+  // try the whole range at once; if the node refuses, split it. Stop after ~5 s and continue on the next call
+  // (Vercel functions have a short time limit), progress is saved in Redis.
+  let step = Math.max(1, head - from + 1), rounds = 0;
+  while (from <= head && rounds < 60 && Date.now() - t0 < 5000) {
     const to = Math.min(head, from + step - 1);
     try {
       const l = await call('quai_getLogs', [{ address: FUEL.pool, topics: [SYNC], fromBlock: hex(from), toBlock: hex(to) }]);
       for (const x of l || []) logs.push(x);
       from = to + 1; rounds++;
-    } catch (e) { if (step > 250) { step = Math.floor(step / 2); continue; } throw e; }
+    } catch (e) { if (step > 200) { step = Math.ceil(step / 4); continue; } throw e; }
   }
-  const scanned = from - 1;
   // last Sync per block = the price at the end of that block
   const byBlock = new Map();
   for (const x of logs) {
@@ -392,11 +393,13 @@ export async function fuelPoints(call = rpc, cache = { get: async () => rcmd(['G
   const blocks = [...byBlock.keys()].sort((a, b) => a - b).slice(-400);
   const ts = {};
   let k = 0;
-  async function w() { while (k < blocks.length) { const b = blocks[k++]; try { ts[b] = findTs(await call('quai_getBlockByNumber', [hex(b), false])); } catch (e) {} } }
+  async function w() { while (k < blocks.length && Date.now() - t0 < 8000) { const b = blocks[k++]; try { ts[b] = findTs(await call('quai_getBlockByNumber', [hex(b), false], 4000)); } catch (e) {} } }
   await Promise.all([w(), w(), w(), w(), w(), w()]);
-  for (const b of blocks) if (ts[b]) st.p.push([ts[b], byBlock.get(b), b]);
+  let scannedOk = from - 1;
+  for (const b of blocks) { if (ts[b]) st.p.push([ts[b], byBlock.get(b), b]); else { scannedOk = Math.min(scannedOk, b - 1); } }
+  const seen = new Set(); st.p = st.p.filter(x => !seen.has(x[2]) && seen.add(x[2]));
   st.p.sort((a, b) => a[0] - b[0]); if (st.p.length > 20000) st.p = st.p.slice(-20000);
-  st.b = scanned;
+  st.b = Math.max(st.b || 0, scannedOk);
   await cache.set(JSON.stringify(st));
   return st.p;
 }

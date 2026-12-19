@@ -1,1 +1,1 @@
-Screener: on-chain price chart and pool trades for QOGE Fuel
+Screener: Fuel chart reads the chain in steps within the time limit, error details

@@ -196,8 +196,8 @@ export default async function handler(req, ctx) {
     const token = p('chart'), market = p('m'), quote = p('q'), kind = (u.searchParams.get('k') || 'AMM').toUpperCase(), interval = Number(u.searchParams.get('i') || 86400);
     const count = Math.max(10, Math.min(300, Number(u.searchParams.get('n')) || 300));
     if (!A.test(token) || !A.test(market) || !A.test(quote) || !['AMM', 'CURVE', 'FUEL'].includes(kind) || !INTERVALS.includes(interval)) return json({ error: 'bad_request' }, 400, 'no-store');
-    try { return json(await screenerCandles({ token, market, quote, kind, interval, count }), 200, interval >= 14400 ? 'public, max-age=300, s-maxage=900, stale-while-revalidate=3600' : 'public, max-age=60, s-maxage=120, stale-while-revalidate=600'); }
-    catch (e) { return json({ error: 'sources_down' }, 502, 'no-store'); }
+    try { const cc = kind === 'FUEL' ? 'public, max-age=60, s-maxage=60' : interval >= 14400 ? 'public, max-age=300, s-maxage=900, stale-while-revalidate=3600' : 'public, max-age=60, s-maxage=120, stale-while-revalidate=600'; return json(await screenerCandles({ token, market, quote, kind, interval, count }), 200, cc); }
+    catch (e) { return json({ error: 'sources_down', detail: kind === 'FUEL' ? String(e && e.message || e).slice(0, 200) : undefined }, 502, 'no-store'); }
   }
   if (u.searchParams.has('list')) {
     // The list takes ~5 s to build from the explorer. Serve the last good copy from Redis at once and rebuild it
