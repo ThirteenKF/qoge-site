@@ -50,11 +50,11 @@ module.exports = (req, res) => {
   const raw = String((req.query && req.query.id) || '').replace(/\.json$/i, '');
   res.setHeader('Access-Control-Allow-Origin', '*');
   if (raw === 'collection') {
-    res.setHeader('Cache-Control', 'public, s-maxage=86400, stale-while-revalidate=604800');
+    res.setHeader('Cache-Control', 'public, max-age=300, s-maxage=3600, stale-while-revalidate=86400');
     return res.status(200).json({ name: 'QOGE RIGS', description: DESC, image: SITE + 'pfp.png', external_link: URL });
   }
   const id = /^\d+$/.test(raw) ? Number(raw) : NaN;
   if (!(id >= 1 && id <= SUPPLY)) return res.status(404).json({ error: 'unknown token' });
-  res.setHeader('Cache-Control', 'public, s-maxage=86400, stale-while-revalidate=604800');
+  res.setHeader('Cache-Control', 'public, max-age=300, s-maxage=3600, stale-while-revalidate=86400');
   return res.status(200).json(token(id));
 };

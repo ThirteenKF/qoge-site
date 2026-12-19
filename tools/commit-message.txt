@@ -1,1 +1,1 @@
-QOGE RIGS: serve images over https from the site (IPFS behind an edge cache)
+QOGE RIGS: shorter browser cache for metadata
