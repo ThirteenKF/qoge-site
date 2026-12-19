@@ -162,7 +162,7 @@ export async function build(get = getJSON, pool = fuelPool) {
     const why = l < 300 ? ['liq_tiny'] : l < 2000 ? ['liq_small'] : [];
     if (hold && hold < 30) why.push('few_holders');
     const rec = {
-      c: null, a: FUEL.a, s: 'FUEL', n: 'QOGE Fuel', h: hold, p, mc: Math.round(p * fp.supply), ch: null,
+      c: { m: FUEL.pool, t: FUEL.a, q: FUEL.wq, k: 'FUEL', u: 'QUAI' }, a: FUEL.a, s: 'FUEL', n: 'QOGE Fuel', h: hold, p, mc: Math.round(p * fp.supply), ch: null,
       l, v: 0, q: 'WQUAI', ph: 'amm', src: 'qoge', m: FUEL.pool, qt: FUEL.wq, pc: null, cl: null, sp: null, last: null, tr: 0,
       t24: Number(ex.transfers_24h) || 0, b: Number(ex.created_at_block) || null, ts: ex.created_at_block ? blockTime(Number(ex.created_at_block)) : Date.parse('2026-12-19T06:02:20Z') / 1000,
       cr: lc(ex.creator_address) || null, icon: 'https://www.qoge.fun/fuel/logo-64.png',
@@ -191,6 +191,7 @@ export async function build(get = getJSON, pool = fuelPool) {
 //   GET /api/rug?chart=<token>&m=<market>&q=<quote>&k=AMM|CURVE&i=<seconds>
 export const INTERVALS = [900, 3600, 14400, 86400];
 export async function candles({ token, market, quote, kind, interval, count = 300 }, get = getJSON) {
+  if (kind === 'FUEL') return fuelCandles({ interval, count });
   const now = Math.floor(Date.now() / 1000);
   const j = await get(`${QNC}/trade-zone/history?marketAddress=${market}&token=${token}&quoteToken=${quote}&kind=${kind}&interval=${interval}&before=${now}&count=${count}`, 8000);
   const list = (j && j.payload && j.payload.data && j.payload.data.candles) || [];
@@ -342,4 +343,70 @@ export async function info({ a, m, t, q, k, inv }, get = getJSON) {
     // no candle older than the window = the token is younger than that; changes stay null
   }
   return out;
+}
+
+
+// ---------- QOGE Fuel price history straight from the chain ----------
+// The Fuel/WQUAI pool is not indexed by Quainance yet, so its candles are built from the pool's own Sync events
+// (reserves after every swap / liquidity change). Points are kept in Redis (scr:fuel:pts) and topped up
+// incrementally, so each call reads only the new blocks.
+const SYNC = '0x1c411e9a96e071241c2f21f7726b17ae89e3cab4c78be50e062b03a9fffbbad1';
+const FUEL_KEY = 'scr:fuel:pts';
+async function rpc(method, params, ms = 8000) {
+  const r = await fetch(RPC, { method: 'POST', headers: { 'content-type': 'application/json' }, signal: AbortSignal.timeout(ms),
+    body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }) });
+  const j = await r.json();
+  if (j.error) throw new Error('rpc ' + method + ': ' + (j.error.message || 'error'));
+  return j.result;
+}
+function findTs(o, d = 0) {   // the block timestamp lives in different places in Quai block JSON
+  if (!o || typeof o !== 'object' || d > 3) return null;
+  if (o.timestamp != null) { const v = Number(o.timestamp); if (v > 0) return v; }
+  for (const k of ['woHeader', 'header', 'wo', 'woBody']) { const v = findTs(o[k], d + 1); if (v) return v; }
+  return null;
+}
+const hex = n => '0x' + Number(n).toString(16);
+export async function fuelPoints(call = rpc, cache = { get: async () => rcmd(['GET', FUEL_KEY]), set: async v => rcmd(['SET', FUEL_KEY, v, 'EX', '2592000']) }) {
+  let st = null; try { st = JSON.parse((await cache.get()) || 'null'); } catch (e) {}
+  if (!st || !Array.isArray(st.p)) st = { b: 0, p: [] };
+  const head = Number(await call('quai_blockNumber', []));
+  let from = st.b ? st.b + 1 : Math.max(0, head - 60000);   // first run: the last ~60k blocks (pool is younger)
+  const logs = [];
+  let step = 5000, rounds = 0;
+  while (from <= head && rounds < 40) {
+    const to = Math.min(head, from + step - 1);
+    try {
+      const l = await call('quai_getLogs', [{ address: FUEL.pool, topics: [SYNC], fromBlock: hex(from), toBlock: hex(to) }]);
+      for (const x of l || []) logs.push(x);
+      from = to + 1; rounds++;
+    } catch (e) { if (step > 250) { step = Math.floor(step / 2); continue; } throw e; }
+  }
+  const scanned = from - 1;
+  // last Sync per block = the price at the end of that block
+  const byBlock = new Map();
+  for (const x of logs) {
+    const d = String(x.data || '').slice(2); if (d.length < 128) continue;
+    const r0 = Number(BigInt('0x' + d.slice(0, 64))) / 1e18, r1 = Number(BigInt('0x' + d.slice(64, 128))) / 1e18;
+    if (r0 > 0 && r1 > 0) byBlock.set(Number(x.blockNumber), r1 / r0);   // token0 = Fuel, token1 = WQUAI: QUAI per Fuel
+  }
+  const blocks = [...byBlock.keys()].sort((a, b) => a - b).slice(-400);
+  const ts = {};
+  let k = 0;
+  async function w() { while (k < blocks.length) { const b = blocks[k++]; try { ts[b] = findTs(await call('quai_getBlockByNumber', [hex(b), false])); } catch (e) {} } }
+  await Promise.all([w(), w(), w(), w(), w(), w()]);
+  for (const b of blocks) if (ts[b]) st.p.push([ts[b], byBlock.get(b), b]);
+  st.p.sort((a, b) => a[0] - b[0]); if (st.p.length > 20000) st.p = st.p.slice(-20000);
+  st.b = scanned;
+  await cache.set(JSON.stringify(st));
+  return st.p;
+}
+export async function fuelCandles({ interval, count = 300 }, points = fuelPoints) {
+  const pts = await points();
+  const by = new Map();
+  for (const [t, p] of pts) {
+    const b = Math.floor(t / interval) * interval, c = by.get(b);
+    if (!c) by.set(b, [b, p, p, p, p, 0]); else { c[2] = Math.max(c[2], p); c[3] = Math.min(c[3], p); c[4] = p; }
+  }
+  const candles = [...by.values()].sort((a, b) => a[0] - b[0]).slice(-count);
+  return { token: FUEL.a, market: FUEL.pool, quote: FUEL.wq, kind: 'FUEL', interval, candles };
 }

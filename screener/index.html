@@ -378,7 +378,7 @@ function side(t){var s=$('side');if(!t){s.innerHTML='<div class="empty">'+T('pic
  var now=Date.now()/1000,qp=t.p!=null&&DATA.quaiUsd?t.p/DATA.quaiUsd:null;
  var vn=t.copy?'<div class="vnote bad">⚠ '+esc(T('copyNote'))+'</div>':'';
  var why=t.why&&t.why.length?'<ul>'+t.why.map(function(w){return'<li>'+esc(T('why')[w]||w)+'</li>'}).join('')+'</ul>':'<div>'+esc(T('okWhy'))+'</div>';
- var buy=t.src==='qoge'?'<a class="btn" href="../fuel/#swapSec">'+T('bBuy')+' · qoge.fun</a>':(t.src==='quainance'||(!t.src&&t.p!=null))?'<a class="btn" href="https://www.quainance.com/'+t.a+'" target="_blank" rel="noopener">'+T('bBuy')+'</a>':'';
+ var buy=t.src==='qoge'?'<a class="btn" href="../fuel/#swapSec">Buy on qoge.fun</a>':(t.src==='quainance'||(!t.src&&t.p!=null))?'<a class="btn" href="https://www.quainance.com/'+t.a+'" target="_blank" rel="noopener">'+T('bBuy')+'</a>':'';
  s.innerHTML='<button class="close" id="xclose" aria-label="close">×</button><div class="sh">'+icon(t,'ic',128)+'<div><h2>'+esc(t.s)+'</h2><small>'+esc(t.n)+(t.q?' · '+esc(t.s)+' / '+esc(t.q):'')+'</small></div></div>'+vn+
   '<div class="price"><b>'+price(t.p)+'</b><i title="'+esc(T('chTip'))+'">'+(t.ch!=null?pct(t.ch):'')+'</i></div>'+
   '<div class="pq">'+(qp!=null?fq(qp)+' '+T('inQuai'):'')+(t.pc!=null?' · '+T('vsPair')+' '+(t.q==='WQI'?'Qi':'QUAI')+' '+pct(t.pc):'')+(!t.tr&&!t.ver?(qp!=null?' · ':'')+T('noTr'):'')+'</div>'+
@@ -476,7 +476,7 @@ function drawChart(t,raw,R){var box=$('cbox'),info=$('cinfo'),chg=$('chg');
  box.innerHTML='<svg width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'">'+g+'</svg><div class="tip" id="tip"></div>';
  var change=first?(lastV/first-1)*100:null;
  chg.innerHTML='<b>'+T('rg')[R.k]+'</b> '+pct(change)+(inWin.length?'':' · <span class="flat">'+T('cNone')+'</span>');
- var lastTrade=Math.round((now-lastTs)/86400),base=T('cIn')+' '+unit+' · '+T('lastTr')+' '+(lastTrade<1?T('today'):T('ago')(now-lastTs))+' · '+T('cSrc');info.textContent=base;
+ var lastTrade=Math.round((now-lastTs)/86400),base=T('cIn')+' '+unit+' · '+T('lastTr')+' '+(lastTrade<1?T('today'):T('ago')(now-lastTs))+' · '+(t.c&&t.c.k==='FUEL'?'candles: Fuel/WQUAI pool on chain':T('cSrc'));info.textContent=base;
  var tip=$('tip'),xh=$('xh'),xd=$('xd');
  function move(clientX){var r=box.getBoundingClientRect(),x=clientX-r.left;if(x<PL||x>PL+pw){hide();return}
   var ts=t0+(x-PL)/pw*(t1-t0),best=pts[0];for(var i=0;i<pts.length;i++){if(pts[i][0]<=ts)best=pts[i];else break}

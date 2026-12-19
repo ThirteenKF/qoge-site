@@ -181,7 +181,7 @@ export default async function handler(req, ctx) {
   if (u.searchParams.has('info')) {
     const A = /^0x[0-9a-f]{40}$/, g = n => lc(u.searchParams.get(n) || '');
     const a = g('info'), m = g('m'), t = g('t'), q = g('q'), k = (u.searchParams.get('k') || 'AMM').toUpperCase();
-    if (!A.test(a) || (m && (!A.test(m) || !A.test(t) || !A.test(q))) || !/^(AMM|CURVE)$/.test(k)) return json({ error: 'bad_request' }, 400, 'no-store');
+    if (!A.test(a) || (m && (!A.test(m) || !A.test(t) || !A.test(q))) || !/^(AMM|CURVE|FUEL)$/.test(k)) return json({ error: 'bad_request' }, 400, 'no-store');
     try { return json(await screenerInfo({ a, m: m || null, t, q, k, inv: u.searchParams.get('inv') === '1' }), 200, 'public, max-age=60, s-maxage=120, stale-while-revalidate=600'); }
     catch (e) { return json({ error: 'sources_down' }, 502, 'no-store'); }
   }
@@ -195,7 +195,7 @@ export default async function handler(req, ctx) {
     const A = /^0x[0-9a-f]{40}$/, p = k => lc(u.searchParams.get(k) || '');
     const token = p('chart'), market = p('m'), quote = p('q'), kind = (u.searchParams.get('k') || 'AMM').toUpperCase(), interval = Number(u.searchParams.get('i') || 86400);
     const count = Math.max(10, Math.min(300, Number(u.searchParams.get('n')) || 300));
-    if (!A.test(token) || !A.test(market) || !A.test(quote) || !['AMM', 'CURVE'].includes(kind) || !INTERVALS.includes(interval)) return json({ error: 'bad_request' }, 400, 'no-store');
+    if (!A.test(token) || !A.test(market) || !A.test(quote) || !['AMM', 'CURVE', 'FUEL'].includes(kind) || !INTERVALS.includes(interval)) return json({ error: 'bad_request' }, 400, 'no-store');
     try { return json(await screenerCandles({ token, market, quote, kind, interval, count }), 200, interval >= 14400 ? 'public, max-age=300, s-maxage=900, stale-while-revalidate=3600' : 'public, max-age=60, s-maxage=120, stale-while-revalidate=600'); }
     catch (e) { return json({ error: 'sources_down' }, 502, 'no-store'); }
   }
