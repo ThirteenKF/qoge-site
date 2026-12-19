@@ -1,1 +1,1 @@
-Ads: $1 in Fuel per 24 h; reactor.exe: gas check, price-check warning, skipped vs bought result
+Fuel page: powergrid bars follow the live load
