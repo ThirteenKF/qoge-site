@@ -4,6 +4,7 @@
 //   /whitelist address:<0x00…>  register / replace your wallet (QOGE Holder role required)
 //   /whitelist-me                show your registered wallet
 //   /pass                        personal link to buy the QOGE Fuel Pass (role "Fuel Pass", opens #research)
+//   /vote start|end|status       polls where only Fuel Pass holders vote (Manage Server to start/end)
 //   /wl-admin action:<status|export|close|open-next>   (only members with Manage Server;
 //                                                       export = CSV file, visible only to the admin)
 // GET  /api/discord?action=setup   registers the commands + finds the QOGE Holder role
@@ -304,6 +305,9 @@ export async function POST(request) {
       return await drawGiveaway(gid, i.channel_id, i.member.user.id);
     } catch (e) { console.error(e); return reply('⚠️ Ошибка, попробуй ещё раз / Error, try again'); }
   }
+  if (i.type === 3 && String(i.data?.custom_id || '').startsWith('vt:')) {
+    try { return await voteClick(i); } catch (e) { console.error(e); return reply('⚠️ Ошибка, попробуй ещё раз / Error, try again'); }
+  }
   if (i.type === 3 && String(i.data?.custom_id || '').startsWith('gw:')) {
     try { return await giveawayJoin(i); } catch (e) { console.error(e); return reply('⚠️ Ошибка, попробуй ещё раз / Error, try again'); }
   }
@@ -325,6 +329,7 @@ export async function POST(request) {
     if (i.data.name === 'wl-admin') return await admin(i);
     if (i.data.name === 'giveaway') return await giveaway(i);
     if (i.data.name === 'pass') return await passCmd(i);
+    if (i.data.name === 'vote') return await vote(i);
     return reply('Unknown command');
   } catch (e) {
     console.error(e);
@@ -345,6 +350,107 @@ async function passCmd(i) {
     (d ? `✅ Fuel Pass is active until **${d}**. Renew with the link: +30 days.\n\n` : '') +
     `⛽ **Fuel Pass** supports QOGE for 30 days for $3 in Fuel. Half of the Fuel burns, half goes to the reactor (buys $QOGE). The **Fuel Pass** role opens #research.\n` +
     `Your personal link (pay from it so the role goes to this account):\n${link}`);
+}
+
+// ---------- votes: only Fuel Pass holders can vote ----------
+// /vote start question options:"A | B | C" -> public card with one button per option (custom_id vt:<id>:<n>)
+// button -> Fuel Pass role (or an active pass in pass:exp) required; one vote per member, can be changed
+// the card shows live results; /vote end greys the buttons and shows the final result
+const VT = { cur: 'vt:current', q: id => `vt:${id}:q`, opts: id => `vt:${id}:opts`, votes: id => `vt:${id}:votes`, ended: id => `vt:${id}:ended`, msg: id => `vt:${id}:msg` };
+const AMBER = 0xffb000;
+const PASS_ROLE = env.PASS_ROLE_NAME || 'Fuel Pass';
+
+async function passRoleId() {
+  let id = await redis('GET', 'pass:role');
+  if (id) return id;
+  const roles = await discord(`/guilds/${GUILD_ID}/roles`);
+  const r = roles.find(x => x.name === PASS_ROLE);
+  if (!r) return null;
+  await redis('SET', 'pass:role', r.id, 'EX', '86400');
+  return r.id;
+}
+
+function voteCard(id, q, opts, counts, ended) {
+  const total = counts.reduce((a, b) => a + b, 0);
+  const max = Math.max(0, ...counts);
+  const lines = opts.map((o, n) => {
+    const c = counts[n] || 0, pct = total ? Math.round(c / total * 100) : 0;
+    const bar = '█'.repeat(Math.round(pct / 10)) + '░'.repeat(10 - Math.round(pct / 10));
+    return `${ended && c === max && total ? '🏆' : `**${n + 1}.**`} ${o}\n\`${bar}\` ${pct}% · ${c}`;
+  }).join('\n\n');
+  const foot = ended
+    ? `⏹ Голосование завершено · голосов: **${total}**\n⏹ Vote ended · votes: **${total}**`
+    : `🗳 Голосов / Votes: **${total}**\n🔒 Голосуют только владельцы **Fuel Pass** (/pass). Голос можно изменить.\n🔒 Only **Fuel Pass** holders vote (/pass). You can change your vote.`;
+  return {
+    embeds: [{ color: ended ? 0x5b5b66 : AMBER, title: (ended ? '🗳 Итог / Result: ' : '🗳 ') + q, description: lines + '\n\n' + foot }],
+    components: [{ type: 1, components: opts.map((o, n) => ({
+      type: 2, style: ended ? 2 : 1, custom_id: `vt:${id}:${n}`, disabled: !!ended,
+      label: `${n + 1}. ${o}`.slice(0, 80),
+    })) }],
+  };
+}
+
+async function voteCounts(id, n) {
+  const all = (await redis('HGETALL', VT.votes(id))) || [];
+  const c = Array(n).fill(0);
+  for (let k = 1; k < all.length; k += 2) { const v = Number(all[k]); if (v >= 0 && v < n) c[v]++; }
+  return c;
+}
+
+async function vote(i) {
+  const sub = i.data.options?.[0] || {};
+  const opt = Object.fromEntries((sub.options || []).map(o => [o.name, o.value]));
+  if (sub.name === 'start') {
+    if (i.channel?.type === 11 || i.channel?.type === 12)
+      return reply('⚠️ Запусти голосование в самом канале, не в ветке.\n\n⚠️ Start the vote in the channel itself, not in a thread.');
+    const q = String(opt.question || '').trim().slice(0, 200);
+    const opts = String(opt.options || '').split('|').map(x => x.trim().slice(0, 70)).filter(Boolean).slice(0, 5);
+    if (!q || opts.length < 2) return reply('❌ Нужен вопрос и 2–5 вариантов через `|`, например: `Игра | Открытки | GPU-майнер`\n\n❌ Need a question and 2–5 options separated by `|`.');
+    const id = String(Date.now());
+    await redis('SET', VT.q(id), q);
+    await redis('SET', VT.opts(id), JSON.stringify(opts));
+    await redis('SET', VT.cur, id);
+    return pub(voteCard(id, q, opts, Array(opts.length).fill(0), false));
+  }
+  const id = await redis('GET', VT.cur);
+  if (!id) return reply('Нет голосования / No vote. `/vote start`');
+  const q = await redis('GET', VT.q(id)), opts = JSON.parse((await redis('GET', VT.opts(id))) || '[]');
+  const counts = await voteCounts(id, opts.length), total = counts.reduce((a, b) => a + b, 0);
+  const ended = await redis('GET', VT.ended(id));
+  const summary = opts.map((o, n) => `${n + 1}. ${o}: **${counts[n]}**`).join('\n');
+  if (sub.name === 'status') return reply(`🗳 **${q}** · ${ended ? 'завершено / ended' : 'идёт / running'} · голосов / votes: **${total}**\n${summary}`);
+  if (sub.name === 'end') {
+    if (ended) return reply('Уже завершено / Already ended.');
+    await redis('SET', VT.ended(id), '1');
+    const where = await redis('GET', VT.msg(id));
+    if (where) { const [ch, msg] = where.split('/'); try { await discord(`/channels/${ch}/messages/${msg}`, { method: 'PATCH', body: JSON.stringify(voteCard(id, q, opts, counts, true)) }); } catch (e) { console.error('vote end', e.message); } }
+    return pub(voteCard(id, q, opts, counts, true));
+  }
+  return reply('Unknown');
+}
+
+async function voteClick(i) {
+  const [, id, ns] = i.data.custom_id.split(':'), n = Number(ns), uid = i.member.user.id;
+  const q = await redis('GET', VT.q(id)), opts = JSON.parse((await redis('GET', VT.opts(id))) || '[]');
+  if (!q || !(n >= 0 && n < opts.length)) return reply('⚠️ Голосование не найдено / Vote not found.');
+  if (await redis('GET', VT.ended(id))) return reply('⏹ Голосование завершено.\n\n⏹ This vote has ended.');
+  const rid = await passRoleId();
+  const until = Number(await redis('ZSCORE', 'pass:exp', uid)) || 0;
+  if (!((rid && i.member.roles.includes(rid)) || until > Date.now()))
+    return reply('🔒 Голосовать могут только владельцы **Fuel Pass**. Напиши `/pass`, чтобы получить его ($3 в Fuel на 30 дней).\n\n🔒 Only **Fuel Pass** holders can vote. Type `/pass` to get one ($3 in Fuel for 30 days).');
+  const prev = await redis('HGET', VT.votes(id), uid);
+  await redis('HSET', VT.votes(id), uid, String(n));
+  if (i.message?.id) await redis('SET', VT.msg(id), `${i.channel_id}/${i.message.id}`);
+  const counts = await voteCounts(id, opts.length);
+  // update the public card with the new numbers; the voter's own confirmation goes as a follow-up
+  const card = voteCard(id, q, opts, counts, false);
+  const note = prev == null ? `✅ Голос принят: **${opts[n]}**\n\n✅ Vote counted: **${opts[n]}**`
+    : String(prev) === String(n) ? `👌 Ты уже голосуешь за **${opts[n]}**.\n\n👌 You already voted for **${opts[n]}**.`
+    : `🔁 Голос изменён: **${opts[n]}**\n\n🔁 Vote changed: **${opts[n]}**`;
+  try {
+    await discord(`/channels/${i.channel_id}/messages/${i.message.id}`, { method: 'PATCH', body: JSON.stringify(card) });
+  } catch (e) { console.error('vote patch', e.message); return Response.json({ type: 7, data: card }); }
+  return reply(note);
 }
 
 // ---------- admin endpoints ----------
@@ -384,6 +490,18 @@ const COMMANDS = [
   {
     name: 'pass', type: 1, contexts: [0],
     description: 'Fuel Pass: поддержать QOGE и открыть #research / Support QOGE and open #research',
+  },
+  {
+    name: 'vote', type: 1, contexts: [0], default_member_permissions: MANAGE_GUILD,
+    description: 'Голосование для Fuel Pass / Vote for Fuel Pass holders',
+    options: [
+      { type: 1, name: 'start', description: 'Начать голосование / Start a vote', options: [
+        { type: 3, name: 'question', required: true, max_length: 200, description: 'Вопрос / Question' },
+        { type: 3, name: 'options', required: true, max_length: 400, description: 'Варианты через | (2–5) / Options separated by |' },
+      ] },
+      { type: 1, name: 'end', description: 'Завершить и показать итог / End and show the result' },
+      { type: 1, name: 'status', description: 'Текущие результаты / Current results' },
+    ],
   },
   { name: CMD_DRAW, type: 3, contexts: [0], default_member_permissions: MANAGE_GUILD },
   { name: CMD_CLOSE, type: 3, contexts: [0], default_member_permissions: MANAGE_GUILD },
