@@ -1,1 +1,1 @@
-Fuel page: progress log, best hash, auto-start, GPU soon label
+Fuel page: background miner log runs only while mining

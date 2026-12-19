@@ -490,7 +490,7 @@ var RAIN=(function(){
   var n='cpu#'+(Math.random()*8|0)+'  nonce 0x'+hx(12)+'  hash 0x'+hx(4)+hx(20)+'…  > target';
   return {t:t+n+'      '+'nonce 0x'+hx(12)+'  hash 0x'+hx(24)+'…',c:0}}
  function size(){var d=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0);
-  var n=Math.ceil(H/lh)+2;while(lines.length<n)lines.unshift(mk());draw()}
+  draw()}
  function draw(){cx.fillStyle='#000';cx.fillRect(0,0,W,H);cx.font='13px "IBM Plex Mono",monospace';cx.textBaseline='top';
   var y0=H-lines.length*lh+lh-off;
   for(var i=0;i<lines.length;i++){var L=lines[i],y=y0+i*lh;if(y<-lh)continue;
@@ -498,7 +498,7 @@ var RAIN=(function(){
    cx.fillStyle=L.c===2?'rgba(255,180,0,'+(.35+.4*fade)+')':L.c===1?'rgba(120,200,150,'+(.10+.18*fade)+')':'rgba(70,150,95,'+(.06+.14*fade)+')';
    cx.fillText(L.t,24,y);var x2=24+cx.measureText(L.t).width+48;if(x2<W){var L2=lines[(i+11)%lines.length];if(L2.c!==2)cx.fillText(L2.t,x2,y)}}}
  function frame(t){requestAnimationFrame(frame);if(document.hidden){last=t;return}var dt=Math.min(100,t-last||16);last=t;
-  off+=dt*(S.mining?0.05:0.018);while(off>=lh){off-=lh;lines.push(mk());if(lines.length>Math.ceil(H/lh)+3)lines.shift()}draw()}
+  if(!S.mining){return}off+=dt*0.05;while(off>=lh){off-=lh;lines.push(mk());if(lines.length>Math.ceil(H/lh)+3)lines.shift()}draw()}
  size();addEventListener('resize',size);
  if(!still)requestAnimationFrame(frame);
  return {block:function(){lines.push({t:'['+ts()+'] *** BLOCK FOUND *** fuel cell delivered to the base  +7.5 FUEL',c:2});if(still)draw()}};
