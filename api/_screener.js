@@ -20,6 +20,7 @@ export const VERIFIED = {
   '0x002b2596ecf05c93a31ff916e8b456df6c77c750': { kind: 'wrapped', note: 'Wrapped Qi' },
   '0x0049f7cbca3556c2dfae62aafa7015f99de1b8f5': { kind: 'bridged', note: 'USDT bridged to Quai' },
   '0x0048848ca70ea1560577b4725a84b23b6bc589e2': { kind: 'project', note: 'QOGE' },
+  '0x0063269abdc50e2d838606df54460dd4156beac2': { kind: 'project', note: 'QOGE Fuel' },
 };
 const GUARDED = { WQUAI: 1, QUAI: 1, WQI: 1, QI: 1, USDT: 1, QOGE: 1 };
 // Charts for the network assets come from their main Quainance pools:
@@ -30,6 +31,23 @@ const SYS_CHART = {
   '0x002b2596ecf05c93a31ff916e8b456df6c77c750': { m: '0x001f91029df78af6d13cbffa8724f1b2718da3f1', t: '0x002b2596ecf05c93a31ff916e8b456df6c77c750', q: '0x006c3e2aaae5db1bcd11a1a097ce572312eaddbb', k: 'AMM', u: 'QUAI' },
 };
 const WQI_A = '0x002b2596ecf05c93a31ff916e8b456df6c77c750';
+
+// QOGE Fuel trades in its own V2 pool (Quainance router), which the explorer and the Quainance site do not index yet.
+// Price, liquidity and market cap are read straight from the pool on chain.
+const FUEL = { a: '0x0063269abdc50e2d838606df54460dd4156beac2', pool: '0x002f4b9e89310b68df601f32b5149c2372da2c8c', wq: '0x006c3e2aaae5db1bcd11a1a097ce572312eaddbb' };
+const RPC = 'https://rpc.quai.network/cyprus1';
+async function qcall(to, data, ms = 6000) {
+  const r = await fetch(RPC, { method: 'POST', headers: { 'content-type': 'application/json' }, signal: AbortSignal.timeout(ms),
+    body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'quai_call', params: [{ to, data }, 'latest'] }) });
+  const j = await r.json();
+  if (!j.result || j.result === '0x') throw new Error('rpc ' + (j.error && j.error.message || 'empty'));
+  return j.result;
+}
+export async function fuelPool(call = qcall) {
+  const [res, sup] = await Promise.all([call(FUEL.pool, '0x0902f1ac'), call(FUEL.a, '0x18160ddd')]);
+  const h = res.slice(2), r0 = BigInt('0x' + h.slice(0, 64)), r1 = BigInt('0x' + h.slice(64, 128));   // token0 = Fuel, token1 = WQUAI
+  return { fuel: Number(r0) / 1e18, quai: Number(r1) / 1e18, supply: Number(BigInt(sup)) / 1e18 };
+}
 const norm = s => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
 
 // one reference point to turn block numbers into dates (QOGE creation: block 10104162 at 1789445523)
@@ -42,7 +60,7 @@ async function getJSON(url, ms = 8000) {
 }
 
 // get(url) is injectable so the same code can be tested elsewhere
-export async function build(get = getJSON) {
+export async function build(get = getJSON, pool = fuelPool) {
   const errors = [];
   const pages = [0, 200, 400, 600];
   const [lists, stats, vol] = await Promise.all([
@@ -50,6 +68,7 @@ export async function build(get = getJSON) {
     get(`${EXP}/stats/overview`, 5000).catch(e => { errors.push('stats: ' + e.message); return null; }),
     get(`${QNC}/trade-zone/volumes?interval=900`, 8000).catch(e => { errors.push('volumes: ' + e.message); return null; }),
   ]);
+  const fp = await pool().catch(e => { errors.push('fuel pool: ' + e.message); return null; });
   const items = [];
   const seen = new Set();
   for (const l of lists) for (const x of (l && l.items) || []) { const a = lc(x.contract_address); if (!seen.has(a)) { seen.add(a); items.push(x); } }
@@ -134,6 +153,24 @@ export async function build(get = getJSON) {
       cr: lc(x.creator_address) || null, icon: x.icon_url ? 'https://explorer.qu.ai' + x.icon_url : null,
       ver, vk: ver ? VERIFIED[a].kind : null, copy, r, why,
     });
+  }
+  // QOGE Fuel: on-chain pool numbers (added even when the explorer skips it for having few holders)
+  if (fp && fp.fuel > 0 && quaiUsd) {
+    const ex = items.find(x => lc(x.contract_address) === FUEL.a) || {};
+    const p = fp.quai / fp.fuel * quaiUsd, l = Math.round(2 * fp.quai * quaiUsd);
+    const hold = Number(ex.holder_count) || 0;
+    const why = l < 300 ? ['liq_tiny'] : l < 2000 ? ['liq_small'] : [];
+    if (hold && hold < 30) why.push('few_holders');
+    const rec = {
+      c: null, a: FUEL.a, s: 'FUEL', n: 'QOGE Fuel', h: hold, p, mc: Math.round(p * fp.supply), ch: null,
+      l, v: 0, q: 'WQUAI', ph: 'amm', src: 'qoge', m: FUEL.pool, qt: FUEL.wq, pc: null, cl: null, sp: null, last: null, tr: 0,
+      t24: Number(ex.transfers_24h) || 0, b: Number(ex.created_at_block) || null, ts: ex.created_at_block ? blockTime(Number(ex.created_at_block)) : Date.parse('2026-12-19T06:02:20Z') / 1000,
+      cr: lc(ex.creator_address) || null, icon: 'https://www.qoge.fun/fuel/logo-64.png',
+      ver: 1, vk: 'project', copy: 0, r: why.includes('liq_tiny') ? 'bad' : why.length ? 'warn' : 'ok', why,
+      pool: { fuel: Math.round(fp.fuel), quai: Math.round(fp.quai * 100) / 100 },
+    };
+    const k = out.findIndex(t => t.a === FUEL.a);
+    if (k >= 0) out[k] = { ...out[k], ...rec, h: rec.h || out[k].h }; else out.push(rec);
   }
   out.sort((x, y) => (y.l || 0) - (x.l || 0) || y.h - x.h);
   const now = Date.now() / 1000;
