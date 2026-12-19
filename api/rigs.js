@@ -1,8 +1,12 @@
-// QOGE RIGS NFT metadata (Bazarr launchpad). GET /rigs/meta/<1..1998> and /rigs/meta/collection.
-// Images live in IPFS; this function only serves the JSON. Generated from the collection plan.
-const IMAGES = 'ipfs://bafybeidn2q6a5q663n35jzfpkhza5pkyosrjscdlkcw3sbytkhwzf547bq/images/';
-const PFP = 'ipfs://bafybeicqfhardhcfoppdgsawzr7jg4pxtxkib5sqkecd5a7pebw7wd2hoy';
+// QOGE RIGS NFT metadata (Bazarr launchpad).
+// GET /rigs/meta/<1..1998> and /rigs/meta/collection -> token JSON.
+// GET /rigs/img/<1..1998>.webp and /rigs/img/pfp.png -> the image, fetched once from IPFS and cached at Vercel's edge.
+// The files themselves live in IPFS (CIDs below); public IPFS gateways are slow or blocked, so marketplaces get https links here.
 const SUPPLY = 1998;
+const IMAGES_CID = 'bafybeidn2q6a5q663n35jzfpkhza5pkyosrjscdlkcw3sbytkhwzf547bq/images/';
+const PFP_CID = 'bafybeicqfhardhcfoppdgsawzr7jg4pxtxkib5sqkecd5a7pebw7wd2hoy';
+const GATEWAYS = ['https://gateway.pinata.cloud/ipfs/', 'https://dweb.link/ipfs/', 'https://ipfs.io/ipfs/'];
+const SITE = 'https://www.qoge.fun/rigs/img/';
 const KEYS = ["Rarity", "Rig", "Background", "Helmet", "Extra", "Fuel Cells", "Code"];
 const VALS = [["COMMON", "EPIC", "LEGENDARY", "RARE"], ["4x GPU", "6x GPU", "ASIC Container", "ASIC Stack", "ASIC Wall", "Beige Tower", "Black Tower", "Laptop", "Plasma Core", "Red Core", "Twin Core", "Water-cooled"], ["Aurora", "Dawn", "Dust Storm", "Eclipse", "Night"], ["Amber", "Cyan", "Gold", "Green", "Purple", "Red", "White"], ["Antenna", "Dome", "None", "Rocket", "Satellite", "Two Moons"], ["0", "1", "2", "3", "4", "5"], [".bat", "asm", "binary", "hexdump"]];
 const NUM = [false, false, false, false, false, true, false];
@@ -15,15 +19,39 @@ function token(id) {
   const r = ROWS.substr((id - 1) * KEYS.length, KEYS.length);
   const attrs = KEYS.map((k, i) => { const v = VALS[i][r.charCodeAt(i) - 48]; return { trait_type: k, value: NUM[i] ? Number(v) : v }; });
   const rarity = attrs[0].value;
-  return { name: 'QOGE Rig #' + String(id).padStart(4, '0') + ' — ' + RN[rarity], description: DESC, image: IMAGES + id + '.webp', external_url: URL, attributes: attrs };
+  return { name: 'QOGE Rig #' + String(id).padStart(4, '0') + ' — ' + RN[rarity], description: DESC, image: SITE + id + '.webp', external_url: URL, attributes: attrs };
+}
+
+
+async function image(req, res, raw) {
+  let path, type;
+  if (raw === 'pfp.png' || raw === 'pfp') { path = PFP_CID; type = 'image/png'; }
+  else { const m = /^(\d+)(\.webp)?$/.exec(raw); const id = m ? Number(m[1]) : NaN;
+    if (!(id >= 1 && id <= SUPPLY)) return res.status(404).json({ error: 'unknown image' });
+    path = IMAGES_CID + id + '.webp'; type = 'image/webp'; }
+  for (const g of GATEWAYS) {
+    try {
+      const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 12000);
+      const r = await fetch(g + path, { signal: ctl.signal, headers: { 'user-agent': 'qoge-rigs/1.0' } }); clearTimeout(t);
+      if (!r.ok) continue;
+      const buf = Buffer.from(await r.arrayBuffer());
+      if (buf.length < 100) continue;
+      res.setHeader('Content-Type', type);
+      res.setHeader('Cache-Control', 'public, max-age=86400, s-maxage=31536000, immutable');
+      return res.status(200).send(buf);
+    } catch (e) { /* try the next gateway */ }
+  }
+  res.setHeader('Cache-Control', 'no-store');
+  return res.status(502).json({ error: 'image temporarily unavailable' });
 }
 
 module.exports = (req, res) => {
+  if (req.query && req.query.img != null) return image(req, res, String(req.query.img));
   const raw = String((req.query && req.query.id) || '').replace(/\.json$/i, '');
   res.setHeader('Access-Control-Allow-Origin', '*');
   if (raw === 'collection') {
     res.setHeader('Cache-Control', 'public, s-maxage=86400, stale-while-revalidate=604800');
-    return res.status(200).json({ name: 'QOGE RIGS', description: DESC, image: PFP, external_link: URL });
+    return res.status(200).json({ name: 'QOGE RIGS', description: DESC, image: SITE + 'pfp.png', external_link: URL });
   }
   const id = /^\d+$/.test(raw) ? Number(raw) : NaN;
   if (!(id >= 1 && id <= SUPPLY)) return res.status(404).json({ error: 'unknown token' });

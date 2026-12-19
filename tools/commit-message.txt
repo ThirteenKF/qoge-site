@@ -1,1 +1,1 @@
-Fuel page: reactor Fuel meter; add QOGE RIGS metadata endpoint
+QOGE RIGS: serve images over https from the site (IPFS behind an edge cache)
