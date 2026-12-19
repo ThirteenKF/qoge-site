@@ -191,6 +191,21 @@ pre{font:inherit;white-space:pre}
       <div class="d" style="font-size:12px;margin-top:6px" data-t="swNote"></div>
      </div>
     </div>
+    <div class="sec" id="ads">
+     <h3>ads.exe</h3>
+     <div class="box"><span class="lbl" data-t="adL"></span>
+      <div class="d" style="font-size:13px" data-t="adP"></div>
+      <textarea id="adText" maxlength="90" rows="2" style="width:100%;margin-top:10px;background:#000;border:1px solid #333;color:#fff;font:600 14px 'IBM Plex Mono',monospace;padding:8px 10px;resize:vertical" data-ph="adPh"></textarea>
+      <div class="d" style="font-size:12px;text-align:right" id="adCount">0/90</div>
+      <div class="kv" style="grid-template-columns:1fr;margin-top:4px">
+       <div><span data-t="adPrice"></span><span class="dots"></span><b id="adPx">—</b></div>
+       <div><span data-t="adSlots"></span><span class="dots"></span><b id="adSl">—</b></div>
+      </div>
+      <button class="k go" id="adGo" data-t="adBuy" style="margin-top:8px"></button>
+      <div class="log hide" id="adLog" style="height:auto"></div>
+      <div class="d" style="font-size:12px;margin-top:6px" data-t="adNote"></div>
+     </div>
+    </div>
     <div class="sec">
      <h3>reactor.exe</h3>
      <div class="box"><span class="lbl" data-t="bbL"></span>
@@ -315,6 +330,7 @@ function applyLang(){
  try{if(!TEST&&typeof SW!=='undefined'&&SW)swSide(SW.side)}catch(e){}
  document.documentElement.lang=lang;$('bLang').textContent=lang==='ru'?'EN':'RU';
  document.querySelectorAll('[data-t]').forEach(function(el){el.innerHTML=T(el.getAttribute('data-t'))});
+ document.querySelectorAll('[data-ph]').forEach(function(el){el.placeholder=T(el.getAttribute('data-ph'))});
  $('bMine').textContent=S.mining?T('stop'):T('start');$('netName').textContent=TEST?T('netTest'):T('netMain');$('ttl').textContent='C:\\WINDOWS\\system32\\cmd.exe - fuel-miner.bat'+(TEST?' --orchard':'');
  if(S.acct)$('acct').textContent=short(S.acct);
   render();
@@ -608,6 +624,37 @@ function pollReactor(){call(N.fuel,SEL.bal+pad(N.reactor)).then(function(r){var 
  if(mx){var p=Number(have)/Number(mx);$('rfBar').textContent=asciiBar(Math.min(1,p),24)+' '+Math.min(100,p*100).toFixed(0)+'%';
   $('rfHint').textContent=p>=0.9?T('rfOk'):T('rfWait').split('{m}').join(fmt(mx,0))}}).catch(function(){})}
 pollReactor();setInterval(pollReactor,30000);
+
+
+/* ---------------- ads in the main-page news ticker, paid in Fuel ---------------- */
+Object.assign(D.en,{adL:' NEWS TICKER AD ',adP:'Put your line in the news ticker on qoge.fun for 24 hours. Paid in Fuel: half burns, half feeds the reactor.',adPh:'Your text, 10-90 characters',adPrice:'Price for 24 h',adSlots:'Free slots',adBuy:'Pay and publish',
+ adNote:'Text only: no links, @handles or wallet requests. The owner may remove ads that break the rules; spent Fuel is not refunded.',adQuote:'Checking price…',adApprove:'Step 1 of 2: allow the Furnace to take {n} Fuel. Confirm in Pelagus…',adPay:'Step 2 of 2: pay {n} Fuel. Confirm in Pelagus…',adClaim:'Payment confirmed. Publishing…',adOk:'Published! Your ad is in the ticker until {t}.',adLow:'Not enough Fuel: you have {h}, need {n}. Buy Fuel in swap.exe.',adQueue:'All slots are busy: your ad starts {t}.'});
+Object.assign(D.ru,{adL:' РЕКЛАМА В БЕГУЩЕЙ СТРОКЕ ',adP:'Твоя строка в бегущей строке qoge.fun на 24 часа. Оплата в Fuel: половина сгорает, половина кормит реактор.',adPh:'Твой текст, 10–90 символов',adPrice:'Цена за 24 ч',adSlots:'Свободных мест',adBuy:'Оплатить и опубликовать',
+ adNote:'Только текст: без ссылок, @ников и просьб о кошельке. Владелец может снять рекламу, нарушающую правила; потраченный Fuel не возвращается.',adQuote:'Считаю цену…',adApprove:'Шаг 1 из 2: разреши печи взять {n} Fuel. Подтверди в Pelagus…',adPay:'Шаг 2 из 2: оплати {n} Fuel. Подтверди в Pelagus…',adClaim:'Оплата прошла. Публикую…',adOk:'Опубликовано! Реклама в бегущей строке до {t}.',adLow:'Не хватает Fuel: у тебя {h}, нужно {n}. Купи Fuel в swap.exe.',adQueue:'Все места заняты: реклама начнётся {t}.'});
+var AD={q:null,t:0};
+function adLog(h,c){var l=$('adLog');l.classList.remove('hide');l.innerHTML='<span class="'+(c||'')+'">'+h+'</span>'}
+function adQuote(){var txt=$('adText').value;$('adCount').textContent=txt.length+'/90';if(TEST){$('adPx').textContent='—';return}
+ if(txt.trim().length<10){AD.q=null;$('adPx').textContent='—';return}
+ var id=++AD.t;fetch('/api/ads?action=quote&text='+encodeURIComponent(txt)).then(function(r){return r.json()}).then(function(j){if(id!==AD.t)return;
+  if(j.error){AD.q=null;$('adPx').textContent='—';adLog(esc(j.error),'bad');return}
+  AD.q=j;$('adLog').classList.add('hide');$('adPx').textContent=Number(j.fuel).toLocaleString(lang==='ru'?'ru-RU':'en-US')+' FUEL ($'+j.priceUsd+')';$('adSl').textContent=j.slotsFree+' / 3'}).catch(function(){})}
+$('adText').oninput=function(){clearTimeout(AD.d);AD.d=setTimeout(adQuote,400)};
+function adSend(to,data){return window.pelagus.request({method:'quai_sendTransaction',params:[{from:S.acct,to:to,data:data,value:'0x0'}]})}
+function adClaim(tx,text,tries){return fetch('/api/ads',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({tx:tx,text:text})}).then(function(r){return r.json().then(function(j){
+  if(r.status===409&&/not confirmed/.test(j.error||'')&&tries<8)return sleep(5000).then(function(){return adClaim(tx,text,tries+1)});if(!j.ok)throw new Error(j.error||'error');return j})})}
+$('adGo').onclick=function(){if(TEST)return;
+ var go=S.acct?Promise.resolve():connect();
+ go.then(function(){if(!S.acct)return;var q=AD.q;if(!q){adQuote();return}
+  $('adGo').disabled=true;var need=BigInt(q.fuelWei),fmtN=Number(q.fuel).toLocaleString(lang==='ru'?'ru-RU':'en-US');
+  return call(N.fuel,SEL.bal+pad(S.acct)).then(function(b){if(big(b)<need)throw new Error(T('adLow').replace('{h}',fmt(big(b),0)).replace('{n}',fmtN));
+   return call(N.fuel,'0xdd62ed3e'+pad(S.acct)+pad(N.furnace))}).then(function(al){if(big(al)>=need)return;adLog(T('adApprove').replace('{n}',fmtN),'y');
+   return adSend(N.fuel,'0x095ea7b3'+pad(N.furnace)+pad(need)).then(waitTx)}).then(function(){adLog(T('adPay').replace('{n}',fmtN),'y');
+   return adSend(N.furnace,'0xb3a49eae'+pad(need)+pad(q.itemId))}).then(function(h){adLog('<span class="d">…</span> '+txLink(h));return waitTx(h).then(function(){adLog(T('adClaim'),'y');return adClaim(h,q.text,0)})})
+   .then(function(j){var tm=new Date(j.ad.until).toLocaleString(lang==='ru'?'ru-RU':'en-US',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+    adLog((j.ad.start>Date.now()+60000?T('adQueue').replace('{t}',new Date(j.ad.start).toLocaleString(lang==='ru'?'ru-RU':'en-US',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))+' ':'')+T('adOk').replace('{t}',tm),'ok');poll(true);adQuote()});
+ }).catch(function(e){adLog(esc(shortErr(e)),'bad')}).then(function(){$('adGo').disabled=false});
+};
+if(TEST)$('ads').classList.add('hide');
 
 /* ---------------- contracts box + start ---------------- */
 function aLink(lbl,a){return lbl+': <a href="'+N.scan+'/address/'+a+'" target="_blank" rel="noopener">'+a+'</a>'}

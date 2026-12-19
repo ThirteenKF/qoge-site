@@ -1,1 +1,1 @@
-Fuel page: link the pool on Quaiscan until Quainance opens the Trade Zone market
+Ticker ads paid in Fuel: /api/ads, ads.exe on the Fuel page, AD label in the main ticker

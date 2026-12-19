@@ -683,6 +683,12 @@ class Component extends DCLogic {
         if (m && m.updatedAt && !m.error) { this.liveMetrics = m; window.QOGE_METRICS = m; this.tickerKey = null; this.setState({ metrics: m }); }
       }).catch(() => {});
     }
+    // Paid ads (QOGE Fuel, /api/ads): shown in the ticker with an AD label
+    if (location.protocol.startsWith('http') && !location.hostname.endsWith('github.io')) {
+      fetch('/api/ads').then(r => r.ok ? r.json() : null).then(j => {
+        if (j && Array.isArray(j.ads) && j.ads.length) { window.QOGE_ADS = j.ads; this.tickerKey = null; this.setState({ adsN: j.ads.length }); }
+      }).catch(() => {});
+    }
     this.initVisit();
     const js = document.createElement('script');
     js.src = 'assets/journal.js?t=' + Math.floor(Date.now() / 3600000);
@@ -1167,7 +1173,9 @@ class Component extends DCLogic {
     live.forEach((x, i) => items.splice(1 + i * 3, 0, [x, true]));
     const bk = window.QNN_BREAKING, bh = bk && (bk[L] || bk.en);
     if (bh) items.unshift([bh, 'bk']);
-    return { key: [L, hour, m.updatedAt, bank.length, bh ? bk.id : ''].join('|'), items };
+    const ads = (window.QOGE_ADS || []).filter(x => x && x.text && x.until > Date.now());
+    ads.forEach((x, i) => items.splice(Math.min(items.length, 2 + i * 4), 0, [x.text, 'ad']));
+    return { key: [L, hour, m.updatedAt, bank.length, bh ? bk.id : '', ads.map(x => x.id).join(',')].join('|'), items };
   }
   renderTicker(t, L) {
     const { key, items } = this.tickerItems(t, L);
@@ -1177,6 +1185,8 @@ class Component extends DCLogic {
     const run = k => items.flatMap(([txt, live], i) => [
       live === 'bk'
         ? e('a', { key: k + i, href: BK.url, style: { color: '#ff9a3c', fontWeight: 700, textDecoration: 'none' } }, e('span', { style: { background: '#e8701f', color: '#fff', padding: '2px 8px', marginRight: 8, fontWeight: 900 } }, '⚡ ' + bkL), txt)
+        : live === 'ad'
+        ? e('a', { key: k + i, href: 'fuel/#ads', style: { color: 'inherit', textDecoration: 'none' } }, e('span', { style: { border: '1px solid currentColor', padding: '0 6px', marginRight: 8, fontSize: 11, fontWeight: 900, letterSpacing: '.08em', opacity: .75 } }, L === 'ru' ? 'РЕКЛАМА' : 'AD'), txt)
         : e('span', { key: k + i }, live ? e('span', { style: { color: RED } }, '● ') : null, txt),
       e('span', { key: k + 's' + i, style: { color: RED } }, '✦')]);
     this.tickerKey = key;
