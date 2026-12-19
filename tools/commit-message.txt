@@ -1,1 +1,1 @@
-Main page: Fuel hub in cmd style, FUEL stop on the rocket rail; HOWTO_BUY.TXT
+Fuel hub in cmd style, FUEL rail stop, Fuel preview image, collapsible docs, no browser auto-translate on /fuel
