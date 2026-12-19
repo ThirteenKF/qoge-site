@@ -1175,6 +1175,8 @@ class Component extends DCLogic {
     if (bh) items.unshift([bh, 'bk']);
     const ads = (window.QOGE_ADS || []).filter(x => x && x.text && x.until > Date.now());
     ads.forEach((x, i) => items.splice(Math.min(items.length, 2 + i * 4), 0, [x.text, 'ad']));
+    // Free slot (max 3 paid ads at once): show a demo line that sells the slot itself
+    if (ads.length < 3) items.splice(Math.min(items.length, 2 + ads.length * 4 + 2), 0, [L === 'ru' ? 'Здесь может быть твоя строка: 24 часа в бегущей строке QOGE за $2 в Fuel → qoge.fun/fuel' : 'Your line could be here: 24 hours in the QOGE news ticker for $2 in Fuel → qoge.fun/fuel', 'ad']);
     return { key: [L, hour, m.updatedAt, bank.length, bh ? bk.id : '', ads.map(x => x.id).join(',')].join('|'), items };
   }
   renderTicker(t, L) {
