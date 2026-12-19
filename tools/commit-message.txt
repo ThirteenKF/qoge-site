@@ -1,0 +1,1 @@
+Fuel Pass: shorter status line
