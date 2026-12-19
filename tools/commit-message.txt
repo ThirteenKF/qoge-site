@@ -1,1 +1,1 @@
-Launch QOGE Fuel: miner page on mainnet, logo, Fuel link in nav
+Fuel page: buy/sell Fuel via Quainance router

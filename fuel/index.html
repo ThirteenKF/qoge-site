@@ -165,6 +165,21 @@ pre{font:inherit;white-space:pre}
       <div class="base"><img id="doge" src="../assets/doge.gif" alt=""><p class="d" id="baseMsg"></p></div>
      </div>
     </div>
+    <div class="sec" id="swapSec">
+     <h3>swap.exe</h3>
+     <div class="box"><span class="lbl" data-t="swL"></span>
+      <div class="btns" style="margin-top:0"><button class="k go" id="swBuy" data-t="swBuyT"></button><button class="k" id="swSell" data-t="swSellT"></button></div>
+      <div><span class="d" id="swIn"></span> <input id="swAmt" inputmode="decimal" autocomplete="off" placeholder="0" style="background:#000;border:1px solid #333;color:#fff;font:600 18px 'IBM Plex Mono',monospace;padding:6px 10px;width:150px"> <span class="d" id="swInU"></span></div>
+      <div class="kv" style="grid-template-columns:1fr;margin-top:8px">
+       <div><span data-t="swGet"></span><span class="dots"></span><b id="swOut">—</b></div>
+       <div><span data-t="swMin"></span><span class="dots"></span><b id="swMinV">—</b></div>
+       <div><span data-t="swPrice"></span><span class="dots"></span><b id="swPx">—</b></div>
+      </div>
+      <button class="k go" id="swGo" data-t="swGoT" style="margin-top:8px"></button>
+      <div class="log hide" id="swLog" style="height:auto"></div>
+      <div class="d" style="font-size:12px;margin-top:6px" data-t="swNote"></div>
+     </div>
+    </div>
     <div class="sec">
      <h3>reactor.exe</h3>
      <div class="box"><span class="lbl" data-t="bbL"></span>
@@ -264,13 +279,13 @@ sRet:'Difficulty update in',sSplit:'Miner / reactor',rigL:' RIG ',wallet:'WALLET
 gLight:'LIGHT',gHeat:'HEATING',gO2:'OXYGEN',gFarm:'GREENHOUSE',gShop:'WORKSHOP',gRocket:'ROCKET BAY',
 b0:'Base is dark. Press START: the doge is cold.',b1:'Lights on. The doge can see.',b2:'Warm inside. The doge took off the spacesuit.',b3:'Oxygen flowing. The doge breathes freely.',b4:'The greenhouse grows Martian potatoes.',b5:'The workshop is humming. The doge is building something.',b6:'Rocket bay powered. Next stop: home.',
 n3:'Grid lights depend on YOUR hashrate in this tab. It is decoration: every hash has the same chance.',
-cell:'FUEL CELL DELIVERED TO THE BASE',trade:'Buy / sell on Quainance',copy:'Copy Fuel address',copied:'Copied',pr:'SEARCH'});
+cell:'FUEL CELL DELIVERED TO THE BASE',trade:'Pool on Quaiscan',copy:'Copy Fuel address',copied:'Copied',pr:'SEARCH'});
 Object.assign(D.ru,{ver:'Электростанция марсианской базы QOGE v1.0',intro:'Собака на Марсе живёт на Fuel: свет, тепло, кислород, мастерская. Майни Fuel своим компьютером. 75% каждого блока твои, 25% уходят в реактор, который покупает $QOGE и никогда его не продаёт.',
 sRet:'Пересчёт сложности через',sSplit:'Майнеру / реактору',rigL:' УСТАНОВКА ',wallet:'КОШЕЛЁК:',gridL:' ЭНЕРГОСЕТЬ БАЗЫ ',bbL:' РЕАКТОР ',blocksU:'блоков',
 gLight:'СВЕТ',gHeat:'ОБОГРЕВ',gO2:'КИСЛОРОД',gFarm:'ТЕПЛИЦА',gShop:'МАСТЕРСКАЯ',gRocket:'АНГАР РАКЕТЫ',
 b0:'На базе темно. Жми СТАРТ: собаке холодно.',b1:'Свет включён. Собака видит.',b2:'Внутри тепло. Собака сняла скафандр.',b3:'Пошёл кислород. Собака дышит свободно.',b4:'В теплице растёт марсианская картошка.',b5:'Мастерская гудит. Собака что-то мастерит.',b6:'Ангар ракеты под током. Следующая остановка — дом.',
 n3:'Огни энергосети зависят от ТВОЕГО хешрейта в этой вкладке. Это украшение: у каждого хеша одинаковый шанс.',
-cell:'ТОПЛИВНЫЙ ЭЛЕМЕНТ ДОСТАВЛЕН НА БАЗУ',trade:'Купить / продать на Quainance',copy:'Скопировать адрес Fuel',copied:'Скопировано',pr:'ПОИСК'});
+cell:'ТОПЛИВНЫЙ ЭЛЕМЕНТ ДОСТАВЛЕН НА БАЗУ',trade:'Пул в Quaiscan',copy:'Скопировать адрес Fuel',copied:'Скопировано',pr:'ПОИСК'});
 var GRID=[['gLight',1],['gHeat',50e3],['gO2',100e3],['gFarm',200e3],['gShop',400e3],['gRocket',800e3]];
 function asciiBar(p,n){n=n||20;var f=Math.max(0,Math.min(n,Math.round(p*n)));return '['+'█'.repeat(f)+'░'.repeat(n-f)+']'}
 function renderGrid(){var r=S.mining?S.rate:0,lvl=0,h='';
@@ -280,6 +295,7 @@ function renderGrid(){var r=S.mining?S.rate:0,lvl=0,h='';
 var lang=(function(){try{var p=qs.get('lang');if(p==='ru'||p==='en')return p;var s=localStorage.getItem('qoge-lang');if(s==='ru'||s==='en')return s}catch(e){}return /^ru|^uk|^be|^kk/i.test(navigator.language||'')?'ru':'en'})();
 function T(k){return (D[lang]&&D[lang][k])||D.en[k]||k}
 function applyLang(){
+ try{if(!TEST&&typeof SW!=='undefined'&&SW)swSide(SW.side)}catch(e){}
  document.documentElement.lang=lang;$('bLang').textContent=lang==='ru'?'EN':'RU';
  document.querySelectorAll('[data-t]').forEach(function(el){el.innerHTML=T(el.getAttribute('data-t'))});
  $('bMine').textContent=S.mining?T('stop'):T('start');$('netName').textContent=TEST?T('netTest'):T('netMain');$('ttl').textContent='C:\\WINDOWS\\system32\\cmd.exe - fuel-miner.bat'+(TEST?' --orchard':'');
@@ -484,9 +500,48 @@ var RAIN=(function(){
  return {block:function(){lines.push({t:'['+ts()+'] *** BLOCK FOUND *** fuel cell delivered to the base  +7.5 FUEL',c:2});if(still)draw()}};
 })();
 
+
+/* ---------------- swap via the Quainance V2 router ---------------- */
+Object.assign(D.en,{swL:' BUY / SELL FUEL ',swBuyT:'Buy',swSellT:'Sell',swGet:'You get, about',swMin:'Minimum (2% slippage)',swPrice:'Price',swGoT:'Swap',
+ swNote:'Swaps go straight to the Fuel/WQUAI pool through the Quainance router, in one transaction. A sale asks for an extra approval the first time.',
+ swApprove:'Step 1 of 2: allow the router to take your Fuel. Confirm in Pelagus…',swWait:'Confirm the swap in Pelagus…',swOk:'Done: ',swBad:'Enter an amount',swLow:'Not enough balance'});
+Object.assign(D.ru,{swL:' КУПИТЬ / ПРОДАТЬ FUEL ',swBuyT:'Купить',swSellT:'Продать',swGet:'Получишь примерно',swMin:'Минимум (проскальзывание 2%)',swPrice:'Цена',swGoT:'Обменять',
+ swNote:'Обмен идёт напрямую в пул Fuel/WQUAI через роутер Quainance, одной транзакцией. При первой продаже Pelagus попросит ещё одно разрешение.',
+ swApprove:'Шаг 1 из 2: разреши роутеру взять твой Fuel. Подтверди в Pelagus…',swWait:'Подтверди обмен в Pelagus…',swOk:'Готово: ',swBad:'Введи сумму',swLow:'Не хватает на балансе'});
+var ROUTER='0x002b6c6BD946D78307824A7a73DF2207d6B9928e',WQ='0x006C3e2AaAE5DB1bCd11A1a097cE572312EADdBB';
+var SW={side:'buy',q:null,t:0};
+function u(v){return pad(BigInt(v))}
+function parseAmt(x){x=String(x||'').trim().replace(/\s/g,'').replace(',','.');if(!/^\d*\.?\d*$/.test(x)||x===''||x==='.')return null;var p=x.split('.'),f=(p[1]||'').slice(0,18).padEnd(18,'0');return BigInt(p[0]||'0')*10n**18n+BigInt(f)}
+function path(){return SW.side==='buy'?[WQ,N.fuel]:[N.fuel,WQ]}
+function enc2(a){return u(2)+pad(a[0])+pad(a[1])}
+function quote(){var amt=parseAmt($('swAmt').value);if(!amt){$('swOut').textContent='—';$('swMinV').textContent='—';SW.q=null;return}
+ var id=++SW.t;call(ROUTER,'0xd06ca61f'+u(amt)+u(64)+enc2(path())).then(function(r){if(id!==SW.t)return;var out=BigInt('0x'+r.slice(-64));SW.q={amt:amt,out:out,min:out*98n/100n};
+  var unit=SW.side==='buy'?'FUEL':'QUAI';$('swOut').textContent=fmt(out,4)+' '+unit;$('swMinV').textContent=fmt(SW.q.min,4)+' '+unit;
+  var px=SW.side==='buy'?amt*10n**18n/(out||1n):out*10n**18n/amt;$('swPx').textContent=fmt(px,6)+' QUAI / FUEL'}).catch(function(){})}
+function swSide(x){SW.side=x;$('swBuy').className='k'+(x==='buy'?' go':'');$('swSell').className='k'+(x==='sell'?' go':'');
+ $('swIn').textContent=x==='buy'?(lang==='ru'?'Отдаёшь':'You pay'):(lang==='ru'?'Продаёшь':'You sell');$('swInU').textContent=x==='buy'?'QUAI':'FUEL';quote()}
+$('swBuy').onclick=function(){swSide('buy')};$('swSell').onclick=function(){swSide('sell')};
+$('swAmt').oninput=function(){clearTimeout(SW.d);SW.d=setTimeout(quote,300)};
+function swLog(h,cls){var l=$('swLog');l.classList.remove('hide');l.innerHTML='<span class="'+(cls||'')+'">'+h+'</span>'}
+$('swGo').onclick=function(){
+ var go=S.acct?Promise.resolve():connect();
+ go.then(function(){if(!S.acct)return;var amt=parseAmt($('swAmt').value);if(!amt){swLog(T('swBad'),'bad');return}
+  $('swGo').disabled=true;var dl=u(Math.floor(Date.now()/1000)+1200),send=function(to,data,value){return window.pelagus.request({method:'quai_sendTransaction',params:[{from:S.acct,to:to,data:data,value:value||'0x0'}]})};
+  return call(ROUTER,'0xd06ca61f'+u(amt)+u(64)+enc2(path())).then(function(r){var min=BigInt('0x'+r.slice(-64))*98n/100n;
+   if(SW.side==='buy'){
+    return rpc('quai_getBalance',[S.acct,'latest']).then(function(b){if(big(b)<amt)throw new Error(T('swLow'));swLog(T('swWait'),'y');
+     return send(ROUTER,'0x7ff36ab5'+u(min)+u(128)+pad(S.acct)+dl+enc2(path()),'0x'+amt.toString(16))})}
+   return call(N.fuel,SEL.bal+pad(S.acct)).then(function(b){if(big(b)<amt)throw new Error(T('swLow'));return call(N.fuel,'0xdd62ed3e'+pad(S.acct)+pad(ROUTER))})
+    .then(function(al){if(big(al)>=amt)return;swLog(T('swApprove'),'y');return send(N.fuel,'0x095ea7b3'+pad(ROUTER)+'f'.repeat(64)).then(waitTx)})
+    .then(function(){swLog(T('swWait'),'y');return send(ROUTER,'0x18cbafe5'+u(amt)+u(min)+u(160)+pad(S.acct)+dl+enc2(path()))});
+  }).then(function(h){if(!h)return;swLog('<span class="d">…</span> '+txLink(h));return waitTx(h).then(function(){swLog(T('swOk')+txLink(h),'ok');poll(true);quote()})});
+ }).catch(function(e){swLog(esc(shortErr(e)),'bad')}).then(function(){$('swGo').disabled=false});
+};
+if(TEST)$('swapSec').classList.add('hide');else swSide('buy');
+
 /* ---------------- contracts box + start ---------------- */
 function aLink(lbl,a){return lbl+': <a href="'+N.scan+'/address/'+a+'" target="_blank" rel="noopener">'+a+'</a>'}
-$('addrs').innerHTML=[aLink('Fuel',N.fuel),aLink('Reactor',N.reactor),aLink('Furnace',N.furnace)].concat(N.pair?[aLink('Fuel/WQUAI',N.pair)]:[]).join('<br>')+(TEST?'':'<div class="btns"><a class="k go" href="https://www.quainance.com/'+N.fuel.toLowerCase()+'" target="_blank" rel="noopener">'+T('trade')+'</a><button class="k" id="bCopy">'+T('copy')+'</button></div>');
+$('addrs').innerHTML=[aLink('Fuel',N.fuel),aLink('Reactor',N.reactor),aLink('Furnace',N.furnace)].concat(N.pair?[aLink('Fuel/WQUAI',N.pair)]:[]).join('<br>')+(TEST?'':'<div class="btns"><a class="k go" href="'+N.scan+'/address/'+N.pair+'" target="_blank" rel="noopener">'+T('trade')+'</a><button class="k" id="bCopy">'+T('copy')+'</button></div>');
 if($('bCopy'))$('bCopy').onclick=function(){try{navigator.clipboard.writeText(N.fuel);this.textContent=T('copied')}catch(e){}};
 applyLang();
 $('wTest').classList.toggle('hide',!TEST);
