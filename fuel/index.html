@@ -818,6 +818,8 @@ if(!TEST){try{fetch('/api/metrics').then(function(r){return r.json()}).then(func
 
 
 /* ---------------- Fuel waiting in the reactor ---------------- */
+Object.assign(D.en,{rxNew:'Price check: the {p} pool has no price history yet (it is new or had no trades since the last check). A buyback now WILL be skipped and only cost gas. Wait for trades in the pool, then about an hour.'});
+Object.assign(D.ru,{rxNew:'Проверка цены: у пула {p} ещё нет истории цены (он новый или с прошлой проверки в нём не было сделок). Выкуп сейчас БУДЕТ пропущен, потратится только газ. Дождись сделок в пуле и затем примерно час.'});
 Object.assign(D.en,{noPool:'Fuel v2 has no pool yet: nobody has added liquidity. Mine Fuel, or create the first pool in pool.exe.',noPoolPay:'Paying with Fuel opens when Fuel has a pool (a price). Until then, keep mining.',noPoolS:'no pool yet',rxNoPool:'The Reactor is waiting for a pool: it starts buybacks when the Fuel pool holds 100 QUAI (now {q}). Until then it just collects Fuel.'});
 Object.assign(D.ru,{noPool:'У Fuel v2 пока нет пула: ликвидность ещё никто не добавил. Майни Fuel или создай первый пул в pool.exe.',noPoolPay:'Оплата Fuel откроется, когда у Fuel появится пул (цена). Пока просто майни.',noPoolS:'пула пока нет',rxNoPool:'Реактор ждёт пул: выкупы начнутся, когда в пуле Fuel будет 100 QUAI (сейчас {q}). Пока он просто копит Fuel.'});
 Object.assign(D.en,{rfS:'Next buyback, about',rfQ:'$QOGE burned by the reactor',rfL:'Fuel waiting in the reactor',rfOk:'Enough for a full step: a buyback is worth its gas now.',rfWait:'One step takes up to {m} Fuel (0.5% of the pool). A buyback costs about 12 QUAI of gas, so wait until about {m} Fuel gather.'});
@@ -842,11 +844,12 @@ function rxCheck(){if(TEST||!$('rxHint'))return;if(PX.f!=null&&(PX.q||0n)<100n*1
  Promise.all([rpc('quai_getStorageAt',[N.reactor,'0x1','latest']),rpc('quai_getStorageAt',[N.reactor,'0x2','latest']),rpc('quai_getStorageAt',[N.reactor,'0x3','latest'])]).then(function(st){
   var now=Math.floor(Date.now()/1000),obs=Number(big(st[2]));if(!obs||now<=obs)return;var D_=BigInt(now-obs);
   return Promise.all([rxPool(N.pair,N.fuel,big(st[0]),now),rxPool(RX.qp,RX.qoge,big(st[1]),now)]).then(function(ps){
-   var worst=0,wn='',wait=0;['Fuel','$QOGE'].forEach(function(nm,i){var p=ps[i],twap=p.a/D_;if(twap<=0n)return;var sp=Number(p.spot),tw=Number(twap),dv=Math.abs(sp-tw)/tw;
+   var worst=0,wn='',wait=0;['Fuel','$QOGE'].forEach(function(nm,i){var p=ps[i],twap=p.a/D_;if(twap<=0n){worst=Math.max(worst,1);wn=nm;wait=Math.max(wait,3600);return}var sp=Number(p.spot),tw=Number(twap),dv=Math.abs(sp-tw)/tw;
     if(dv>worst){worst=dv;wn=nm}
     var A=Number(p.a),Dn=now-obs,x=sp>tw?(sp*Dn-1.05*A)/(0.05*sp):(A-sp*Dn/0.95)/(sp*(1/0.95-1));if(dv>0.05&&x>wait)wait=x});
    var el=$('rxHint'),pct=(worst*100).toFixed(1);
-   if(worst>0.05){el.className='warn';el.textContent=T('rxBad').replace('{p}',wn).replace('{d}',pct).replace('{w}',wait>0&&isFinite(wait)?T('rxWait').replace('{m}',Math.ceil(wait/60)):'')}
+   if(worst>=1){el.className='warn';el.textContent=T('rxNew').replace('{p}',wn)}
+   else if(worst>0.05){el.className='warn';el.textContent=T('rxBad').replace('{p}',wn).replace('{d}',pct).replace('{w}',wait>0&&isFinite(wait)?T('rxWait').replace('{m}',Math.ceil(wait/60)):'')}
    else{el.className='d';el.textContent=T('rxOk').replace('{d}',pct)}})}).catch(function(){})}
 pollReactor();setInterval(pollReactor,30000);if(!TEST){setTimeout(rxCheck,2500);setInterval(rxCheck,60000)}if(!TEST){pollQoge();setInterval(pollQoge,60000)}else $('rfQoge').textContent='—';
 

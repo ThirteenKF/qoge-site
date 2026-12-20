@@ -1,0 +1,1 @@
+reactor.exe: warn when a pool has no price history yet (buyback would be skipped)
