@@ -413,3 +413,83 @@ export async function fuelCandles({ interval, count = 300 }, points = fuelPoints
   const candles = [...by.values()].sort((a, b) => a[0] - b[0]).slice(-count);
   return { token: FUEL.a, market: FUEL.pool, quote: FUEL.wq, kind: 'FUEL', interval, candles };
 }
+
+// ---------- Fuel dashboard events (fuelscan.exe on qoge.fun/fuel) ----------
+// Scans the logs of the Fuel contracts once, then only the new blocks; progress and a compact summary live in Redis.
+//   GET /api/rug?fuel=stats  ->  { head, blockTime, miners, minedLast24h, buybacks, skips, spends, swaps, retargets, … }
+const FX = {
+  fuel: '0x0063269abdc50e2d838606df54460dd4156beac2', reactor: '0x0011bb45a9e31d06bf2c842e3ae29905aee02d62',
+  furnace: '0x004f88a84b955f64878c18b43d9e84b7a35ae8e9', pool: '0x002f4b9e89310b68df601f32b5149c2372da2c8c',
+  MINED: '0x79fa442e5808074b7607cbc4ec9b33d02347838fcd0651e9b59bed9e0e517060', RETARGET: '0xc05ae6a03ac9ff37cc73bf782e9e4b79a5710b9e2151660207c867a5b2cf142a',
+  SPENT: '0xe8591e9373e8c4801ffc5bb031277889e3e771aee8c55961028bfc65728c9ba9', BUY: '0x76d4b41d76d578e50c93ec772050faa2f9ebad9555476f02d532f1144e7260ee',
+  SKIP: '0xb5f25efd8ca4d50461828b20887216e10923b5586f0f4cfe3ad2626256a3395c', SWAP: '0xd78ad95fa46c994b6551d0da85fc275fe613ce37657fb8d5e3d130840159d822',
+};
+const FX_KEY = 'scr:fuel:ev2';
+const wd = (d, i) => BigInt('0x' + (d.slice(2 + i * 64, 2 + (i + 1) * 64) || '0'));
+const f18 = v => Number(v) / 1e18;
+const tAddr = t => '0x' + String(t || '').slice(-40).toLowerCase();
+export async function fuelEvents(call = rpc, cache = { get: async () => rcmd(['GET', FX_KEY]), set: async v => rcmd(['SET', FX_KEY, v, 'EX', '2592000'], 4000) }) {
+  let st = null; try { st = JSON.parse((await cache.get()) || 'null'); } catch (e) {}
+  if (!st || st.v !== 2) st = { v: 2, b: 0, miners: {}, mb: [], buy: [], skip: [], spent: [], swap: [], ret: [], ts: {}, n: { mined: 0, buy: 0, skip: 0, spent: 0, swap: 0 } };
+  const t0 = Date.now(), head = Number(await call('quai_blockNumber', []));
+  let from = st.b ? st.b + 1 : Math.max(0, head - 120000);
+  const filters = [
+    { address: FX.fuel, topics: [FX.MINED] }, { address: FX.fuel, topics: [FX.RETARGET] }, { address: FX.reactor }, { address: FX.furnace, topics: [FX.SPENT] }, { address: FX.pool, topics: [FX.SWAP] },
+  ];
+  let step = Math.max(1, head - from + 1), rounds = 0;
+  while (from <= head && rounds < 40 && Date.now() - t0 < 6000) {
+    const to = Math.min(head, from + step - 1);
+    try {
+      const all = [];
+      for (const f of filters) { const l = await call('quai_getLogs', [{ ...f, fromBlock: hex(from), toBlock: hex(to) }]); for (const x of l || []) all.push(x); }
+      for (const x of all) {
+        const t = x.topics || [], d = String(x.data || '0x'), b = Number(x.blockNumber), tx = x.transactionHash;
+        if (t[0] === FX.MINED) {
+          const m = tAddr(t[1]); const r = st.miners[m] || [0, 0, 0]; r[0]++; r[1] = Math.max(r[1], b); r[2] += f18(wd(d, 1)); st.miners[m] = r;
+          st.mb.push(b); st.n.mined++;
+        } else if (t[0] === FX.RETARGET) st.ret.push({ b, tx, o: wd(d, 0).toString(), nw: wd(d, 1).toString(), el: Number(wd(d, 2)), ep: Number(wd(d, 3)) });
+        else if (t[0] === FX.BUY) { st.buy.push({ b, tx, c: tAddr(t[1]), fs: f18(wd(d, 0)), qo: f18(wd(d, 1)), qs: f18(wd(d, 2)), qb: f18(wd(d, 3)), rw: f18(wd(d, 4)) }); st.n.buy++; }
+        else if (t[0] === FX.SKIP) {
+          const fs = wd(d, 0), ft = wd(d, 1), qs = wd(d, 2), qt = wd(d, 3), dev = (a, z) => z > 0n ? Number((a > z ? a - z : z - a) * 10000n / z) / 100 : 0;
+          st.skip.push({ b, tx, c: tAddr(t[1]), fd: dev(fs, ft), qd: dev(qs, qt) }); st.n.skip++;
+        } else if (t[0] === FX.SPENT) { st.spent.push({ b, tx, u: tAddr(t[1]), it: '0x…' + String(t[2] || '').slice(-8), a: f18(wd(d, 0)), bn: f18(wd(d, 1)), r: f18(wd(d, 2)) }); st.n.spent++; }
+        else if (t[0] === FX.SWAP) {
+          const a0i = wd(d, 0), a1i = wd(d, 1), a0o = wd(d, 2), a1o = wd(d, 3), buy = a0o > 0n;   // token0 = Fuel
+          st.swap.push({ b, tx, to: tAddr(t[2]), s: buy ? 'buy' : 'sell', f: f18(buy ? a0o : a0i), q: f18(buy ? a1i : a1o) }); st.n.swap++;
+        }
+      }
+      from = to + 1; rounds++; st.b = to;
+    } catch (e) { if (step > 200) { step = Math.ceil(step / 4); continue; } throw e; }
+  }
+  const cap = (a, n) => a.length > n ? a.slice(-n) : a;
+  st.mb = cap(st.mb, 30000); st.buy = cap(st.buy, 300); st.skip = cap(st.skip, 300); st.spent = cap(st.spent, 300); st.swap = cap(st.swap, 300); st.ret = cap(st.ret, 100);
+  // block times: head, a block ~20k back (average block time) and the blocks of the listed events
+  const need = [head, Math.max(1, head - 20000)];
+  for (const l of [st.buy.slice(-50), st.skip.slice(-30), st.spent.slice(-50), st.swap.slice(-50), st.ret.slice(-20)]) for (const x of l) if (!st.ts[x.b]) need.push(x.b);
+  const uniq = [...new Set(need)].filter(b => !st.ts[b] || b === head).slice(0, 80);
+  let k = 0;
+  async function w() { while (k < uniq.length && Date.now() - t0 < 9000) { const b = uniq[k++]; try { const v = findTs(await call('quai_getBlockByNumber', [hex(b), false], 4000)); if (v) st.ts[b] = v; } catch (e) {} } }
+  await Promise.all([w(), w(), w(), w(), w(), w()]);
+  const keep = new Set([head, Math.max(1, head - 20000), ...st.buy, ...st.skip, ...st.spent, ...st.swap, ...st.ret].map(x => typeof x === 'number' ? x : x.b));
+  for (const b of Object.keys(st.ts)) if (!keep.has(Number(b))) delete st.ts[b];
+  await cache.set(JSON.stringify(st));
+  // summary
+  const bt = st.ts[head] && st.ts[Math.max(1, head - 20000)] ? (st.ts[head] - st.ts[Math.max(1, head - 20000)]) / 20000 : null;
+  const blk24 = bt ? head - Math.round(86400 / bt) : null, blk1h = bt ? head - Math.round(3600 / bt) : null;
+  const at = x => Object.assign({ t: st.ts[x.b] || null }, x);
+  const miners = Object.entries(st.miners).map(([a, r]) => ({ a, n: r[0], last: r[1], fuel: r[2] })).sort((x, y) => y.n - x.n);
+  const act24 = blk24 ? miners.filter(m => m.last >= blk24).length : null;
+  const swaps24 = blk24 ? st.swap.filter(x => x.b >= blk24) : [];
+  return {
+    head, headTime: st.ts[head] || null, scannedTo: st.b, synced: st.b >= head - 5, blockTime: bt,
+    counts: st.n, minedLast24h: blk24 ? st.mb.filter(b => b >= blk24).length : null, minedLast1h: blk1h ? st.mb.filter(b => b >= blk1h).length : null,
+    miners: miners.slice(0, 15), minersTotal: miners.length, minersActive24h: act24,
+    buybacks: st.buy.slice(-30).reverse().map(at), skips: st.skip.slice(-15).reverse().map(at), spends: st.spent.slice(-30).reverse().map(at),
+    swaps: st.swap.slice(-25).reverse().map(at), retargets: st.ret.slice(-10).reverse().map(at),
+    totals: {
+      buyFuel: st.buy.reduce((s, x) => s + x.fs, 0), buyQuai: st.buy.reduce((s, x) => s + x.qs, 0), buyQoge: st.buy.reduce((s, x) => s + x.qb, 0), callerRewards: st.buy.reduce((s, x) => s + x.rw, 0),
+      spent: st.spent.reduce((s, x) => s + x.a, 0), spenders: new Set(st.spent.map(x => x.u)).size,
+      vol24Fuel: swaps24.reduce((s, x) => s + x.f, 0), vol24Quai: swaps24.reduce((s, x) => s + x.q, 0), trades24: swaps24.length,
+    },
+  };
+}

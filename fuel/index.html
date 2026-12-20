@@ -95,7 +95,26 @@ pre{font:inherit;white-space:pre}
 
 .kv.wr div{flex-wrap:wrap;white-space:normal}.kv.wr div b{margin-left:auto;text-align:right}
 .hide{display:none!important}
-@media (max-width:900px){.cols{grid-template-columns:minmax(0,1fr)}.kv{grid-template-columns:1fr}}
+.fs-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 26px;margin-top:6px}
+.fs-g .box .kv,.fs-g>.kv{grid-template-columns:1fr}
+.fs-g .kv b.big{color:var(--am)}
+.fs-bar{display:flex;height:16px;border:1px solid #2a2a2a;margin:10px 0 6px;overflow:hidden}
+.fs-bar i{display:block;height:100%;min-width:2px}
+.fs-leg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--dim)}
+.fs-leg span:before{content:'';display:inline-block;width:9px;height:9px;margin-right:6px;background:var(--c);vertical-align:0}
+.fs-ok{color:#5bd16a!important}
+.fs-top .k{white-space:nowrap}
+.fs-w{overflow-x:auto;margin-top:4px}
+.fs-t{width:100%;border-collapse:collapse;font-size:13px;white-space:nowrap}
+.fs-t th{color:var(--dim);font-weight:400;text-align:left;border-bottom:1px dashed #2a2a2a;padding:4px 10px 4px 0}
+.fs-t td{padding:4px 10px 4px 0;border-bottom:1px solid #141414}
+.fs-t td.n,.fs-t th.n{text-align:right}
+.fs-t .g{color:#5bd16a}.fs-t .r{color:#ff5a3d}
+.fs-e{color:var(--dim);font-size:13px;padding:6px 0}
+.fs-sub{font-size:12px;color:var(--dim);margin:12px 0 2px}
+@media (max-width:600px){.fs-g .kv div{flex-wrap:wrap;white-space:normal}.fs-g .kv b{margin-left:auto;text-align:right}}
+.fs-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--dim)}
+@media (max-width:900px){.cols{grid-template-columns:minmax(0,1fr)}.kv{grid-template-columns:1fr}.fs-g{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:600px){body{padding:10px 6px 40px;font-size:14px}.scr{padding:14px 12px}.ban{font-size:7.6px}.hr{font-size:52px}.grid .row{grid-template-columns:104px minmax(0,1fr) 36px 40px;gap:6px}.grid .row>span:first-child{overflow:hidden;text-overflow:ellipsis;font-size:12px}.grid .gb{gap:1px}.grid .gb i{height:9px}.tb .b:not(.x):not(button){display:none}}
 </style>
 </head>
@@ -142,6 +161,33 @@ pre{font:inherit;white-space:pre}
     <div><span data-t="sPrice"></span><span class="dots"></span><b id="vPrice">…</b></div>
     <div><span data-t="sPool"></span><span class="dots"></span><b id="vPool">…</b></div>
    </div>
+  </div>
+
+  <div class="sec" id="fuelscan">
+   <h3>fuelscan.exe</h3>
+   <div class="fs-top"><span data-t="fsP"></span><span><span id="fsUpd">…</span> <button class="k sm" id="fsRe" data-t="fsRe"></button></span></div>
+   <div class="box" style="margin-top:16px"><span class="lbl" data-t="fsWhere"></span>
+    <div class="fs-bar" id="fsBar"></div><div class="fs-leg" id="fsLeg"></div>
+   </div>
+   <div class="fs-g" style="margin-top:22px">
+    <div class="box"><span class="lbl" data-t="fsSup"></span><div class="kv" id="fsK1"></div><div class="prog" id="fsMinedBar"></div></div>
+    <div class="box"><span class="lbl" data-t="fsMkt"></span><div class="kv" id="fsK2"></div></div>
+    <div class="box"><span class="lbl" data-t="fsMine"></span><div class="kv" id="fsK3"></div></div>
+    <div class="box"><span class="lbl" data-t="fsBurn"></span><div class="kv" id="fsK4"></div></div>
+   </div>
+   <div class="box" style="margin-top:22px"><span class="lbl" data-t="fsReactL"></span><div class="fs-g" style="margin-top:0"><div class="kv" id="fsK5"></div><div class="kv" id="fsK6"></div></div>
+    <div class="fs-sub" data-t="fsBbH"></div><div class="fs-w" id="fsBbT"></div>
+    <div class="fs-sub" data-t="fsSkH"></div><div class="fs-w" id="fsSkT"></div>
+   </div>
+   <div class="box" style="margin-top:22px"><span class="lbl" data-t="fsMinL"></span><div class="fs-g" style="margin-top:0"><div class="kv" id="fsK7"></div><div class="kv" id="fsK8"></div></div>
+    <div class="fs-sub" data-t="fsTopH"></div><div class="fs-w" id="fsMnT"></div>
+    <div class="fs-sub" data-t="fsRtH"></div><div class="fs-w" id="fsRtT"></div>
+   </div>
+   <div class="fs-g" style="margin-top:22px">
+    <div class="box"><span class="lbl" data-t="fsSwL"></span><div class="kv" id="fsK9"></div><div class="fs-w" id="fsSwT"></div></div>
+    <div class="box"><span class="lbl" data-t="fsSpL"></span><div class="kv" id="fsK10"></div><div class="fs-w" id="fsSpT"></div></div>
+   </div>
+   <div class="d" style="font-size:12px;margin-top:10px" id="fsScan"></div>
   </div>
 
   <div class="cols">
@@ -385,6 +431,7 @@ var lang=(function(){try{var p=qs.get('lang');if(p==='ru'||p==='en')return p;var
 function T(k){return (D[lang]&&D[lang][k])||D.en[k]||k}
 function applyLang(){
  try{if(typeof renderDocs==='function'&&$('docList'))renderDocs()}catch(e){}
+ try{if(typeof fsRender==='function')fsRender()}catch(e){}
  try{if(!TEST&&typeof SW!=='undefined'&&SW)swSide(SW.side)}catch(e){}
  try{if(typeof psRender==='function')psRender()}catch(e){}
  try{if(typeof plRender==='function')plRender()}catch(e){}
@@ -860,6 +907,128 @@ document.addEventListener('click',function(e){var a=e.target.closest&&e.target.c
 function aLink(lbl,a){return lbl+': <a href="'+N.scan+'/address/'+a+'" target="_blank" rel="noopener">'+a+'</a>'}
 $('addrs').innerHTML=[aLink('Fuel',N.fuel),aLink('Reactor',N.reactor),aLink('Furnace',N.furnace)].concat(N.pair?[aLink('Fuel/WQUAI',N.pair)]:[]).join('<br>')+(TEST?'':'<div class="btns"><a class="k go" href="'+N.scan+'/address/'+N.pair+'" target="_blank" rel="noopener">'+T('trade')+'</a><button class="k" id="bCopy">'+T('copy')+'</button></div>');
 if($('bCopy'))$('bCopy').onclick=function(){try{navigator.clipboard.writeText(N.fuel);this.textContent=T('copied')}catch(e){}};
+
+/* ---------------- fuelscan.exe: the whole Fuel picture straight from the contracts ---------------- */
+Object.assign(D.en,{fsP:'Everything about Fuel, read directly from the contracts on Quai. Nothing here is typed in by hand.',fsRe:'refresh',fsUpd:'updated',
+ fsWhere:' WHERE ALL THE FUEL IS ',fsSup:' SUPPLY ',fsMkt:' MARKET ',fsMine:' MINING ',fsBurn:' REACTOR · FURNACE · BURN ',
+ fsTotal:'Fuel in existence',fsMax:'Maximum ever',fsMined:'Mined so far',fsMinedOf:'of the mining cap',fsMinerP:'to miners (75%)',fsReactP:'to the reactor (25%)',fsLp:'Starting pool (minted once)',fsBurned:'Fuel burned, total',fsFurn:'burned by the Furnace',fsSelf:'burned by holders',
+ fsPrice:'Price',fsMcap:'Market cap',fsLiq:'Liquidity',fsPoolF:'Pool: Fuel',fsPoolQ:'Pool: QUAI',fsLpLock:'Starting LP locked in the reactor',fsHold:'Holders',
+ fsBlocks:'Blocks mined',fsReward:'Reward per block',fsEra:'Era',fsHalv:'Next halving in',fsBlk:'blocks',fsDays:'days',fsStart:'Mining since',fsLast:'Last block (Quai block)',fsAdmin:'Admin / owner',fsNone:'none (erased at launch)',
+ fsSold:'Fuel sold by the reactor',fsSpent:'QUAI spent on $QOGE',fsQb:'$QOGE bought and burned',fsLastBb:'Last buyback',fsNever:'none yet',fsToR:'Furnace → reactor',fsWait:'Fuel waiting in the reactor',
+ lgPool:'in the pool',lgReact:'in the reactor',lgHold:'with holders',ago:'ago',
+ fsReactL:' REACTOR IN DETAIL ',fsBal:'Reactor balances',fsQbal:'$QOGE burned (held forever)',fsQusd:'  worth',fsQpct:'  of all $QOGE',fsWq:'WQUAI left for the next $QOGE buy',fsQn:'QUAI on the reactor address',fsLpT:'LP tokens of the Fuel pool',fsLpW:'  that is in the pool',fsNext:'Next buyback',fsNow:'possible now',fsIn:'in',fsBatch:'Next batch (max 0.5% of the pool)',fsBbN:'Buybacks done',fsSkN:'Skipped by the price check',fsRw:'Paid to callers (0.5%)',
+ fsBbH:'Buyback history',fsSkH:'Skipped buybacks (price moved more than 5%)',thT:'time',thFs:'Fuel sold',thQ:'QUAI',thQb:'$QOGE bought',thRw:'reward',thBy:'who',thTx:'tx',thFd:'Fuel deviation',thQd:'$QOGE deviation',
+ fsMinL:' MINERS AND BLOCKS ',fsMnU:'Miners, all time',fsMnA:'Active in the last 24 h',fsB24:'Blocks in the last 24 h',fsB1:'Blocks in the last hour',fsAvg:'Average time per block (24 h)',fsTgt:'Target (60 s per block)',fsHash:'Network hashrate, estimate',fsDiff:'Difficulty (hashes per block)',fsRet:'Next difficulty change in',fsTopH:'Top miners',thAddr:'address',thBl:'blocks',thFuel:'Fuel earned',thSh:'share',fsRtH:'Difficulty changes',thOld:'old difficulty',thNew:'new',thEl:'took',
+ fsSwL:' POOL TRADES ',fsT24:'Trades in 24 h',fsV24:'Volume in 24 h',fsTn:'Trades, all time',thSide:'side',sBuy:'buy',sSell:'sell',
+ fsSpL:' FURNACE SPENDS (Pass, ads) ',fsSpN:'Payments, all time',fsSpS:'Fuel spent, all time',fsSpU:'Unique payers',thAmt:'Fuel',thBn:'burned',thItem:'item',
+ fsNone2:'none yet',fsScanning:'Reading the history of the contracts: {p}% …',fsScanOk:'History read up to block {b}.'});
+Object.assign(D.ru,{fsP:'Всё о Fuel прямо из контрактов в сети Quai. Здесь ничего не вписано вручную.',fsRe:'обновить',fsUpd:'обновлено',
+ fsWhere:' ГДЕ ВЕСЬ FUEL ',fsSup:' ВЫПУСК ',fsMkt:' РЫНОК ',fsMine:' МАЙНИНГ ',fsBurn:' РЕАКТОР · ПЕЧЬ · СЖИГАНИЕ ',
+ fsTotal:'Fuel существует',fsMax:'Максимум за всё время',fsMined:'Намайнено',fsMinedOf:'от лимита майнинга',fsMinerP:'майнерам (75%)',fsReactP:'реактору (25%)',fsLp:'Стартовый пул (выпущен один раз)',fsBurned:'Сожжено Fuel всего',fsFurn:'сожжено печью',fsSelf:'сожгли сами держатели',
+ fsPrice:'Цена',fsMcap:'Капитализация',fsLiq:'Ликвидность',fsPoolF:'В пуле: Fuel',fsPoolQ:'В пуле: QUAI',fsLpLock:'Стартовый LP заперт в реакторе',fsHold:'Держателей',
+ fsBlocks:'Блоков намайнено',fsReward:'Награда за блок',fsEra:'Эра',fsHalv:'До халвинга',fsBlk:'блоков',fsDays:'дн.',fsStart:'Майнинг идёт с',fsLast:'Последний блок (блок Quai)',fsAdmin:'Админ / владелец',fsNone:'нет (стёрт при запуске)',
+ fsSold:'Fuel продано реактором',fsSpent:'QUAI потрачено на $QOGE',fsQb:'$QOGE выкуплено и сожжено',fsLastBb:'Последний выкуп',fsNever:'ещё не было',fsToR:'Из печи в реактор',fsWait:'Fuel ждёт в реакторе',
+ lgPool:'в пуле',lgReact:'в реакторе',lgHold:'у держателей',ago:'назад',
+ fsReactL:' РЕАКТОР ПОДРОБНО ',fsBal:'Балансы реактора',fsQbal:'$QOGE сожжено (лежит навсегда)',fsQusd:'  стоимость',fsQpct:'  от всех $QOGE',fsWq:'WQUAI осталось на следующую покупку $QOGE',fsQn:'QUAI на адресе реактора',fsLpT:'LP-токены пула Fuel',fsLpW:'  это в пуле',fsNext:'Следующий выкуп',fsNow:'можно сейчас',fsIn:'через',fsBatch:'Следующая партия (до 0,5% пула)',fsBbN:'Выкупов проведено',fsSkN:'Пропущено проверкой цены',fsRw:'Выплачено запустившим (0,5%)',
+ fsBbH:'История выкупов',fsSkH:'Пропущенные выкупы (цена ушла больше чем на 5%)',thT:'время',thFs:'продано Fuel',thQ:'QUAI',thQb:'куплено $QOGE',thRw:'награда',thBy:'кто',thTx:'tx',thFd:'отклонение Fuel',thQd:'отклонение $QOGE',
+ fsMinL:' МАЙНЕРЫ И БЛОКИ ',fsMnU:'Майнеров за всё время',fsMnA:'Активных за 24 ч',fsB24:'Блоков за 24 ч',fsB1:'Блоков за последний час',fsAvg:'Среднее время блока (24 ч)',fsTgt:'Цель (60 с на блок)',fsHash:'Хешрейт сети, оценка',fsDiff:'Сложность (хешей на блок)',fsRet:'До смены сложности',fsTopH:'Топ майнеров',thAddr:'адрес',thBl:'блоков',thFuel:'намайнил Fuel',thSh:'доля',fsRtH:'Смены сложности',thOld:'была',thNew:'стала',thEl:'заняло',
+ fsSwL:' СДЕЛКИ В ПУЛЕ ',fsT24:'Сделок за 24 ч',fsV24:'Объём за 24 ч',fsTn:'Сделок за всё время',thSide:'сторона',sBuy:'покупка',sSell:'продажа',
+ fsSpL:' ТРАТЫ В ПЕЧИ (Pass, реклама) ',fsSpN:'Оплат за всё время',fsSpS:'Потрачено Fuel за всё время',fsSpU:'Разных плательщиков',thAmt:'Fuel',thBn:'сожжено',thItem:'товар',
+ fsNone2:'пока нет',fsScanning:'Читаю историю контрактов: {p}% …',fsScanOk:'История прочитана до блока {b}.'});
+var FS={};
+var QOGE_A='0x0048848cA70eA1560577B4725A84b23B6bC589e2',WQ_A='0x006C3e2AaAE5DB1bCd11A1a097cE572312EADdBB',FSE=null;
+function fsPad(a){return '000000000000000000000000'+a.slice(2).toLowerCase()}
+function fsLoad(){
+ var F=N.fuel,R=N.reactor,U=N.furnace,P=N.pair,Z='0x0000000000000000000000000000000000000000';
+ var q=[[F,'0x18160ddd'],[F,'0x5556db65'],[F,'0x829965cc'],[F,'0x07621eca'],[F,'0x78e97925'],[F,'0xa9f8d181'],[F,'0x70a08231'+fsPad(R)],
+  [U||Z,'0xd89135cd'],[U||Z,'0x5f417cd5'],[R,'0x2c71dc27'],[R,'0x1bbfc55e'],[R,'0x834eed4f'],[R,'0x3dd788a1'],[QOGE_A,'0x70a08231'+fsPad(R)],
+  [P||Z,'0x0902f1ac'],[P||Z,'0x18160ddd'],[P||Z,'0x70a08231'+fsPad(R)],[F,'0x16eebd1e'],[F,'0x8a769d35'],[F,'0x82536ce4'],[F,'0x90f4c94b'],[WQ_A,'0x70a08231'+fsPad(R)]];
+ return Promise.all(q.map(function(x){return (x[0]===Z?Promise.resolve('0x'):call(x[0],x[1])).catch(function(){return '0x'})})).then(function(r){
+  var k=['sup','mined','blocks','reward','start','lastBlk','fReact','furnBurn','furnToR','sold','spent','qBought','lastBb','qBurned','res','lpTot','lpReact','launcher','target','epRet','tRet','wqR'];
+  k.forEach(function(n,i){FS[n]=r[i]});
+  var h=(FS.res||'').slice(2);if(h.length>=128){FS.poolF=BigInt('0x'+h.slice(0,64));FS.poolQ=BigInt('0x'+h.slice(64,128))}
+  return rpc('quai_getBalance',[R,'latest']).then(function(v){FS.quaiR=v}).catch(function(){})}).then(function(){FS.at=Date.now();fsRender()});
+}
+function fsMoney(v){return v==null?'—':'$'+(v>=1000?Math.round(v).toLocaleString(lang==='ru'?'ru-RU':'en-US'):v.toFixed(2))}
+function fsRow(l,v,c){return '<div><span>'+l+'</span><span class="dots"></span><b'+(c?' class="'+c+'"':'')+'>'+v+'</b></div>'}
+function fsAgo(t){var s=Math.max(0,Math.floor(Date.now()/1000-t));var x=s<3600?Math.floor(s/60)+(lang==='ru'?' мин':' min'):s<86400?Math.floor(s/3600)+(lang==='ru'?' ч':' h'):Math.floor(s/86400)+(lang==='ru'?' дн.':' d');return x+' '+T('ago')}
+function fsRender(){
+ if(!$('fsK1')||!FS.at)return;
+ var E=10n**18n,loc=lang==='ru'?'ru-RU':'en-US',b=function(n){return big(FS[n])};
+ var sup=b('sup'),mined=b('mined'),LP=210000n*E,MAXM=21024000n*E,burned=LP+mined-sup,furn=b('furnBurn'),self=burned-furn;if(self<0n)self=0n;
+ var pf=FS.poolF||0n,pq=FS.poolQ||0n,fr=b('fReact'),hold=sup-pf-fr;if(hold<0n)hold=0n;
+ var pct=function(a,t){return t>0n?(Number(a*1000000n/t)/10000):0},pctS=function(a,t){var v=pct(a,t);return (v<0.01&&v>0?v.toFixed(4):v.toFixed(2))+'%'};
+ var price=pf>0n?Number(pq)/Number(pf):null,usd=PX.usd&&price!=null?price*PX.usd:null;
+ // distribution bar
+ var parts=[[pf,'#ffb000',T('lgPool')],[fr,'#ff5a3d',T('lgReact')],[hold,'#5bd16a',T('lgHold')]];
+ $('fsBar').innerHTML=parts.map(function(p){return '<i style="width:'+pct(p[0],sup)+'%;background:'+p[1]+'" title="'+p[2]+'"></i>'}).join('');
+ $('fsLeg').innerHTML=parts.map(function(p){return '<span style="--c:'+p[1]+'">'+p[2]+': <b style="color:#fff">'+fmt(p[0],0)+'</b> ('+pctS(p[0],sup)+')</span>'}).join('');
+ // supply
+ var mp=pct(mined,MAXM),cells=innerWidth<600?20:40,full=Math.round(mp/100*cells);
+ $('fsK1').innerHTML=fsRow(T('fsTotal'),fmt(sup,0)+' FUEL','big')+fsRow(T('fsMax'),fmt(MAXM+LP,0)+' FUEL')+fsRow(T('fsMined'),fmt(mined,0)+' · '+pctS(mined,MAXM)+' '+T('fsMinedOf'))+
+  fsRow('  '+T('fsMinerP'),fmt(mined*3n/4n,0))+fsRow('  '+T('fsReactP'),fmt(mined/4n,0))+fsRow(T('fsLp'),fmt(LP,0))+
+  fsRow(T('fsBurned'),fmt(burned,2)+' FUEL','big')+fsRow('  '+T('fsFurn'),fmt(furn,2))+fsRow('  '+T('fsSelf'),fmt(self,2));
+ $('fsMinedBar').textContent='['+'█'.repeat(Math.min(cells,Math.max(mined>0n?1:0,full)))+'░'.repeat(Math.max(0,cells-Math.max(mined>0n?1:0,full)))+'] '+pctS(mined,MAXM);
+ // market
+ var lpT=b('lpTot'),lpR=b('lpReact');
+ $('fsK2').innerHTML=fsRow(T('fsPrice'),price==null?'—':(price<0.01?price.toPrecision(3):price.toFixed(4))+' QUAI'+(usd?' · $'+usd.toPrecision(2):''),'big')+
+  fsRow(T('fsMcap'),usd?fsMoney(usd*Number(sup/E)):'—')+fsRow(T('fsLiq'),PX.usd?fsMoney(Number(pq)/1e18*PX.usd*2):'—')+
+  fsRow(T('fsPoolF'),fmt(pf,0))+fsRow(T('fsPoolQ'),fmt(pq,2))+fsRow(T('fsLpLock'),pctS(lpR,lpT),lpR>0n?'fs-ok':'')+fsRow(T('fsHold'),FS.holders==null?'—':String(FS.holders));
+ // mining
+ var blocks=Number(b('blocks')),ERA=1051200,start=Number(b('start')),left=ERA-blocks%ERA,launcher=(FS.launcher||'').slice(-40);
+ $('fsK3').innerHTML=fsRow(T('fsBlocks'),blocks.toLocaleString(loc),'big')+fsRow(T('fsReward'),fmt(b('reward'),2)+' FUEL')+fsRow(T('fsEra'),String(Math.floor(blocks/ERA)+1))+
+  fsRow(T('fsHalv'),left.toLocaleString(loc)+' '+T('fsBlk')+' · ~'+Math.round(left/1440).toLocaleString(loc)+' '+T('fsDays'))+
+  fsRow(T('fsStart'),start?new Date(start*1000).toLocaleString(loc,{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}):'—')+
+  fsRow(T('fsLast'),Number(b('lastBlk')).toLocaleString(loc))+fsRow(T('fsAdmin'),/^0*$/.test(launcher)?T('fsNone'):'0x'+launcher.slice(0,6)+'…',/^0*$/.test(launcher)?'fs-ok':'');
+ // reactor / furnace
+ var lb=Number(b('lastBb'));
+ $('fsK4').innerHTML=fsRow(T('fsQb'),fmt(b('qBurned'),0)+' $QOGE','big')+fsRow(T('fsSold'),fmt(b('sold'),2)+' FUEL')+fsRow(T('fsSpent'),fmt(b('spent'),4)+' QUAI')+
+  fsRow(T('fsLastBb'),lb&&b('sold')>0n?fsAgo(lb):T('fsNever'))+fsRow(T('fsWait'),fmt(fr,2)+' FUEL')+fsRow(T('fsToR'),fmt(b('furnToR'),2)+' FUEL')+fsRow(T('fsFurn'),fmt(furn,2)+' FUEL');
+ $('fsUpd').textContent=T('fsUpd')+' '+new Date(FS.at).toLocaleTimeString(loc,{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+ fsRender2(price,usd,pf,pq,fr,lpT,lpR,blocks);
+}
+function fsN(v,d){return v==null?'—':Number(v).toLocaleString(lang==='ru'?'ru-RU':'en-US',{maximumFractionDigits:d==null?2:d,minimumFractionDigits:0})}
+function fsA(a){return '<a href="'+N.scan+'/address/'+a+'" target="_blank" rel="noopener">'+a.slice(0,6)+'…'+a.slice(-4)+'</a>'}
+function fsTx(h){return h?'<a href="'+N.scan+'/tx/'+h+'" target="_blank" rel="noopener">↗</a>':''}
+function fsTime(t){if(!t)return '—';return new Date(t*1000).toLocaleString(lang==='ru'?'ru-RU':'en-US',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})}
+function fsTab(cols,rows){if(!rows.length)return '<div class="fs-e">'+T('fsNone2')+'</div>';
+ return '<table class="fs-t"><tr>'+cols.map(function(c){return '<th'+(c[1]?' class="n"':'')+'>'+T(c[0])+'</th>'}).join('')+'</tr>'+rows.map(function(r){return '<tr>'+r.map(function(v,i){return '<td'+(cols[i][1]?' class="n"':'')+'>'+v+'</td>'}).join('')+'</tr>'}).join('')+'</table>'}
+function fsHs(h){var u=['H/s','kH/s','MH/s','GH/s','TH/s'],i=0;while(h>=1000&&i<u.length-1){h/=1000;i++}return h.toFixed(h<10?2:1)+' '+u[i]}
+function fsRender2(price,usd,pf,pq,fr,lpT,lpR,blocks){
+ var E=10n**18n,b=function(n){return big(FS[n])},S=FSE||{},tot=S.totals||{},cnt=S.counts||{},loc=lang==='ru'?'ru-RU':'en-US';
+ var qUsd=PX.qogeUsd||null,qb=b('qBurned'),qbN=Number(qb)/1e18;
+ var share=lpT>0n?Number(lpR*1000000n/lpT)/1e6:0;
+ var lb=Number(b('lastBb')),nx=lb+3600-Math.floor(Date.now()/1000);
+ var batch=fr<pf/200n?fr:pf/200n;
+ $('fsK5').innerHTML=fsRow(T('fsQbal'),fmt(qb,0)+' $QOGE','big')+fsRow(T('fsQusd'),qUsd?'$'+(qbN*qUsd).toFixed(2):'—')+fsRow(T('fsQpct'),(qbN/1e9*100).toFixed(4)+'%')+
+  fsRow(T('fsWait'),fmt(fr,2)+' FUEL')+fsRow(T('fsBatch'),fmt(batch,2)+' FUEL')+fsRow(T('fsWq'),fmt(b('wqR'),4)+' WQUAI')+fsRow(T('fsQn'),fmt(big(FS.quaiR),4)+' QUAI')+
+  fsRow(T('fsLpT'),fmt(lpR,2)+' LP · '+(share*100).toFixed(2)+'%',lpR>0n?'fs-ok':'')+fsRow(T('fsLpW'),fsN(Number(pf)/1e18*share,0)+' FUEL + '+fsN(Number(pq)/1e18*share,2)+' QUAI');
+ $('fsK6').innerHTML=fsRow(T('fsNext'),nx<=0?T('fsNow'):T('fsIn')+' ~'+Math.max(1,Math.ceil(nx/60))+(lang==='ru'?' мин':' min'),nx<=0?'fs-ok':'')+
+  fsRow(T('fsBbN'),cnt.buy==null?'—':String(cnt.buy),'big')+fsRow(T('fsSkN'),cnt.skip==null?'—':String(cnt.skip))+
+  fsRow(T('fsSold'),fmt(b('sold'),2)+' FUEL')+fsRow(T('fsSpent'),fmt(b('spent'),4)+' QUAI')+fsRow(T('fsQb'),fmt(b('qBought'),0)+' $QOGE')+fsRow(T('fsRw'),tot.callerRewards==null?'—':fsN(tot.callerRewards)+' FUEL')+fsRow(T('fsLastBb'),lb&&b('sold')>0n?fsAgo(lb):T('fsNever'));
+ $('fsBbT').innerHTML=fsTab([['thT'],['thFs',1],['thQ',1],['thQb',1],['thRw',1],['thBy'],['thTx']],(S.buybacks||[]).map(function(x){return [fsTime(x.t),fsN(x.fs),fsN(x.qs,4),'<span class="g">'+fsN(x.qb,0)+'</span>',fsN(x.rw),fsA(x.c),fsTx(x.tx)]}));
+ $('fsSkT').innerHTML=fsTab([['thT'],['thFd',1],['thQd',1],['thBy'],['thTx']],(S.skips||[]).map(function(x){return [fsTime(x.t),'<span class="'+(x.fd>5?'r':'')+'">'+x.fd.toFixed(1)+'%</span>','<span class="'+(x.qd>5?'r':'')+'">'+x.qd.toFixed(1)+'%</span>',fsA(x.c),fsTx(x.tx)]}));
+ // miners
+ var tgt=big(FS.target),diff=tgt>0n?Number((1n<<256n)/tgt):null,m24=S.minedLast24h,ret=1024-((blocks-Number(b('epRet')))%1024);
+ $('fsK7').innerHTML=fsRow(T('fsMnU'),S.minersTotal==null?'—':String(S.minersTotal),'big')+fsRow(T('fsMnA'),S.minersActive24h==null?'—':String(S.minersActive24h))+
+  fsRow(T('fsB24'),m24==null?'—':fsN(m24,0))+fsRow(T('fsB1'),S.minedLast1h==null?'—':fsN(S.minedLast1h,0))+fsRow(T('fsAvg'),m24?Math.round(86400/m24)+' s':'—')+fsRow(T('fsTgt'),'60 s');
+ $('fsK8').innerHTML=fsRow(T('fsDiff'),diff==null?'—':fsN(diff,0),'big')+fsRow(T('fsHash'),diff&&m24?fsHs(diff*m24/86400):'—')+fsRow(T('fsRet'),fsN(ret,0)+' '+T('fsBlk'))+fsRow(T('fsBlocks'),fsN(blocks,0))+fsRow(T('fsReward'),fmt(b('reward'),2)+' FUEL');
+ var mt=(S.miners||[]).reduce(function(s,x){return s+x.n},0);
+ $('fsMnT').innerHTML=fsTab([['thAddr'],['thBl',1],['thFuel',1],['thSh',1]],(S.miners||[]).map(function(x){return [fsA(x.a),fsN(x.n,0),fsN(x.fuel,1),(cnt.mined?x.n/cnt.mined*100:0).toFixed(1)+'%']}));
+ $('fsRtT').innerHTML=fsTab([['thT'],['thOld',1],['thNew',1],['thEl',1],['thTx']],(S.retargets||[]).map(function(x){var o=Number((1n<<256n)/BigInt(x.o||'1')),n=Number((1n<<256n)/BigInt(x.nw||'1'));return [fsTime(x.t),fsN(o,0),'<span class="'+(n>o?'r':'g')+'">'+fsN(n,0)+'</span>',Math.round(x.el/60)+' min',fsTx(x.tx)]}));
+ // pool trades
+ $('fsK9').innerHTML=fsRow(T('fsT24'),tot.trades24==null?'—':String(tot.trades24))+fsRow(T('fsV24'),tot.vol24Quai==null?'—':fsN(tot.vol24Quai,2)+' QUAI · '+fsN(tot.vol24Fuel,0)+' FUEL')+fsRow(T('fsTn'),cnt.swap==null?'—':String(cnt.swap));
+ $('fsSwT').innerHTML=fsTab([['thT'],['thSide'],['thAmt',1],['thQ',1],['thBy'],['thTx']],(S.swaps||[]).map(function(x){return [fsTime(x.t),'<span class="'+(x.s==='buy'?'g':'r')+'">'+T(x.s==='buy'?'sBuy':'sSell')+'</span>',fsN(x.f,1),fsN(x.q,3),fsA(x.to),fsTx(x.tx)]}));
+ // furnace
+ $('fsK10').innerHTML=fsRow(T('fsSpN'),cnt.spent==null?'—':String(cnt.spent))+fsRow(T('fsSpS'),tot.spent==null?'—':fsN(tot.spent,1)+' FUEL')+fsRow(T('fsSpU'),tot.spenders==null?'—':String(tot.spenders));
+ $('fsSpT').innerHTML=fsTab([['thT'],['thAmt',1],['thBn',1],['thBy'],['thTx']],(S.spends||[]).map(function(x){return [fsTime(x.t),fsN(x.a,1),'<span class="r">'+fsN(x.bn,1)+'</span>',fsA(x.u),fsTx(x.tx)]}));
+ if(S.head){var pct=S.synced?100:Math.max(0,Math.min(99,Math.round(100-(S.head-S.scannedTo)/1200)));$('fsScan').textContent=S.synced?T('fsScanOk').replace('{b}',fsN(S.scannedTo,0)):T('fsScanning').replace('{p}',pct)}
+}
+function fsEv(){if(TEST)return;try{fetch('/api/rug?fuel=stats').then(function(r){return r.ok?r.json():null}).then(function(j){if(j&&j.head){FSE=j;fsRender();if(!j.synced)setTimeout(fsEv,4000)}}).catch(function(){})}catch(e){}}
+function fsQoge(){if(TEST)return;try{fetch('/api/metrics').then(function(r){return r.json()}).then(function(m){if(m&&m.priceUsd){PX.qogeUsd=m.priceUsd;fsRender()}}).catch(function(){})}catch(e){}}
+function fsHolders(){if(TEST)return;try{fetch('/api/rug?list=1').then(function(r){return r.ok?r.json():null}).then(function(j){var x=j&&(j.tokens||[]).filter(function(t){return t.s==='FUEL'})[0];if(x){FS.holders=x.h;fsRender()}}).catch(function(){})}catch(e){}}
+$('fsRe').onclick=function(){fsLoad()};
+fsLoad();setInterval(fsLoad,60000);fsHolders();setInterval(fsHolders,300000);fsEv();setInterval(fsEv,120000);fsQoge();setInterval(function(){if(FS.at)fsRender()},20000);
 applyLang();
 $('wTest').classList.toggle('hide',!TEST);
 poll(true);setInterval(function(){poll(false)},3000);setInterval(function(){poll(true)},15000);

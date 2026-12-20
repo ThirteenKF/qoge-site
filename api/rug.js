@@ -21,7 +21,7 @@
 // The verdict is a hint, not a guarantee: a contract can hide risks we do not detect (e.g. a sell block in custom code).
 export const config = { runtime: 'edge' };
 import { scan as satScan, state as satState } from './_satoshi.js';   // Satoshi-era coin watcher: ?sat=1, ?sat=run
-import { build as screenerList, candles as screenerCandles, sparks as screenerSparks, info as screenerInfo, INTERVALS, listFromCache, listToCache } from './_screener.js';   // QOGE Screener: ?list=1, ?chart=
+import { build as screenerList, candles as screenerCandles, sparks as screenerSparks, info as screenerInfo, INTERVALS, listFromCache, listToCache, fuelEvents } from './_screener.js';   // QOGE Screener: ?list=1, ?chart=
 
 const RPC = 'https://rpc.quai.network/cyprus1';
 const EXP = 'https://explorer.qu.ai/api';
@@ -190,6 +190,10 @@ export default async function handler(req, ctx) {
     if (!list.length) return json({ error: 'bad_request' }, 400, 'no-store');
     try { const r = await screenerSparks(list, undefined, 'https://' + (u.host || 'www.qoge.fun') + '/api/rug?list=1'); return json(r, 200, r.fail && r.fail.length ? 'public, max-age=60, s-maxage=120' : 'public, max-age=600, s-maxage=3600, stale-while-revalidate=86400'); }
     catch (e) { return json({ error: 'sources_down' }, 502, 'no-store'); }
+  }
+  if (u.searchParams.get('fuel') === 'stats') {   // fuelscan.exe: Fuel contract events (miners, buybacks, skips, Furnace spends, pool trades)
+    try { return json(await fuelEvents(), 200, 'public, max-age=30, s-maxage=60, stale-while-revalidate=300'); }
+    catch (e) { return json({ error: 'sources_down', detail: String(e && e.message || e).slice(0, 200) }, 502, 'no-store'); }
   }
   if (u.searchParams.has('chart')) {
     const A = /^0x[0-9a-f]{40}$/, p = k => lc(u.searchParams.get(k) || '');

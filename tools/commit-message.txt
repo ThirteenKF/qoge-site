@@ -1,1 +1,1 @@
-Tokenomics: Fuel tab gets a Swap QUAI <-> FUEL button
+Fuel page: full fuelscan.exe dashboard (reactor, buybacks, miners, trades, Furnace) + /api/rug?fuel=stats
