@@ -218,7 +218,7 @@
     root.addEventListener('pointerdown', function (e) { if (S.menu && !e.target.closest('.m-menu') && !e.target.closest('.m-start')) closeMenu(); if (!e.target.closest('.m-ic')) root.querySelectorAll('.m-ic.sel').forEach(function (x) { x.classList.remove('sel'); }); });
     if (!S.wins.hub) S.wins.hub = { id: 'hub', title: 'fuel-hub.bat', icon: 'cmd', open: true, min: false, max: true, z: ++S.z, x: 40, y: 20, w: 760, h: 520 };
     S.active = S.active || 'hub';
-    Object.keys(S.wins).forEach(function (k) { if (k !== 'hub' && S.wins[k].open) renderWin(S.wins[k]); });
+    Object.keys(S.wins).forEach(function (k) { if (k !== 'hub' && S.wins[k].open) { renderWin(S.wins[k]); if (k === 'note') show(S.wins.note, S.wins.note.file || 'README.TXT'); } });
     applyHub(); tasks(); clock();
     S.mounted = true;
     return true;
@@ -282,11 +282,11 @@
     show(w, file);
   }
   function show(w, file) {
-    w.ta.value = t('loading');
+    w.file = file; w.ta.value = t('loading');
     loadDocs().then(function (D) {
       var L = D[RU() ? 'ru' : 'en'] || D.en; w.sel.innerHTML = L.map(function (d) { return '<option' + (d.f === file ? ' selected' : '') + '>' + esc(d.f) + '</option>'; }).join('');
       var d = L.filter(function (x) { return x.f === file; })[0] || L[0];
-      w.ta.value = d.t; w.title = d.f + ' - ' + t('note'); var tt = w.dom && w.dom.querySelector('.tt'); if (tt) tt.textContent = w.title; tasks();
+      w.file = d.f; w.ta.value = d.t; w.title = d.f + ' - ' + t('note'); var tt = w.dom && w.dom.querySelector('.tt'); if (tt) tt.textContent = w.title; tasks();
     }).catch(function () { w.ta.value = 'qoge.fun/fuel → DOCS'; });
   }
 
@@ -455,13 +455,25 @@
   }
 
   // ---------- start / keep alive ----------
+  var lang = RU();
+  function relang() {
+    closeMenu();
+    var T = { pc: 'pc', bin: 'bin', ms: 'ms' };
+    Object.keys(T).forEach(function (k) { if (S.wins[k]) S.wins[k].title = t(T[k]); });
+    if (S.wins.note) S.wins.note.title = (S.wins.note.file || 'README.TXT') + ' - ' + t('note');
+    var off = root && root.querySelector('.m-off');
+    mount();
+    if (off) shutdown();
+  }
   function alive() {
     var s = document.querySelector('#fuelhub .crt-scr');
     if (!s) return;
+    if (RU() !== lang) { lang = RU(); if (root && root.isConnected) relang(); }
     if (!root || !root.isConnected || !root.querySelector('.m-bar') || s !== scr) mount();
     clock();
   }
   setInterval(alive, 1000);
+  try { new MutationObserver(function () { setTimeout(alive, 50); }).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] }); } catch (e) {}
   addEventListener('resize', function () { Object.keys(S.wins).forEach(function (k) { place(S.wins[k]); }); });
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', alive); else alive();
 })();
