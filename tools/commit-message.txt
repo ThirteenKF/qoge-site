@@ -1,1 +1,1 @@
-MARS-OS 98: mount only after the page is rendered (fixes removeChild crash)
+Tokenomics: $QOGE / FUEL switch, Fuel chart and the Fuel -> Reactor -> burned $QOGE strip

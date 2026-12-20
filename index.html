@@ -154,6 +154,7 @@ a:hover{color:oklch(0.72 0.17 40)}
 @media (max-width:1199px){#qstat .qs-quai{display:none}}
 @media (max-width:1499px){#qstat .qs-hold,#qstat .qs-u{display:none}}
 #qstatm{display:none}
+@media (max-width:767px){.q-bridge>span{display:none!important}.q-bridge>div{flex:1 1 100%!important}.q-bridge>a{margin-top:4px}}
 @media (max-width:767px){
   .q-head{margin:8px 8px 0!important;top:8px!important}
   .q-head > a:first-child{padding:8px 10px!important;font-size:18px!important}
@@ -554,6 +555,7 @@ button{font-family:inherit}
     </div>
     <h2 style="margin:0;font-weight:900;font-size:clamp(34px,4.8vw,76px);line-height:.95;letter-spacing:-.02em;text-transform:uppercase;text-wrap:balance">{{ t.tkH }}</h2>
   </div>
+  <div>{{ specTabs }}</div>
   <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:24px"><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px"><div style="background:#141110;color:#5bd16a;border:4px solid #141110;display:flex;flex-direction:column">
       <span style="background:#f4f0ec;color:#141110;padding:8px 12px;font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.1em;white-space:nowrap">{{ t.m1 }}</span>
       <span style="padding:18px 14px 22px;font-weight:900;font-size:clamp(20px,2.2vw,34px);line-height:1.05;font-variant-numeric:tabular-nums;overflow-wrap:anywhere">{{ mCap }}</span></div><div style="background:#141110;color:#5bd16a;border:4px solid #141110;display:flex;flex-direction:column">
@@ -565,7 +567,8 @@ button{font-family:inherit}
       <span style="padding:18px 14px 22px;font-weight:900;font-size:clamp(20px,2.2vw,34px);line-height:1.05;font-variant-numeric:tabular-nums;overflow-wrap:anywhere">{{ mHolders }}</span></div></div>
   </div>
   <div>{{ priceChart }}</div>
-  <a href="{{ mSource }}" target="_blank" rel="noopener" style="align-self:flex-start;font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.1em;color:#141110;border-bottom:2px solid #141110;padding-bottom:2px" style-hover="color:oklch(0.62 0.21 25)">● {{ t.mLive }} · {{ t.mUpd }} {{ mUpdated }} ↗</a>
+  <div>{{ specBridge }}</div>
+  <a href="{{ mSource }}" target="_blank" rel="noopener" style="align-self:flex-start;font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.1em;color:#141110;border-bottom:2px solid #141110;padding-bottom:2px" style-hover="color:oklch(0.62 0.21 25)">● {{ mLiveTxt }} · {{ t.mUpd }} {{ mUpdated }} ↗</a>
 </section>
 
 <section class="q-pr" id="roadmap" data-screen-label="Roadmap News" style="background:#13233F;background-image:radial-gradient(1.5px 1.5px at 12% 18%,rgba(255,255,255,.55),transparent),radial-gradient(1px 1px at 33% 72%,rgba(255,255,255,.45),transparent),radial-gradient(1.5px 1.5px at 58% 26%,rgba(255,255,255,.4),transparent),radial-gradient(1px 1px at 81% 64%,rgba(255,255,255,.5),transparent),radial-gradient(1px 1px at 91% 12%,rgba(255,255,255,.4),transparent),radial-gradient(1.5px 1.5px at 6% 88%,rgba(255,255,255,.4),transparent),radial-gradient(1px 1px at 47% 92%,rgba(255,255,255,.35),transparent),radial-gradient(ellipse at 80% 0%,#1d3a66 0%,#13233F 55%,#0b1528 100%);color:#f4f0ec;padding:clamp(72px,10vw,140px) clamp(16px,4vw,56px);padding-right:clamp(112px,8vw,140px);display:flex;flex-direction:column;gap:48px;border-bottom:4px solid #141110">
@@ -777,7 +780,7 @@ class Component extends DCLogic {
       s1b: 'Install Pelagus (browser extension) or Blip (mobile app) — ' + chain + ' wallets. Guard the seed phrase like the last bacon on Mars.', s1pel: 'Pelagus · browser', s1blip: 'Blip · mobile', s2b: 'Buy QUAI on an exchange (for example MEXC) and send it to your wallet. Keep a little QUAI for network fees.',
       s3b: 'Open $QOGE on Quainance, connect your wallet and press Swap: QUAI → $QOGE. Check the contract address below in the Quai explorer.', s3go: 'Buy on Quainance', s3ex: 'Check in explorer', s4b: 'Join our Discord and connect your wallet in #connect-wallet. You get the QOGE Holder role and every crew channel opens up.',
       caLabel: 'CONTRACT ADDRESS',
-      tkTag: 'By the numbers', tkSub: 'TOKENOMICS', tkH: 'The fuel specs', m1: 'MARKET CAP', m2: 'PRICE', m3: 'LIQUIDITY', m4: 'HOLDERS', mLive: 'LIVE DATA · QUAINANCE', mUpd: 'UPDATED', chTitle: 'PRICE · 7D', chVol: 'VOL', chNow: 'NOW', chNoData: 'No trades yet',
+      tkTag: 'By the numbers', tkSub: 'TOKENOMICS', tkH: 'The fuel specs', m1: 'MARKET CAP', m2: 'PRICE', m3: 'LIQUIDITY', m4: 'HOLDERS', mLive: 'LIVE DATA · QUAINANCE', mUpd: 'UPDATED', chTitle: 'PRICE · 7D', chVol: 'VOL', chNow: 'NOW', chNoData: 'No trades yet', spQ: '$QOGE', spF: 'FUEL', spHint: 'Fuel is mined on the site, and the Reactor burns $QOGE with it', chTitleF: 'FUEL PRICE · SINCE LAUNCH', mLiveF: 'LIVE DATA · FUEL/WQUAI POOL', brK: 'HOW THEY ARE LINKED', brFuel: 'Fuel is mined and spent', brReact: 'Reactor buys $QOGE once an hour', brBurn: '$QOGE burned', brOf: 'of the supply', brWait: 'Fuel waiting in the Reactor', brSup: 'Fuel in existence now', brMore: 'How it works ↗', chNoDataF: 'Fuel price history is loading',
       rmTag: 'Coming up next', rmSub: 'ROADMAP · TV GUIDE', rmH1: 'Mars → Earth:', rmH1a: 'Mars →', rmH1b: 'Earth:', rmH2: 'the schedule', aired: 'AIRED ✓', onAir: '● ON AIR', upNext: 'UP NEXT', rmProg: 'Holders: {n} / {goal}', dlTag: '● On the radio', dlSub: 'DAILY · GROUND CONTROL', dlTitle: "Ship's log", dlDay: 'day {n}', dlSign: '— Q., stranded on Mars', dlPS: 'P.S. {h} holders in ground control. Fuel price {chg} in 24h.', dlUp: 'up {n}%', dlDown: 'down {n}%', dlFlat: 'steady', dlStreakH: 'Your streak', dlDays: 'days in a row', dlBest: 'Best: {n} · visits: {v}', dlNext: '{n} more days → {rank}', dlMax: 'Top rank. Respect.', shTitle: 'Your mission card', shShare: 'Share the picture', shCopyOpen: 'Copy picture & open X', shDownload: 'Download picture', shHint: 'Picture copied — paste it into your post (Ctrl+V)', shHintFail: "Couldn't copy the picture — download it and attach it to your post", shClose: 'Close', shRocket: 'Rocket built: {pct}%', dlShare: 'Share progress on X', dlShareText: 'I\'m a {rank} of the $QOGE mission: {n} days in a row on the radio with Mars 🚀 Rocket {pct}% built, {h} holders on board. Join ground control:', dlTomorrow: 'Come back tomorrow to keep the streak.', dlSinceH: 'Since your last visit', dlFirst: 'First contact! Come back tomorrow and we will show what changed.', dlHolders: 'Holders', dlPrice: 'Fuel price', dl24h: 'Last 24 hours', dlVol: 'Volume', ranks: ['Cadet', 'Mechanic', 'Pilot', 'Navigator', 'Commander', 'Admiral', 'Mars legend'], dlBadgeTop: '$QOGE · GROUND CONTROL', dlBadgeDays: '{n} days in a row', dlD: 'd',
       fqTag: 'Viewer questions', fqH1: 'You asked.', fqH2: 'We barked.',
       cmH1: 'Join the rescue team.', cmH2: 'Bring him home.', bubble: 'pls hurry, i\'m out of bacon',
@@ -815,7 +818,7 @@ class Component extends DCLogic {
       s1b: 'Установи Pelagus (расширение для браузера) или Blip (приложение для телефона) — кошельки ' + chain + '. Храни сид-фразу как последний бекон на Марсе.', s1pel: 'Pelagus · браузер', s1blip: 'Blip · телефон', s2b: 'Купи QUAI на бирже (например, MEXC) и отправь на свой кошелёк. Оставь немного QUAI на комиссию сети.',
       s3b: 'Открой $QOGE на Quainance, подключи кошелёк и нажми Swap: QUAI → $QOGE. Сверь адрес контракта ниже в эксплорере Quai.', s3go: 'Купить на Quainance', s3ex: 'Проверить в эксплорере', s4b: 'Зайди в наш Discord и подключи кошелёк в канале #connect-wallet. Получишь роль QOGE Holder, и откроются все каналы экипажа.',
       caLabel: 'АДРЕС КОНТРАКТА',
-      tkTag: 'В цифрах', tkSub: 'ТОКЕНОМИКА', tkH: 'Характеристики топлива', m1: 'КАПИТАЛИЗАЦИЯ', m2: 'ЦЕНА', m3: 'ЛИКВИДНОСТЬ', m4: 'ХОЛДЕРЫ', mLive: 'ЖИВЫЕ ДАННЫЕ · QUAINANCE', mUpd: 'ОБНОВЛЕНО', chTitle: 'ЦЕНА · 7 ДНЕЙ', chVol: 'ОБЪЁМ', chNow: 'СЕЙЧАС', chNoData: 'Сделок пока нет',
+      tkTag: 'В цифрах', tkSub: 'ТОКЕНОМИКА', tkH: 'Характеристики топлива', m1: 'КАПИТАЛИЗАЦИЯ', m2: 'ЦЕНА', m3: 'ЛИКВИДНОСТЬ', m4: 'ХОЛДЕРЫ', mLive: 'ЖИВЫЕ ДАННЫЕ · QUAINANCE', mUpd: 'ОБНОВЛЕНО', chTitle: 'ЦЕНА · 7 ДНЕЙ', chVol: 'ОБЪЁМ', chNow: 'СЕЙЧАС', chNoData: 'Сделок пока нет', spQ: '$QOGE', spF: 'FUEL', spHint: 'Fuel майнится на сайте, а реактор на него выкупает и сжигает $QOGE', chTitleF: 'ЦЕНА FUEL · С ЗАПУСКА', mLiveF: 'ЖИВЫЕ ДАННЫЕ · ПУЛ FUEL/WQUAI', brK: 'КАК ОНИ СВЯЗАНЫ', brFuel: 'Fuel майнят и тратят', brReact: 'реактор раз в час выкупает $QOGE', brBurn: 'сожжено $QOGE', brOf: 'от всего выпуска', brWait: 'Fuel ждёт в реакторе', brSup: 'Fuel существует сейчас', brMore: 'Как это работает ↗', chNoDataF: 'История цены Fuel загружается',
       rmTag: 'Далее в эфире', rmSub: 'РОАДМАП · ТЕЛЕПРОГРАММА', rmH1: 'Марс → Земля:', rmH1a: 'Марс →', rmH1b: 'Земля:', rmH2: 'расписание', aired: 'В ЭФИРЕ БЫЛО ✓', onAir: '● В ЭФИРЕ', upNext: 'СКОРО', rmProg: 'Холдеры: {n} / {goal}', dlTag: '● На связи', dlSub: 'КАЖДЫЙ ДЕНЬ · ЦЕНТР УПРАВЛЕНИЯ', dlTitle: 'Бортовой журнал', dlDay: 'день {n}', dlSign: '— Q., застрял на Марсе', dlPS: 'P.S. В центре управления {h} холдеров. Цена топлива за сутки: {chg}.', dlUp: '+{n}%', dlDown: '−{n}%', dlFlat: 'без изменений', dlStreakH: 'Твоя серия', dlDays: 'дн. подряд', dlBest: 'Рекорд: {n} · визитов: {v}', dlNext: 'Ещё {n} дн. → {rank}', dlMax: 'Высшее звание. Уважение.', shTitle: 'Твоя карточка миссии', shShare: 'Поделиться картинкой', shCopyOpen: 'Скопировать картинку и открыть X', shDownload: 'Скачать картинку', shHint: 'Картинка скопирована — вставь её в пост (Ctrl+V)', shHintFail: 'Не получилось скопировать — скачай картинку и прикрепи к посту', shClose: 'Закрыть', shRocket: 'Ракета собрана: {pct}%', dlShare: 'Поделиться прогрессом в X', dlShareText: 'Я {rank} миссии $QOGE: {n} дн. подряд на связи с Марсом 🚀 Ракета собрана на {pct}%, на борту {h} холдеров. Присоединяйся к центру управления:', dlTomorrow: 'Заходи завтра, чтобы не прервать серию.', dlSinceH: 'С твоего прошлого визита', dlFirst: 'Первый контакт! Заходи завтра — покажем, что изменилось.', dlHolders: 'Холдеры', dlPrice: 'Цена топлива', dl24h: 'За 24 часа', dlVol: 'Объём', ranks: ['Стажёр', 'Механик', 'Пилот', 'Штурман', 'Командир', 'Адмирал', 'Легенда Марса'], dlBadgeTop: '$QOGE · ЦЕНТР УПРАВЛЕНИЯ', dlBadgeDays: '{n} дн. подряд', dlD: 'дн',
       fqTag: 'Вопросы зрителей', fqH1: 'Вы спросили.', fqH2: 'Мы гавкнули.',
       cmH1: 'Вступай в спасательную команду.', cmH2: 'Верни его домой.', bubble: 'поторопитесь, бекон кончился',
@@ -853,6 +856,7 @@ class Component extends DCLogic {
         if (j && Array.isArray(j.ads) && j.ads.length) { window.QOGE_ADS = j.ads; this.tickerKey = null; this.setState({ adsN: j.ads.length }); }
       }).catch(() => {});
     }
+    this.loadFuelSpec(); this.fuelTimer = setInterval(() => this.loadFuelSpec(true), 5 * 60 * 1000);
     this.initVisit();
     const js = document.createElement('script');
     js.src = 'assets/journal.js?t=' + Math.floor(Date.now() / 3600000);
@@ -1359,9 +1363,72 @@ class Component extends DCLogic {
     this.tickerEl = e('div', { key, style: { display: 'flex', gap: 28, paddingLeft: 18, whiteSpace: 'nowrap', fontSize: 15, animation: `qnnTicker ${Math.max(22, items.length * 6)}s linear infinite`, width: 'max-content' } }, run('a'), run('b'));
     return this.tickerEl;
   }
+  // $QOGE / FUEL switch above the tokenomics cards and chart
+  renderSpecTabs(t) {
+    const e = React.createElement, cur = this.state.spec === 'fuel' ? 'fuel' : 'qoge', mono = "'IBM Plex Mono',monospace";
+    const tab = (k, label) => e('button', { key: k, type: 'button', role: 'tab', 'aria-selected': cur === k,
+      onClick: () => { if (k === 'fuel') this.loadFuelSpec(); this.setState({ spec: k, hi: null }); },
+      style: { display: 'flex', alignItems: 'center', gap: 8, padding: '10px 18px', border: '4px solid #141110', marginLeft: k === 'fuel' ? -4 : 0, cursor: 'pointer',
+        background: cur === k ? '#141110' : 'transparent', color: cur === k ? (k === 'fuel' ? '#ffb000' : '#5bd16a') : '#141110', fontWeight: 900, fontSize: 16, letterSpacing: '.02em', fontFamily: 'inherit' } },
+      k === 'fuel' ? e('img', { src: 'fuel/logo-64.png', alt: '', width: 18, height: 18, style: { display: 'block' } }) : null, label);
+    return e('div', { style: { display: 'flex', alignItems: 'center', gap: 16, flexWrap: 'wrap' } },
+      e('div', { role: 'tablist', style: { display: 'flex' } }, tab('qoge', t.spQ), tab('fuel', t.spF)),
+      e('span', { style: { fontFamily: mono, fontSize: 12, color: '#3a3431', maxWidth: 520 } }, t.spHint));
+  }
+  // Always visible under the chart: how Fuel feeds the $QOGE burn
+  renderSpecBridge(t) {
+    const e = React.createElement, F = this.state.fuelM || {}, m = this.state.metrics || {}, mono = "'IBM Plex Mono',monospace", loc = t.loc || 'en-GB';
+    const n0 = v => v == null ? '—' : Math.round(v).toLocaleString(loc);
+    const pct = F.burned != null ? F.burned / (m.totalSupply || 1e9) * 100 : null;
+    const usd = F.burned != null && m.priceUsd ? F.burned * m.priceUsd : null;
+    const step = (txt, big, sub, hot) => e('div', { style: { flex: '1 1 180px', minWidth: 0, background: hot ? '#141110' : '#f4f0ec', color: hot ? '#ff7a3d' : '#141110', border: '4px solid #141110', padding: '12px 14px', display: 'flex', flexDirection: 'column', gap: 4 } },
+      e('span', { style: { fontFamily: mono, fontSize: 11, letterSpacing: '.08em', textTransform: 'uppercase', color: hot ? '#a59e97' : '#6b635d' } }, txt),
+      big != null && e('span', { style: { fontWeight: 900, fontSize: 'clamp(18px,1.8vw,26px)', fontVariantNumeric: 'tabular-nums', overflowWrap: 'anywhere' } }, big),
+      sub && e('span', { style: { fontFamily: mono, fontSize: 11, color: hot ? '#a59e97' : '#6b635d' } }, sub));
+    const arrow = k => e('span', { key: k, 'aria-hidden': true, style: { alignSelf: 'center', fontWeight: 900, fontSize: 22 } }, '→');
+    return e('div', { style: { display: 'flex', flexDirection: 'column', gap: 10 } },
+      e('span', { style: { fontFamily: mono, fontSize: 12, letterSpacing: '.1em' } }, t.brK),
+      e('div', { className: 'q-bridge', style: { display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'stretch' } },
+        step('⛽ ' + t.brFuel, F.supply != null ? n0(F.supply) + ' FUEL' : '—', t.brSup),
+        arrow('a1'),
+        step('⚛ ' + t.brReact, F.waiting != null ? n0(F.waiting) + ' FUEL' : '—', t.brWait),
+        arrow('a2'),
+        step('🔥 ' + t.brBurn, n0(F.burned), (pct != null ? pct.toFixed(4) + '% ' + t.brOf : '') + (usd != null ? ' · ≈ $' + usd.toFixed(2) : ''), true),
+        e('a', { href: 'fuel/#docs/REACTOR.SYS', style: { alignSelf: 'center', fontFamily: mono, fontSize: 12, color: '#141110', borderBottom: '2px solid #141110', whiteSpace: 'nowrap' } }, t.brMore)));
+  }
+  // Fuel numbers: burn counters from the chain; price, liquidity, holders and candles from our screener API
+  loadFuelSpec(force) {
+    const RPC = 'https://rpc.quai.network/cyprus1', REACTOR = '0011bb45a9e31d06bf2c842e3ae29905aee02d62';
+    const call = (to, data) => fetch(RPC, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'quai_call', params: [{ to, data }, 'latest'] }) })
+      .then(r => r.json()).then(j => j && j.result && j.result.length > 2 ? j.result : null);
+    const num = h => h ? Number(BigInt(h.slice(0, 66))) / 1e18 : null;
+    const put = o => this.setState(s => ({ fuelM: Object.assign({}, s.fuelM, o) }));
+    const bal = '0x70a08231000000000000000000000000' + REACTOR;
+    if (!this.fuelBurnAt || force) {
+      this.fuelBurnAt = Date.now();
+      Promise.all([call('0x0048848cA70eA1560577B4725A84b23B6bC589e2', bal), call('0x0063269AbdC50e2d838606DF54460Dd4156BeaC2', bal), call('0x002F4B9e89310B68DF601F32B5149C2372DA2C8c', '0x0902f1ac'), call('0x0063269AbdC50e2d838606DF54460Dd4156BeaC2', '0x18160ddd')])
+        .then(([q, f, r, sp]) => {
+          const o = { burned: num(q), waiting: num(f), supply: num(sp) };
+          if (r && r.length >= 130) { const a = Number(BigInt('0x' + r.slice(2, 66))) / 1e18, b = Number(BigInt('0x' + r.slice(66, 130))) / 1e18; if (a > 0) o.priceQuai = b / a; }
+          put(o);
+        }).catch(() => {});
+    }
+    if (this.fuelSpecAt && !force) return;
+    if (!location.protocol.startsWith('http') || location.hostname.endsWith('github.io')) return;
+    this.fuelSpecAt = Date.now();
+    fetch('/api/rug?list=1').then(r => r.ok ? r.json() : null).then(j => {
+      const x = j && (j.tokens || []).find(t => t.s === 'FUEL'); if (!x) return;
+      put({ priceUsd: x.p, mcap: x.mc, liq: x.l, holders: x.h, at: j.updatedAt || Date.now() });
+    }).catch(() => {});
+    fetch('/api/rug?chart=0x0063269abdc50e2d838606df54460dd4156beac2&m=0x002f4b9e89310b68df601f32b5149c2372da2c8c&q=0x006c3e2aaae5db1bcd11a1a097ce572312eaddbb&k=FUEL&i=3600')
+      .then(r => r.ok ? r.json() : null).then(j => { if (j && Array.isArray(j.candles)) put({ candles: j.candles.map(c => [c[0], c[4], c[5] || 0]) }); }).catch(() => {});
+  }
   renderChart(t, L) {
     const e = React.createElement;
-    const m = this.state.metrics || {}, c = m.candles || [];
+    const isF = this.state.spec === 'fuel', F = this.state.fuelM || {};
+    const m = isF ? { priceUsd: F.priceUsd, priceQuai: F.priceQuai } : (this.state.metrics || {});
+    const c = isF ? (F.candles || []).concat(F.priceQuai && (F.candles || []).length ? [[Math.floor(Date.now() / 1000), F.priceQuai, 0]] : []) : (m.candles || []);
+    if (isF) t = Object.assign({}, t, { chTitle: t.chTitleF, chNoData: t.chNoDataF });
     const Y = '#5bd16a', INK = '#f4f0ec', MUTED = '#a59e97', GRID = '#2a2523';
     const mono = "'IBM Plex Mono',monospace";
     const fmt = v => { const d = Math.max(2, -Math.floor(Math.log10(v)) + 2); return v.toFixed(Math.min(d, 12)); };
@@ -1401,7 +1468,7 @@ class Component extends DCLogic {
         e('div', { style: { color: '#6b635d' } }, new Date(cur[0] * 1000).toLocaleString(loc, { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })),
         e('div', { style: { fontWeight: 700 } }, fmt(cur[1]) + ' QUAI'),
         usdPerQuai && e('div', null, '≈ $' + fmt(cur[1] * usdPerQuai)),
-        e('div', null, t.chVol + ' ' + cur[2].toLocaleString(loc) + ' QUAI')));
+        cur[2] > 0 && e('div', null, t.chVol + ' ' + cur[2].toLocaleString(loc) + ' QUAI')));
     const d0 = new Date(c[0][0] * 1000).toLocaleDateString(loc, { day: '2-digit', month: 'short' });
     const xAxis = e('div', { style: { display: 'flex', justifyContent: 'space-between', padding: '6px 10px 10px', fontFamily: mono, fontSize: 11, color: MUTED, borderTop: '1px solid ' + GRID } }, e('span', null, d0), e('span', null, t.chNow));
     return box([head(right), plot, xAxis]);
@@ -1430,12 +1497,14 @@ class Component extends DCLogic {
       heroA: hero === 'Countdown', heroB: hero === 'Transmission', heroC: hero === 'Meme', heroD: hero === 'Breaking News', notNews: hero !== 'Breaking News', stdHeader: hero !== 'Meme' && hero !== 'Breaking News',
       cd, ca, chain,
       priceChart: this.renderChart(this.dict(chain), L),
+      specTabs: this.renderSpecTabs(t), specBridge: this.renderSpecBridge(t),
       ...(() => {
-        const m = this.state.metrics || {}, dash = '—';
+        const isF = this.state.spec === 'fuel', F = this.state.fuelM || {};
+        const m = isF ? { marketCapUsd: F.mcap, priceQuai: F.priceQuai, priceUsd: F.priceUsd, liquidityUsd: F.liq, holders: F.holders, updatedAt: F.at, source: 'screener/' } : (this.state.metrics || {}), dash = '—';
         const usd = v => v == null ? dash : '$' + (v >= 1e6 ? (v / 1e6).toFixed(2) + 'M' : v >= 1e3 ? (v / 1e3).toFixed(1) + 'K' : v.toFixed(0));
         const small = v => { if (v == null) return dash; const d = Math.max(2, -Math.floor(Math.log10(v)) + 2); return v.toFixed(Math.min(d, 12)); };
         const upd = m.updatedAt ? new Date(m.updatedAt).toLocaleString(t.loc, { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : dash;
-        return { mCap: usd(m.marketCapUsd), mPrice: m.priceQuai == null ? dash : small(m.priceQuai) + ' QUAI', mPriceUsd: m.priceUsd == null ? '' : '≈ $' + small(m.priceUsd), mLiq: usd(m.liquidityUsd), mHolders: m.holders == null ? dash : String(m.holders), mUpdated: upd, mSource: m.source || 'https://www.quainance.com/' + ca };
+        return { mCap: usd(m.marketCapUsd), mPrice: m.priceQuai == null ? dash : small(m.priceQuai) + ' QUAI', mPriceUsd: m.priceUsd == null ? '' : '≈ $' + small(m.priceUsd), mLiq: usd(m.liquidityUsd), mHolders: m.holders == null ? dash : String(m.holders), mUpdated: upd, mSource: m.source || 'https://www.quainance.com/' + ca, mLiveTxt: isF ? t.mLiveF : t.mLive };
       })(),
       caShort: ca.slice(0, 6) + '…' + ca.slice(-4),
       copyLabel: this.state.copied ? t.copied : t.copy,
