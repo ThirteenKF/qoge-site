@@ -1,1 +1,0 @@
-Fuel: new strict icon (navy circle, amber faceted flame triangle)
