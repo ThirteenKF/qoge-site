@@ -1,1 +1,1 @@
-Switch the site to Fuel v2 (no starting pool): new contracts, empty-pool states, pool.exe via router, docs
+Fuel page: fuelscan.exe below the mining block
