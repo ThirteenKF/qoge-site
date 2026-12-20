@@ -133,6 +133,7 @@ pre{font:inherit;white-space:pre}
   <div class="d" style="margin-top:6px"><span data-t="ver"></span> · <span id="netName"></span></div>
   <div class="w" style="margin-top:8px" data-t="intro"></div>
   <div class="warn hide" id="wTest" data-t="testNote"></div>
+  <div class="box" id="caBox" style="margin-top:12px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px"></div>
 
   <div class="sec" id="docs">
    <h3>dir docs</h3>
@@ -818,6 +819,8 @@ if(!TEST){try{fetch('/api/metrics').then(function(r){return r.json()}).then(func
 
 
 /* ---------------- Fuel waiting in the reactor ---------------- */
+Object.assign(D.en,{caL:'FUEL contract (Quai, Cyprus-1):',caNote:'Pelagus: Assets → Import token → paste this address.'});
+Object.assign(D.ru,{caL:'Контракт FUEL (Quai, Cyprus-1):',caNote:'Pelagus: Assets → Import token → вставь этот адрес.'});
 Object.assign(D.en,{rxNew:'Price check: the {p} pool has no price history yet (it is new or had no trades since the last check). A buyback now WILL be skipped and only cost gas. Wait for trades in the pool, then about an hour.'});
 Object.assign(D.ru,{rxNew:'Проверка цены: у пула {p} ещё нет истории цены (он новый или с прошлой проверки в нём не было сделок). Выкуп сейчас БУДЕТ пропущен, потратится только газ. Дождись сделок в пуле и затем примерно час.'});
 Object.assign(D.en,{noPool:'Fuel v2 has no pool yet: nobody has added liquidity. Mine Fuel, or create the first pool in pool.exe.',noPoolPay:'Paying with Fuel opens when Fuel has a pool (a price). Until then, keep mining.',noPoolS:'no pool yet',rxNoPool:'The Reactor is waiting for a pool: it starts buybacks when the Fuel pool holds 100 QUAI (now {q}). Until then it just collects Fuel.'});
@@ -926,6 +929,8 @@ document.addEventListener('click',function(e){var a=e.target.closest&&e.target.c
 /* ---------------- contracts box + start ---------------- */
 function aLink(lbl,a){return lbl+': <a href="'+N.scan+'/address/'+a+'" target="_blank" rel="noopener">'+a+'</a>'}
 $('addrs').innerHTML=[aLink('Fuel',N.fuel),aLink('Reactor',N.reactor),aLink('Furnace',N.furnace)].concat(N.pair?[aLink('Fuel/WQUAI',N.pair)]:[]).join('<br>')+(TEST?'':'<div class="btns"><a class="k go" href="'+N.scan+'/address/'+N.pair+'" target="_blank" rel="noopener">'+T('trade')+'</a><button class="k" id="bCopy">'+T('copy')+'</button></div>');
+(function(){var b=$('caBox');if(!b)return;b.innerHTML='<span class="d" data-t="caL">'+T('caL')+'</span><a id="caA" href="'+N.scan+'/token/'+N.fuel+'" target="_blank" rel="noopener" style="color:#fff;font-weight:600;word-break:break-all">'+N.fuel+'</a><button class="k sm" id="caCp">'+T('copy')+'</button><span class="d" style="font-size:12px" data-t="caNote">'+T('caNote')+'</span>';
+ $('caCp').onclick=function(){var me=this;try{navigator.clipboard.writeText(N.fuel).then(function(){me.textContent=T('copied');setTimeout(function(){me.textContent=T('copy')},1500)})}catch(e){}}})();
 if($('bCopy'))$('bCopy').onclick=function(){try{navigator.clipboard.writeText(N.fuel);this.textContent=T('copied')}catch(e){}};
 
 /* ---------------- fuelscan.exe: the whole Fuel picture straight from the contracts ---------------- */
