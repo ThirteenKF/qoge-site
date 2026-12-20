@@ -1,1 +1,1 @@
-Fuel page: fuelscan.exe below the mining block
+Fuel: new strict icon (navy circle, amber faceted flame triangle)
