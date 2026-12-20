@@ -20,7 +20,7 @@ export const VERIFIED = {
   '0x002b2596ecf05c93a31ff916e8b456df6c77c750': { kind: 'wrapped', note: 'Wrapped Qi' },
   '0x0049f7cbca3556c2dfae62aafa7015f99de1b8f5': { kind: 'bridged', note: 'USDT bridged to Quai' },
   '0x0048848ca70ea1560577b4725a84b23b6bc589e2': { kind: 'project', note: 'QOGE' },
-  '0x0063269abdc50e2d838606df54460dd4156beac2': { kind: 'project', note: 'QOGE Fuel' },
+  '0x001d13a75728b29cc0b76e7cb7f1dd86ed95dba9': { kind: 'project', note: 'QOGE Fuel' },
 };
 const GUARDED = { WQUAI: 1, QUAI: 1, WQI: 1, QI: 1, USDT: 1, QOGE: 1 };
 // Charts for the network assets come from their main Quainance pools:
@@ -34,7 +34,7 @@ const WQI_A = '0x002b2596ecf05c93a31ff916e8b456df6c77c750';
 
 // QOGE Fuel trades in its own V2 pool (Quainance router), which the explorer and the Quainance site do not index yet.
 // Price, liquidity and market cap are read straight from the pool on chain.
-const FUEL = { a: '0x0063269abdc50e2d838606df54460dd4156beac2', pool: '0x002f4b9e89310b68df601f32b5149c2372da2c8c', wq: '0x006c3e2aaae5db1bcd11a1a097ce572312eaddbb' };
+const FUEL = { a: '0x001d13a75728b29cc0b76e7cb7f1dd86ed95dba9', pool: '0x005b56252777f1585c16c24b9e61e85f443efc29', wq: '0x006c3e2aaae5db1bcd11a1a097ce572312eaddbb' };
 const RPC = 'https://rpc.quai.network/cyprus1';
 async function qcall(to, data, ms = 6000) {
   const r = await fetch(RPC, { method: 'POST', headers: { 'content-type': 'application/json' }, signal: AbortSignal.timeout(ms),
@@ -164,7 +164,7 @@ export async function build(get = getJSON, pool = fuelPool) {
     const rec = {
       c: { m: FUEL.pool, t: FUEL.a, q: FUEL.wq, k: 'FUEL', u: 'QUAI' }, a: FUEL.a, s: 'FUEL', n: 'QOGE Fuel', h: hold, p, mc: Math.round(p * fp.supply), ch: null,
       l, v: 0, q: 'WQUAI', ph: 'amm', src: 'qoge', m: FUEL.pool, qt: FUEL.wq, pc: null, cl: null, sp: null, last: null, tr: 0,
-      t24: Number(ex.transfers_24h) || 0, b: Number(ex.created_at_block) || null, ts: ex.created_at_block ? blockTime(Number(ex.created_at_block)) : Date.parse('2026-12-19T06:02:20Z') / 1000,
+      t24: Number(ex.transfers_24h) || 0, b: Number(ex.created_at_block) || null, ts: ex.created_at_block ? blockTime(Number(ex.created_at_block)) : Date.parse('2026-12-20T07:06:35Z') / 1000,
       cr: lc(ex.creator_address) || null, icon: 'https://www.qoge.fun/fuel/logo-64.png',
       ver: 1, vk: 'project', copy: 0, r: why.includes('liq_tiny') ? 'bad' : why.length ? 'warn' : 'ok', why,
       pool: { fuel: Math.round(fp.fuel), quai: Math.round(fp.quai * 100) / 100 },
@@ -172,6 +172,7 @@ export async function build(get = getJSON, pool = fuelPool) {
     const k = out.findIndex(t => t.a === FUEL.a);
     if (k >= 0) out[k] = { ...out[k], ...rec, h: rec.h || out[k].h }; else out.push(rec);
   }
+  { const v1 = '0x0063269abdc50e2d838606df54460dd4156beac2', i1 = out.findIndex(t => t.a === v1); if (i1 >= 0) out.splice(i1, 1); }   // Fuel v1 was replaced by v2 on 2026-12-20
   out.sort((x, y) => (y.l || 0) - (x.l || 0) || y.h - x.h);
   const now = Date.now() / 1000;
   const traded = out.filter(t => t.p != null);
@@ -351,7 +352,7 @@ export async function info({ a, m, t, q, k, inv }, get = getJSON) {
 // (reserves after every swap / liquidity change). Points are kept in Redis (scr:fuel:pts) and topped up
 // incrementally, so each call reads only the new blocks.
 const SYNC = '0x1c411e9a96e071241c2f21f7726b17ae89e3cab4c78be50e062b03a9fffbbad1';
-const FUEL_KEY = 'scr:fuel:pts';
+const FUEL_KEY = 'scr:fuel2:pts';   // v2 pool (the v1 points lived in scr:fuel:pts)
 async function rpc(method, params, ms = 8000) {
   const r = await fetch(RPC, { method: 'POST', headers: { 'content-type': 'application/json' }, signal: AbortSignal.timeout(ms),
     body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }) });
@@ -418,13 +419,13 @@ export async function fuelCandles({ interval, count = 300 }, points = fuelPoints
 // Scans the logs of the Fuel contracts once, then only the new blocks; progress and a compact summary live in Redis.
 //   GET /api/rug?fuel=stats  ->  { head, blockTime, miners, minedLast24h, buybacks, skips, spends, swaps, retargets, … }
 const FX = {
-  fuel: '0x0063269abdc50e2d838606df54460dd4156beac2', reactor: '0x0011bb45a9e31d06bf2c842e3ae29905aee02d62',
-  furnace: '0x004f88a84b955f64878c18b43d9e84b7a35ae8e9', pool: '0x002f4b9e89310b68df601f32b5149c2372da2c8c',
+  fuel: '0x001d13a75728b29cc0b76e7cb7f1dd86ed95dba9', reactor: '0x0039862c66e4b2c89f0463087462db793be2853b',
+  furnace: '0x005d29ab351b77aeb619b850de338a8acb1ae67d', pool: '0x005b56252777f1585c16c24b9e61e85f443efc29',
   MINED: '0x79fa442e5808074b7607cbc4ec9b33d02347838fcd0651e9b59bed9e0e517060', RETARGET: '0xc05ae6a03ac9ff37cc73bf782e9e4b79a5710b9e2151660207c867a5b2cf142a',
   SPENT: '0xe8591e9373e8c4801ffc5bb031277889e3e771aee8c55961028bfc65728c9ba9', BUY: '0x76d4b41d76d578e50c93ec772050faa2f9ebad9555476f02d532f1144e7260ee',
   SKIP: '0xb5f25efd8ca4d50461828b20887216e10923b5586f0f4cfe3ad2626256a3395c', SWAP: '0xd78ad95fa46c994b6551d0da85fc275fe613ce37657fb8d5e3d130840159d822',
 };
-const FX_KEY = 'scr:fuel:ev2';
+const FX_KEY = 'scr:fuel2:ev';
 const wd = (d, i) => BigInt('0x' + (d.slice(2 + i * 64, 2 + (i + 1) * 64) || '0'));
 const f18 = v => Number(v) / 1e18;
 const tAddr = t => '0x' + String(t || '').slice(-40).toLowerCase();

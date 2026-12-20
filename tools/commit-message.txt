@@ -1,1 +1,1 @@
-Fuel page: full fuelscan.exe dashboard (reactor, buybacks, miners, trades, Furnace) + /api/rug?fuel=stats
+Switch the site to Fuel v2 (no starting pool): new contracts, empty-pool states, pool.exe via router, docs

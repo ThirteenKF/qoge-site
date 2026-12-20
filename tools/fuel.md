@@ -1,4 +1,19 @@
-# QOGE Fuel — full guide for Claude (state on 2026-12-19)
+# QOGE Fuel — full guide for Claude (state on 2026-12-20, Fuel v2)
+
+## !!! Fuel v2 since 2026-12-20 (v1 retired)
+- Owner decided: same mechanics, but NO starting pool. Contracts `FuelV2.sol` + `ReactorV2.sol` (+ the same Furnace)
+  in qoge-fuel, tests `test/V2.test.js`, deploy `scripts/deploy-v2.js` (`npm run v2-check` / `v2-deploy`), state in
+  `deploy-v2.json`. Deployer = NEW wallet 0x006CE5e5F93b7Ec7ED066F30fB586CA073945e77 (role erased at launch).
+- FuelV2: nothing minted at deploy, max 21,024,000 (all mined). ReactorV2: extra immutable `minPoolQuai` = 100 QUAI,
+  `poolReady()` (0x301871b7); `buyback()` reverts `PoolNotReady` until the pool holds ≥100 WQUAI. Storage slots unchanged.
+- The Fuel/WQUAI pair was created EMPTY. First liquidity (pool.exe, via router addLiquidityETH 0xf305d719) sets the price;
+  LP goes to the Reactor (locked forever) or to the adder (withdraw via removeLiquidityETH 0x02751cec in pool.exe → My LP).
+- Without a pool: no price → swap, Pass and ads say "no pool yet" (APIs throw `no_pool: …`).
+- v1 (0x0063269A…, reactor 0x0011BB45…, furnace 0x004F88A8…, pool 0x002F4B9e…) is removed from the site, screener
+  (filtered out) and AI. Its 210,000 FUEL + 1,000 QUAI start pool stays locked in the v1 reactor forever.
+- Redis keys for v2: scr:fuel2:pts (chart points), scr:fuel2:ev (fuelscan events).
+- LiquidityLock (90 days) was written for v1 and never deployed; pool.exe v2 does not use it.
+
 
 Read `CLAUDE.md` and `tools/HISTORY.md` first. This file is the memory of the Fuel ecosystem:
 the mineable token, the site page, the NFT collection and everything paid in Fuel.
@@ -16,19 +31,19 @@ This repo is public: never write keys, seed phrases or secrets here.
 ## Mainnet contracts (Quai, zone Cyprus-1, chain 9, RPC https://rpc.quai.network/cyprus1, quai_* methods)
 | What | Address |
 |---|---|
-| Fuel (FUEL) | 0x0063269AbdC50e2d838606DF54460Dd4156BeaC2 |
-| Reactor | 0x0011BB45A9E31d06bF2c842E3AE29905aeE02D62 |
-| Furnace | 0x004F88A84B955f64878c18B43d9e84B7a35aE8e9 |
-| Pool Fuel/WQUAI (token0 = Fuel) | 0x002F4B9e89310B68DF601F32B5149C2372DA2C8c |
+| Fuel (FUEL) | 0x001D13A75728b29cc0b76e7CB7f1dd86Ed95DBA9 |
+| Reactor | 0x0039862C66E4b2c89F0463087462DB793be2853B |
+| Furnace | 0x005D29AB351b77aeb619B850De338a8AcB1AE67D |
+| Pool Fuel/WQUAI (token0 = Fuel) | 0x005b56252777f1585c16c24b9e61E85f443EFc29 |
 | WQUAI | 0x006C3e2AaAE5DB1bCd11A1a097cE572312EADdBB |
 | Quainance V2 router | 0x002b6c6BD946D78307824A7a73DF2207d6B9928e |
 | $QOGE | 0x0048848cA70eA1560577B4725A84b23B6bC589e2 |
 | QOGE/WQUAI pool | 0x001dac18C8702f07D18b1bCdca45E85c6b8364a6 |
-- Mining opened 2026-12-19 06:02:20 UTC. Start difficulty 2^228 (~268M hashes/block), target 60 s/block,
+- Mining (v2) opened 2026-12-20 07:06:35 UTC (v1 had opened 2026-12-19 06:02:20 UTC). Start difficulty 2^228 (~268M hashes/block), target 60 s/block,
   retarget every 1024 blocks (max ×4), stall rescue after 1024×60 s.
-- Deployer 0x004d46bb…1Dfe: role erased, contracts have no owner. That key was exposed in a screenshot earlier →
+- v1 deployer 0x004d46bb…1Dfe (v2 deployer: 0x006CE5e5…5e77): role erased, contracts have no owner. That key was exposed in a screenshot earlier →
   this address must not hold value; advise moving funds and transferring RIGS ownership / HASHGATE_PAY_TO to a new wallet.
-- LP of the start pool (210,000 FUEL + 1,000 QUAI) is locked in the Reactor forever.
+- v2 has no start pool. (The v1 start pool LP, 210,000 FUEL + 1,000 QUAI, is locked in the v1 reactor forever.)
 
 ## Tokenomics (as shown on the site)
 - 10 FUEL per block: 7.5 miner, 2.5 Reactor. Halving every 1,051,200 blocks (~2 years). Max from mining 21,024,000.

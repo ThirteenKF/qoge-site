@@ -253,7 +253,7 @@ Posts for X/Telegram: always give EN + RU versions.
   Header on phones/tablets: the desktop .q-nav is hidden, so .q-mb buttons (Gift, Rug Radar) sit next to
   .q-dash-m and .q-res; on phones they form a 2x2 grid: Gift | Rug Radar / Dashboard | Research.
 
-## QOGE Fuel ecosystem (since 2026-12-19) — details in tools/fuel.md
+## QOGE Fuel ecosystem (since 2026-12-19; Fuel v2 without a starting pool since 2026-12-20) — details in tools/fuel.md
 - `fuel/` = cmd-style mining page (worker.js, docs, LORE, swap.exe, pass.exe, ads.exe, reactor.exe), og.jpg preview.
 - Main page `#fuelhub` = one cmd window: tokenomics, QOGE RIGS, how to get Fuel, Fuel Pass; amber ⛽ FUEL stop on the rocket rail.
 - `api/ads.mjs` (ticker ads for $2 in Fuel), `api/pass.mjs` (Fuel Pass $3/30 days → Discord role "Fuel Pass" → #research),

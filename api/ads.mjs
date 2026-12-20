@@ -15,9 +15,9 @@ import { keccak_256 } from '@noble/hashes/sha3';
 
 const env = process.env;
 const RPC = 'https://rpc.quai.network/cyprus1';
-const FUEL = '0x0063269abdc50e2d838606df54460dd4156beac2';
-const FURNACE = '0x004f88a84b955f64878c18b43d9e84b7a35ae8e9';
-const PAIR = '0x002f4b9e89310b68df601f32b5149c2372da2c8c'; // Fuel/WQUAI, token0 = Fuel
+const FUEL = '0x001d13a75728b29cc0b76e7cb7f1dd86ed95dba9';
+const FURNACE = '0x005d29ab351b77aeb619b850de338a8acb1ae67d';
+const PAIR = '0x005b56252777f1585c16c24b9e61e85f443efc29'; // Fuel/WQUAI, token0 = Fuel
 const SPENT = '0xe8591e9373e8c4801ffc5bb031277889e3e771aee8c55961028bfc65728c9ba9';
 const PRICE_USD = 1;      // per ad (1 dollar, paid in Fuel at the pool rate)
 const HOURS = 24;         // how long an ad runs
@@ -51,7 +51,8 @@ async function fuelPerUsd() {
   const fuel = Number(BigInt('0x' + r.slice(2, 66))) / 1e18, quai = Number(BigInt('0x' + r.slice(66, 130))) / 1e18;
   const q = await fetch('https://www.quainance.com/api/quai-explorer/trade-zone/token?address=0x0048848ca70ea1560577b4725a84b23b6bc589e2&view=summary', { headers: { accept: 'application/json' } }).then(x => x.json());
   const t = q.token || {}, quaiUsd = Number(t.price_usd) / Number((t.market || {}).priceQuote);
-  if (!(fuel > 0 && quai > 0 && quaiUsd > 0)) throw new Error('price unavailable');
+  if (!(fuel > 0 && quai > 0)) throw new Error('no_pool: Fuel has no pool yet');
+  if (!(quaiUsd > 0)) throw new Error('price unavailable');
   return fuel / quai / quaiUsd; // Fuel for 1 USD
 }
 
