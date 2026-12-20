@@ -1,1 +1,0 @@
-Show the FUEL contract address with copy buttons (Fuel page, Fuel Hub, FUEL tab)
