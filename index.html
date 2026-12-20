@@ -1585,7 +1585,6 @@ class Component extends DCLogic {
     var M=window.QOGE_METRICS; if(!M||!M.priceQuai) return '';
     var L=lang(), h='<span class="qd"></span><span>$QOGE</span><b>'+M.priceQuai.toFixed(6)+'</b><span class="qs-u">QUAI</span>';
     if(fuel!=null) h+='<i>·</i><a href="fuel/" class="qs-fuel">⛽ FUEL <b>'+(fuel>=0.01?fuel.toFixed(4):fuel.toPrecision(3))+'</b><span class="qs-u"> QUAI</span></a>';
-    if(M.holders!=null) h+='<span class="qs-hold"><i>·</i><b>'+M.holders+'</b> <span>'+(L==='ru'?plural(M.holders):'holders')+'</span></span>';
     if(quai&&quai.price){ var c=quai.ch24; h+='<span class="qs-quai"><i>·</i><span>QUAI</span> <b class="w">$'+quai.price.toFixed(4)+'</b>'+(c!=null?' <span class="'+(c>=0?'up':'dn')+'">'+(c>=0?'▲':'▼')+Math.abs(c).toFixed(1)+'%</span>':'')+'</span>'; }
     return h;
   }
