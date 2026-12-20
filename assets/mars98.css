@@ -2,6 +2,7 @@
 .crt-scr{padding:0 !important;display:block !important;overflow:hidden}
 #m98{position:absolute;inset:0;font:12px Tahoma,"MS Sans Serif","Segoe UI",Arial,sans-serif;color:#000;user-select:none;-webkit-user-select:none}
 #m98 *{box-sizing:border-box}
+.m98-root{position:absolute;inset:0}
 .crt-scr .fh-win{position:absolute !important;margin:0 !important}
 
 /* desktop icons */

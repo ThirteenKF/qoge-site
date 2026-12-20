@@ -206,9 +206,14 @@
   function clock() { var c = root && root.querySelector('.m-clock'); if (!c) return; var d = new Date(); c.textContent = d.getHours() + ':' + String(d.getMinutes()).padStart(2, '0'); }
 
   function mount() {
-    scr = document.querySelector('#fuelhub .crt-scr'); if (!scr) return false;
-    root = scr.querySelector('#m98');
-    if (!root) { root = el('div'); root.id = 'm98'; scr.appendChild(root); }
+    // Only touch the page after React has rendered it (rendered nodes carry data-dc-tpl). The template
+    // engine reads the static markup as its source, so anything added before that would be copied into
+    // React's own tree and later crash it. We also never empty #m98 itself: our desktop lives in a
+    // child box that belongs to this script alone.
+    scr = document.querySelector('#fuelhub .crt-scr[data-dc-tpl]'); if (!scr) return false;
+    var host = scr.querySelector('#m98'); if (!host) return false;
+    root = host.querySelector(':scope>.m98-root');
+    if (!root) { root = el('div', 'm98-root'); host.appendChild(root); }
     root.innerHTML = '';
     root.appendChild(icons());
     bar = el('div', 'm-bar');
@@ -466,7 +471,7 @@
     if (off) shutdown();
   }
   function alive() {
-    var s = document.querySelector('#fuelhub .crt-scr');
+    var s = document.querySelector('#fuelhub .crt-scr[data-dc-tpl]');
     if (!s) return;
     if (RU() !== lang) { lang = RU(); if (root && root.isConnected) relang(); }
     if (!root || !root.isConnected || !root.querySelector('.m-bar') || s !== scr) mount();

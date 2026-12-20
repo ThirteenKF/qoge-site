@@ -1,1 +1,1 @@
-MARS-OS 98: follow the site language switch
+MARS-OS 98: mount only after the page is rendered (fixes removeChild crash)
