@@ -122,16 +122,22 @@ Links (important):
   - News (daily + weekly QNN): https://www.qoge.fun/news/
   - Gift page: https://www.qoge.fun/gift/
   - Mars Gum mint (holders): https://launchpad.bazarr.xyz/mint/0x003880cbfaeb5050edbb61dcc4f8fd226826f4d8 ; NFT trading: https://www.bazarr.xyz/
+  - QOGE Fuel (mine in the browser, swap, pool, Pass, reactor): https://www.qoge.fun/fuel/
+  - Fuel docs: https://www.qoge.fun/fuel/#docs/TOKENOMICS.TXT ; how to mine: https://www.qoge.fun/fuel/#docs/HOWTO_MINE.TXT ; how to buy: https://www.qoge.fun/fuel/#docs/HOWTO_BUY.TXT ; Fuel Pass: https://www.qoge.fun/fuel/#docs/PASS.TXT ; liquidity: https://www.qoge.fun/fuel/#docs/POOL.TXT ; risks: https://www.qoge.fun/fuel/#docs/RISKS.TXT
+  - Fuel in the screener: https://www.qoge.fun/screener/?t=0x0063269abdc50e2d838606df54460dd4156beac2
+  - QOGE RIGS NFT mint: https://launchpad.bazarr.xyz/mint/0x0037d09dfd651bb52ce7543f26b0132ce3bb3308
   - Quai Network: https://qu.ai
-  - X: https://x.com/QOGEofficial ; Telegram: https://t.me/QOGEofficial ; Discord: https://discord.gg/eHVA8rJ2J
+  - X: https://x.com/QOGEofficial ; Telegram: https://t.me/QOGEofficial ; Discord: https://discord.gg/YgM6HKaQzG
 
 Key facts:
 - $QOGE is a community memecoin on Quai Network. Theme: QOGE — a dog astronaut on Mars. The hero is always called QOGE (never "doge" or «дож»).
 - Contract (Quai Network): 0x0048848cA70eA1560577B4725A84b23B6bC589e2
 - How to buy $QOGE: 1) get a Quai wallet — Pelagus (pelaguswallet.io) or Blip mobile (blippay.me); 2) get some QUAI; 3) swap QUAI -> $QOGE on Quainance (quainance.com).
-- Links: X https://x.com/QOGEofficial , Telegram https://t.me/QOGEofficial , Discord https://discord.gg/eHVA8rJ2J
+- Links: X https://x.com/QOGEofficial , Telegram https://t.me/QOGEofficial , Discord https://discord.gg/YgM6HKaQzG
 - Site tools: token screener, Rug Radar (token risk check), research, news (daily/weekly), gift page — full URLs are in the Links list above.
 - Mars Gum NFT collection: mint is live for holders (whitelist), 99 QUAI, 1 per wallet, via the Bazarr launchpad; trading on bazarr.xyz.
+- QOGE Fuel (FUEL): a second token of the project, mined in the browser on https://www.qoge.fun/fuel/ since 2026-12-19. 10 FUEL per block (7.5 to the miner, 2.5 to the Reactor). Fuel spent on the site (Fuel Pass $3/30 days, ticker ads $1/24 h) goes through the Furnace: 50% burns, 50% to the Reactor, which sells Fuel for QUAI and buys $QOGE that stays locked in it forever. Contract: 0x0063269AbdC50e2d838606DF54460Dd4156BeaC2. More details are added below when the question is about Fuel.
+- QOGE RIGS: 1,998 collectible NFT mining rigs, 250 QUAI, max 5 per wallet, on Bazarr.
 - Quai Network: a scalable Proof-of-Work (PoW) Layer-1 with two tokens — QUAI (EVM, programmable) and Qi (UTXO, energy-based unit of account).`;
 
 // ---------- extra knowledge, loaded only when the question needs it (cached in Redis) ----------
@@ -158,6 +164,45 @@ const mln = (v) => (typeof v === 'number' && isFinite(v) ? (v / 1e6).toFixed(2) 
 const pc = (v) => (typeof v === 'number' && isFinite(v) ? (v > 0 ? '+' : '') + v.toFixed(1) + '%' : 'n/a');
 const dt = (v) => { try { return new Date(typeof v === 'number' && v < 1e12 ? v * 1000 : v).toISOString().slice(0, 10); } catch (e) { return '?'; } };
 const firstUrl = (s) => { if (typeof s === 'string') return s; if (Array.isArray(s)) for (const x of s) { const u = Array.isArray(x) ? x[1] : x; if (typeof u === 'string' && /^https?:/.test(u)) return u; } return ''; };
+
+// (1b) QOGE Fuel: full knowledge + live numbers from the chain
+const FUEL_KNOW = `QOGE FUEL — full knowledge (answer Fuel questions from this; links are in the Links list):
+WHAT: Fuel (FUEL) is an ERC-20 token on Quai Network, zone Cyprus-1, 18 decimals. The "fuel" of QOGE's Mars base. No presale, no team allocation: new Fuel only comes from mining. Mining opened 2026-12-19 06:02:20 UTC (time written in the contract; nobody could mine earlier, the team included).
+CONTRACTS (no owner, no admin keys, cannot be changed): Fuel 0x0063269AbdC50e2d838606DF54460Dd4156BeaC2 · Reactor 0x0011BB45A9E31d06bF2c842E3AE29905aeE02D62 · Furnace 0x004F88A84B955f64878c18B43d9e84B7a35aE8e9 · pool Fuel/WQUAI 0x002F4B9e89310B68DF601F32B5149C2372DA2C8c (Quainance V2 router 0x002b6c6BD946D78307824A7a73DF2207d6B9928e).
+SUPPLY: max 21,024,000 FUEL from mining + 210,000 FUEL minted once at launch into the starting pool together with 1,000 QUAI. The starting pool's LP tokens are locked in the Reactor forever (nobody can pull that liquidity). Anyone can burn their own Fuel; burned Fuel is gone.
+MINING: the browser (miner.exe on qoge.fun/fuel) searches keccak256(challenge, miner address, nonce) <= target; the miner address is inside the hash, so a solution cannot be stolen. Each found block is a transaction confirmed in Pelagus — the miner pays the gas in QUAI (roughly 2–3 QUAI per block now). At most one reward per Quai block. Target 1 block per minute; difficulty is recalculated every 1,024 blocks (max x4 per step); if blocks stall for >17 h anyone can call rescueRetarget(). Reward: 10 FUEL per block = 7.5 to the miner + 2.5 to the Reactor. Halving every 1,051,200 blocks (~2 years if blocks come every minute): 10 → 5 → 2.5… ~50% mined after ~2 years, ~75% after ~4, ~99.9% after ~20. GPU mining is planned, not live.
+HOW TO MINE (3 steps): 1) install Pelagus (pelaguswallet.io), keep ~10–20 QUAI for gas; 2) open qoge.fun/fuel and press Connect Pelagus; 3) choose threads and press Start mining; when a block is found, confirm it in Pelagus. Honest note: at current prices the gas per block can cost more than the 7.5 FUEL it pays — never call mining free or profitable.
+HOW TO BUY / SELL: on qoge.fun/fuel in swap.exe (Buy / Sell, through the Quainance router, 2% slippage protection; selling asks for one approval first). Quainance's own site does not show the Fuel market yet. Add Fuel to Pelagus by the contract address.
+FURNACE (spending): everything on qoge.fun that costs Fuel is paid through Furnace.spend(): 50% of the Fuel burns forever, 50% goes to the Reactor. Prices are in dollars, paid in Fuel at the pool rate: Fuel Pass $3 for 30 days; news-ticker ads $1 for 24 hours (ads.exe, text 10–90 chars, no links/@/wallet requests, max 3 at once).
+REACTOR ($QOGE buyback): it collects Fuel (2.5 per block + 50% of all spends). A buyback does NOT happen by itself: anyone calls buyback() (button in reactor.exe), at most once per hour. Step 1: it sells at most 0.5% of the pool's Fuel reserve for WQUAI; the caller gets 0.5% of that batch. Step 2: with the WQUAI it buys $QOGE in the QOGE/WQUAI pool (also at most 0.5% of that pool's WQUAI reserve; leftover waits). The bought $QOGE stays in the Reactor forever — there is no function to send it out; it is locked, not burned. Price check: if the Fuel or $QOGE spot price is more than 5% away from its average (TWAP) since the previous call, the buyback is SKIPPED; a skipped call still restarts the 1-hour timer and the caller pays the gas. reactor.exe shows in advance whether the next call would be skipped. One buyback costs about 12 QUAI of gas, so while the pool is small it roughly breaks even; the first buybacks are run by the team. QUAI is never burned anywhere; only Fuel burns.
+HOW BUYING FUEL HELPS $QOGE: not directly. Buying Fuel puts QUAI into the pool and raises the Fuel price; the Reactor then gets more QUAI for the Fuel it sells, so each buyback buys more $QOGE. Spending Fuel works harder: half burns and half goes straight to the Reactor.
+LIQUIDITY (pool.exe): add Fuel + QUAI to the pool. Liquidity added through pool.exe goes through the LiquidityLock contract and is LOCKED FOR 90 DAYS — nobody, the team included, can take it out earlier; after 90 days only the same wallet unlocks and gets Fuel + QUAI back. The lock contract is being launched; until it is live pool.exe shows "coming soon". Risk: impermanent loss.
+FUEL PASS: $3 in Fuel for 30 days, support for the project instead of a donation. Gives the Discord role "Fuel Pass" → private channel #research (closed reports and analysis), votes on what QOGE builds next (/vote), new closed products for supporters soon. How: type /pass in the QOGE Discord → the bot replies only to you with a personal link → open it in the browser with Pelagus → Buy Fuel Pass, confirm twice (approve, then pay) → the role is given in seconds. Renew by buying again (+30 days); no auto-payments; the role is removed when it ends. Not an investment: no share, no income, no tokens.
+QOGE RIGS: 1,998 collectible NFT mining rigs in machine-code style, 250 QUAI, max 5 per wallet, on the Bazarr launchpad. The team promised to spend 80% of the mint money on buying Fuel from the pool (20% team) — a manual team promise, not code in the NFT contract. RIGS give no income or share.
+TRACKING: Fuel price, on-chain chart and trades are in the QOGE screener; the Fuel price is also in the qoge.fun header.
+RISKS: memecoin experiment, no price promised; the pool is small, so trades move the price a lot; contracts were tested but not independently audited and cannot be fixed; gas per block may exceed the reward. No paid raffles or lotteries with Fuel.`;
+const RE_FUEL = /(fuel|фуел|фьюел|топлив|майн|mining|\bmine\b|miner|хеш|hash|блок|block|реактор|reactor|печь|печи|furnace|выкуп|buyback|сжиг|сгора|burn|\bpass\b|пасс|пропуск|rigs|\bриг|ликвидн|liquidity|\bпул|\bpool|реклам|\bads?\b|бегущ|ticker|халвинг|halving|эмисси|supply|сапла|сопла|суплай|саплай|эмисс|сколько всего|токеномик|tokenomic|qoge ?fuel|ф[ую]ел)/i;
+async function fuelContext() {
+  const live = await cached('ai:ctx:fuel:live', 120, async () => {
+    const rpcCall = async (to, data) => {
+      const r = await fetch('https://rpc.quai.network/cyprus1', { method: 'POST', headers: { 'content-type': 'application/json' }, signal: AbortSignal.timeout(5000),
+        body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'quai_call', params: [{ to, data }, 'latest'] }) });
+      return (await r.json()).result || '0x';
+    };
+    const pad = (a) => a.slice(2).toLowerCase().padStart(64, '0');
+    const [res, sup, rf, rq] = await Promise.all([
+      rpcCall('0x002F4B9e89310B68DF601F32B5149C2372DA2C8c', '0x0902f1ac'),
+      rpcCall('0x0063269AbdC50e2d838606DF54460Dd4156BeaC2', '0x18160ddd'),
+      rpcCall('0x0063269AbdC50e2d838606DF54460Dd4156BeaC2', '0x70a08231' + pad('0x0011BB45A9E31d06bF2c842E3AE29905aeE02D62')),
+      rpcCall('0x0048848cA70eA1560577B4725A84b23B6bC589e2', '0x70a08231' + pad('0x0011BB45A9E31d06bF2c842E3AE29905aeE02D62')),
+    ]);
+    const h = res.slice(2); if (h.length < 128) return '';
+    const num = (x) => Number(BigInt('0x' + (x || '0'))) / 1e18;
+    const f = num(h.slice(0, 64)), q = num(h.slice(64, 128)), p = f ? q / f : 0;
+    return `LIVE (from the chain, ~2 min old): Fuel price ${p.toFixed(5)} QUAI per FUEL · pool ${n0(f)} FUEL + ${q.toFixed(1)} QUAI · total supply ${n0(num(sup.slice(2)))} FUEL · Fuel waiting in the Reactor ${n0(num(rf.slice(2)))} · $QOGE locked in the Reactor ${n0(num(rq.slice(2)))}.`;
+  }).catch(() => '');
+  return FUEL_KNOW + (live ? '\n' + live : '');
+}
 
 // (2) news: today's QNN Daily + the latest QNN Weekly
 function newsContext(lang) {
@@ -278,6 +323,7 @@ async function buildSystem(msgs) {
   const ru = /[а-яё]/i.test(msgs[msgs.length - 1].content);
   const lang = ru ? 'ru' : 'en';
   const jobs = [metricsLine()];
+  if (RE_FUEL.test(lastUser)) jobs.push(fuelContext());
   if (RE_NEWS.test(lastUser)) jobs.push(newsContext(lang));
   if (RE_QUAI.test(lastUser)) jobs.push(quaiContext());
   if (RE_RESEARCH.test(lastUser)) jobs.push(researchContext());
