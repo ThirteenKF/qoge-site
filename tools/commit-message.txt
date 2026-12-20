@@ -1,1 +1,1 @@
-Fuel hub: miner hash log behind the CRT after power-on; live clock and Start label
+Main page: MARS-OS 98 desktop in the CRT; docs say plainly that the Reactor burns $QOGE

@@ -33,7 +33,8 @@ This repo is public: never write keys, seed phrases or secrets here.
 ## Tokenomics (as shown on the site)
 - 10 FUEL per block: 7.5 miner, 2.5 Reactor. Halving every 1,051,200 blocks (~2 years). Max from mining 21,024,000.
 - Reactor: anyone may call `buyback()` once an hour; sells ≤0.5% of pool reserve of Fuel → WQUAI → buys $QOGE and keeps
-  it forever (no send function). Skips if spot differs >5% from average. Caller gets 0.5% of the batch.
+  it forever (no send function) = the $QOGE BURN. Docs/site/AI call it "burned" (2026-12-20, owner's wish);
+  explain once that it sits on the Reactor address, not 0xdead, and explorers may count it. Skips if spot differs >5% from average. Caller gets 0.5% of the batch.
   Gas of one buyback ≈ 12.3 QUAI → worth it when ~0.5% of pool (~553 FUEL) waits in the Reactor.
 - Furnace `spend(amount,itemId)` (selector 0xb3a49eae), event Spent(user,itemId,amount,burned,toReactor),
   topic0 0xe8591e9373e8c4801ffc5bb031277889e3e771aee8c55961028bfc65728c9ba9: 50% burned, 50% to the Reactor.
