@@ -24,6 +24,16 @@
 <script src="./support.js"></script>
 <script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script><script defer src="/_vercel/insights/script.js"></script>
 <link rel="stylesheet" href="assets/mars98.css">
+<style id="qmon-css">
+#tokenomics>*:not(.asm-bg){position:relative;z-index:1}
+.asm-bg{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+#qmon .qm-cards{display:grid !important;grid-template-columns:repeat(4,minmax(0,1fr)) !important;gap:6px !important;margin-bottom:6px}
+#qmon .qm-cards>div{display:contents !important}
+#qmon .qm-cards>div>div{border:1px solid #2a2523 !important;min-width:0}
+#qmon .qm-cards>div>div>span:first-child{padding:5px 8px !important;font-size:10.5px !important}
+#qmon .qm-cards>div>div>span:last-child{padding:8px 8px 10px !important;font-size:clamp(15px,1.8vw,24px) !important}
+@media (max-width:640px){#qmon .qm-cards{grid-template-columns:repeat(2,minmax(0,1fr)) !important}}
+</style>
 <script>document.addEventListener('click',function(e){var b=e.target&&e.target.closest&&e.target.closest('[data-copy]');if(!b)return;try{navigator.clipboard.writeText(b.getAttribute('data-copy'));b.classList.add('ok');setTimeout(function(){b.classList.remove('ok')},1500)}catch(x){}});</script>
 <style>.fh-cp.ok{color:#5bd16a!important;border-color:#5bd16a!important}</style>
 <!-- Fuel is hidden for now (2026-12-21). To bring it back: set QOGE_FUEL=true and remove #fuel-off. -->
@@ -551,17 +561,23 @@ button{font-family:inherit}
     <span style="background:#141110;color:oklch(0.88 0.17 95);padding:12px 18px;font-weight:900;font-size:16px;text-transform:uppercase;white-space:nowrap">{{ copyLabel }}</span>
   </button>
 </section>
-<section class="q-pr" id="tokenomics" data-screen-label="Tokenomics News" style="background:oklch(0.88 0.17 95);color:#141110;padding:clamp(72px,10vw,140px) clamp(16px,4vw,56px);padding-right:clamp(112px,8vw,140px);display:flex;flex-direction:column;gap:48px;border-bottom:4px solid #141110">
+<section class="q-pr" id="tokenomics" data-screen-label="Tokenomics News" style="position:relative;overflow:hidden;background:#06080a;color:#f4f0ec;padding:clamp(72px,10vw,140px) clamp(16px,4vw,56px);padding-right:clamp(112px,8vw,140px);display:flex;flex-direction:column;gap:48px;border-bottom:4px solid #141110">
+  <canvas class="asm-bg" id="asmbg" aria-hidden="true"></canvas>
   
   <div style="display:flex;flex-direction:column;gap:20px;max-width:980px">
     <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
-      <span style="background:#141110;color:oklch(0.88 0.17 95);padding:6px 14px;font-weight:900;font-size:14px;text-transform:uppercase;white-space:nowrap;transform:skewX(-8deg)">{{ t.tkTag }}</span>
-      <span style="font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.1em;white-space:nowrap;color:#141110">{{ t.tkSub }}</span>
+      <span style="background:oklch(0.88 0.17 95);color:#141110;padding:6px 14px;font-weight:900;font-size:14px;text-transform:uppercase;white-space:nowrap;transform:skewX(-8deg)">{{ t.tkTag }}</span>
+      <span style="font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.1em;white-space:nowrap;color:#a59e97">{{ t.tkSub }}</span>
     </div>
     <h2 style="margin:0;font-weight:900;font-size:clamp(34px,4.8vw,76px);line-height:.95;letter-spacing:-.02em;text-transform:uppercase;text-wrap:balance">{{ t.tkH }}</h2>
   </div>
   <div>{{ specTabs }}</div>
-  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:24px"><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px"><div style="background:#141110;color:#5bd16a;border:4px solid #141110;display:flex;flex-direction:column">
+  <div class="crt" id="qmon" style="width:100%;align-self:center">
+   <div class="crt-body"><span class="crt-stk">PLUG &amp; PLAY · 15"</span>
+   <div class="crt-bez"><div class="crt-tube"><div class="crt-scr">
+   <div class="fh-win">
+    <div class="fh-tb"><span class="ic">C:\</span><span class="t">C:\QOGE\chart.exe — QOGE / QUAI</span><span class="b">─</span><span class="b">☐</span><span class="b x">✕</span></div>
+    <div class="fh-scr"><div class="qm-cards" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:24px"><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px"><div style="background:#141110;color:#5bd16a;border:4px solid #141110;display:flex;flex-direction:column">
       <span style="background:#f4f0ec;color:#141110;padding:8px 12px;font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.1em;white-space:nowrap">{{ t.m1 }}</span>
       <span style="padding:18px 14px 22px;font-weight:900;font-size:clamp(20px,2.2vw,34px);line-height:1.05;font-variant-numeric:tabular-nums;overflow-wrap:anywhere">{{ mCap }}</span></div><div style="background:#141110;color:#5bd16a;border:4px solid #141110;display:flex;flex-direction:column">
       <span style="background:#f4f0ec;color:#141110;padding:8px 12px;font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.1em;white-space:nowrap">{{ t.m2 }}</span>
@@ -570,13 +586,7 @@ button{font-family:inherit}
       <span style="padding:18px 14px 22px;font-weight:900;font-size:clamp(20px,2.2vw,34px);line-height:1.05;font-variant-numeric:tabular-nums;overflow-wrap:anywhere">{{ mLiq }}</span></div><div style="background:#141110;color:#5bd16a;border:4px solid #141110;display:flex;flex-direction:column">
       <span style="background:#f4f0ec;color:#141110;padding:8px 12px;font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.1em;white-space:nowrap">{{ t.m4 }}</span>
       <span style="padding:18px 14px 22px;font-weight:900;font-size:clamp(20px,2.2vw,34px);line-height:1.05;font-variant-numeric:tabular-nums;overflow-wrap:anywhere">{{ mHolders }}</span></div></div>
-  </div>
-  <div class="crt" id="qmon" style="width:100%;align-self:center">
-   <div class="crt-body"><span class="crt-stk">PLUG &amp; PLAY · 15"</span>
-   <div class="crt-bez"><div class="crt-tube"><div class="crt-scr">
-   <div class="fh-win">
-    <div class="fh-tb"><span class="ic">C:\</span><span class="t">C:\QOGE\chart.exe — QOGE / QUAI</span><span class="b">─</span><span class="b">☐</span><span class="b x">✕</span></div>
-    <div class="fh-scr">{{ priceChart }}</div>
+  </div>{{ priceChart }}</div>
    </div>
    <div id="m98"></div>
    </div><div class="crt-glass"></div><div class="crt-roll"></div><div class="crt-band b1"></div><div class="crt-band b2"></div><div class="crt-band b3"></div></div></div>
@@ -585,7 +595,7 @@ button{font-family:inherit}
    <div class="crt-neck"></div><div class="crt-base"></div>
   </div>
   <div>{{ specBridge }}</div>
-  <a href="{{ mSource }}" target="_blank" rel="noopener" style="align-self:flex-start;font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.1em;color:#141110;border-bottom:2px solid #141110;padding-bottom:2px" style-hover="color:oklch(0.62 0.21 25)">● {{ mLiveTxt }} · {{ t.mUpd }} {{ mUpdated }} ↗</a>
+  <a href="{{ mSource }}" target="_blank" rel="noopener" style="align-self:flex-start;font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.1em;color:#a59e97;border-bottom:2px solid #3a3330;padding-bottom:2px" style-hover="color:oklch(0.62 0.21 25)">● {{ mLiveTxt }} · {{ t.mUpd }} {{ mUpdated }} ↗</a>
 </section>
 
 <section class="q-pr" id="roadmap" data-screen-label="Roadmap News" style="background:#13233F;background-image:radial-gradient(1.5px 1.5px at 12% 18%,rgba(255,255,255,.55),transparent),radial-gradient(1px 1px at 33% 72%,rgba(255,255,255,.45),transparent),radial-gradient(1.5px 1.5px at 58% 26%,rgba(255,255,255,.4),transparent),radial-gradient(1px 1px at 81% 64%,rgba(255,255,255,.5),transparent),radial-gradient(1px 1px at 91% 12%,rgba(255,255,255,.4),transparent),radial-gradient(1.5px 1.5px at 6% 88%,rgba(255,255,255,.4),transparent),radial-gradient(1px 1px at 47% 92%,rgba(255,255,255,.35),transparent),radial-gradient(ellipse at 80% 0%,#1d3a66 0%,#13233F 55%,#0b1528 100%);color:#f4f0ec;padding:clamp(72px,10vw,140px) clamp(16px,4vw,56px);padding-right:clamp(112px,8vw,140px);display:flex;flex-direction:column;gap:48px;border-bottom:4px solid #141110">
@@ -1870,6 +1880,41 @@ class Component extends DCLogic {
   function check(){var el=document.getElementById('qmon');if(!el)return;var r=el.getBoundingClientRect(),h=innerHeight||800;
     vis=r.top<h*.7&&r.bottom>h*.3;if(vis&&!seen){seen=true;if(still)bgStart();else boot()}}
   addEventListener('scroll',check,{passive:true});addEventListener('resize',check);setInterval(check,500);check();
+})();
+</script>
+<script>
+/* Tokenomics background: slow scrolling x86-style assembly listing of the "rocket firmware" (decorative). */
+(function(){
+  var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var LAB=['launch_seq','ignite','fuel_check','burn_loop','escape_test','fall_back','mars_gravity','doge_wave','retry_launch','main'];
+  var OPS=[['mov','eax, [ebp+08h]'],['mov','ecx, FUEL_TANK'],['xor','edx, edx'],['sub','esp, 20h'],['push','ebx'],['pop','esi'],['inc','dword [burned]'],['add','eax, 0F00Dh'],
+    ['cmp','eax, 1395h','; 5.03 km/s escape speed'],['jl','fall_back'],['call','fuel_check'],['test','eax, eax'],['jz','out_of_fuel'],['shl','eax, 2'],['lea','edi, [rocket+10h]'],
+    ['mov','dword [altitude], eax'],['dec','ecx'],['jnz','burn_loop'],['ret',''],['nop',''],['int','21h','; ask Earth for more fuel'],['mov','al, 0DEh','; 0x…dEaD'],['and','eax, 0FFFFh'],['imul','eax, ebx'],['out','dx, al','; engine on']];
+  var CM=['; MARS-OS 98 rocket firmware v0.98','; doge says: one more try','; never enough fuel','; burned QOGE -> 0x000...dEaD','; gravity: 3.71 m/s^2','; TODO: reach Earth'];
+  var n=0x401000;
+  function hx(v,l){return v.toString(16).toUpperCase().padStart(l,'0')}
+  function by(){var s='',k=1+Math.random()*5|0;for(var i=0;i<k;i++)s+=hx(Math.random()*256|0,2)+' ';return s.padEnd(16,' ')}
+  function line(){var r=Math.random();n+=1+(Math.random()*6|0);
+    if(r<.07)return{t:LAB[Math.random()*LAB.length|0]+':',c:2};
+    if(r<.12)return{t:'        '+CM[Math.random()*CM.length|0],c:3};
+    var o=OPS[Math.random()*OPS.length|0];return{t:hx(n,8)+'  '+by()+o[0].padEnd(6,' ')+o[1]+(o[2]?'   '+o[2]:''),c:1}}
+  var L=[],off=0,last=0,W=0,H=0,vis=false;
+  function cv(){return document.getElementById('asmbg')}
+  function size(){var c=cv();if(!c)return null;var r=c.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);if(!r.width)return null;
+    if(Math.abs(W-r.width)>1||Math.abs(H-r.height)>1||c.width!==Math.round(r.width*d)){W=r.width;H=r.height;c.width=Math.round(W*d);c.height=Math.round(H*d)}
+    var x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);return x}
+  var LH=19;
+  function fill(){while(L.length<Math.ceil((H||1200)/LH)+4)L.push(line())}
+  function draw(){var x=size();if(!x)return;fill();x.clearRect(0,0,W,H);x.font='13px "IBM Plex Mono",Consolas,monospace';x.textBaseline='top';
+    var cols=Math.max(1,Math.ceil(W/560));
+    for(var i=0;i<L.length;i++){var y=i*LH-off;if(y<-LH||y>H)continue;var f=.35+.65*Math.sin(Math.PI*Math.max(0,Math.min(1,y/H)));
+      for(var k=0;k<cols;k++){var l=L[(i+k*11)%L.length],a=(l.c===1?.13:l.c===2?.2:.12)*f;
+        x.fillStyle=l.c===2?'rgba(255,176,0,'+a+')':l.c===3?'rgba(160,150,140,'+a+')':'rgba(91,209,106,'+a+')';x.fillText(l.t,24+k*560,y)}}}
+  function frame(t){requestAnimationFrame(frame);var dt=Math.min(100,t-last||16);last=t;if(!vis||document.hidden)return;
+    off+=dt*0.018;while(off>=LH){off-=LH;L.shift();L.push(line())}draw()}
+  function check(){var c=cv();if(!c)return;var r=c.getBoundingClientRect();vis=r.bottom>0&&r.top<innerHeight;if(reduce&&vis)draw()}
+  addEventListener('scroll',check,{passive:true});addEventListener('resize',function(){check();draw()});setInterval(check,700);
+  if(!reduce)requestAnimationFrame(frame);
 })();
 </script>
 <script src="assets/mars98.js" defer></script>
