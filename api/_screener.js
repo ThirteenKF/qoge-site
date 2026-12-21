@@ -645,3 +645,58 @@ export async function fuelEvents(call = rpc, cache = { get: async () => rcmd(['G
   };
 }
 export { normLink as _normLink, linksFrom as _linksFrom, linksInText as _linksInText };
+
+// ---------- "Supported the mission": donations to the project wallet (main page footer) ----------
+//   GET /api/rug?backers=1 -> { wallet, backers: [{ a, quai, tokens: { SYM: amount }, n, first, last }], count, quai }
+// Every incoming payment found by the explorer is kept in Redis (hash bk:tx, key = tx hash[:log]), so old ones
+// stay listed after they fall off the explorer's latest-50 page. The owner's own wallets and our contracts are skipped.
+export const BACKER_WALLET = '0x006ce5e5f93b7ec7ed066f30fb586ca073945e77';
+const BACKER_SKIP = new Set([
+  BACKER_WALLET,
+  '0x004d46bb973cf4160c95cd8f88cbddb581201dfe',   // old wallet (leaked key), the owner's own
+  '0x007b6f5157b3cbf161666f0605364d6fafddfc2c',   // the owner's own
+  '0x006bbb685b1dd695fd6428e07cf78ddb3dcb1d08',   // the owner's own
+  '0x0000000000000000000000000000000000000000',
+  '0x001d13a75728b29cc0b76e7cb7f1dd86ed95dba9', '0x0039862c66e4b2c89f0463087462db793be2853b', '0x005d29ab351b77aeb619b850de338a8acb1ae67d',
+  '0x005b56252777f1585c16c24b9e61e85f443efc29', '0x002b6c6bd946d78307824a7a73df2207d6b9928e', '0x004658a54bfb73db3cfdc40b0e087dbd9ab1a9a3',
+  '0x006c3e2aaae5db1bcd11a1a097ce572312eaddbb',
+  ...String(ENV.SUPPORT_EXCLUDE || '').toLowerCase().split(',').map(s => s.trim()).filter(Boolean),
+]);
+export async function backers(get = getJSON) {
+  const memo = await rcmd(['GET', 'bk:list']);
+  if (memo) { try { return JSON.parse(memo); } catch (e) {} }
+  const W = BACKER_WALLET, EXPL = 'https://explorer.qu.ai/api';
+  const [ad, tt] = await Promise.all([
+    get(`${EXPL}/address/${W}?includeTransactions=true`, 7000).catch(() => null),
+    get(`${EXPL}/address/${W}/token-transfers`, 7000).catch(() => null),
+  ]);
+  const found = [];
+  for (const x of (ad && ad.txs) || []) {
+    const from = lc(x.from_addr), v = Number(x.value) / 1e18;
+    if (lc(x.to_addr) !== W || !(v > 0) || Number(x.status) !== 1 || x.is_coinbase || BACKER_SKIP.has(from)) continue;
+    found.push([x.hash, JSON.stringify({ a: from, s: 'QUAI', v, t: Date.parse(x.timestamp) / 1000 || 0 })]);
+  }
+  for (const x of (tt && tt.items) || []) {
+    const from = lc(x.from_addr), d = Number(x.token_decimals) || 18, v = Number(x.value) / 10 ** d;
+    if (lc(x.to_addr) !== W || !(v > 0) || BACKER_SKIP.has(from) || x.token_type && x.token_type !== 'ERC20') continue;
+    found.push([x.tx_hash + ':' + x.log_index, JSON.stringify({ a: from, s: String(x.token_symbol || '?').slice(0, 12), v, t: Date.parse(x.timestamp) / 1000 || 0 })]);
+  }
+  if (found.length) await rcmd(['HSET', 'bk:tx', ...found.flat()]);
+  const all = await rcmd(['HGETALL', 'bk:tx']) || [];
+  const rows = [];
+  if (all.length) for (let i = 1; i < all.length; i += 2) { try { rows.push(JSON.parse(all[i])); } catch (e) {} }
+  else for (const f of found) rows.push(JSON.parse(f[1]));
+  const by = new Map();
+  for (const r of rows) {
+    if (BACKER_SKIP.has(r.a)) continue;   // a wallet added to the skip list later disappears too
+    const b = by.get(r.a) || { a: r.a, quai: 0, tokens: {}, n: 0, first: r.t, last: r.t };
+    if (r.s === 'QUAI') b.quai += r.v; else b.tokens[r.s] = (b.tokens[r.s] || 0) + r.v;
+    b.n++; b.first = Math.min(b.first, r.t); b.last = Math.max(b.last, r.t);
+    by.set(r.a, b);
+  }
+  const list = [...by.values()].map(b => ({ ...b, quai: Math.round(b.quai * 100) / 100 })).sort((x, y) => y.last - x.last);
+  const out = { wallet: '0x006CE5e5F93b7Ec7ED066F30fB586CA073945e77', backers: list.slice(0, 100), count: list.length,
+    quai: Math.round(list.reduce((s, b) => s + b.quai, 0) * 100) / 100, updatedAt: new Date().toISOString() };
+  if (ad || tt) await rcmd(['SET', 'bk:list', JSON.stringify(out), 'EX', '600']);
+  return out;
+}

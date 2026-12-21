@@ -262,6 +262,14 @@ Posts for X/Telegram: always give EN + RU versions.
   `api/_screener.js` (FUEL from on-chain pool).
 - Contracts live in a separate folder `C:\Users\0x13kf\Desktop\qoge-fuel` (not in this repo).
 
+## Supporters ("Supported the mission")
+- Project wallet for donations: 0x006CE5e5F93b7Ec7ED066F30fB586CA073945e77 (research tip boxes + main page strip).
+  NEVER 0x004d46…1Dfe (leaked key).
+- `assets/backers.js`: strip appended to <body> after <x-dc> (outside React) on the main page: address + copy +
+  list of donors. Data `/api/rug?backers=1` (`backers()` in api/_screener.js): explorer txs + token transfers to the
+  wallet, kept in Redis hash bk:tx, list cached 10 min in bk:list. Owner's own wallets are in BACKER_SKIP
+  (add more there or in Vercel env SUPPORT_EXCLUDE, comma-separated).
+
 ## QOGE AI + HashGate (proof of work per question)
 - `api/_hashgate.mjs` = our own small gate `createWorkGate()` on the Quai work facilitator
   `https://x402.qu.ai/v1/facilitator` (no API key): `POST /requirements` issues the 402 challenge,
@@ -273,7 +281,7 @@ Posts for X/Telegram: always give EN + RU versions.
   shows the state: off:… | init-error:… | fail-open:… | paid | challenge (402).
 - Browser: `assets/qoge-ai.js` `aiFetch()` — on 402 lazy-loads `assets/hashgate-fetch.js` (HashGate 0.1.0
   `packages/fetch/index.mjs`, unchanged, Apache-2.0; Scrypt WASM in Web Workers) and retries with `PAYMENT-SIGNATURE`.
-- Vercel env: `HASHGATE_ENABLED=1` (off when missing), `HASHGATE_PAY_TO=0x004d46bb973CF4160C95cd8F88cbDDb581201Dfe`,
+- Vercel env: `HASHGATE_ENABLED=1` (off when missing), `HASHGATE_PAY_TO=0x006CE5e5F93b7Ec7ED066F30fB586CA073945e77` (was the leaked 0x004d46…1Dfe — never use it),
   optional `HASHGATE_AMOUNT` (default 256 ≈ 1 s on a PC; 1024 ≈ 4 s), optional `HASHGATE_FACILITATOR_URL` (tests).
   `HASHGATE_COOKIE_SECRET` is set but no longer used. Turn off: delete HASHGATE_ENABLED + Redeploy.
 - The work is real Quai block-template work (a workshare lottery ticket) — bot protection, not income.
