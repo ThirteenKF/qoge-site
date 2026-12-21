@@ -262,6 +262,17 @@ Posts for X/Telegram: always give EN + RU versions.
   `api/_screener.js` (FUEL from on-chain pool).
 - Contracts live in a separate folder `C:\Users\0x13kf\Desktop\qoge-fuel` (not in this repo).
 
+## MARS-OS 98 monitor in the Tokenomics block (#qmon)
+- The CRT monitor now lives in #tokenomics (`<div class="crt" id="qmon">`); the live price chart ({{ priceChart }})
+  is the template window `.fh-win` = "chart.exe". The old Fuel hub section keeps its CRT but no #m98 (hidden anyway).
+- `assets/mars98.js` mounts into `#qmon .crt-scr[data-dc-tpl]` (never before React renders). Apps:
+  SWAP.EXE (QUAI<->QOGE via Quainance V2 router 0x002b6c6B…928e, pair 0x001dac18…, 3% slippage, price impact),
+  LAUNCH.EXE (burn = QOGE.transfer to 0x…dEaD signed by the visitor; the rocket NEVER escapes Mars — burn ritual,
+  no prizes; free test launch; stats in localStorage 'qoge-launch'), Minesweeper, MarsAmp, Notepad (DOCS_TXT inside
+  mars98.js: README / LAUNCH / SWAP / RISKS), My Computer. Wallet: Pelagus (window.pelagus) or Blip.
+- Rocket physics: share of escape speed burnFrac(q) = 0.993*(1-exp(-log10(1+q/200)/1.25)) < 1 always; apex from
+  energy conservation with Mars R 3390 km.
+
 ## Supporters ("Supported the mission")
 - Project wallet for donations: 0x006CE5e5F93b7Ec7ED066F30fB586CA073945e77 (research tip boxes + main page strip).
   NEVER 0x004d46…1Dfe (leaked key).

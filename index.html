@@ -571,7 +571,19 @@ button{font-family:inherit}
       <span style="background:#f4f0ec;color:#141110;padding:8px 12px;font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.1em;white-space:nowrap">{{ t.m4 }}</span>
       <span style="padding:18px 14px 22px;font-weight:900;font-size:clamp(20px,2.2vw,34px);line-height:1.05;font-variant-numeric:tabular-nums;overflow-wrap:anywhere">{{ mHolders }}</span></div></div>
   </div>
-  <div>{{ priceChart }}</div>
+  <div class="crt" id="qmon" style="width:100%;align-self:center">
+   <div class="crt-body"><span class="crt-stk">PLUG &amp; PLAY · 15"</span>
+   <div class="crt-bez"><div class="crt-tube"><div class="crt-scr">
+   <div class="fh-win">
+    <div class="fh-tb"><span class="ic">C:\</span><span class="t">C:\QOGE\chart.exe — QOGE / QUAI</span><span class="b">─</span><span class="b">☐</span><span class="b x">✕</span></div>
+    <div class="fh-scr">{{ priceChart }}</div>
+   </div>
+   <div id="m98"></div>
+   </div><div class="crt-glass"></div><div class="crt-roll"></div><div class="crt-band b1"></div><div class="crt-band b2"></div><div class="crt-band b3"></div></div></div>
+   <div class="crt-chin"><div><div class="crt-brand"><b>Q</b>OGE MarsMaster 2000</div><div class="crt-sub">MARS-OS 98 · 1024×768 · 85 Hz</div></div><div class="crt-ctl"><i></i><i></i><i></i><span class="crt-led"></span></div></div>
+   </div>
+   <div class="crt-neck"></div><div class="crt-base"></div>
+  </div>
   <div>{{ specBridge }}</div>
   <a href="{{ mSource }}" target="_blank" rel="noopener" style="align-self:flex-start;font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.1em;color:#141110;border-bottom:2px solid #141110;padding-bottom:2px" style-hover="color:oklch(0.62 0.21 25)">● {{ mLiveTxt }} · {{ t.mUpd }} {{ mUpdated }} ↗</a>
 </section>
@@ -700,7 +712,6 @@ button{font-family:inherit}
    <div style="margin-top:22px">C:\MARS-BASE&gt; <span style="display:inline-block;width:9px;height:16px;background:#c8c8c8;vertical-align:-3px;animation:qbl 1s steps(1) infinite"></span></div>
   </div>
  </div>
- <div id="m98"></div>
  </div><div class="crt-glass"></div><div class="crt-roll"></div><div class="crt-band b1"></div><div class="crt-band b2"></div><div class="crt-band b3"></div></div></div>
  <div class="crt-chin"><div><div class="crt-brand"><b>Q</b>OGE MarsMaster 2000</div><div class="crt-sub">MARS-OS 98 · 1024×768 · 85 Hz</div></div><div class="crt-ctl"><i></i><i></i><i></i><span class="crt-led"></span></div></div>
  </div>
@@ -1856,7 +1867,7 @@ class Component extends DCLogic {
         fx(c);setTimeout(function(){fx('');setTimeout(next,40+Math.random()*260)},70+Math.random()*190)})()}
     else{fx('.crt-roll{animation:crtRoll 1.6s linear}');setTimeout(function(){fx('');busy=false},1650)}}
   (function loop(){setTimeout(function(){glitch();loop()},4000+Math.random()*9000)})();
-  function check(){var el=document.getElementById('fuelhub');if(!el)return;var r=el.getBoundingClientRect(),h=innerHeight||800;
+  function check(){var el=document.getElementById('qmon');if(!el)return;var r=el.getBoundingClientRect(),h=innerHeight||800;
     vis=r.top<h*.7&&r.bottom>h*.3;if(vis&&!seen){seen=true;if(still)bgStart();else boot()}}
   addEventListener('scroll',check,{passive:true});addEventListener('resize',check);setInterval(check,500);check();
 })();
