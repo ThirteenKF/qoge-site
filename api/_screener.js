@@ -283,6 +283,14 @@ export async function sparks(tokens, get = getJSON, listUrl = null) {
 //   GET /api/rug?info=<token>&m=<market>&t=<chartToken>&q=<quote>&k=AMM|CURVE[&inv=1]   (edge-cached 2 min)
 // Trades = transfers in/out of the market contract, matched by tx: token leaves the pool + quote enters = buy, etc.
 const BURN = new Set(['0x0000000000000000000000000000000000000000', '0x000000000000000000000000000000000000dead']);
+// Addresses that hold tokens forever (contracts with no way to send them out). They count as burned-like: out of circulation.
+const LOCKED = new Map([
+  ['0x0011bb45a9e31d06bf2c842e3ae29905aee02d62', 'Fuel Reactor v1'], ['0x0039862c66e4b2c89f0463087462db793be2853b', 'Fuel Reactor v2'],
+]);
+// Links the contract cannot tell us (filled by hand for known projects)
+const LINKS = {
+  '0x0048848ca70ea1560577b4725a84b23b6bc589e2': { web: 'https://www.qoge.fun', x: 'https://x.com/QOGEofficial', tg: 'https://t.me/QOGEofficial' },
+};
 export async function info({ a, m, t, q, k, inv }, get = getJSON) {
   const [tok, tr, hc] = await Promise.all([
     get(`${EXP}/token/${a}`, 8000).catch(() => null),
@@ -297,10 +305,10 @@ export async function info({ a, m, t, q, k, inv }, get = getJSON) {
   if (tok && Array.isArray(tok.holders)) {
     const list = tok.holders.map(h => {
       const ad = lc(h.address);
-      const tag = ad === pool || ad === lc(m) ? 'pool' : BURN.has(ad) ? 'burn' : ad === creator ? 'creator' : '';
+      const tag = ad === pool || ad === lc(m) ? 'pool' : BURN.has(ad) ? 'burn' : LOCKED.has(ad) ? 'lock' : ad === creator ? 'creator' : '';
       return [ad, Number(h.percentage) || 0, tag];
     });
-    const people = list.filter(h => h[2] !== 'pool' && h[2] !== 'burn');
+    const people = list.filter(h => h[2] !== 'pool' && h[2] !== 'burn' && h[2] !== 'lock');
     out.holders = {
       n: tok.token.holder_count, top: list.slice(0, 10),
       top10: Math.round(people.slice(0, 10).reduce((s, h) => s + h[1], 0) * 10) / 10,
@@ -308,6 +316,23 @@ export async function info({ a, m, t, q, k, inv }, get = getJSON) {
       pool: list.filter(h => h[2] === 'pool').reduce((s, h) => s + h[1], 0) || null,
       burn: list.filter(h => h[2] === 'burn').reduce((s, h) => s + h[1], 0) || null,
       creator: (list.find(h => h[2] === 'creator') || [])[1] ?? null,
+    };
+  }
+  if (tok && tok.token) {
+    // Supply: total from the contract; burned = 0x0 / dEaD; locked = contracts that can never move tokens out.
+    // Circulating is an ESTIMATE (total − burned − locked); team wallets or vesting cannot be told apart on chain.
+    const tt = tok.token, total = Number(tt.total_supply) / 10 ** dec;
+    const all = Array.isArray(tok.holders) ? tok.holders : [];
+    const sumOf = f => total * all.filter(h => f(lc(h.address))).reduce((x, h) => x + (Number(h.percentage) || 0), 0) / 100;   // explorer % of total supply
+    const burned = sumOf(ad => BURN.has(ad)), locked = sumOf(ad => LOCKED.has(ad)), inPool = pool ? sumOf(ad => ad === pool || ad === lc(m)) : 0;
+    const big = all.length && all.length >= (Number(tt.holder_count) || 0);   // the explorer sent every holder: sums are complete
+    out.supply = isFinite(total) && total > 0 ? {
+      total, burned, locked, pool: inPool, circ: Math.max(0, total - burned - locked), complete: !!big,
+      lockNames: all.filter(h => LOCKED.has(lc(h.address))).map(h => LOCKED.get(lc(h.address))),
+    } : null;
+    out.meta = {
+      dec, creator: creator || null, block: tt.created_at_block ? Number(tt.created_at_block) : null, tx: tt.created_at_tx || null,
+      links: Object.assign({}, tt.website ? { web: tt.website } : {}, LINKS[lc(a)] || {}), desc: tt.description || null,
     };
   }
   if (tr && Array.isArray(tr.items) && m) {
