@@ -561,7 +561,7 @@ button{font-family:inherit}
     <span style="background:#141110;color:oklch(0.88 0.17 95);padding:12px 18px;font-weight:900;font-size:16px;text-transform:uppercase;white-space:nowrap">{{ copyLabel }}</span>
   </button>
 </section>
-<section class="q-pr" id="tokenomics" data-screen-label="Tokenomics News" style="position:relative;overflow:hidden;background:#06080a;color:#f4f0ec;padding:clamp(72px,10vw,140px) clamp(16px,4vw,56px);padding-right:clamp(112px,8vw,140px);display:flex;flex-direction:column;gap:48px;border-bottom:4px solid #141110">
+<section class="q-pr" id="tokenomics" data-screen-label="Tokenomics News" style="position:relative;overflow:hidden;background:#06080a;color:#f4f0ec;padding:clamp(48px,6vw,88px) clamp(16px,4vw,56px) 0;padding-right:clamp(112px,8vw,140px);display:flex;flex-direction:column;gap:28px;border-bottom:4px solid #141110">
   <canvas class="asm-bg" id="asmbg" aria-hidden="true"></canvas>
   
   <div style="display:flex;flex-direction:column;gap:20px;max-width:980px">
@@ -572,7 +572,9 @@ button{font-family:inherit}
     <h2 style="margin:0;font-weight:900;font-size:clamp(34px,4.8vw,76px);line-height:.95;letter-spacing:-.02em;text-transform:uppercase;text-wrap:balance">{{ t.tkH }}</h2>
   </div>
   <div>{{ specTabs }}</div>
-  <div class="crt" id="qmon" style="width:100%;align-self:center">
+  <div>{{ specBridge }}</div>
+  <a href="{{ mSource }}" target="_blank" rel="noopener" style="align-self:flex-start;font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.1em;color:#a59e97;border-bottom:2px solid #3a3330;padding-bottom:2px" style-hover="color:oklch(0.62 0.21 25)">● {{ mLiveTxt }} · {{ t.mUpd }} {{ mUpdated }} ↗</a>
+  <div class="crt" id="qmon" style="width:100%;align-self:center;margin-bottom:-4px">
    <div class="crt-body"><span class="crt-stk">PLUG &amp; PLAY · 15"</span>
    <div class="crt-bez"><div class="crt-tube"><div class="crt-scr">
    <div class="fh-win">
@@ -594,8 +596,6 @@ button{font-family:inherit}
    </div>
    <div class="crt-neck"></div><div class="crt-base"></div>
   </div>
-  <div>{{ specBridge }}</div>
-  <a href="{{ mSource }}" target="_blank" rel="noopener" style="align-self:flex-start;font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.1em;color:#a59e97;border-bottom:2px solid #3a3330;padding-bottom:2px" style-hover="color:oklch(0.62 0.21 25)">● {{ mLiveTxt }} · {{ t.mUpd }} {{ mUpdated }} ↗</a>
 </section>
 
 <section class="q-pr" id="roadmap" data-screen-label="Roadmap News" style="background:#13233F;background-image:radial-gradient(1.5px 1.5px at 12% 18%,rgba(255,255,255,.55),transparent),radial-gradient(1px 1px at 33% 72%,rgba(255,255,255,.45),transparent),radial-gradient(1.5px 1.5px at 58% 26%,rgba(255,255,255,.4),transparent),radial-gradient(1px 1px at 81% 64%,rgba(255,255,255,.5),transparent),radial-gradient(1px 1px at 91% 12%,rgba(255,255,255,.4),transparent),radial-gradient(1.5px 1.5px at 6% 88%,rgba(255,255,255,.4),transparent),radial-gradient(1px 1px at 47% 92%,rgba(255,255,255,.35),transparent),radial-gradient(ellipse at 80% 0%,#1d3a66 0%,#13233F 55%,#0b1528 100%);color:#f4f0ec;padding:clamp(72px,10vw,140px) clamp(16px,4vw,56px);padding-right:clamp(112px,8vw,140px);display:flex;flex-direction:column;gap:48px;border-bottom:4px solid #141110">
@@ -1655,6 +1655,11 @@ class Component extends DCLogic {
     '#qmarks a.fu b{opacity:1;transform:none;color:#0c0c0c;background:#ffb000;border-color:#ffb000;box-shadow:0 0 12px rgba(255,176,0,.6)}'+
     '#qmarks a.fu.on i,#qmarks a.fu:hover i{transform:scale(1.2)}'+
     '@keyframes qfu{50%{box-shadow:0 0 0 7px rgba(255,176,0,0),0 0 22px #ffb000}}'+
+    '#qmarks a.burn svg{position:absolute;left:-15px;top:-24px;width:30px;height:30px;filter:drop-shadow(0 0 6px rgba(255,120,40,.7));transition:transform .15s}'+
+    '#qmarks a.burn:hover svg{transform:scale(1.15)}'+
+    '#qmarks a.burn b{right:52px;top:-20px;color:#fff;background:#c8340f;border-color:#ff6a3a}'+
+    '#qmarks a.burn .lt{animation:qbn 1.2s ease-in-out infinite}'+
+    '@keyframes qbn{50%{opacity:.25}}'+
     '@media (max-width:767px){#qmarks{display:none!important}}';
   document.head.appendChild(css);
   var box=document.createElement('div'); box.id='qmarks';
@@ -1670,10 +1675,12 @@ class Component extends DCLogic {
     if(box.parentNode!==r || box.nextSibling===null){ r.insertBefore(box, r.querySelector('.q-rocket')); sig=''; }
     var b=r.getBoundingClientRect(); box.style.display='block';
     var S=secs(), M=maxS(), H=headH();
-    var s2=S.map(function(s){ return s.id+s.t; }).join('|')+b.height+M;
+    var s2=S.map(function(s){ return s.id+s.t; }).join('|')+b.height+M+document.documentElement.lang;
     if(s2!==sig){
       sig=s2; box.innerHTML='';
+      var monOn=document.getElementById('qmon'); monOn=monOn&&monOn.offsetParent!==null;
       S.forEach(function(s){
+        if(monOn && s.id==='tokenomics') return;   /* the launch pad stands for this section */
         var y=window.scrollY+document.getElementById(s.id).getBoundingClientRect().top-H;
         var p=Math.min(1,Math.max(0,y/M));
         var a=document.createElement('a'); a.href='#'+s.id; a.dataset.id=s.id; a.dataset.p=p; a.setAttribute('aria-label',s.t);
@@ -1682,6 +1689,16 @@ class Component extends DCLogic {
         a.addEventListener('click',function(e){ e.preventDefault(); var el=document.getElementById(s.id); window.scrollTo({top:window.scrollY+el.getBoundingClientRect().top-H, behavior:'smooth'}); });
         box.appendChild(a);
       });
+      /* Launch pad station: the MARS-OS monitor with LAUNCH.EXE (burn QOGE as rocket fuel) */
+      var mon=document.getElementById('qmon');
+      if(mon && mon.offsetParent!==null){
+        var yb=window.scrollY+mon.getBoundingClientRect().top-H, pb=Math.min(1,Math.max(0,yb/M));
+        var ab=document.createElement('a'); ab.href='#qmon'; ab.className='burn'; ab.dataset.p=pb; 
+        ab.style.top=(pb*100)+'%'; var ru=(document.documentElement.lang||'').slice(0,2)==='ru'; ab.innerHTML='<svg viewBox="0 0 30 30" aria-hidden="true"><path d="M4 27h22" stroke="#a59e97" stroke-width="2"/><path d="M7 27V6h4v21M7 10h4M7 14h4M7 18h4M7 22h4M11 8h4" fill="none" stroke="#ffb000" stroke-width="1.4"/><path d="M19 6c2.6 2 3.4 5.4 3 10h-6c-.4-4.6.4-8 3-10z" fill="#f2f2f2" stroke="#141110" stroke-width=".8"/><path d="M16 14l-2 3h2zM22 14l2 3h-2z" fill="#d23a2a"/><rect x="14" y="23" width="10" height="4" fill="#5a5a5a"/><path d="M17 17h4v6h-4z" fill="#3a3330"/><circle class="lt" cx="9" cy="5" r="1.6" fill="#ff4a1a"/></svg><b>'+(ru?'Пусковая станция':'Launch pad')+'</b>'; ab.setAttribute('aria-label',ru?'Пусковая станция':'Launch pad');
+        ab.addEventListener('click',function(e){ e.preventDefault(); var el=document.getElementById('qmon'); window.scrollTo({top:window.scrollY+el.getBoundingClientRect().top-H-12, behavior:'smooth'});
+          setTimeout(function(){ if(window.__m98open) window.__m98open('launch'); },700); });
+        box.appendChild(ab);
+      }
       /* first visit of the page: show all labels for a moment, so the rail reads as navigation */
       if(!hinted && box.children.length){ hinted=true; box.classList.add('hint'); setTimeout(function(){ box.classList.remove('hint'); },3000); }
     }
@@ -1689,8 +1706,8 @@ class Component extends DCLogic {
   }
   function active(){
     var p=window.scrollY/maxS(), best=null;
-    [].forEach.call(box.children,function(a){ if(+a.dataset.p<=p+0.01) best=a; });
-    [].forEach.call(box.children,function(a){ a.classList.toggle('on', a===best); });
+    [].forEach.call(box.children,function(a){ if(a.className!=='burn' && +a.dataset.p<=p+0.01) best=a; });
+    [].forEach.call(box.children,function(a){ if(a.className.indexOf('burn')<0) a.classList.toggle('on', a===best); });
   }
   var tk=document.querySelector('.q-tracker');
   document.addEventListener('pointerover',function(e){ var t=document.querySelector('.q-tracker'); box.classList.toggle('peek', !!(t && (t.contains(e.target)||box.contains(e.target)))); });

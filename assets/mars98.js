@@ -615,7 +615,7 @@
         '<div class="q-ctl"><label class="q-lb"><span>' + t('fuelL') + '</span><span class="q-row"><input class="m-in q-inp" inputmode="decimal" autocomplete="off" value="10000"><b>QOGE</b></span></label>' +
         '<div class="q-pre"><button class="m-btn" data-v="1000">1K</button><button class="m-btn" data-v="10000">10K</button><button class="m-btn" data-v="100000">100K</button><button class="m-btn" data-v="1000000">1M</button><button class="m-btn" data-v="max">' + t('max') + '</button></div>' +
         '<label class="q-agree"><input type="checkbox"> <span>' + t('agree') + '</span></label>' +
-        '<div class="q-btns"><button class="m-btn q-test" type="button">' + t('test') + '</button><button class="m-btn q-go q-burn" type="button">' + t('burnGo') + '</button><button class="m-btn q-sw" type="button">⇄ SWAP.EXE</button></div>' +
+        '<div class="q-btns"><button class="m-btn q-go q-burn" type="button">' + t('burnGo') + '</button><button class="m-btn q-sw" type="button">⇄ SWAP.EXE</button></div>' +
         '<div class="q-log"></div><div class="q-stats m-in"></div></div>';
       b.querySelector('.q-ctl').insertBefore(walBar(b, w), b.querySelector('.q-ctl').firstChild);
       var $ = function (s) { return b.querySelector(s); };
@@ -630,8 +630,7 @@
       $('.q-sw').onclick = function () { openSwap(); };
       var G = sceneInit($('canvas'), w);
       w.log(t('ready'));
-      function busy(x) { $('.q-test').disabled = $('.q-burn').disabled = x; }
-      $('.q-test').onclick = function () { if (G.running) return; w.log(t('testN')); G.launch(2000, function () {}); };
+      function busy(x) { $('.q-burn').disabled = x; }
       $('.q-burn').onclick = function () {
         if (G.running) return;
         var amt = parseAmt($('.q-inp').value); if (!amt) { w.log(t('sBad'), 'bad'); return; }
@@ -652,6 +651,8 @@
       };
     }, onClose: function (w) { if (w.G) w.G.stop(); } });
   }
+
+  window.__m98open = function (k) { if (!S.mounted || !root || !root.isConnected) return false; (k === 'swap' ? openSwap : openLaunch)(); return true; };
 
   // rocket scene: a canvas drawn every frame while the window is open
   function sceneInit(cv, w) {
@@ -733,13 +734,13 @@
   var DOCS_TXT = {
     en: [
       { f: 'README.TXT', t: 'MARS-OS 98 — the QOGE desktop\r\n\r\nchart.exe   live QOGE price (QUAI), 7 days, from Quainance.\r\nSWAP.EXE    buy or sell QOGE for QUAI right here, through the Quainance router.\r\nLAUNCH.EXE  burn QOGE as rocket fuel and try to escape Mars.\r\n\r\nYour wallet (Pelagus or Blip) signs every transaction. The site never sees your keys and never holds your coins.\r\n\r\nNot financial advice.' },
-      { f: 'LAUNCH.TXT', t: 'LAUNCH.EXE — the rocket that never leaves\r\n\r\nDoge built a rocket to fly home to Earth. It needs 5.03 km/s to escape Mars. It never gets there: there is always a little fuel missing, and the rocket falls back.\r\n\r\nHow it works\r\n1. Connect your wallet.\r\n2. Choose how much QOGE to burn. More fuel = higher flight, but never escape.\r\n3. Tick the box and press "Burn and launch". Your wallet sends the QOGE to 0x000000000000000000000000000000000000dEaD.\r\n4. Nobody has the key to that address: the QOGE is gone forever. Anyone can check it on quaiscan.io.\r\n\r\nThere are no prizes, no winners and no money back. It is a burn ritual and a joke about our rocket.\r\nBurning reduces the QOGE supply forever. It does not promise any price.\r\n\r\nTest launch: free, nothing is burned.' },
+      { f: 'LAUNCH.TXT', t: 'LAUNCH.EXE — the rocket that never leaves\r\n\r\nDoge built a rocket to fly home to Earth. It needs 5.03 km/s to escape Mars. It never gets there: there is always a little fuel missing, and the rocket falls back.\r\n\r\nHow it works\r\n1. Connect your wallet.\r\n2. Choose how much QOGE to burn. More fuel = higher flight, but never escape.\r\n3. Tick the box and press "Burn and launch". Your wallet sends the QOGE to 0x000000000000000000000000000000000000dEaD.\r\n4. Nobody has the key to that address: the QOGE is gone forever. Anyone can check it on quaiscan.io.\r\n\r\nThere are no prizes, no winners and no money back. It is a burn ritual and a joke about our rocket.\r\nBurning reduces the QOGE supply forever. It does not promise any price.' },
       { f: 'SWAP.TXT', t: 'SWAP.EXE — QUAI <-> QOGE\r\n\r\nThe swap goes straight into the QOGE/WQUAI pool through the Quainance V2 router (0x002b6c6BD946D78307824A7a73DF2207d6B9928e).\r\nSlippage limit: 3%. Selling asks for one extra permission (approve) the first time.\r\n\r\nThe pool is small. Watch the "Price impact" line: above 5% you lose a noticeable part of the value.' },
       { f: 'RISKS.TXT', t: 'RISKS\r\n\r\n- QOGE is a memecoin. Its price can fall to zero.\r\n- The pool is small: big trades move the price a lot.\r\n- Burned QOGE can never be returned.\r\n- Always check what your wallet asks you to sign.\r\n- Never share your seed phrase or private key with anyone. Nobody from QOGE will ever ask for it.' }
     ],
     ru: [
       { f: 'README.TXT', t: 'MARS-OS 98 — рабочий стол QOGE\r\n\r\nchart.exe   живая цена QOGE (в QUAI) за 7 дней, с Quainance.\r\nSWAP.EXE    купить или продать QOGE за QUAI прямо здесь, через роутер Quainance.\r\nLAUNCH.EXE  сжечь QOGE как топливо ракеты и попробовать улететь с Марса.\r\n\r\nКаждую транзакцию подписывает твой кошелёк (Pelagus или Blip). Сайт не видит твои ключи и не держит твои монеты.\r\n\r\nНе финансовый совет.' },
-      { f: 'LAUNCH.TXT', t: 'LAUNCH.EXE — ракета, которая не улетает\r\n\r\nДоги построил ракету, чтобы вернуться на Землю. Чтобы вырваться с Марса, нужно 5,03 км/с. Ракета туда не дотягивает никогда: топлива всегда чуть-чуть не хватает, и она падает обратно.\r\n\r\nКак это работает\r\n1. Подключи кошелёк.\r\n2. Выбери, сколько QOGE сжечь. Больше топлива — выше полёт, но вырваться не выйдет.\r\n3. Поставь галочку и нажми «Сжечь и запустить». Кошелёк отправит QOGE на адрес 0x000000000000000000000000000000000000dEaD.\r\n4. Ключа от этого адреса нет ни у кого: QOGE пропадают навсегда. Проверить может любой на quaiscan.io.\r\n\r\nПризов, победителей и возвратов нет. Это ритуал сжигания и шутка про нашу ракету.\r\nСжигание навсегда уменьшает предложение QOGE. Никаких обещаний про цену.\r\n\r\nПробный запуск: бесплатно, ничего не сжигается.' },
+      { f: 'LAUNCH.TXT', t: 'LAUNCH.EXE — ракета, которая не улетает\r\n\r\nДоги построил ракету, чтобы вернуться на Землю. Чтобы вырваться с Марса, нужно 5,03 км/с. Ракета туда не дотягивает никогда: топлива всегда чуть-чуть не хватает, и она падает обратно.\r\n\r\nКак это работает\r\n1. Подключи кошелёк.\r\n2. Выбери, сколько QOGE сжечь. Больше топлива — выше полёт, но вырваться не выйдет.\r\n3. Поставь галочку и нажми «Сжечь и запустить». Кошелёк отправит QOGE на адрес 0x000000000000000000000000000000000000dEaD.\r\n4. Ключа от этого адреса нет ни у кого: QOGE пропадают навсегда. Проверить может любой на quaiscan.io.\r\n\r\nПризов, победителей и возвратов нет. Это ритуал сжигания и шутка про нашу ракету.\r\nСжигание навсегда уменьшает предложение QOGE. Никаких обещаний про цену.' },
       { f: 'SWAP.TXT', t: 'SWAP.EXE — QUAI <-> QOGE\r\n\r\nОбмен идёт напрямую в пул QOGE/WQUAI через роутер Quainance V2 (0x002b6c6BD946D78307824A7a73DF2207d6B9928e).\r\nПроскальзывание: не больше 3%. При первой продаже кошелёк попросит одно разрешение (approve).\r\n\r\nПул маленький. Следи за строкой «Влияние на цену»: выше 5% ты теряешь заметную часть суммы.' },
       { f: 'RISKS.TXT', t: 'РИСКИ\r\n\r\n- QOGE — мемкоин. Цена может упасть до нуля.\r\n- Пул маленький: крупные сделки сильно двигают цену.\r\n- Сожжённые QOGE вернуть нельзя.\r\n- Всегда смотри, что кошелёк просит подписать.\r\n- Никому не давай сид-фразу и приватный ключ. Никто из QOGE никогда их не попросит.' }
     ]

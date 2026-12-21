@@ -270,6 +270,9 @@ Posts for X/Telegram: always give EN + RU versions.
   LAUNCH.EXE (burn = QOGE.transfer to 0x…dEaD signed by the visitor; the rocket NEVER escapes Mars — burn ritual,
   no prizes; free test launch; stats in localStorage 'qoge-launch'), Minesweeper, MarsAmp, Notepad (DOCS_TXT inside
   mars98.js: README / LAUNCH / SWAP / RISKS), My Computer. Wallet: Pelagus (window.pelagus) or Blip.
+- Tracker rail: the Tokenomics stop is replaced by a "Launch pad" station (#qmarks a.burn, pad SVG); click = scroll to
+  #qmon + window.__m98open('launch'). No free test launch. Section #tokenomics: dark bg + canvas #asmbg (assembly listing),
+  monitor stands on the section's bottom edge.
 - Rocket physics: share of escape speed burnFrac(q) = 0.993*(1-exp(-log10(1+q/200)/1.25)) < 1 always; apex from
   energy conservation with Mars R 3390 km.
 
