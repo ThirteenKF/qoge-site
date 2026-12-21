@@ -254,6 +254,7 @@ Posts for X/Telegram: always give EN + RU versions.
   .q-dash-m and .q-res; on phones they form a 2x2 grid: Gift | Rug Radar / Dashboard | Research.
 
 ## QOGE Fuel ecosystem (since 2026-12-19; Fuel v2 without a starting pool since 2026-12-20) — details in tools/fuel.md
+- HIDDEN since 2026-12-21: switches to undo are listed at the top of tools/fuel.md (QOGE_FUEL flag, #fuel-off style, vercel.json /fuel redirect, FUEL_ON in _screener.js, ai.mjs).
 - `fuel/` = cmd-style mining page (worker.js, docs, LORE, swap.exe, pass.exe, ads.exe, reactor.exe), og.jpg preview.
 - Main page `#fuelhub` = one cmd window: tokenomics, QOGE RIGS, how to get Fuel, Fuel Pass; amber ⛽ FUEL stop on the rocket rail.
 - `api/ads.mjs` (ticker ads for $2 in Fuel), `api/pass.mjs` (Fuel Pass $3/30 days → Discord role "Fuel Pass" → #research),

@@ -64,6 +64,16 @@
   },
   "redirects": [
     {
+      "source": "/fuel",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/fuel/",
+      "destination": "/",
+      "permanent": false
+    },
+    {
       "source": "/weekly",
       "destination": "/news/?w",
       "permanent": false

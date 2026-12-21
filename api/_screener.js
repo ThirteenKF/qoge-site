@@ -43,6 +43,9 @@ async function qcall(to, data, ms = 6000) {
   if (!j.result || j.result === '0x') throw new Error('rpc ' + (j.error && j.error.message || 'empty'));
   return j.result;
 }
+// Fuel is hidden on the site since 2026-12-21. Set to true to show it in the screener list again.
+export const FUEL_ON = false;
+
 export async function fuelPool(call = qcall) {
   const [res, sup] = await Promise.all([call(FUEL.pool, '0x0902f1ac'), call(FUEL.a, '0x18160ddd')]);
   const h = res.slice(2), r0 = BigInt('0x' + h.slice(0, 64)), r1 = BigInt('0x' + h.slice(64, 128));   // token0 = Fuel, token1 = WQUAI
@@ -68,7 +71,7 @@ export async function build(get = getJSON, pool = fuelPool) {
     get(`${EXP}/stats/overview`, 5000).catch(e => { errors.push('stats: ' + e.message); return null; }),
     get(`${QNC}/trade-zone/volumes?interval=900`, 8000).catch(e => { errors.push('volumes: ' + e.message); return null; }),
   ]);
-  const fp = await pool().catch(e => { errors.push('fuel pool: ' + e.message); return null; });
+  const fp = FUEL_ON ? await pool().catch(e => { errors.push('fuel pool: ' + e.message); return null; }) : null;
   const items = [];
   const seen = new Set();
   for (const l of lists) for (const x of (l && l.items) || []) { const a = lc(x.contract_address); if (!seen.has(a)) { seen.add(a); items.push(x); } }
@@ -155,7 +158,7 @@ export async function build(get = getJSON, pool = fuelPool) {
     });
   }
   // QOGE Fuel: on-chain pool numbers (added even when the explorer skips it for having few holders)
-  if (fp && fp.fuel > 0 && quaiUsd) {
+  if (FUEL_ON && fp && fp.fuel > 0 && quaiUsd) {
     const ex = items.find(x => lc(x.contract_address) === FUEL.a) || {};
     const p = fp.quai / fp.fuel * quaiUsd, l = Math.round(2 * fp.quai * quaiUsd);
     const hold = Number(ex.holder_count) || 0;
@@ -172,7 +175,7 @@ export async function build(get = getJSON, pool = fuelPool) {
     const k = out.findIndex(t => t.a === FUEL.a);
     if (k >= 0) out[k] = { ...out[k], ...rec, h: rec.h || out[k].h }; else out.push(rec);
   }
-  { const v1 = '0x0063269abdc50e2d838606df54460dd4156beac2', i1 = out.findIndex(t => t.a === v1); if (i1 >= 0) out.splice(i1, 1); }   // Fuel v1 was replaced by v2 on 2026-12-20
+  for (const hid of ['0x0063269abdc50e2d838606df54460dd4156beac2', ...(FUEL_ON ? [] : [FUEL.a])]) { const i1 = out.findIndex(t => t.a === hid); if (i1 >= 0) out.splice(i1, 1); }   // Fuel v1 retired; Fuel v2 hidden while FUEL_ON is false   // Fuel v1 was replaced by v2 on 2026-12-20
   out.sort((x, y) => (y.l || 0) - (x.l || 0) || y.h - x.h);
   const now = Date.now() / 1000;
   const traded = out.filter(t => t.p != null);

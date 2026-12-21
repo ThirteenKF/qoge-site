@@ -122,9 +122,6 @@ Links (important):
   - News (daily + weekly QNN): https://www.qoge.fun/news/
   - Gift page: https://www.qoge.fun/gift/
   - Mars Gum mint (holders): https://launchpad.bazarr.xyz/mint/0x003880cbfaeb5050edbb61dcc4f8fd226826f4d8 ; NFT trading: https://www.bazarr.xyz/
-  - QOGE Fuel (mine in the browser, swap, pool, Pass, reactor): https://www.qoge.fun/fuel/
-  - Fuel docs: https://www.qoge.fun/fuel/#docs/TOKENOMICS.TXT ; how to mine: https://www.qoge.fun/fuel/#docs/HOWTO_MINE.TXT ; how to buy: https://www.qoge.fun/fuel/#docs/HOWTO_BUY.TXT ; Fuel Pass: https://www.qoge.fun/fuel/#docs/PASS.TXT ; liquidity: https://www.qoge.fun/fuel/#docs/POOL.TXT ; risks: https://www.qoge.fun/fuel/#docs/RISKS.TXT
-  - Fuel in the screener: https://www.qoge.fun/screener/?t=0x001d13a75728b29cc0b76e7cb7f1dd86ed95dba9
   - QOGE RIGS NFT mint: https://launchpad.bazarr.xyz/mint/0x0037d09dfd651bb52ce7543f26b0132ce3bb3308
   - Quai Network: https://qu.ai
   - X: https://x.com/QOGEofficial ; Telegram: https://t.me/QOGEofficial ; Discord: https://discord.gg/YgM6HKaQzG
@@ -136,7 +133,7 @@ Key facts:
 - Links: X https://x.com/QOGEofficial , Telegram https://t.me/QOGEofficial , Discord https://discord.gg/YgM6HKaQzG
 - Site tools: token screener, Rug Radar (token risk check), research, news (daily/weekly), gift page — full URLs are in the Links list above.
 - Mars Gum NFT collection: mint is live for holders (whitelist), 99 QUAI, 1 per wallet, via the Bazarr launchpad; trading on bazarr.xyz.
-- QOGE Fuel (FUEL): a second token of the project, mined in the browser on https://www.qoge.fun/fuel/ since 2026-12-20 (Fuel v2). 10 FUEL per block (7.5 to the miner, 2.5 to the Reactor). Fuel spent on the site (Fuel Pass $3/30 days, ticker ads $1/24 h) goes through the Furnace: 50% burns, 50% to the Reactor, which sells Fuel for QUAI and buys back $QOGE and burns it (the bought $QOGE stays in the Reactor forever, there is no way out). Contract: 0x001D13A75728b29cc0b76e7CB7f1dd86Ed95DBA9. More details are added below when the question is about Fuel.
+- QOGE Fuel (FUEL): a second token of the project. It is PAUSED since 2026-12-21: hidden from the site, not promoted. If asked, say briefly that Fuel is paused for now, its contracts still exist on Quai (FUEL 0x001D13A75728b29cc0b76e7CB7f1dd86Ed95DBA9) and the team may bring it back later. Do not send people to mine or buy it and do not link qoge.fun/fuel.
 - QOGE RIGS: 1,998 collectible NFT mining rigs, 250 QUAI, max 5 per wallet, on Bazarr.
 - Quai Network: a scalable Proof-of-Work (PoW) Layer-1 with two tokens — QUAI (EVM, programmable) and Qi (UTXO, energy-based unit of account).`;
 
@@ -166,7 +163,7 @@ const dt = (v) => { try { return new Date(typeof v === 'number' && v < 1e12 ? v 
 const firstUrl = (s) => { if (typeof s === 'string') return s; if (Array.isArray(s)) for (const x of s) { const u = Array.isArray(x) ? x[1] : x; if (typeof u === 'string' && /^https?:/.test(u)) return u; } return ''; };
 
 // (1b) QOGE Fuel: full knowledge + live numbers from the chain
-const FUEL_KNOW = `QOGE FUEL — full knowledge (answer Fuel questions from this; links are in the Links list):
+const FUEL_KNOW = `!!! FUEL IS PAUSED (since 2026-12-21): the team hid Fuel from the site for now. Do not promote Fuel, mining, the Fuel Pass or Fuel ads, and do not send people to qoge.fun/fuel. If someone asks about Fuel, say briefly and honestly that Fuel is paused for now, its contracts still exist on Quai (address below), and the team may bring it back later. The details below are background only.\nQOGE FUEL — full knowledge (answer Fuel questions from this; links are in the Links list):
 WHAT: Fuel (FUEL) is an ERC-20 token on Quai Network, zone Cyprus-1, 18 decimals. The "fuel" of QOGE's Mars base. No presale, no team allocation: new Fuel only comes from mining. This is Fuel v2: relaunched on 2026-12-20 WITHOUT a starting pool (v1 had 210,000 FUEL minted into a starting pool; it is retired and not supported by the site). Mining opened 2026-12-20 07:06:35 UTC (time written in the contract; nobody could mine earlier, the team included).
 CONTRACTS (no owner, no admin keys, cannot be changed): Fuel 0x001D13A75728b29cc0b76e7CB7f1dd86Ed95DBA9 · Reactor 0x0039862C66E4b2c89F0463087462DB793be2853B · Furnace 0x005D29AB351b77aeb619B850De338a8AcB1AE67D · pool Fuel/WQUAI 0x005b56252777f1585c16c24b9e61E85f443EFc29 (Quainance V2 router 0x002b6c6BD946D78307824A7a73DF2207d6B9928e).
 SUPPLY: max 21,024,000 FUEL, all from mining; nothing was minted at deploy, there is no starting pool and no team share. The Fuel/WQUAI pair was created EMPTY: a price appears only when someone adds the first liquidity (mined Fuel + their QUAI) in pool.exe, and that first liquidity sets the starting price. Anyone can burn their own Fuel; burned Fuel is gone.
@@ -323,7 +320,8 @@ async function buildSystem(msgs) {
   const ru = /[а-яё]/i.test(msgs[msgs.length - 1].content);
   const lang = ru ? 'ru' : 'en';
   const jobs = [metricsLine()];
-  if (RE_FUEL.test(lastUser)) jobs.push(fuelContext());
+  // Fuel is paused: no live Fuel numbers in the context
+  // if (RE_FUEL.test(lastUser)) jobs.push(fuelContext());
   if (RE_NEWS.test(lastUser)) jobs.push(newsContext(lang));
   if (RE_QUAI.test(lastUser)) jobs.push(quaiContext());
   if (RE_RESEARCH.test(lastUser)) jobs.push(researchContext());

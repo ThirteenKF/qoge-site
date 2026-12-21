@@ -1,5 +1,14 @@
 # QOGE Fuel — full guide for Claude (state on 2026-12-20, Fuel v2)
 
+## !!! Fuel is HIDDEN since 2026-12-21 (owner's decision: no miners yet, may come back later)
+Nothing was deleted; contracts keep working on chain. To bring Fuel back, undo these switches:
+- index.html: `window.QOGE_FUEL=false` + `<style id="fuel-off">` in <head> (hides #fuelhub with the CRT/MARS-OS,
+  nav links, header Fuel price, FUEL tab + bridge strip in tokenomics, ticker demo ad line, footer link).
+- vercel.json: redirects /fuel and /fuel/ → / (the page files in fuel/ are untouched).
+- api/_screener.js: `export const FUEL_ON = false` (Fuel not listed, pool not fetched).
+- api/ai.mjs: Fuel described as paused; links removed; `fuelContext()` call commented out.
+Discord /pass and /vote still exist in the bot; the owner's Pass stays valid until 2027-01-18.
+
 ## !!! Fuel v2 since 2026-12-20 (v1 retired)
 - Owner decided: same mechanics, but NO starting pool. Contracts `FuelV2.sol` + `ReactorV2.sol` (+ the same Furnace)
   in qoge-fuel, tests `test/V2.test.js`, deploy `scripts/deploy-v2.js` (`npm run v2-check` / `v2-deploy`), state in
