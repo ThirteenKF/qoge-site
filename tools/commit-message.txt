@@ -1,1 +1,1 @@
-Screener: search through every token, Mkt cap and Total supply columns, Fuel max supply, reactor locks only QOGE
+Screener: table fits (30-day chart column only on wide screens)
