@@ -1,1 +1,1 @@
-Screener: socials from Quainance token-socials + token metadata, all Quai ERC-20 listed, Fuel back in the list
+Screener: search through every token, Mkt cap and Total supply columns, Fuel max supply, reactor locks only QOGE

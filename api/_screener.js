@@ -63,6 +63,9 @@ async function getJSON(url, ms = 8000) {
 }
 
 // get(url) is injectable so the same code can be tested elsewhere
+const supOf = x => { const v = x && Number(x.total_supply) / 10 ** (Number(x.decimals) || 18); return isFinite(v) && v > 0 ? Number(v.toPrecision(8)) : null; };
+// Hard caps written in a contract that the explorer cannot see
+const MAXSUP = { '0x001d13a75728b29cc0b76e7cb7f1dd86ed95dba9': 21024000 };   // Fuel v2: 21,024,000 from mining, nothing else
 export async function build(get = getJSON, pool = fuelPool) {
   const errors = [];
   // Every ERC-20 on Quai: read the explorer's token list page by page (200 per page, 4 pages at a time)
@@ -166,6 +169,7 @@ export async function build(get = getJSON, pool = fuelPool) {
       t24: Number(x.transfers_24h) || 0, b: Number(x.created_at_block) || null, ts: blockTime(Number(x.created_at_block)),
       cr: lc(x.creator_address) || null, icon: x.icon_url ? 'https://explorer.qu.ai' + x.icon_url : null,
       ver, vk: ver ? VERIFIED[a].kind : null, copy, r, why,
+      sup: supOf(x),
     });
   }
   // QOGE Fuel: on-chain pool numbers (added even when the explorer skips it for having few holders)
@@ -181,7 +185,7 @@ export async function build(get = getJSON, pool = fuelPool) {
       t24: Number(ex.transfers_24h) || 0, b: Number(ex.created_at_block) || null, ts: ex.created_at_block ? blockTime(Number(ex.created_at_block)) : Date.parse('2026-12-20T07:06:35Z') / 1000,
       cr: lc(ex.creator_address) || null, icon: 'https://www.qoge.fun/fuel/logo-64.png',
       ver: 1, vk: 'project', copy: 0, r: why.includes('liq_tiny') ? 'bad' : why.length ? 'warn' : 'ok', why,
-      pool: { fuel: Math.round(fp.fuel), quai: Math.round(fp.quai * 100) / 100 },
+      pool: { fuel: Math.round(fp.fuel), quai: Math.round(fp.quai * 100) / 100 }, sup: fp.supply || supOf(ex),
     };
     const k = out.findIndex(t => t.a === FUEL.a);
     if (k >= 0) out[k] = { ...out[k], ...rec, h: rec.h || out[k].h }; else out.push(rec);
@@ -295,9 +299,10 @@ export async function sparks(tokens, get = getJSON, listUrl = null) {
 // Trades = transfers in/out of the market contract, matched by tx: token leaves the pool + quote enters = buy, etc.
 const BURN = new Set(['0x0000000000000000000000000000000000000000', '0x000000000000000000000000000000000000dead']);
 // Addresses that hold tokens forever (contracts with no way to send them out). They count as burned-like: out of circulation.
-const LOCKED = new Map([
-  ['0x0011bb45a9e31d06bf2c842e3ae29905aee02d62', 'Fuel Reactor v1'], ['0x0039862c66e4b2c89f0463087462db793be2853b', 'Fuel Reactor v2'],
-]);
+// Per token: the Fuel reactors keep $QOGE forever (they do sell their Fuel, so Fuel held there is NOT locked).
+const LOCKED_BY = {
+  '0x0048848ca70ea1560577b4725a84b23b6bc589e2': new Map([['0x0011bb45a9e31d06bf2c842e3ae29905aee02d62', 'Fuel Reactor v1'], ['0x0039862c66e4b2c89f0463087462db793be2853b', 'Fuel Reactor v2']]),
+};
 // Links checked by hand (shown as verified). Everything else comes from the token's own metadata.
 const LINKS = {
   '0x0048848ca70ea1560577b4725a84b23b6bc589e2': { web: 'https://www.qoge.fun', x: 'https://x.com/QOGEofficial', tg: 'https://t.me/QOGEofficial', dc: 'https://discord.gg/YgM6HKaQzG' },
@@ -370,6 +375,7 @@ async function tokenLinks(a, tt) {
   return out;
 }
 export async function info({ a, m, t, q, k, inv }, get = getJSON) {
+  const LOCKED = LOCKED_BY[lc(a)] || new Map();
   const [tok, tr, hc] = await Promise.all([
     get(`${EXP}/token/${a}`, 8000).catch(() => null),
     m ? get(`${EXP}/address/${m}/token-transfers?limit=100`, 8000).catch(() => null) : null,
@@ -405,7 +411,7 @@ export async function info({ a, m, t, q, k, inv }, get = getJSON) {
     const burned = sumOf(ad => BURN.has(ad)), locked = sumOf(ad => LOCKED.has(ad)), inPool = pool ? sumOf(ad => ad === pool || ad === lc(m)) : 0;
     const big = all.length && all.length >= (Number(tt.holder_count) || 0);   // the explorer sent every holder: sums are complete
     out.supply = isFinite(total) && total > 0 ? {
-      total, burned, locked, pool: inPool, circ: Math.max(0, total - burned - locked), complete: !!big,
+      total, burned, locked, pool: inPool, circ: Math.max(0, total - burned - locked), complete: !!big, max: MAXSUP[lc(a)] || null,
       lockNames: all.filter(h => LOCKED.has(lc(h.address))).map(h => LOCKED.get(lc(h.address))),
     } : null;
     out.meta = {
