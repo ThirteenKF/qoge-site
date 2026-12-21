@@ -194,16 +194,31 @@ export async function build(get = getJSON, pool = fuelPool) {
   out.sort((x, y) => (y.l || 0) - (x.l || 0) || y.h - x.h);
   const now = Date.now() / 1000;
   const traded = out.filter(t => t.p != null);
-  return {
+  const res = {
     updatedAt: new Date().toISOString(), quaiUsd, qiUsd, errors,
     stats: {
       tokens: items.length, listed: out.length, traded: traded.length,
       liquidity: Math.round(traded.reduce((s, t) => s + (t.l || 0), 0)),
       volume24h: Math.round(traded.reduce((s, t) => s + (t.v || 0), 0) * 100) / 100,
       new7d: out.filter(t => t.ts && now - t.ts < 7 * 86400).length,
+      active24h: out.filter(t => t.tr).length,
     },
     tokens: out,
   };
+  res.stats.pulse = pulseOf(res.stats, out);
+  return res;
+}
+
+// Market pulse 0..100 for the Screener header: how busy Quai trading is right now. It is our own simple index:
+//   30% breadth (share of tokens traded in 24h that went up against their pair), 25% how many tokens traded in 24h
+//   (20 or more = full), 30% turnover (24h volume / pool liquidity, 20% or more = full), 15% launches (10+ new in 7 days = full).
+export function pulseOf(st, toks) {
+  const moved = toks.filter(t => t.tr && t.cl != null), up = moved.filter(t => t.cl > 0.05).length;
+  const breadth = (up + 2.5) / (moved.length + 5);   // smoothed toward 50%, so one or two trades do not swing it
+  const act = Math.min(1, (st.active24h || 0) / 20);
+  const turn = st.liquidity > 0 ? Math.min(1, st.volume24h / st.liquidity / 0.2) : 0;
+  const launch = Math.min(1, (st.new7d || 0) / 10);
+  return Math.round(100 * (0.3 * breadth + 0.25 * act + 0.3 * turn + 0.15 * launch));
 }
 
 // Price history of one market from Quainance (only periods with trades). Prices are in the quote token (QUAI or Qi).
@@ -240,7 +255,25 @@ async function rpipe(cmds) {
 }
 // last good ?list=1 answer: { t: ms, v: list }
 export async function listFromCache() { const v = await rcmd(['GET', 'scr:list']); try { return v ? JSON.parse(v) : null; } catch (e) { return null; } }
-export async function listToCache(v) { if (v && Array.isArray(v.tokens)) await rcmd(['SET', 'scr:list', JSON.stringify({ t: Date.now(), v }), 'EX', '172800'], 4000); }
+export async function listToCache(v) { if (v && Array.isArray(v.tokens)) { await rcmd(['SET', 'scr:list', JSON.stringify({ t: Date.now(), v }), 'EX', '172800'], 4000); await histAdd(v); } }
+
+// History of the header numbers (one point per ~5 min, kept 31 days) for the Screener's market chart and 24h changes.
+// Point = [unix s, liquidity $, volume 24h $, tokens listed, QUAI $, pulse]. Redis sorted set scr:hist, score = time.
+async function histAdd(v) {
+  const s = v.stats || {}, t = Math.floor(Date.now() / 1000);
+  if (!s.liquidity) return;
+  if ((await rcmd(['SET', 'scr:hist:lock', '1', 'NX', 'EX', '270'])) !== 'OK') return;
+  const pt = [t, s.liquidity, s.volume24h || 0, s.listed || 0, v.quaiUsd ? Math.round(v.quaiUsd * 1e7) / 1e7 : null, s.pulse ?? null];
+  await rpipe([['ZADD', 'scr:hist', String(t), JSON.stringify(pt)], ['ZREMRANGEBYSCORE', 'scr:hist', '0', String(t - 31 * 86400)]]);
+}
+//   GET /api/rug?hist=1 -> { d1: 5-min points of the last 24 h, d7: hourly points of 7 days, d30: 4-hourly points of 30 days }
+export async function histGet() {
+  const now = Math.floor(Date.now() / 1000);
+  const raw = await rcmd(['ZRANGEBYSCORE', 'scr:hist', String(now - 30 * 86400), '+inf'], 4000) || [];
+  const pts = raw.map(x => { try { return JSON.parse(x); } catch (e) { return null; } }).filter(Boolean).sort((a, b) => a[0] - b[0]);
+  const thin = (from, step) => { const m = new Map(); for (const p of pts) if (p[0] >= from) m.set(Math.floor(p[0] / step), p); return [...m.values()]; };
+  return { now, d1: pts.filter(p => p[0] >= now - 86400), d7: thin(now - 7 * 86400, 3600), d30: thin(now - 30 * 86400, 14400) };
+}
 
 let LIST_MEMO = null;
 async function listCached(get, listUrl) {

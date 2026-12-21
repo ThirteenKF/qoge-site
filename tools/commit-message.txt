@@ -1,1 +1,1 @@
-Screener: table fits (30-day chart column only on wide screens)
+Screener: new market header (liquidity chart, leaders, new launches, market pulse)

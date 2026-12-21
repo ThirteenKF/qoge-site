@@ -3,6 +3,7 @@
 //   GET /api/rug?a=0x…      -> checks of one ERC-20 token (edge-cached 10 min)
 //   GET /api/rug?q=TICKER   -> tokens whose name or ticker matches (to pick the address)
 //   GET /api/rug?list=1     -> every token on Quai for the QOGE Screener (see api/_screener.js)
+//   GET /api/rug?hist=1     -> history of the Screener header numbers (liquidity, volume, QUAI price, pulse)
 //   GET /api/rug?chart=…    -> price candles of one market for the Screener
 //   GET /api/rug?info=…     -> token page extras: trades, holders, 1h/6h/24h/7d changes
 //   GET /api/rug?sparks=…   -> 30-day mini charts for up to 40 tokens of the Screener list
@@ -21,7 +22,7 @@
 // The verdict is a hint, not a guarantee: a contract can hide risks we do not detect (e.g. a sell block in custom code).
 export const config = { runtime: 'edge' };
 import { scan as satScan, state as satState } from './_satoshi.js';   // Satoshi-era coin watcher: ?sat=1, ?sat=run
-import { build as screenerList, candles as screenerCandles, sparks as screenerSparks, info as screenerInfo, INTERVALS, listFromCache, listToCache, fuelEvents } from './_screener.js';   // QOGE Screener: ?list=1, ?chart=
+import { build as screenerList, candles as screenerCandles, sparks as screenerSparks, info as screenerInfo, INTERVALS, listFromCache, listToCache, fuelEvents, histGet } from './_screener.js';   // QOGE Screener: ?list=1, ?chart=
 
 const RPC = 'https://rpc.quai.network/cyprus1';
 const EXP = 'https://explorer.qu.ai/api';
@@ -202,6 +203,10 @@ export default async function handler(req, ctx) {
     if (!A.test(token) || !A.test(market) || !A.test(quote) || !['AMM', 'CURVE', 'FUEL'].includes(kind) || !INTERVALS.includes(interval)) return json({ error: 'bad_request' }, 400, 'no-store');
     try { const cc = kind === 'FUEL' ? 'public, max-age=60, s-maxage=60' : interval >= 14400 ? 'public, max-age=300, s-maxage=900, stale-while-revalidate=3600' : 'public, max-age=60, s-maxage=120, stale-while-revalidate=600'; return json(await screenerCandles({ token, market, quote, kind, interval, count }), 200, cc); }
     catch (e) { return json({ error: 'sources_down', detail: kind === 'FUEL' ? String(e && e.message || e).slice(0, 200) : undefined }, 502, 'no-store'); }
+  }
+  if (u.searchParams.has('hist')) {
+    try { return json(await histGet(), 200, 'public, max-age=120, s-maxage=240, stale-while-revalidate=3600'); }
+    catch (e) { return json({ error: 'hist_down' }, 502, 'no-store'); }
   }
   if (u.searchParams.has('list')) {
     // The list takes ~5 s to build from the explorer. Serve the last good copy from Redis at once and rebuild it

@@ -57,7 +57,7 @@ html.blip .blipbar{display:none!important}
 .st .stx{min-width:0}
 .st small{display:block;font:600 10px 'IBM Plex Mono',monospace;color:var(--mut);letter-spacing:.09em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .st b{display:block;font:800 22px/1.15 Archivo,sans-serif;margin-top:3px;font-variant-numeric:tabular-nums}
-.wrap>section,.wrap>.stats,.wrap>.intro{min-width:0}
+.wrap>section,.wrap>.stats,.wrap>.mk,.wrap>.intro{min-width:0}
 .tabs{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
 .tabs button{padding:8px 14px;border-radius:999px;font:700 14px Archivo,sans-serif;background:var(--card);border:1px solid var(--line);color:#5b5866;cursor:pointer}
 .tabs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
@@ -174,6 +174,79 @@ section{min-width:0}.card{overflow-x:auto}
  .tabs{flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px}.tabs button{flex:none;font-size:13px;padding:7px 12px}
  .ft{padding:18px 14px}}
 @media (max-width:420px){.st .sti{display:none}.st{padding:10px 11px}}
+/* ---------- market header (liquidity chart, leaders, new launches, pulse) ---------- */
+.mk{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:12px}
+.mk-c{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px;min-width:0;position:relative}
+.mk .cap{display:block;font:600 10.5px 'IBM Plex Mono',monospace;letter-spacing:.09em;text-transform:uppercase;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mk .n{font-variant-numeric:tabular-nums}
+.mk-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.mk-big{display:flex;align-items:center;gap:10px;margin-top:6px;flex-wrap:wrap}
+.mk-big b{font:800 32px/1 Archivo,sans-serif;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.mk-sub{font-size:12.5px;color:var(--mut);margin-top:5px}
+.pill{display:inline-flex;align-items:center;gap:3px;font:700 12px Archivo,sans-serif;padding:3px 9px;border-radius:999px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.pill.up{background:color-mix(in srgb,var(--g) 13%,transparent);color:var(--g)}
+.pill.dn{background:color-mix(in srgb,var(--r) 12%,transparent);color:var(--r)}
+.pill.fl{background:var(--soft);color:var(--mut);border:1px solid var(--line)}
+.seg{display:inline-flex;flex:none;background:var(--soft);border:1px solid var(--line);border-radius:9px;padding:2px}
+.seg button{font:600 11px 'IBM Plex Mono',monospace;padding:4px 9px;border-radius:7px;border:0;background:none;color:var(--mut);cursor:pointer}
+.seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.mk-ch{position:relative;height:104px;margin:12px 0 2px;cursor:crosshair}
+.mk-ch svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.mk-dot{position:absolute;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border-radius:50%;background:var(--blue);box-shadow:0 0 0 5px color-mix(in srgb,var(--blue) 20%,transparent);pointer-events:none}
+.mk-dot.pulse{animation:mkp 2.4s ease-out infinite}
+@keyframes mkp{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--blue) 45%,transparent)}100%{box-shadow:0 0 0 11px transparent}}
+@media (prefers-reduced-motion:reduce){.mk-dot.pulse{animation:none}}
+.mk-vl{position:absolute;top:0;bottom:0;width:1px;background:var(--line);pointer-events:none;display:none}
+.mk-tip{position:absolute;top:-6px;transform:translateX(-50%);background:var(--ink);color:var(--card);font:600 11.5px 'IBM Plex Mono',monospace;padding:4px 8px;border-radius:7px;white-space:nowrap;pointer-events:none;display:none;z-index:2}
+.mk-empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;font-size:12.5px;color:var(--mut);padding:0 20px}
+.mk-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--line);margin-top:12px;padding-top:12px}
+.mk-row>div{min-width:0;padding:0 12px;border-left:1px solid var(--line)}.mk-row>div:first-child{padding-left:0;border-left:0}
+.mk-row b{display:block;font:800 18px/1.2 Archivo,sans-serif;margin-top:4px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mk-row i{display:block;font-style:normal;font-size:12px;margin-top:2px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mk i.up,.mk span.up{color:var(--g)}.mk i.dn,.mk span.dn{color:var(--r)}
+.mk-hd{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.lt{display:flex;gap:4px}
+.lt button{font:700 12.5px Archivo,sans-serif;padding:5px 11px;border-radius:999px;border:0;background:none;color:var(--mut);cursor:pointer}
+.lt button.on{background:var(--ink);color:var(--card)}
+.mk-all{font:600 12px 'IBM Plex Mono',monospace;color:var(--mut);background:none;border:0;cursor:pointer;padding:4px 2px;white-space:nowrap}
+.mk-all:hover{color:var(--or)}
+.mk-rows{margin-top:8px}
+.mk-tr{display:grid;grid-template-columns:16px 26px minmax(0,1fr) 58px 72px;align-items:center;gap:9px;width:100%;padding:7px 4px;border:0;border-top:1px solid var(--line);background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;border-radius:0}
+.mk-tr:first-child{border-top:0}
+.mk-tr:hover{background:var(--soft)}
+.mk-tr .rk0{font:600 11px 'IBM Plex Mono',monospace;color:var(--mut);text-align:center}
+.mk-tr .ic{width:26px;height:26px}
+.mk-tr .nm{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13.5px}
+.mk-tr .nm b{font-weight:800;font-family:Archivo,sans-serif}.mk-tr .nm small{color:var(--mut);font-size:11.5px;margin-left:5px}
+.mk-tr svg{width:58px;height:20px;display:block}
+.mk-tr .pill{justify-self:end}
+.mk-lead{display:flex;flex-direction:column}
+.mk-br{margin-top:auto;padding-top:12px;border-top:1px solid var(--line)}
+.mk-brh{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;color:var(--mut);white-space:nowrap}
+.mk-bar{display:flex;gap:3px;height:8px;margin:8px 0 7px}.mk-bar i{display:block;height:100%;border-radius:99px;min-width:8px}
+.mk-brl{display:flex;justify-content:space-between;font:600 11.5px 'IBM Plex Mono',monospace;color:var(--mut)}
+.mk-none{padding:26px 6px;text-align:center;color:var(--mut);font-size:13px}
+.mk-nw{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin-top:12px}
+.mk-nc{display:block;width:100%;background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:10px 11px;text-align:left;color:inherit;font:inherit;cursor:pointer;min-width:0;transition:border-color .13s ease,transform .13s ease}
+.mk-nc:hover{border-color:var(--or);transform:translateY(-1px)}
+.mk-nc .h{display:flex;align-items:center;gap:7px;min-width:0}.mk-nc .ic{width:22px;height:22px;flex:none}
+.mk-nc .h b{font:800 13.5px Archivo,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mk-nc .m{font-size:11.5px;color:var(--mut);margin:7px 0 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mk-st{display:flex;align-items:center;gap:6px;font:600 10.5px 'IBM Plex Mono',monospace;letter-spacing:.04em;text-transform:uppercase}
+.mk-st:before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;flex:none}
+.mk-st.pool{color:var(--g)}.mk-st.curve{color:var(--or)}.mk-st.none{color:var(--mut)}
+.mk-pl{display:flex;flex-direction:column}
+.mk-pw{display:flex;align-items:center;gap:16px;margin-top:10px;flex:1}
+.mk-pw svg{width:128px;height:72px;flex:none;overflow:visible}
+.mk-pw .v{display:flex;align-items:baseline;gap:8px}.mk-pw .v b{font:800 30px/1 Archivo,sans-serif;font-variant-numeric:tabular-nums}
+.mk-pw .v span{font:700 13.5px Archivo,sans-serif}
+.mk-pw p{margin:5px 0 0;font-size:12px;line-height:1.55;color:var(--mut)}
+.mk-inf{width:16px;height:16px;border-radius:50%;border:1px solid var(--line);font:700 10px/14px Archivo,sans-serif;text-align:center;color:var(--mut);cursor:help;flex:none}
+@media (max-width:1300px){.mk-nw{grid-template-columns:repeat(3,minmax(0,1fr))}.mk-nw .mk-nc:nth-child(4){display:none}}
+@media (max-width:900px){.mk{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:640px){.mk{gap:9px}.mk-c{padding:13px 14px;border-radius:14px}.mk-big b{font-size:27px}.mk-ch{height:84px}
+ .mk-row>div{padding:0 8px}.mk-row b{font-size:15.5px}.mk-row i{font-size:11px}
+ .mk-nw{grid-template-columns:repeat(2,minmax(0,1fr))}.mk-nw .mk-nc:nth-child(n+3){display:none}.mk-pw svg{width:108px;height:62px}}
 </style>
 <style id="dk">
 html.dk{--bg:#26252a;--card:#1a191c;--ink:#e6e6e7;--mut:#8d8b98;--line:#37363d;--soft:#202024;--or:#e8701f;--g:#2ad573;--r:#ef4f10;--blue:#2f7ad6}
@@ -262,7 +335,7 @@ html.dk{--bg:#111114;--card:#1b1b20;--ink:#ececf1;--mut:#8f8b9a;--line:#2b2b33;-
 <main class="wrap">
  <div class="intro"><div><h1 data-t="h1"></h1><p data-t="lead"></p></div><div class="upd" id="upd"></div></div>
  <a class="blipbar" href="https://blippay.me/browser?url=https%3A%2F%2Fwww.qoge.fun%2Fscreener%2F"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10h18"/><circle cx="16.5" cy="14" r="1.1" fill="currentColor" stroke="none"/></svg>Open in Blip</a>
- <div class="stats" id="stats"></div>
+ <div class="mk" id="stats"></div>
  <section>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="gU" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1f9d55" stop-opacity=".28"/><stop offset="1" stop-color="#1f9d55" stop-opacity="0"/></linearGradient><linearGradient id="gD" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9480f" stop-opacity=".26"/><stop offset="1" stop-color="#d9480f" stop-opacity="0"/></linearGradient></defs></svg><div class="tabs" id="tabs"></div>
   <div class="card">
@@ -284,6 +357,12 @@ var D={en:{
  nStart:'Newcomers',nDash:'Quai dashboard',ph:'Search by name, ticker or contract address',
  h1:'Every token on Quai Network',
  lead:'Price, liquidity, 24h volume, trades and holders of every Quai token. Check any token in Rug Radar. Independent, free, updated every 5 minutes.',
+ mkLiq:'Pool liquidity on Quai',mkMk:'markets',mkAct:'traded in 24h',mkTok:'Tokens',mkIn7:'in 7 days',mkVol:'Volume 24h',mkVs:'24h',mkQuai:'QUAI price',
+ mkG:'Gainers',mkL:'Losers',mkV:'Volume',mkAll:'all',mkNone:'No token moved in the last 24 hours',mkBr:'Traded in 24h',mkBrOf:'of',mkUp:'up',mkFlat:'flat',mkDn:'down',mkNew:'New launches',mkD7:'7 days',mkHold:'holders',
+ mkSt:{pool:'in a pool',curve:'launch curve',none:'no market yet'},mkPulse:'Quai market pulse',mkPulseSub:'trades, volume and new launches',mkYest:'yesterday',mkWeek:'week ago',
+ mkZone:['Quiet','Calm','Active','Hot'],mkRange:{d1:'24H',d7:'7D',d30:'30D'},
+ mkPulseTip:'Our own 0–100 index, not advice. 30%: share of tokens traded in 24h that went up (smoothed, so 1–2 trades do not swing it). 25%: how many tokens traded (20+ = full). 30%: 24h volume vs pool liquidity (20%+ = full). 15%: new tokens in 7 days (10+ = full).',
+ mkCollect:'The chart fills in from 21 Dec 2026: one point every 5 minutes',
  upd:'updated',sT:'Tokens on Quai',sTr:'With a market',sL:'Pool liquidity',sV:'Volume 24h',sN:'New in 7 days',
  tAll:'All',supH:'Supply',kTot:'Total supply',kCirc:'Circulating · est.',kBurn:'Burned',kLock:'Locked forever',kFdv:'Fully diluted value',kVm:'Volume / market cap',
  lgHeld:'held by wallets',lgPool:'in pools',lgBurn:'burned',lgLock:'locked forever',ppH:'Token passport',pMax:'Max supply',pMaxV:'not set in the contract',pDec:'Decimals',pCr:'Created',pCrV:'block ',pBy:'Creator',pAth:'All-time high',pAtl:'All-time low',pLinks:'Links',pVer:'checked',pNoLinks:'none published by the token',pAbout:'About',pLinkQ:'Links were added by the token creator on Quainance and were not checked by us. Be careful with any link.',pLinkNote:'Links come from the token itself (its metadata or description) and were not checked by us. Be careful with any link.',
@@ -546,17 +625,82 @@ function pick(a,push){var t=DATA&&DATA.tokens.filter(function(x){return x.a===a}
 function closeSide(){$('side').classList.remove('open');$('shade').classList.remove('open')}
 
 /* ---------- page ---------- */
-function statsHTML(){var s=DATA.stats;
- var IC=[
-  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 12l9 5 9-5"/><path d="M3 16.5l9 5 9-5"/></svg>',
-  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l1.4-4.5h15.2L21 9"/><path d="M4.5 9v10.5h15V9"/><path d="M9.5 19.5V14h5v5.5"/></svg>',
-  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3s6.5 6.9 6.5 11a6.5 6.5 0 0 1-13 0C5.5 9.9 12 3 12 3z"/></svg>',
-  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="20" x2="5" y2="12"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="19" y1="20" x2="19" y2="9"/></svg>',
-  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l2.1 5.9 5.9 2.1-5.9 2.1L12 19.5l-2.1-5.9L4 11.5l5.9-2.1z"/></svg>'];
- var AC=['var(--or)','var(--g)','var(--blue)','#8a5cf6','#13b5a9'];
- $('stats').innerHTML=[[T('sT'),num(s.tokens)],[T('sTr'),num(s.traded)],[T('sL'),usd(s.liquidity,0)],[T('sV'),usd(s.volume24h,0)],[T('sN'),num(s.new7d)]]
-  .map(function(x,i){return'<div class="st" style="--ac:'+AC[i]+'"><span class="sti">'+IC[i]+'</span><span class="stx"><small>'+x[0]+'</small><b>'+x[1]+'</b></span></div>'}).join('');
+var HIST=null,HR='d1',LT='up';
+function loadHist(){fetch('/api/rug?hist=1').then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(h){if(h&&h.d1){HIST=h;if(DATA)statsHTML()}}).catch(function(){})}
+function hAll(){if(!HIST)return[];var m={};[HIST.d30,HIST.d7,HIST.d1].forEach(function(a){(a||[]).forEach(function(p){m[p[0]]=p})});return Object.keys(m).map(function(k){return m[k]}).sort(function(a,b){return a[0]-b[0]})}
+// value of column k about `secs` ago (null when the history does not reach that far yet)
+function hAgo(k,secs){var pts=hAll(),now=Date.now()/1000,want=now-secs,best=null;
+ pts.forEach(function(p){if(p[k]==null)return;if(!best||Math.abs(p[0]-want)<Math.abs(best[0]-want))best=p});
+ return best&&Math.abs(best[0]-want)<=Math.max(3600,secs*0.15)?best[k]:null}
+function chg(now,was){return now!=null&&was?(now-was)/was*100:null}
+function pill(v){if(v==null||!isFinite(v))return'';var c=v>0.05?'up':v<-0.05?'dn':'fl';return'<span class="pill '+c+'">'+(c==='up'?'▲ ':c==='dn'?'▼ ':'')+Math.abs(v).toFixed(1)+'%</span>'}
+function sub(v,tail){if(v==null||!isFinite(v))return'<i>'+(tail||'&nbsp;')+'</i>';var c=v>0.05?'up':v<-0.05?'dn':'';return'<i class="'+c+'">'+(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(1)+'%'+(tail?' <span style="color:var(--mut)">'+tail+'</span>':'')+'</i>'}
+var SPAN={d1:86400,d7:7*86400,d30:30*86400};
+function liqChart(){var pts=((HIST&&HIST[HR])||[]).filter(function(p){return p[1]>0}),s=DATA.stats,now=Date.now()/1000;
+ if(s.liquidity&&(!pts.length||now-pts[pts.length-1][0]>120))pts=pts.concat([[now,s.liquidity]]);
+ if(pts.length<3)return'<div class="mk-empty">'+T('mkCollect')+'</div><svg viewBox="0 0 600 100" preserveAspectRatio="none"><line x1="0" y1="60" x2="600" y2="60" stroke="var(--line)" stroke-width="1.5" stroke-dasharray="4 5" vector-effect="non-scaling-stroke"/></svg>';
+ var t0=pts[0][0],t1=pts[pts.length-1][0],lo=Infinity,hi=-Infinity;pts.forEach(function(p){lo=Math.min(lo,p[1]);hi=Math.max(hi,p[1])});
+ var pad=(hi-lo)*0.18||hi*0.02||1;lo-=pad;hi+=pad;
+ var X=function(t){return(t-t0)/((t1-t0)||1)*600},Y=function(v){return 100-(v-lo)/(hi-lo)*100};
+ var d=pts.map(function(p,i){return(i?'L':'M')+X(p[0]).toFixed(1)+' '+Y(p[1]).toFixed(1)}).join(' ');
+ var last=pts[pts.length-1],g='';[25,50,75].forEach(function(y){g+='<line x1="0" y1="'+y+'" x2="600" y2="'+y+'" stroke="var(--line)" stroke-width="1" vector-effect="non-scaling-stroke" opacity=".7"/>'});
+ window.MKPTS={pts:pts,t0:t0,t1:t1};
+ return'<svg viewBox="0 0 600 100" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="gL" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--blue)" stop-opacity=".24"/><stop offset="1" stop-color="var(--blue)" stop-opacity="0"/></linearGradient></defs>'+g+
+  '<path d="'+d+' L600 100 L0 100Z" fill="url(#gL)"/><path d="'+d+'" fill="none" stroke="var(--blue)" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>'+
+  '<span class="mk-dot pulse" style="left:'+(X(last[0])/6).toFixed(2)+'%;top:'+Y(last[1]).toFixed(2)+'%"></span><span class="mk-vl"></span><span class="mk-tip"></span>'}
+function mini(sp,up){if(!sp||sp.length<2||Math.max.apply(0,sp)===Math.min.apply(0,sp))return'<svg viewBox="0 0 58 20"><line x1="0" y1="10" x2="58" y2="10" stroke="var(--line)" stroke-width="1.5"/></svg>';
+ var lo=Math.min.apply(0,sp),hi=Math.max.apply(0,sp),rg=hi-lo||1;
+ return'<svg viewBox="0 0 58 20"><polyline points="'+sp.map(function(v,i){return(i/(sp.length-1)*58).toFixed(1)+','+(18-(v-lo)/rg*16).toFixed(1)}).join(' ')+'" fill="none" stroke="'+(up?'var(--g)':'var(--r)')+'" stroke-width="1.5" stroke-linejoin="round"/></svg>'}
+function leaders(){var tk=DATA.tokens.filter(function(t){return t.tr}),a;
+ if(LT==='up')a=tk.filter(function(t){return t.cl!=null&&t.cl>0.05}).sort(function(x,y){return y.cl-x.cl});
+ else if(LT==='dn')a=tk.filter(function(t){return t.cl!=null&&t.cl<-0.05}).sort(function(x,y){return x.cl-y.cl});
+ else a=DATA.tokens.filter(function(t){return t.v>0}).sort(function(x,y){return y.v-x.v});
+ a=a.slice(0,5);if(!a.length)return'<div class="mk-none">'+T('mkNone')+'</div>';
+ return a.map(function(t,i){var up=t.cl==null?(t.sp&&t.sp[t.sp.length-1]>=t.sp[0]):t.cl>=0;
+  return'<button class="mk-tr" type="button" data-a="'+t.a+'"><span class="rk0">'+(i+1)+'</span>'+icon(t,'ic',52)+'<span class="nm"><b>'+esc(t.s)+'</b><small>'+esc(t.n)+'</small></span>'+mini(t.sp,up)+
+   (LT==='vol'?'<span class="pill fl">'+usd(t.v,0)+'</span>':pill(t.cl))+'</button>'}).join('')}
+function breadth(){var mv=DATA.tokens.filter(function(t){return t.tr}),u=0,d=0;mv.forEach(function(t){if(t.cl!=null&&t.cl>0.05)u++;else if(t.cl!=null&&t.cl<-0.05)d++});var f=mv.length-u-d,n=mv.length||1;
+ return'<div class="mk-br"><div class="mk-brh"><span class="cap">'+T('mkBr')+'</span><span class="n">'+num(mv.length)+' '+T('mkBrOf')+' '+num(DATA.stats.traded)+'</span></div><div class="mk-bar">'+
+  (u?'<i style="width:'+(u/n*100)+'%;background:var(--g)"></i>':'')+(f?'<i style="width:'+(f/n*100)+'%;background:var(--line)"></i>':'')+(d?'<i style="width:'+(d/n*100)+'%;background:var(--r)"></i>':'')+'</div>'+
+  '<div class="mk-brl"><span class="up">▲ '+u+' '+T('mkUp')+'</span><span>'+f+' '+T('mkFlat')+'</span><span class="dn">▼ '+d+' '+T('mkDn')+'</span></div></div>'}
+function launches(){var now=Date.now()/1000,a=DATA.tokens.filter(function(t){return t.ts}).sort(function(x,y){return y.ts-x.ts}).slice(0,4);
+ return a.map(function(t){var st=t.ph==='bonding-curve'?'curve':t.p!=null?'pool':'none';
+  return'<button class="mk-nc" type="button" data-a="'+t.a+'"><span class="h">'+icon(t,'ic',44)+'<b>'+esc(t.s)+'</b></span><span class="m" style="display:block">'+T('ago')(now-t.ts)+' · '+num(t.h)+' '+T('mkHold')+'</span><span class="mk-st '+st+'">'+T('mkSt')[st]+'</span></button>'}).join('')}
+function pulseCalc(s,toks){if(s.pulse!=null)return s.pulse;var mv=toks.filter(function(t){return t.tr&&t.cl!=null}),up=mv.filter(function(t){return t.cl>0.05}).length,act=toks.filter(function(t){return t.tr}).length;
+ return Math.round(100*(0.3*((up+2.5)/(mv.length+5))+0.25*Math.min(1,act/20)+0.3*(s.liquidity>0?Math.min(1,s.volume24h/s.liquidity/0.2):0)+0.15*Math.min(1,(s.new7d||0)/10)))}
+function gauge(v){var z=v<25?0:v<50?1:v<75?2:3,col=['var(--r)','#e5a50a','#7cc46a','var(--g)'][z],an=Math.PI*(1-v/100),x=64+52*Math.cos(an),y=66-52*Math.sin(an),nx=64+38*Math.cos(an),ny=66-38*Math.sin(an);
+ return{z:z,col:col,svg:'<svg viewBox="0 0 128 72" aria-hidden="true"><path d="M12 66 A52 52 0 0 1 116 66" fill="none" stroke="var(--line)" stroke-width="10" stroke-linecap="round"/>'+(v>0?'<path d="M12 66 A52 52 0 0 1 '+x.toFixed(1)+' '+y.toFixed(1)+'" fill="none" stroke="'+col+'" stroke-width="10" stroke-linecap="round"/>':'')+
+  '<line x1="64" y1="66" x2="'+nx.toFixed(1)+'" y2="'+ny.toFixed(1)+'" stroke="var(--ink)" stroke-width="2.5" stroke-linecap="round"/><circle cx="64" cy="66" r="4.5" fill="var(--ink)"/></svg>'}}
+function statsHTML(){var s=DATA.stats,toks=DATA.tokens,now=Date.now()/1000,span=SPAN[HR];
+ var lch=chg(s.liquidity,hAgo(1,span)),vch=chg(s.volume24h,hAgo(2,86400)),qch=chg(DATA.quaiUsd,hAgo(4,86400));
+ var mk=toks.filter(function(t){return t.p!=null}).length,pv=pulseCalc(s,toks),g=gauge(pv),py=hAgo(5,86400),pw=hAgo(5,7*86400);
+ var RG=T('mkRange'),seg=['d1','d7','d30'].map(function(k){return'<button type="button" data-hr="'+k+'"'+(k===HR?' class="on"':'')+'>'+RG[k]+'</button>'}).join('');
+ var lt=[['up',T('mkG')],['dn',T('mkL')],['vol',T('mkV')]].map(function(x){return'<button type="button" data-lt="'+x[0]+'"'+(x[0]===LT?' class="on"':'')+'>'+x[1]+'</button>'}).join('');
+ var ps=[];if(py!=null)ps.push(T('mkYest')+' '+py);if(pw!=null)ps.push(T('mkWeek')+' '+pw);
+ $('stats').innerHTML=
+  '<div class="mk-c mk-main"><div class="mk-top"><div style="min-width:0"><span class="cap">'+T('mkLiq')+'</span><div class="mk-big"><b>'+usd(s.liquidity,0)+'</b>'+pill(lch)+'</div>'+
+   '<div class="mk-sub">'+num(mk)+' '+T('mkMk')+' · '+num(s.active24h!=null?s.active24h:toks.filter(function(t){return t.tr}).length)+' '+T('mkAct')+'</div></div><div class="seg">'+seg+'</div></div>'+
+   '<div class="mk-ch" id="mkCh">'+liqChart()+'</div>'+
+   '<div class="mk-row"><div><span class="cap">'+T('mkTok')+'</span><b>'+num(s.tokens)+'</b><i class="up">+'+num(s.new7d)+' '+T('mkIn7')+'</i></div>'+
+   '<div><span class="cap">'+T('mkVol')+'</span><b>'+usd(s.volume24h,0)+'</b>'+sub(vch,vch!=null?T('mkVs'):'')+'</div>'+
+   '<div><span class="cap">'+T('mkQuai')+'</span><b>'+(DATA.quaiUsd?'$'+DATA.quaiUsd.toFixed(5):'—')+'</b>'+sub(qch,qch!=null?'24h':(DATA.qiUsd?'Qi $'+DATA.qiUsd.toFixed(5):''))+'</div></div></div>'+
+  '<div class="mk-c mk-lead"><div class="mk-hd"><div class="lt">'+lt+'</div><button class="mk-all" type="button" data-go="'+LT+'">24h · '+T('mkAll')+' →</button></div><div class="mk-rows">'+leaders()+'</div>'+breadth()+'</div>'+
+  '<div class="mk-c mk-new"><div class="mk-hd"><span class="cap">'+T('mkNew')+'</span><button class="mk-all" type="button" data-go="new">'+T('mkD7')+' · '+num(s.new7d)+' →</button></div><div class="mk-nw">'+launches()+'</div></div>'+
+  '<div class="mk-c mk-pl"><div class="mk-hd"><span class="cap">'+T('mkPulse')+'</span><span class="mk-inf" title="'+esc(T('mkPulseTip'))+'">i</span></div>'+
+   '<div class="mk-pw">'+g.svg+'<div><div class="v"><b>'+pv+'</b><span style="color:'+g.col+'">'+T('mkZone')[g.z]+'</span></div><p>'+T('mkPulseSub')+(ps.length?'<br>'+ps.join(' · '):'')+'</p></div></div></div>';
  var d=new Date(DATA.updatedAt);$('upd').innerHTML='<i></i>'+T('upd')+' '+d.toLocaleTimeString(L==='ru'?'ru-RU':'en-US',{hour:'2-digit',minute:'2-digit'})+(DATA.quaiUsd?' · QUAI $'+DATA.quaiUsd.toFixed(5):'')}
+$('stats').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;
+ if(b.dataset.hr){HR=b.dataset.hr;statsHTML();return}
+ if(b.dataset.lt){LT=b.dataset.lt;statsHTML();return}
+ if(b.dataset.a){pick(b.dataset.a,true);return}
+ var go=b.dataset.go;if(go){Q='';$('q').value='';SHOW=60;
+  if(go==='up'){TAB='up';SORT='cl';DIR=-1}else if(go==='dn'){TAB='all';SORT='cl';DIR=1}else if(go==='vol'){TAB='vol';SORT='v';DIR=-1}else{TAB='new';SORT=null}
+  render();var c=document.querySelector('.tabs');if(c)c.scrollIntoView({behavior:'smooth',block:'start'})}});
+$('stats').addEventListener('mousemove',function(e){var ch=e.target.closest('#mkCh');if(!ch||!window.MKPTS)return;var M=window.MKPTS,r=ch.getBoundingClientRect(),f=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width)),t=M.t0+f*(M.t1-M.t0),best=M.pts[0];
+ M.pts.forEach(function(p){if(Math.abs(p[0]-t)<Math.abs(best[0]-t))best=p});var x=(best[0]-M.t0)/((M.t1-M.t0)||1)*100,vl=ch.querySelector('.mk-vl'),tp=ch.querySelector('.mk-tip');if(!vl)return;
+ vl.style.display=tp.style.display='block';vl.style.left=x+'%';tp.style.left=Math.max(12,Math.min(88,x))+'%';
+ var dt=new Date(best[0]*1000);tp.innerHTML=usd(best[1],0)+' · '+dt.toLocaleString('en-US',HR==='d1'?{hour:'2-digit',minute:'2-digit'}:{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'})});
+$('stats').addEventListener('mouseleave',function(){var ch=$('mkCh');if(!ch)return;ch.querySelectorAll('.mk-vl,.mk-tip').forEach(function(x){x.style.display='none'})},true);
 function render(){document.documentElement.lang=L;
  document.querySelectorAll('[data-t]').forEach(function(e){e.textContent=T(e.getAttribute('data-t'))});
  $('q').placeholder=T('ph');
@@ -579,7 +723,7 @@ function load(){
   fetch('/api/rug?list=1').then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){if(!d||!d.tokens)throw 0;
     try{localStorage.setItem('qoge-scr-cache',JSON.stringify(d))}catch(e){}applyData(d)})
  .catch(function(){if(!DATA){$('rows').innerHTML='<tr><td colspan="11" class="empty">'+T('down')+'</td></tr>'}})}
-load();setInterval(function(){if(!document.hidden)load()},5*60*1000);
+load();loadHist();setInterval(function(){if(!document.hidden){load();loadHist()}},5*60*1000);
 </script>
 <script>
 /* Hide the "Open in Blip" button when the page is already open inside Blip */
