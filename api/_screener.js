@@ -43,8 +43,8 @@ async function qcall(to, data, ms = 6000) {
   if (!j.result || j.result === '0x') throw new Error('rpc ' + (j.error && j.error.message || 'empty'));
   return j.result;
 }
-// Fuel is hidden on the site since 2026-12-21. Set to true to show it in the screener list again.
-export const FUEL_ON = false;
+// Fuel stays listed in the screener like every other Quai token (the Fuel page itself is hidden since 2026-12-21).
+export const FUEL_ON = true;
 
 export async function fuelPool(call = qcall) {
   const [res, sup] = await Promise.all([call(FUEL.pool, '0x0902f1ac'), call(FUEL.a, '0x18160ddd')]);
@@ -65,9 +65,20 @@ async function getJSON(url, ms = 8000) {
 // get(url) is injectable so the same code can be tested elsewhere
 export async function build(get = getJSON, pool = fuelPool) {
   const errors = [];
-  const pages = [0, 200, 400, 600];
+  // Every ERC-20 on Quai: read the explorer's token list page by page (200 per page, 4 pages at a time)
+  // until a page comes back short. Capped at 30 pages (6,000 tokens) to stay inside the function time.
+  async function allTokenPages() {
+    const out = [];
+    for (let o = 0; o < 6000; o += 800) {
+      const batch = await Promise.all([0, 200, 400, 600].map(d => get(`${EXP}/tokens?limit=200&offset=${o + d}&type=ERC20&sortBy=HOLDER_COUNT&order=DESC`)
+        .catch(e => { errors.push('tokens ' + (o + d) + ': ' + e.message); return null; })));
+      out.push(...batch);
+      if (batch.some(l => !l || !Array.isArray(l.items) || l.items.length < 200)) break;
+    }
+    return out;
+  }
   const [lists, stats, vol] = await Promise.all([
-    Promise.all(pages.map(o => get(`${EXP}/tokens?limit=200&offset=${o}&type=ERC20&sortBy=HOLDER_COUNT&order=DESC`).catch(e => { errors.push('tokens ' + o + ': ' + e.message); return null; }))),
+    allTokenPages(),
     get(`${EXP}/stats/overview`, 5000).catch(e => { errors.push('stats: ' + e.message); return null; }),
     get(`${QNC}/trade-zone/volumes?interval=900`, 8000).catch(e => { errors.push('volumes: ' + e.message); return null; }),
   ]);
@@ -106,7 +117,7 @@ export async function build(get = getJSON, pool = fuelPool) {
     const price = x.price_usd != null ? Number(x.price_usd) : isWquai ? quaiUsd : lc(x.contract_address) === WQI_A ? qiUsd : null;   // wrapped QUAI = QUAI, wrapped Qi = Qi
     const mk = x.market || null;
     const hold = Number(x.holder_count) || 0;
-    if (price == null && hold < 10) continue;          // dead or test tokens without a market
+    if (price == null && hold < 1) continue;           // empty contracts only; every token with a holder is listed (new launches too)
     if (/-V2$/i.test(x.symbol || '') || /\bLP\b/.test(x.name || '')) continue;   // pool shares (UNI-V2, QNCE-V2), not tokens
     const ver = VERIFIED[a] ? 1 : 0;
     const copy = !ver && GUARDED[norm(x.symbol)] ? 1 : 0;
@@ -287,10 +298,77 @@ const BURN = new Set(['0x0000000000000000000000000000000000000000', '0x000000000
 const LOCKED = new Map([
   ['0x0011bb45a9e31d06bf2c842e3ae29905aee02d62', 'Fuel Reactor v1'], ['0x0039862c66e4b2c89f0463087462db793be2853b', 'Fuel Reactor v2'],
 ]);
-// Links the contract cannot tell us (filled by hand for known projects)
+// Links checked by hand (shown as verified). Everything else comes from the token's own metadata.
 const LINKS = {
-  '0x0048848ca70ea1560577b4725a84b23b6bc589e2': { web: 'https://www.qoge.fun', x: 'https://x.com/QOGEofficial', tg: 'https://t.me/QOGEofficial' },
+  '0x0048848ca70ea1560577b4725a84b23b6bc589e2': { web: 'https://www.qoge.fun', x: 'https://x.com/QOGEofficial', tg: 'https://t.me/QOGEofficial', dc: 'https://discord.gg/YgM6HKaQzG' },
+  '0x006c3e2aaae5db1bcd11a1a097ce572312eaddbb': { web: 'https://qu.ai', x: 'https://x.com/QuaiNetwork' },
+  '0x002b2596ecf05c93a31ff916e8b456df6c77c750': { web: 'https://qu.ai', x: 'https://x.com/QuaiNetwork' },
 };
+// ---- Social links from the token itself: explorer website/description, the name, and the contractURI JSON (IPFS) ----
+const SOC = [
+  ['x', /^(?:https?:\/\/)?(?:www\.|mobile\.)?(?:x|twitter)\.com\/(?!i\/|intent|share|home|search)([A-Za-z0-9_]{1,15})\/?(?:[?#].*)?$/i, h => 'https://x.com/' + h],
+  ['tg', /^(?:https?:\/\/)?(?:www\.)?(?:t\.me|telegram\.me)\/(\+?[A-Za-z0-9_\/-]{3,64})\/?(?:[?#].*)?$/i, h => 'https://t.me/' + h],
+  ['dc', /^(?:https?:\/\/)?(?:www\.)?(?:discord\.gg|discord\.com\/invite)\/([A-Za-z0-9-]{2,32})\/?(?:[?#].*)?$/i, h => 'https://discord.gg/' + h],
+  ['gh', /^(?:https?:\/\/)?(?:www\.)?github\.com\/([A-Za-z0-9_.-]{1,64}(?:\/[A-Za-z0-9_.-]{1,100})?)\/?(?:[?#].*)?$/i, h => 'https://github.com/' + h],
+];
+function normLink(v, hint) {
+  if (typeof v !== 'string') return null;
+  let x = v.trim(); if (!x || x.length > 200) return null;
+  for (const [k, re, mk] of SOC) { const m = x.match(re); if (m) return [k, mk(m[1])]; }
+  if (hint === 'x' && /^@?[A-Za-z0-9_]{1,15}$/.test(x)) return ['x', 'https://x.com/' + x.replace(/^@/, '')];
+  if (hint === 'tg' && /^@?[A-Za-z0-9_]{4,32}$/.test(x)) return ['tg', 'https://t.me/' + x.replace(/^@/, '')];
+  if (/^https?:\/\/[^\s"'<>]+$/i.test(x) || (hint === 'web' && /^[a-z0-9-]+(\.[a-z0-9-]+)+(\/[^\s"'<>]*)?$/i.test(x))) {
+    const u = /^https?:/i.test(x) ? x : 'https://' + x;
+    try { const p = new URL(u); if (!/^https?:$/.test(p.protocol)) return null; if (/ipfs|nft-media|quaiscan|explorer\.qu\.ai/i.test(p.hostname)) return null; return ['web', p.href]; } catch (e) { return null; }
+  }
+  return null;
+}
+function linksFrom(obj, out = {}, depth = 0) {
+  if (!obj || depth > 3) return out;
+  const hintOf = k => /^(twitter|x|x_handle|twitter_handle)$/i.test(k) ? 'x' : /^(telegram|tg)$/i.test(k) ? 'tg' : /^(discord)$/i.test(k) ? 'dc' : /^(github)$/i.test(k) ? 'gh' : /^(website|web|site|url|external_link|external_url|homepage)$/i.test(k) ? 'web' : null;
+  if (Array.isArray(obj)) { for (const v of obj) { if (typeof v === 'string') { const n = normLink(v); if (n && !out[n[0]]) out[n[0]] = n[1]; } else linksFrom(v, out, depth + 1); } return out; }
+  if (typeof obj === 'object') for (const [k, v] of Object.entries(obj)) {
+    if (typeof v === 'string') { const h = hintOf(k); if (h || /link|social|url/i.test(k)) { const n = normLink(v, h); if (n && !out[n[0]]) out[n[0]] = n[1]; } }
+    else if (v && typeof v === 'object') linksFrom(v, out, depth + 1);
+  }
+  return out;
+}
+function linksInText(t, out = {}) {
+  for (const m of String(t || '').matchAll(/(?:https?:\/\/)?(?:www\.)?(?:x\.com|twitter\.com|t\.me|discord\.gg|github\.com)\/[^\s"'<>)\]]+|https?:\/\/[^\s"'<>)\]]+|\b(?:[a-z0-9-]+\.)+(?:com|io|xyz|fun|ai|app|net|org|finance|money|meme|site|online)\b/gi)) {
+    const n = normLink(m[0].replace(/[.,;]+$/, ''), 'web'); if (n && !out[n[0]]) out[n[0]] = n[1];
+  }
+  return out;
+}
+const IPFS_GW = ['https://ipfs.io/ipfs/', 'https://w3s.link/ipfs/', 'https://gateway.pinata.cloud/ipfs/', 'https://dweb.link/ipfs/'];
+async function metaJSON(uri) {
+  if (!uri || typeof uri !== 'string') return null;
+  if (uri.startsWith('data:application/json')) { try { const b = uri.split(',')[1] || ''; return JSON.parse(uri.includes(';base64,') ? atob(b) : decodeURIComponent(b)); } catch (e) { return null; } }
+  const urls = uri.startsWith('ipfs://') ? IPFS_GW.map(g => g + uri.slice(7).replace(/^ipfs\//, '')) : /^https:\/\//.test(uri) ? [uri] : [];
+  for (const u of urls) {
+    try { const r = await fetch(u, { signal: AbortSignal.timeout(3500), headers: { accept: 'application/json' } }); if (!r.ok) continue;
+      const t = await r.text(); if (t.length > 200000) continue; return JSON.parse(t); } catch (e) {}
+  }
+  return null;
+}
+// Collected links are cached in Redis for 7 days (1 day when nothing was found).
+async function tokenLinks(a, tt) {
+  const key = 'scr:links2:' + a;
+  try { const c = await rcmd(['GET', key], 1500); if (c) return JSON.parse(c); } catch (e) {}
+  const out = {};
+  // 1) Quainance: links the token's creator added on its Trade Zone page ("Add token links")
+  try {
+    const r = await fetch(`${QNC}/admin/token-socials?token=${a}`, { signal: AbortSignal.timeout(3500), headers: { accept: 'application/json' } });
+    if (r.ok) { const j = await r.json(); const L = j && j.record && j.record.links;
+      if (L && typeof L === 'object') { for (const [k, v] of Object.entries(L)) { const n = normLink(v, /twitter|^x$/i.test(k) ? 'x' : /telegram/i.test(k) ? 'tg' : /discord/i.test(k) ? 'dc' : /github/i.test(k) ? 'gh' : 'web'); if (n && !out[n[0]]) out[n[0]] = n[1]; }
+        if (Object.keys(out).length) out._src = 'quainance'; } }
+  } catch (e) {}
+  // 2) the token itself: explorer website / description, the name, the contractURI JSON
+  if (tt) { if (tt.website) { const n = normLink(tt.website, 'web'); if (n) out[n[0]] = n[1]; } linksInText(tt.description, out); linksInText(String(tt.name || '').match(/\[([^\]]+)\]/)?.[1], out);
+    const j = await metaJSON(tt.contract_uri).catch(() => null);
+    if (j) { linksFrom(j, out); linksInText(j.description, out); out._d = typeof j.description === 'string' ? j.description.slice(0, 280) : undefined; } }
+  try { await rcmd(['SET', key, JSON.stringify(out), 'EX', String(Object.keys(out).some(k => k[0] !== '_') ? 7 * 86400 : 86400)], 1500); } catch (e) {}
+  return out;
+}
 export async function info({ a, m, t, q, k, inv }, get = getJSON) {
   const [tok, tr, hc] = await Promise.all([
     get(`${EXP}/token/${a}`, 8000).catch(() => null),
@@ -332,8 +410,13 @@ export async function info({ a, m, t, q, k, inv }, get = getJSON) {
     } : null;
     out.meta = {
       dec, creator: creator || null, block: tt.created_at_block ? Number(tt.created_at_block) : null, tx: tt.created_at_tx || null,
-      links: Object.assign({}, tt.website ? { web: tt.website } : {}, LINKS[lc(a)] || {}), desc: tt.description || null,
+      links: null, verified: !!LINKS[lc(a)], desc: tt.description || null,
     };
+    const found = LINKS[lc(a)] ? {} : await tokenLinks(lc(a), tt).catch(() => ({}));
+    const L = Object.assign({}, found, LINKS[lc(a)] || {});
+    if (L._d && !out.meta.desc) out.meta.desc = L._d;
+    if (L._src) out.meta.src = L._src;
+    delete L._d; delete L._src; out.meta.links = Object.keys(L).length ? L : null;
   }
   if (tr && Array.isArray(tr.items) && m) {
     const ML = lc(m), T = lc(t), Q = lc(q), by = new Map();
@@ -522,3 +605,4 @@ export async function fuelEvents(call = rpc, cache = { get: async () => rcmd(['G
     },
   };
 }
+export { normLink as _normLink, linksFrom as _linksFrom, linksInText as _linksInText };

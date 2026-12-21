@@ -1,1 +1,1 @@
-Screener: supply block (total, circulating est., burned, locked, FDV) and token passport (ATH/ATL, creator, links)
+Screener: socials from Quainance token-socials + token metadata, all Quai ERC-20 listed, Fuel back in the list
