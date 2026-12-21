@@ -1,1 +1,1 @@
-Screener: new market header (liquidity chart, leaders, new launches, market pulse)
+Screener: quiet-market leaders fall back to 30d change; fix last-trade map clash

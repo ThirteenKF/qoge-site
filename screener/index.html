@@ -451,7 +451,7 @@ var SPK={},SPQ={},LT={},BYA={},SPF={},SPR={},SPS={};
 try{var spc=JSON.parse(localStorage.getItem('qoge-scr-spk')||'null');if(spc&&Date.now()-spc.t<12*3600e3){SPK=spc.sp||{};LT=spc.lt||{}}}catch(e){}
 var spSaveT;function spSave(){clearTimeout(spSaveT);spSaveT=setTimeout(function(){try{localStorage.setItem('qoge-scr-spk',JSON.stringify({t:Date.now(),sp:SPK,lt:LT}))}catch(e){}},1500)}
 function retrySparks(addrs){fetch('/api/rug?sparks='+addrs.join(',')).then(function(r){return r.json()}).then(function(d){var F={};(d.fail||[]).forEach(function(a){F[a]=1});
- addrs.forEach(function(a){if(F[a])return;delete SPF[a];SPS[a]=1;SPK[a]=d.sp&&d.sp[a]||null;if(d.lt&&d.lt[a])LT[a]=d.lt[a];var s=(SPK[a]||[]).filter(function(v){return v!=null}),t=BYA[a];if(t)t.c30=s.length>1&&s[0]?Math.round((s[s.length-1]/s[0]-1)*1000)/10:null});spSave();sparksIn(addrs)}).catch(function(){})}
+ addrs.forEach(function(a){if(F[a])return;delete SPF[a];SPS[a]=1;SPK[a]=d.sp&&d.sp[a]||null;if(d.lt&&d.lt[a])LT[a]=d.lt[a];var s=(SPK[a]||[]).filter(function(v){return v!=null}),t=BYA[a];if(t)t.c30=s.length>1&&s[0]?Math.round((s[s.length-1]/s[0]-1)*1000)/10:null});spSave();sparksIn(addrs);mkSoon()}).catch(function(){})}
 function moved(a){var s=(SPK[a]||[]).filter(function(v){return v!=null});return s.length>1&&Math.max.apply(0,s)!==Math.min.apply(0,s)}
 function act(t){return t.tr>0||moved(t.a)||(LT[t.a]&&Date.now()/1000-LT[t.a]<30*86400)}
 function spCell(t){if(t.c&&!(t.a in SPK))return'<span class="spl"></span>';
@@ -462,7 +462,7 @@ function needSparks(rows){if(!DATA)return;var idx={};DATA.tokens.forEach(functio
  Object.keys(chunks).forEach(function(k){if(SPQ[k])return;SPQ[k]=1;
   var addrs=DATA.tokens.slice(k*40,k*40+40).filter(function(t){return t.c}).map(function(t){return t.a});if(!addrs.length)return;
   fetch('/api/rug?sparks='+addrs.join(',')).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){
-   var F={};(d.fail||[]).forEach(function(a){F[a]=1});if(d.fail&&d.fail.length&&!SPR[k]){SPR[k]=1;setTimeout(function(){retrySparks(d.fail)},2500)}addrs.forEach(function(a){SPS[a]=1;if(F[a]){SPF[a]=1;if(SPK[a])return}SPK[a]=d.sp&&d.sp[a]||null;if(d.lt&&d.lt[a])LT[a]=d.lt[a];var s=(SPK[a]||[]).filter(function(v){return v!=null}),t=BYA[a];if(t)t.c30=s.length>1&&s[0]?Math.round((s[s.length-1]/s[0]-1)*1000)/10:null});spSave();sparksIn(addrs)}).catch(function(){addrs.forEach(function(a){if(!(a in SPK))SPK[a]=null});sparksIn(addrs)})})}
+   var F={};(d.fail||[]).forEach(function(a){F[a]=1});if(d.fail&&d.fail.length&&!SPR[k]){SPR[k]=1;setTimeout(function(){retrySparks(d.fail)},2500)}addrs.forEach(function(a){SPS[a]=1;if(F[a]){SPF[a]=1;if(SPK[a])return}SPK[a]=d.sp&&d.sp[a]||null;if(d.lt&&d.lt[a])LT[a]=d.lt[a];var s=(SPK[a]||[]).filter(function(v){return v!=null}),t=BYA[a];if(t)t.c30=s.length>1&&s[0]?Math.round((s[s.length-1]/s[0]-1)*1000)/10:null});spSave();sparksIn(addrs);mkSoon()}).catch(function(){addrs.forEach(function(a){if(!(a in SPK))SPK[a]=null});sparksIn(addrs)})})}
 // all chunks are loaded up front: the default order puts tokens that actually traded in the last 30 days first
 function allSparks(){if(!DATA)return;DATA.tokens.forEach(function(t){BYA[t.a]=t;if(t.a in SPK){var s=(SPK[t.a]||[]).filter(function(v){return v!=null});t.c30=s.length>1&&s[0]?Math.round((s[s.length-1]/s[0]-1)*1000)/10:null}});needSparks(DATA.tokens)}
 var spT;function sparksIn(addrs){if(!SORT&&!Q&&(TAB==='all'||TAB==='act')){clearTimeout(spT);spT=setTimeout(rowsHTML,150)}else paintSparks(addrs)}
@@ -625,7 +625,7 @@ function pick(a,push){var t=DATA&&DATA.tokens.filter(function(x){return x.a===a}
 function closeSide(){$('side').classList.remove('open');$('shade').classList.remove('open')}
 
 /* ---------- page ---------- */
-var HIST=null,HR='d1',LT='up';
+var HIST=null,HR='d1',LDT='up';
 function loadHist(){fetch('/api/rug?hist=1').then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(h){if(h&&h.d1){HIST=h;if(DATA)statsHTML()}}).catch(function(){})}
 function hAll(){if(!HIST)return[];var m={};[HIST.d30,HIST.d7,HIST.d1].forEach(function(a){(a||[]).forEach(function(p){m[p[0]]=p})});return Object.keys(m).map(function(k){return m[k]}).sort(function(a,b){return a[0]-b[0]})}
 // value of column k about `secs` ago (null when the history does not reach that far yet)
@@ -651,14 +651,16 @@ function liqChart(){var pts=((HIST&&HIST[HR])||[]).filter(function(p){return p[1
 function mini(sp,up){if(!sp||sp.length<2||Math.max.apply(0,sp)===Math.min.apply(0,sp))return'<svg viewBox="0 0 58 20"><line x1="0" y1="10" x2="58" y2="10" stroke="var(--line)" stroke-width="1.5"/></svg>';
  var lo=Math.min.apply(0,sp),hi=Math.max.apply(0,sp),rg=hi-lo||1;
  return'<svg viewBox="0 0 58 20"><polyline points="'+sp.map(function(v,i){return(i/(sp.length-1)*58).toFixed(1)+','+(18-(v-lo)/rg*16).toFixed(1)}).join(' ')+'" fill="none" stroke="'+(up?'var(--g)':'var(--r)')+'" stroke-width="1.5" stroke-linejoin="round"/></svg>'}
-function leaders(){var tk=DATA.tokens.filter(function(t){return t.tr}),a;
- if(LT==='up')a=tk.filter(function(t){return t.cl!=null&&t.cl>0.05}).sort(function(x,y){return y.cl-x.cl});
- else if(LT==='dn')a=tk.filter(function(t){return t.cl!=null&&t.cl<-0.05}).sort(function(x,y){return x.cl-y.cl});
- else a=DATA.tokens.filter(function(t){return t.v>0}).sort(function(x,y){return y.v-x.v});
+// 24h leaders; when fewer than 3 tokens moved in 24h (quiet market), the Gainers/Losers tabs switch to 30-day change
+var LP='24h',mkT;function mkSoon(){clearTimeout(mkT);mkT=setTimeout(function(){if(DATA&&LDT!=='vol')statsHTML()},400)}
+function leaders(){var tk=DATA.tokens.filter(function(t){return t.tr}),a,k='cl';LP='24h';
+ var pickBy=function(f,dir){return DATA.tokens.filter(function(t){return t[f]!=null&&(dir>0?t[f]>0.05:t[f]<-0.05)&&(f==='cl'?t.tr:t.p!=null)}).sort(function(x,y){return dir>0?y[f]-x[f]:x[f]-y[f]})};
+ if(LDT==='vol')a=DATA.tokens.filter(function(t){return t.v>0}).sort(function(x,y){return y.v-x.v});
+ else{var dir=LDT==='up'?1:-1;a=pickBy('cl',dir);if(a.length<3){var b=pickBy('c30',dir);if(b.length>a.length){a=b;k='c30';LP='30d'}}}
  a=a.slice(0,5);if(!a.length)return'<div class="mk-none">'+T('mkNone')+'</div>';
- return a.map(function(t,i){var up=t.cl==null?(t.sp&&t.sp[t.sp.length-1]>=t.sp[0]):t.cl>=0;
-  return'<button class="mk-tr" type="button" data-a="'+t.a+'"><span class="rk0">'+(i+1)+'</span>'+icon(t,'ic',52)+'<span class="nm"><b>'+esc(t.s)+'</b><small>'+esc(t.n)+'</small></span>'+mini(t.sp,up)+
-   (LT==='vol'?'<span class="pill fl">'+usd(t.v,0)+'</span>':pill(t.cl))+'</button>'}).join('')}
+ return a.map(function(t,i){var sp=k==='c30'?(SPK[t.a]||[]).filter(function(v){return v!=null}):t.sp,v=t[k],up=v==null?(sp&&sp[sp.length-1]>=sp[0]):v>=0;
+  return'<button class="mk-tr" type="button" data-a="'+t.a+'"><span class="rk0">'+(i+1)+'</span>'+icon(t,'ic',52)+'<span class="nm"><b>'+esc(t.s)+'</b><small>'+esc(t.n)+'</small></span>'+mini(sp,up)+
+   (LDT==='vol'?'<span class="pill fl">'+usd(t.v,0)+'</span>':pill(v))+'</button>'}).join('')}
 function breadth(){var mv=DATA.tokens.filter(function(t){return t.tr}),u=0,d=0;mv.forEach(function(t){if(t.cl!=null&&t.cl>0.05)u++;else if(t.cl!=null&&t.cl<-0.05)d++});var f=mv.length-u-d,n=mv.length||1;
  return'<div class="mk-br"><div class="mk-brh"><span class="cap">'+T('mkBr')+'</span><span class="n">'+num(mv.length)+' '+T('mkBrOf')+' '+num(DATA.stats.traded)+'</span></div><div class="mk-bar">'+
   (u?'<i style="width:'+(u/n*100)+'%;background:var(--g)"></i>':'')+(f?'<i style="width:'+(f/n*100)+'%;background:var(--line)"></i>':'')+(d?'<i style="width:'+(d/n*100)+'%;background:var(--r)"></i>':'')+'</div>'+
@@ -675,7 +677,8 @@ function statsHTML(){var s=DATA.stats,toks=DATA.tokens,now=Date.now()/1000,span=
  var lch=chg(s.liquidity,hAgo(1,span)),vch=chg(s.volume24h,hAgo(2,86400)),qch=chg(DATA.quaiUsd,hAgo(4,86400));
  var mk=toks.filter(function(t){return t.p!=null}).length,pv=pulseCalc(s,toks),g=gauge(pv),py=hAgo(5,86400),pw=hAgo(5,7*86400);
  var RG=T('mkRange'),seg=['d1','d7','d30'].map(function(k){return'<button type="button" data-hr="'+k+'"'+(k===HR?' class="on"':'')+'>'+RG[k]+'</button>'}).join('');
- var lt=[['up',T('mkG')],['dn',T('mkL')],['vol',T('mkV')]].map(function(x){return'<button type="button" data-lt="'+x[0]+'"'+(x[0]===LT?' class="on"':'')+'>'+x[1]+'</button>'}).join('');
+ var lt=[['up',T('mkG')],['dn',T('mkL')],['vol',T('mkV')]].map(function(x){return'<button type="button" data-lt="'+x[0]+'"'+(x[0]===LDT?' class="on"':'')+'>'+x[1]+'</button>'}).join('');
+ var LH=leaders();
  var ps=[];if(py!=null)ps.push(T('mkYest')+' '+py);if(pw!=null)ps.push(T('mkWeek')+' '+pw);
  $('stats').innerHTML=
   '<div class="mk-c mk-main"><div class="mk-top"><div style="min-width:0"><span class="cap">'+T('mkLiq')+'</span><div class="mk-big"><b>'+usd(s.liquidity,0)+'</b>'+pill(lch)+'</div>'+
@@ -684,17 +687,17 @@ function statsHTML(){var s=DATA.stats,toks=DATA.tokens,now=Date.now()/1000,span=
    '<div class="mk-row"><div><span class="cap">'+T('mkTok')+'</span><b>'+num(s.tokens)+'</b><i class="up">+'+num(s.new7d)+' '+T('mkIn7')+'</i></div>'+
    '<div><span class="cap">'+T('mkVol')+'</span><b>'+usd(s.volume24h,0)+'</b>'+sub(vch,vch!=null?T('mkVs'):'')+'</div>'+
    '<div><span class="cap">'+T('mkQuai')+'</span><b>'+(DATA.quaiUsd?'$'+DATA.quaiUsd.toFixed(5):'—')+'</b>'+sub(qch,qch!=null?'24h':(DATA.qiUsd?'Qi $'+DATA.qiUsd.toFixed(5):''))+'</div></div></div>'+
-  '<div class="mk-c mk-lead"><div class="mk-hd"><div class="lt">'+lt+'</div><button class="mk-all" type="button" data-go="'+LT+'">24h · '+T('mkAll')+' →</button></div><div class="mk-rows">'+leaders()+'</div>'+breadth()+'</div>'+
+  '<div class="mk-c mk-lead"><div class="mk-hd"><div class="lt">'+lt+'</div><button class="mk-all" type="button" data-go="'+LDT+'" data-p="'+LP+'">'+LP+' · '+T('mkAll')+' →</button></div><div class="mk-rows">'+LH+'</div>'+breadth()+'</div>'+
   '<div class="mk-c mk-new"><div class="mk-hd"><span class="cap">'+T('mkNew')+'</span><button class="mk-all" type="button" data-go="new">'+T('mkD7')+' · '+num(s.new7d)+' →</button></div><div class="mk-nw">'+launches()+'</div></div>'+
   '<div class="mk-c mk-pl"><div class="mk-hd"><span class="cap">'+T('mkPulse')+'</span><span class="mk-inf" title="'+esc(T('mkPulseTip'))+'">i</span></div>'+
    '<div class="mk-pw">'+g.svg+'<div><div class="v"><b>'+pv+'</b><span style="color:'+g.col+'">'+T('mkZone')[g.z]+'</span></div><p>'+T('mkPulseSub')+(ps.length?'<br>'+ps.join(' · '):'')+'</p></div></div></div>';
  var d=new Date(DATA.updatedAt);$('upd').innerHTML='<i></i>'+T('upd')+' '+d.toLocaleTimeString(L==='ru'?'ru-RU':'en-US',{hour:'2-digit',minute:'2-digit'})+(DATA.quaiUsd?' · QUAI $'+DATA.quaiUsd.toFixed(5):'')}
 $('stats').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;
  if(b.dataset.hr){HR=b.dataset.hr;statsHTML();return}
- if(b.dataset.lt){LT=b.dataset.lt;statsHTML();return}
+ if(b.dataset.lt){LDT=b.dataset.lt;statsHTML();return}
  if(b.dataset.a){pick(b.dataset.a,true);return}
  var go=b.dataset.go;if(go){Q='';$('q').value='';SHOW=60;
-  if(go==='up'){TAB='up';SORT='cl';DIR=-1}else if(go==='dn'){TAB='all';SORT='cl';DIR=1}else if(go==='vol'){TAB='vol';SORT='v';DIR=-1}else{TAB='new';SORT=null}
+  var pk=b.dataset.p==='30d'?'c30':'cl';if(go==='up'){TAB=pk==='cl'?'up':'all';SORT=pk;DIR=-1}else if(go==='dn'){TAB='all';SORT=pk;DIR=1}else if(go==='vol'){TAB='vol';SORT='v';DIR=-1}else{TAB='new';SORT=null}
   render();var c=document.querySelector('.tabs');if(c)c.scrollIntoView({behavior:'smooth',block:'start'})}});
 $('stats').addEventListener('mousemove',function(e){var ch=e.target.closest('#mkCh');if(!ch||!window.MKPTS)return;var M=window.MKPTS,r=ch.getBoundingClientRect(),f=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width)),t=M.t0+f*(M.t1-M.t0),best=M.pts[0];
  M.pts.forEach(function(p){if(Math.abs(p[0]-t)<Math.abs(best[0]-t))best=p});var x=(best[0]-M.t0)/((M.t1-M.t0)||1)*100,vl=ch.querySelector('.mk-vl'),tp=ch.querySelector('.mk-tip');if(!vl)return;
