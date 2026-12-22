@@ -1,5 +1,5 @@
 // QOGE Pass core (shared by api/pass.mjs and the Discord bot api/discord.mjs).
-// A wallet gets the Pass forever once the QOGE it has burned (sent to 0x…dEaD) is worth 30 USD in total, valued at
+// A wallet gets the Pass forever once the QOGE it has burned (sent to 0x…dEaD) is worth 100 USD in total, valued at
 // the QOGE price when each burn is first seen. Nothing is shown in dollars on the site: it shows QOGE and ≈ QUAI.
 // Burns are read from the explorer (token transfers into the burn address), so burns from anywhere count.
 // Discord: /pass gives a personal link with the member id; the site adds a 9-digit tag (from that id) to the last
@@ -12,7 +12,7 @@ import { createHash } from 'node:crypto';
 const env = process.env;
 export const QOGE = '0x0048848ca70ea1560577b4725a84b23b6bc589e2';
 export const DEAD = '0x000000000000000000000000000000000000dead';
-export const PASS_USD = 30;
+export const PASS_USD = 100;   // total value to burn for the Pass (cumulative, any number of burns)
 const EXPL = 'https://explorer.qu.ai/api';
 const GUILD_ID = env.DISCORD_GUILD_ID || '1556263844505067600';
 const ROLE_NAMES = [env.PASS_ROLE_NAME || 'QOGE Pass', 'Fuel Pass'];
@@ -147,4 +147,14 @@ export async function holders() {
   const out = [];
   for (let i = 0; i < rows.length; i += 2) out.push({ a: rows[i], since: Number(rows[i + 1]) });
   return out;
+}
+
+// "Mission leaders" board: everyone who burned QOGE. Pass holders first (oldest Pass first), then the rest by QOGE.
+export async function board(limit = 200) {
+  const [qs, us, ps] = await Promise.all([redis('HGETALL', 'pb:q'), redis('HGETALL', 'pb:usd'), redis('ZRANGE', 'pb:pass', '0', '-1', 'WITHSCORES')]);
+  const toMap = arr => { const m = new Map(); for (let i = 0; i + 1 < (arr || []).length; i += 2) m.set(arr[i], Number(arr[i + 1])); return m; };
+  const q = toMap(qs), u = toMap(us), p = toMap(ps);
+  const rows = [...q.keys()].map(a => ({ a, q: Math.round(q.get(a) || 0), has: p.has(a), since: p.get(a) || null, share: p.has(a) ? 1 : Math.min(1, Math.round(((u.get(a) || 0) / PASS_USD) * 1000) / 1000) }));
+  rows.sort((x, y) => (y.has - x.has) || (x.has ? x.since - y.since : y.q - x.q));
+  return { leaders: rows.filter(r => r.has).length, burners: rows.length, total: Math.round(rows.reduce((s, r) => s + r.q, 0)), rows: rows.slice(0, limit) };
 }

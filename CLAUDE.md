@@ -277,7 +277,7 @@ Posts for X/Telegram: always give EN + RU versions.
   energy conservation with Mars R 3390 km.
 
 ## QOGE Pass (burn for the vote; api/_passcore.mjs, api/pass.mjs, PASS.EXE in mars98.js)
-- A wallet gets the Pass forever when the QOGE it burned (sent to 0x…dEaD, from anywhere) is worth 30 USD in total,
+- A wallet gets the Pass forever when the QOGE it burned (sent to 0x…dEaD, from anywhere) is worth 100 USD in total (any number of burns),
   valued at the QOGE price when each burn is first seen. The site never shows dollars: only QOGE and ≈ QUAI.
 - Burns are read from the explorer (token-transfers of the dEaD address), throttled; Redis pb:* keys (see the core file).
 - Discord: /pass gives https://www.qoge.fun/?pass=<uid>#qmon; the site stores the uid and adds a 9-digit tag

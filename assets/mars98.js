@@ -136,7 +136,7 @@
     return [
       { t: t('prog'), i: 'folder', sub: [
         { t: t('games'), i: 'folder', sub: [{ t: 'LAUNCH.EXE', i: 'rocket', go: openLaunch }, { t: t('ms'), i: 'ms', go: openMs }] },
-        { t: 'PASS.EXE', i: 'pass', go: openPass }, { t: 'SWAP.EXE', i: 'swap', go: openSwap },
+        { t: 'PASS.EXE', i: 'pass', go: openPass }, { t: 'MISSION.EXE', i: 'mission', go: openMission }, { t: 'SWAP.EXE', i: 'swap', go: openSwap },
         { t: t('amp'), i: 'amp', go: openAmp },
         { t: t('note'), i: 'note', go: function () { openNote('README.TXT'); } },
         { t: t('hub'), i: 'chart', go: openHub },
@@ -184,7 +184,7 @@
   // ---------- desktop ----------
   function icons() {
     var list = [
-      { t: 'LAUNCH.EXE', i: 'rocket', go: openLaunch }, { t: 'PASS.EXE', i: 'pass', go: openPass }, { t: 'SWAP.EXE', i: 'swap', go: openSwap }, { t: t('hub'), i: 'chart', go: openHub },
+      { t: 'LAUNCH.EXE', i: 'rocket', go: openLaunch }, { t: 'PASS.EXE', i: 'pass', go: openPass }, { t: 'MISSION.EXE', i: 'mission', go: openMission }, { t: 'SWAP.EXE', i: 'swap', go: openSwap }, { t: t('hub'), i: 'chart', go: openHub },
       { t: t('pc'), i: 'pc', go: openPc }, { t: t('amp'), i: 'amp', go: openAmp }, { t: t('ms'), i: 'ms', go: openMs }, { t: 'README.TXT', i: 'note', go: function () { openNote('README.TXT'); } },
       { t: t('bin'), i: 'bin', go: openBin }
     ];
@@ -646,7 +646,7 @@
           w.log(t('bConf') + txA(h), 'wait');
           return waitTx(h).then(function () {
             st.burned = (BigInt(st.burned || 0) + amt).toString(); stSave(st); stats();
-            w.log(t('bOk') + fq(amt) + ' QOGE' + txA(h), 'ok'); refresh(); loadDead(); passAfterBurn();
+            w.log(t('bOk') + fq(amt) + ' QOGE' + txA(h), 'ok'); refresh(); loadDead(); passAfterBurn(); setTimeout(function () { var m = S.wins.mission; if (m && m.reload) m.reload(); }, 15000);
             G.launch(Number(amt / 10n ** 18n), function (apex) { if (apex > (st.best || 0)) { st.best = Math.round(apex); stSave(st); } stats(); });
           });
         }).catch(function (e) { w.log(esc(shortErr(e)), 'bad'); }).then(function () { busy(false); });
@@ -654,7 +654,7 @@
     }, onClose: function (w) { if (w.G) w.G.stop(); } });
   }
 
-  window.__m98open = function (k) { if (!S.mounted || !root || !root.isConnected) return false; (k === 'swap' ? openSwap : k === 'pass' ? openPass : openLaunch)(); return true; };
+  window.__m98open = function (k) { if (!S.mounted || !root || !root.isConnected) return false; (k === 'swap' ? openSwap : k === 'pass' ? openPass : k === 'mission' ? openMission : openLaunch)(); return true; };
 
   // ---------- PASS.EXE: QOGE Pass = burn QOGE worth 30 USD in total (only QOGE / ≈ QUAI is shown, never dollars) ----------
   Object.assign(TX.ru, { pass: 'QOGE Pass', pH: 'QOGE PASS', pTxt: 'Сожги топливо, чтобы получить Pass — право голоса в будущих решениях спасательной миссии (DAO).',
@@ -711,7 +711,7 @@
       b.classList.add('q-app', 'q-passw');
       var $ = function (s) { return b.querySelector(s); };
       b.innerHTML = '<div class="q-pass-top"><div class="q-pass-b"></div><div class="q-pass-h">' + t('pH') + '</div><p class="q-pass-t">' + t('pTxt') + '</p></div>' +
-        '<div class="q-pass-st m-in"></div><button class="m-btn q-go q-burn q-pgo" type="button">' + t('pGo') + '</button><div class="q-pass-dc q-note"></div><p class="q-note">' + t('pAll') + '</p>';
+        '<div class="q-pass-st m-in"></div><button class="m-btn q-go q-burn q-pgo" type="button">' + t('pGo') + '</button><button class="m-btn q-mopen" type="button">' + t('mOpen') + '</button><div class="q-pass-dc q-note"></div><p class="q-note">' + t('pAll') + '</p>';
       b.insertBefore(walBar(b, w), $('.q-pass-st'));
       w.log = function () {};
       function nf(v) { return Math.round(v).toLocaleString(RU() ? 'ru-RU' : 'en-US'); }
@@ -733,10 +733,41 @@
       }
       walOn(function () { if (draw() === false) return false; });
       fetch('/api/pass?action=quote').then(function (r) { return r.json(); }).then(function (j) { if (j && j.passQoge) { PQ = j; draw(); } }).catch(function () {});
+      $('.q-mopen').onclick = function () { openMission(); };
       $('.q-pgo').onclick = function () { var s = PASS.st; LAUNCH_PRE = s && !s.has && s.needQoge ? String(s.needQoge) : (s && s.has ? '1' : null); openLaunch(); };
       draw(); if (WAL.acct) passStatus();
     } });
   }
+  // ---------- MISSION.EXE: mission leaders board (everyone who burned fuel; Pass holders = mission leaders) ----------
+  Object.assign(TX.ru, { mis: 'Руководители миссии', mH: 'РУКОВОДИТЕЛИ МИССИИ', mSub: 'Владельцы QOGE Pass решают судьбу спасательной миссии. Ниже все, кто жёг топливо.',
+    mAddr: 'Адрес', mBurn: 'Сожжено', mSt: 'Статус', mLead: 'Pass', mWay: 'в пути', mYou: 'ты', mNone: 'Пока никто не сжёг топливо. Стань первым руководителем миссии.',
+    mTot: function (l, b, q) { return 'Руководителей: ' + l + ' · сжигали: ' + b + ' · всего сожжено: ' + q + ' QOGE'; }, mOpen: '👥 Руководители миссии', mLoad: 'Загрузка…' });
+  Object.assign(TX.en, { mis: 'Mission leaders', mH: 'MISSION LEADERS', mSub: 'QOGE Pass holders decide the fate of the rescue mission. Below is everyone who burned fuel.',
+    mAddr: 'Address', mBurn: 'Burned', mSt: 'Status', mLead: 'Pass', mWay: 'on the way', mYou: 'you', mNone: 'Nobody has burned fuel yet. Be the first mission leader.',
+    mTot: function (l, b, q) { return 'Leaders: ' + l + ' · burners: ' + b + ' · burned in total: ' + q + ' QOGE'; }, mOpen: '👥 Mission leaders', mLoad: 'Loading…' });
+  I.mission = '<svg viewBox="0 0 32 32"><rect x="3" y="5" width="26" height="22" fill="#fff" stroke="#000"/><rect x="3" y="5" width="26" height="5" fill="#000080"/><circle cx="9" cy="15" r="2.2" fill="#ffb000" stroke="#000" stroke-width=".6"/><circle cx="9" cy="21" r="2.2" fill="#ffb000" stroke="#000" stroke-width=".6"/><path d="M13 15h12M13 21h9" stroke="#000" stroke-width="1.6"/></svg>';
+  function openMission() {
+    makeWin('mission', { title: 'MISSION.EXE — ' + t('mis'), icon: 'mission', w: 540, h: 480, build: function (b, w) {
+      b.classList.add('q-app', 'q-misw');
+      b.innerHTML = '<div class="q-mis-top"><div class="q-mis-b">' + passBadge(true, 'm') + '</div><div><div class="q-pass-h">' + t('mH') + '</div><p class="q-pass-t">' + t('mSub') + '</p></div></div>' +
+        '<div class="q-mis-tot q-note">' + t('mLoad') + '</div><div class="q-mis-list m-in"><table><thead><tr><th>#</th><th>' + t('mAddr') + '</th><th class="r">' + t('mBurn') + '</th><th>' + t('mSt') + '</th></tr></thead><tbody></tbody></table></div>';
+      var $ = function (s) { return b.querySelector(s); };
+      function nf(v) { return Math.round(v).toLocaleString(RU() ? 'ru-RU' : 'en-US'); }
+      function load() {
+        fetch('/api/pass?action=board').then(function (r) { return r.json(); }).then(function (d) {
+          if (!b.isConnected) return;
+          var me = WAL.acct ? WAL.acct.toLowerCase() : '', rows = (d && d.rows) || [];
+          $('.q-mis-tot').textContent = t('mTot')(d.leaders || 0, d.burners || 0, nf(d.total || 0));
+          $('tbody').innerHTML = rows.length ? rows.map(function (r, i) {
+            return '<tr class="' + (r.has ? 'lead' : '') + (r.a === me ? ' me' : '') + '"><td>' + (i + 1) + '</td><td><a href="' + CH.scan + '/address/' + r.a + '" target="_blank" rel="noopener">' + esc(r.a.slice(0, 8) + '…' + r.a.slice(-6)) + '</a>' + (r.a === me ? ' <i>(' + t('mYou') + ')</i>' : '') + '</td>' +
+              '<td class="r">' + nf(r.q) + ' QOGE</td><td>' + (r.has ? '<span class="q-mis-pass">★ ' + t('mLead') + '</span>' : '<span class="q-mis-way"><span class="q-bar sm"><i style="width:' + Math.max(3, r.share * 100).toFixed(0) + '%"></i></span>' + Math.round(r.share * 100) + '%</span>') + '</td></tr>';
+          }).join('') : '<tr><td colspan="4" class="q-mis-none">' + t('mNone') + '</td></tr>';
+        }).catch(function () { $('.q-mis-tot').textContent = '—'; });
+      }
+      load(); w.reload = load;
+    } });
+  }
+
   var LAUNCH_PRE = null;
   walOn(function () { if (WAL.acct && (!PASS.st || PASS.st.addr !== WAL.acct.toLowerCase()) && !PASS.busy) { PASS.busy = 1; passStatus().then(function () { PASS.busy = 0; }); } });
 
@@ -840,6 +871,7 @@
     if (S.wins.swap) S.wins.swap.title = 'SWAP.EXE — ' + t('swap');
     if (S.wins.launch) S.wins.launch.title = 'LAUNCH.EXE — ' + t('launch');
     if (S.wins.pass) S.wins.pass.title = 'PASS.EXE — ' + t('pass');
+    if (S.wins.mission) S.wins.mission.title = 'MISSION.EXE — ' + t('mis');
     Object.keys(T).forEach(function (k) { if (S.wins[k]) S.wins[k].title = t(T[k]); });
     if (S.wins.note) S.wins.note.title = (S.wins.note.file || 'README.TXT') + ' - ' + t('note');
     var off = root && root.querySelector('.m-off');

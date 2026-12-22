@@ -3,7 +3,7 @@
 // POST /api/discord  <- Discord "Interactions Endpoint URL" (signed requests from Discord)
 //   /whitelist address:<0x00…>  register / replace your wallet (QOGE Holder role required)
 //   /whitelist-me                show your registered wallet
-//   /pass                        QOGE Pass status + personal link (burn QOGE worth 30 USD on qoge.fun -> role "QOGE Pass")
+//   /pass                        QOGE Pass status + personal link (burn QOGE worth 100 USD on qoge.fun -> role "QOGE Pass")
 //   /vote start|end|status       polls where only QOGE Pass holders vote (Manage Server to start/end)
 //   /wl-admin action:<status|export|close|open-next>   (only members with Manage Server;
 //                                                       export = CSV file, visible only to the admin)
@@ -338,7 +338,7 @@ export async function POST(request) {
   }
 }
 
-// ---------- /pass: QOGE Pass (burn QOGE worth 30 USD in total on qoge.fun; logic in api/_passcore.mjs) ----------
+// ---------- /pass: QOGE Pass (burn QOGE worth 100 USD in total on qoge.fun; logic in api/_passcore.mjs) ----------
 async function passCmd(i) {
   const uid = i.member.user.id;
   await tagFor(uid);                                  // remember this member's tag so a burn from the site links the wallet
