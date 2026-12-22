@@ -352,91 +352,52 @@
   var NOTE = function (m) { return 440 * Math.pow(2, (m - 69) / 12); };
   var CH = { m: [0, 3, 7], M: [0, 4, 7], s: [0, 5, 7], m7: [0, 3, 7, 10] };
   // each song: tempo, chord per bar [root midi, kind], lead motif (scale-step offsets per 8th, null = rest), drum pattern
+  // MarsAmp plays audio files from assets/music (free licences; credits in the playlist). Music starts only on ▶.
   var SONGS = [
-    { t: 'QOGE - Mars Base Theme', bpm: 112, ch: [[57, 'm'], [53, 'M'], [48, 'M'], [55, 'M']], lead: [0, null, 2, 1, 0, null, 4, null, 2, null, 1, 0, 1, null, null, null], lv: 0.11, dr: 'x...h...s...h.x.', bars: 32 },
-    { t: 'QOGE - Reactor Hum', bpm: 92, ch: [[50, 'm7'], [50, 'm7'], [55, 'M'], [53, 'M']], lead: [null, null, 4, null, 3, null, 2, null, null, null, 0, null, 2, null, null, null], lv: 0.08, dr: 'x.h.h.h.s.h.h.h.', bars: 24 },
-    { t: 'QOGE - Dust Storm', bpm: 136, ch: [[52, 'm'], [48, 'M'], [50, 'M'], [47, 'm']], lead: [0, 0, 2, 0, 4, 0, 2, 1, 0, 0, 2, 0, 5, 4, 2, 1], lv: 0.09, dr: 'x.h.s.hxx.h.s.hh', bars: 40 },
-    // original: quiet minor ballad (Doge looks at Earth from the window), breaks into chiptune rock at bar 16
-    { t: 'QOGE - Blue Mars', bpm: 84, soft: 16, ch: [[50, 'm'], [46, 'M'], [43, 'm'], [45, 'M']], lead: [4, null, 3, 2, null, null, 0, null, 2, null, 3, null, 4, 5, null, null], lv: 0.1, dr: 'x...s...x.x.s...', dr2: 'x.h.s.hxx.hxs.hh', bars: 40 },
-    { t: 'QOGE - Liftoff (Day 365)', bpm: 120, ch: [[48, 'M'], [55, 'M'], [57, 'm'], [53, 'M']], lead: [4, null, 4, 5, 4, null, 2, null, 0, null, 2, 4, 5, null, 4, null], lv: 0.11, dr: 'x...s...x.x.s..h', bars: 32 }
+    { t: 'bertsz - Drum and bass', src: 'assets/music/drum-and-bass.ogg', lic: 'CC0', url: 'https://opengameart.org/content/drum-and-bass' }
   ];
-  var AMP = { ac: null, out: null, an: null, cur: 0, playing: false, step: 0, next: 0, tmr: null, t0: 0, vol: 0.7, noise: null };
+  var AMP = { el: null, ac: null, an: null, gain: null, cur: 0, playing: false, vol: 0.7, dur: {} };
   function ampInit() {
-    if (AMP.ac) return;
-    var AC = window.AudioContext || window.webkitAudioContext; AMP.ac = new AC();
-    AMP.out = AMP.ac.createGain(); AMP.out.gain.value = AMP.vol * 0.6;
-    AMP.an = AMP.ac.createAnalyser(); AMP.an.fftSize = 64;
-    AMP.out.connect(AMP.an); AMP.an.connect(AMP.ac.destination);
-    var b = AMP.ac.createBuffer(1, AMP.ac.sampleRate * 0.5, AMP.ac.sampleRate), d = b.getChannelData(0); for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; AMP.noise = b;
+    if (AMP.el) return;
+    AMP.el = new Audio(); AMP.el.preload = 'none'; AMP.el.crossOrigin = 'anonymous';
+    AMP.el.addEventListener('ended', function () { ampNext(1); });
+    AMP.el.addEventListener('loadedmetadata', function () { AMP.dur[AMP.cur] = AMP.el.duration; ampUi(); });
+    AMP.el.addEventListener('error', function () { AMP.playing = false; ampUi('err'); });
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext; AMP.ac = new AC();
+      var srcN = AMP.ac.createMediaElementSource(AMP.el); AMP.gain = AMP.ac.createGain(); AMP.an = AMP.ac.createAnalyser(); AMP.an.fftSize = 64;
+      srcN.connect(AMP.gain); AMP.gain.connect(AMP.an); AMP.an.connect(AMP.ac.destination); AMP.gain.gain.value = AMP.vol;
+    } catch (e) { AMP.ac = null; AMP.el.volume = AMP.vol; }
   }
-  function tone(type, f, t0, dur, vol) {
-    var o = AMP.ac.createOscillator(), g = AMP.ac.createGain(); o.type = type; o.frequency.value = f;
-    g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(vol, t0 + 0.008); g.gain.exponentialRampToValueAtTime(0.0008, t0 + dur);
-    o.connect(g); g.connect(AMP.out); o.start(t0); o.stop(t0 + dur + 0.02);
-  }
-  function drum(k, t0) {
-    if (k === 'x') { var o = AMP.ac.createOscillator(), g = AMP.ac.createGain(); o.frequency.setValueAtTime(150, t0); o.frequency.exponentialRampToValueAtTime(42, t0 + 0.12); g.gain.setValueAtTime(0.55, t0); g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.16); o.connect(g); g.connect(AMP.out); o.start(t0); o.stop(t0 + 0.18); return; }
-    var s = AMP.ac.createBufferSource(), f = AMP.ac.createBiquadFilter(), g2 = AMP.ac.createGain(); s.buffer = AMP.noise;
-    f.type = k === 'h' ? 'highpass' : 'bandpass'; f.frequency.value = k === 'h' ? 7000 : 1800;
-    var dur = k === 'h' ? 0.035 : 0.12; g2.gain.setValueAtTime(k === 'h' ? 0.12 : 0.3, t0); g2.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
-    s.connect(f); f.connect(g2); g2.connect(AMP.out); s.start(t0); s.stop(t0 + dur + 0.02);
-  }
-  var SCALE = [0, 2, 3, 5, 7, 8, 10, 12, 14], SCALE_M = [0, 2, 4, 5, 7, 9, 11, 12, 14];
-  function sched() {
-    var so = SONGS[AMP.cur], sp = 60 / so.bpm / 4; // 16th
-    while (AMP.next < AMP.ac.currentTime + 0.12) {
-      var st = AMP.step, bar = Math.floor(st / 16), pos = st % 16, cb = so.ch[bar % so.ch.length], root = cb[0], tones = CH[cb[1]];
-      if (bar >= so.bars) { ampNext(1); return; }
-      var tt = AMP.next, sec = Math.floor(bar / 8) % 2;
-      if (so.soft && bar < so.soft) {   // soft part: picked triangle arpeggio, quiet bass, gentle lead, no drums
-        if (pos % 8 === 0) tone('triangle', NOTE(root - 12), tt, sp * 7, 0.22);
-        if (pos % 2 === 0) tone('triangle', NOTE(root + 12 + tones[(pos / 2) % tones.length] + (pos >= 8 ? 12 : 0)), tt, sp * 2.4, 0.07);
-        if (bar >= 4 && pos % 2 === 0) { var s0 = so.lead[(pos / 2 + (bar % 2) * 8) % so.lead.length]; if (s0 != null) { var sc0 = cb[1] === 'M' ? SCALE_M : SCALE; tone('triangle', NOTE(root + 24 + sc0[s0]), tt, sp * 3, 0.12); } }
-        AMP.step++; AMP.next += sp; continue;
-      }
-      if (so.dr2) { sec = 1; }
-      // bass: root on 1 and 3, octave pop on the off-beats in the second half
-      if (pos % 4 === 0) tone('triangle', NOTE(root - 12), tt, sp * 3.2, 0.32);
-      if (sec && pos % 4 === 2) tone('triangle', NOTE(root), tt, sp * 1.2, 0.16);
-      // arpeggio
-      if (bar >= 2) tone('square', NOTE(root + 12 + tones[pos % tones.length] + (pos % 8 > 3 ? 12 : 0)), tt, sp * 0.8, 0.03);
-      // lead, 8th notes, from bar 4
-      if (bar >= 4 && pos % 2 === 0) { var s = so.lead[(pos / 2 + (bar % 2) * 8) % so.lead.length]; if (s != null) { var sc = cb[1] === 'M' ? SCALE_M : SCALE; tone('square', NOTE(root + 12 + sc[s] + (sec ? 12 : 0)), tt, sp * 1.8, so.lv); } }
-      // drums from bar 2
-      var dk = (so.dr2 || so.dr)[pos]; if (bar >= 2 && dk !== '.') drum(dk, tt);
-      AMP.step++; AMP.next += sp;
-    }
-  }
+  function ampLoad(i) { AMP.cur = (i + SONGS.length) % SONGS.length; AMP.el.src = SONGS[AMP.cur].src; }
   function ampPlay(i) {
-    ampInit(); if (AMP.ac.state === 'suspended') AMP.ac.resume();
-    if (i != null && i !== AMP.cur) { AMP.cur = i; AMP.step = 0; }
-    if (AMP.playing) return;
-    AMP.playing = true; AMP.next = AMP.ac.currentTime + 0.05; AMP.t0 = AMP.ac.currentTime - AMP.step * 60 / SONGS[AMP.cur].bpm / 4;
-    AMP.tmr = setInterval(sched, 25); ampUi();
+    ampInit(); if (AMP.ac && AMP.ac.state === 'suspended') AMP.ac.resume();
+    if (i != null && i !== AMP.cur) ampLoad(i); else if (!AMP.el.src) ampLoad(AMP.cur);
+    AMP.el.play().then(function () { AMP.playing = true; ampUi(); }).catch(function () { AMP.playing = false; ampUi('err'); });
   }
-  function ampStop(reset) { AMP.playing = false; clearInterval(AMP.tmr); if (reset) AMP.step = 0; ampUi(); }
-  function ampNext(d) { var was = AMP.playing; ampStop(true); AMP.cur = (AMP.cur + d + SONGS.length) % SONGS.length; if (was) ampPlay(); else ampUi(); }
-  function dur(so) { return so.bars * 16 * 60 / so.bpm / 4; }
-  function mmss(s) { s = Math.max(0, Math.floor(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
-  function ampUi() {
+  function ampStop(reset) { if (AMP.el) { AMP.el.pause(); if (reset) try { AMP.el.currentTime = 0; } catch (e) {} } AMP.playing = false; ampUi(); }
+  function ampNext(d) { var was = AMP.playing; ampStop(true); ampInit(); ampLoad(AMP.cur + d); if (was || d === 1 && AMP.el.ended) ampPlay(); else ampUi(); }
+  function mmss(s) { s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
+  function ampUi(st) {
     var w = S.wins.amp; if (!w || !w.body) return;
-    var b = w.body, so = SONGS[AMP.cur];
-    b.querySelector('.ttl span').textContent = (AMP.cur + 1) + '. ' + so.t + ' (' + mmss(dur(so)) + ')  ***  ';
-    b.querySelectorAll('.pl div').forEach(function (d, i) { d.classList.toggle('cur', i === AMP.cur); });
+    var b = w.body, so = SONGS[AMP.cur], d = AMP.dur[AMP.cur];
+    b.querySelector('.ttl span').textContent = (st === 'err' ? '⚠ ' + (RU() ? 'файл не найден' : 'file not found') + ' — ' : '') + (AMP.cur + 1) + '. ' + so.t + (d ? ' (' + mmss(d) + ')' : '') + '  ***  ' + so.lic + '  ***  ';
+    b.querySelectorAll('.pl div').forEach(function (x, i) { x.classList.toggle('cur', i === AMP.cur); });
     b.querySelector('[data-a=play]').textContent = AMP.playing ? '❚❚' : '▶';
   }
+
   function openAmp() {
     makeWin('amp', { title: 'MarsAmp', icon: 'amp', w: 320, h: 260, fixed: true, build: function (b, w) {
       b.style.background = '#22232b';
-      b.innerHTML = '<div class="m-amp"><div class="disp"><div class="time">0:00</div><div style="flex:1;min-width:0"><div class="ttl"><span></span></div><canvas width="200" height="30"></canvas><div class="info">CHIPTUNE · 44 kHz · STEREO</div></div></div>' +
+      b.innerHTML = '<div class="m-amp"><div class="disp"><div class="time">0:00</div><div style="flex:1;min-width:0"><div class="ttl"><span></span></div><canvas width="200" height="30"></canvas><div class="info">OGG · 44 kHz · STEREO</div></div></div>' +
         '<div class="ctl"><button data-a="prev">⏮</button><button data-a="play">▶</button><button data-a="stop">⏹</button><button data-a="next">⏭</button><input type="range" min="0" max="100" value="' + Math.round(AMP.vol * 100) + '" aria-label="volume"></div>' +
-        '<div class="pl">' + SONGS.map(function (s, i) { return '<div data-i="' + i + '"><span>' + (i + 1) + '. ' + esc(s.t) + '</span><span>' + mmss(dur(s)) + '</span></div>'; }).join('') + '</div></div>';
+        '<div class="pl">' + SONGS.map(function (s, i) { return '<div data-i="' + i + '"><span>' + (i + 1) + '. ' + esc(s.t) + '</span><a href="' + s.url + '" target="_blank" rel="noopener" title="' + s.lic + '" style="color:#7fd17f;text-decoration:none">' + s.lic + '</a></div>'; }).join('') + '</div></div>';
       b.querySelector('[data-a=prev]').onclick = function () { ampNext(-1); };
       b.querySelector('[data-a=next]').onclick = function () { ampNext(1); };
       b.querySelector('[data-a=stop]').onclick = function () { ampStop(true); };
       b.querySelector('[data-a=play]').onclick = function () { if (AMP.playing) ampStop(false); else ampPlay(); };
-      b.querySelector('input').oninput = function (e) { AMP.vol = e.target.value / 100; if (AMP.out) AMP.out.gain.value = AMP.vol * 0.6; };
-      b.querySelectorAll('.pl div').forEach(function (d) { d.ondblclick = d.onclick = function () { ampStop(true); ampPlay(+d.dataset.i); }; });
+      b.querySelector('input').oninput = function (e) { AMP.vol = e.target.value / 100; if (AMP.gain) AMP.gain.gain.value = AMP.vol; else if (AMP.el) AMP.el.volume = AMP.vol; };
+      b.querySelectorAll('.pl div').forEach(function (d) { d.ondblclick = d.onclick = function (e) { if (e.target.closest('a')) return; ampStop(true); ampPlay(+d.dataset.i); }; });
       ampUi(); ampDraw();
     }, onClose: function () { ampStop(true); } });
   }
@@ -449,8 +410,8 @@
       var a = new Uint8Array(AMP.an.frequencyBinCount); AMP.an.getByteFrequencyData(a);
       var n = 19, bw = c.width / n;
       for (var i = 0; i < n; i++) { var v = a[i + 1] / 255, h = Math.round(v * c.height); for (var y = 0; y < h; y += 2) { x.fillStyle = y > c.height * .72 ? '#e33' : y > c.height * .45 ? '#e3d23c' : '#1fd31f'; x.fillRect(i * bw + 1, c.height - y - 2, bw - 2, 1); } }
-      tm.textContent = mmss(AMP.ac.currentTime - AMP.t0);
-    } else if (!AMP.playing && AMP.step === 0) tm.textContent = '0:00';
+    }
+    tm.textContent = mmss(AMP.el ? AMP.el.currentTime : 0);
   }
 
   // ---------- shutdown ----------

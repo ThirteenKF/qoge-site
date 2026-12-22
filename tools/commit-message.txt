@@ -1,1 +1,1 @@
-MarsAmp: original track Blue Mars; fix MarsAmp chord table clash
+MarsAmp: plays audio files; Drum and bass by bertsz (CC0, OpenGameArt)
