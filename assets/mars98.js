@@ -356,6 +356,8 @@
     { t: 'QOGE - Mars Base Theme', bpm: 112, ch: [[57, 'm'], [53, 'M'], [48, 'M'], [55, 'M']], lead: [0, null, 2, 1, 0, null, 4, null, 2, null, 1, 0, 1, null, null, null], lv: 0.11, dr: 'x...h...s...h.x.', bars: 32 },
     { t: 'QOGE - Reactor Hum', bpm: 92, ch: [[50, 'm7'], [50, 'm7'], [55, 'M'], [53, 'M']], lead: [null, null, 4, null, 3, null, 2, null, null, null, 0, null, 2, null, null, null], lv: 0.08, dr: 'x.h.h.h.s.h.h.h.', bars: 24 },
     { t: 'QOGE - Dust Storm', bpm: 136, ch: [[52, 'm'], [48, 'M'], [50, 'M'], [47, 'm']], lead: [0, 0, 2, 0, 4, 0, 2, 1, 0, 0, 2, 0, 5, 4, 2, 1], lv: 0.09, dr: 'x.h.s.hxx.h.s.hh', bars: 40 },
+    // original: quiet minor ballad (Doge looks at Earth from the window), breaks into chiptune rock at bar 16
+    { t: 'QOGE - Blue Mars', bpm: 84, soft: 16, ch: [[50, 'm'], [46, 'M'], [43, 'm'], [45, 'M']], lead: [4, null, 3, 2, null, null, 0, null, 2, null, 3, null, 4, 5, null, null], lv: 0.1, dr: 'x...s...x.x.s...', dr2: 'x.h.s.hxx.hxs.hh', bars: 40 },
     { t: 'QOGE - Liftoff (Day 365)', bpm: 120, ch: [[48, 'M'], [55, 'M'], [57, 'm'], [53, 'M']], lead: [4, null, 4, 5, 4, null, 2, null, 0, null, 2, 4, 5, null, 4, null], lv: 0.11, dr: 'x...s...x.x.s..h', bars: 32 }
   ];
   var AMP = { ac: null, out: null, an: null, cur: 0, playing: false, step: 0, next: 0, tmr: null, t0: 0, vol: 0.7, noise: null };
@@ -386,6 +388,13 @@
       var st = AMP.step, bar = Math.floor(st / 16), pos = st % 16, cb = so.ch[bar % so.ch.length], root = cb[0], tones = CH[cb[1]];
       if (bar >= so.bars) { ampNext(1); return; }
       var tt = AMP.next, sec = Math.floor(bar / 8) % 2;
+      if (so.soft && bar < so.soft) {   // soft part: picked triangle arpeggio, quiet bass, gentle lead, no drums
+        if (pos % 8 === 0) tone('triangle', NOTE(root - 12), tt, sp * 7, 0.22);
+        if (pos % 2 === 0) tone('triangle', NOTE(root + 12 + tones[(pos / 2) % tones.length] + (pos >= 8 ? 12 : 0)), tt, sp * 2.4, 0.07);
+        if (bar >= 4 && pos % 2 === 0) { var s0 = so.lead[(pos / 2 + (bar % 2) * 8) % so.lead.length]; if (s0 != null) { var sc0 = cb[1] === 'M' ? SCALE_M : SCALE; tone('triangle', NOTE(root + 24 + sc0[s0]), tt, sp * 3, 0.12); } }
+        AMP.step++; AMP.next += sp; continue;
+      }
+      if (so.dr2) { sec = 1; }
       // bass: root on 1 and 3, octave pop on the off-beats in the second half
       if (pos % 4 === 0) tone('triangle', NOTE(root - 12), tt, sp * 3.2, 0.32);
       if (sec && pos % 4 === 2) tone('triangle', NOTE(root), tt, sp * 1.2, 0.16);
@@ -394,7 +403,7 @@
       // lead, 8th notes, from bar 4
       if (bar >= 4 && pos % 2 === 0) { var s = so.lead[(pos / 2 + (bar % 2) * 8) % so.lead.length]; if (s != null) { var sc = cb[1] === 'M' ? SCALE_M : SCALE; tone('square', NOTE(root + 12 + sc[s] + (sec ? 12 : 0)), tt, sp * 1.8, so.lv); } }
       // drums from bar 2
-      var dk = so.dr[pos]; if (bar >= 2 && dk !== '.') drum(dk, tt);
+      var dk = (so.dr2 || so.dr)[pos]; if (bar >= 2 && dk !== '.') drum(dk, tt);
       AMP.step++; AMP.next += sp;
     }
   }
@@ -485,9 +494,9 @@
     fails: ['So close…', 'Mars gravity: 1, Doge: 0', 'Need more fuel!', 'Almost! Mars will not let go.', 'Doge waves at Earth through the window and falls back.', 'A bit more and it would reach Earth…'],
     ready: 'The rocket is on the pad. Add fuel and press launch.', testN: 'Test launch: the tank is almost empty, nothing is burned.' });
 
-  var CH = { rpc: 'https://rpc.quai.network/cyprus1', scan: 'https://quaiscan.io', qoge: '0x0048848cA70eA1560577B4725A84b23B6bC589e2', wq: '0x006C3e2AaAE5DB1bCd11A1a097cE572312EADdBB',
+  var CHN = { rpc: 'https://rpc.quai.network/cyprus1', scan: 'https://quaiscan.io', qoge: '0x0048848cA70eA1560577B4725A84b23B6bC589e2', wq: '0x006C3e2AaAE5DB1bCd11A1a097cE572312EADdBB',
     router: '0x002b6c6BD946D78307824A7a73DF2207d6B9928e', pair: '0x001dac18c8702f07d18b1bcdca45e85c6b8364a6', dead: '0x000000000000000000000000000000000000dEaD' };
-  function rpc(m, p) { return fetch(CH.rpc, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: m, params: p }) }).then(function (r) { return r.json(); }).then(function (j) { if (j.error) throw new Error(j.error.message || 'rpc'); return j.result; }); }
+  function rpc(m, p) { return fetch(CHN.rpc, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: m, params: p }) }).then(function (r) { return r.json(); }).then(function (j) { if (j.error) throw new Error(j.error.message || 'rpc'); return j.result; }); }
   function call(to, data) { return rpc('quai_call', [{ to: to, data: data }, 'latest']); }
   function pad(a) { return String(a).replace(/^0x/, '').toLowerCase().padStart(64, '0'); }
   function u(v) { return BigInt(v).toString(16).padStart(64, '0'); }
@@ -496,7 +505,7 @@
   function fq(w, dp) { var n = Number(w) / 1e18; var l = RU() ? 'ru-RU' : 'en-US'; return n.toLocaleString(l, { maximumFractionDigits: dp == null ? (n >= 1000 ? 0 : n >= 1 ? 2 : 6) : dp }); }
   function parseAmt(x) { x = String(x || '').trim().replace(/\s/g, '').replace(',', '.'); if (!/^\d*\.?\d*$/.test(x) || x === '' || x === '.') return null; var p = x.split('.'), f = (p[1] || '').slice(0, 18).padEnd(18, '0'); var v = BigInt(p[0] || '0') * 10n ** 18n + BigInt(f); return v > 0n ? v : null; }
   function shortErr(e) { var m = (e && (e.shortMessage || e.reason || e.message)) || String(e); if (/reject|denied|cancel/i.test(m)) m = RU() ? 'Отменено в кошельке' : 'Cancelled in the wallet'; return m.length > 140 ? m.slice(0, 140) + '…' : m; }
-  function txA(h) { return ' <a href="' + CH.scan + '/tx/' + h + '" target="_blank" rel="noopener">tx ↗</a>'; }
+  function txA(h) { return ' <a href="' + CHN.scan + '/tx/' + h + '" target="_blank" rel="noopener">tx ↗</a>'; }
 
   var WAL = { acct: null, quai: null, qoge: null, subs: [] };
   function prov() { var b = window.quai || window.ethereum; if (b && (b.isBlip || b._isSwiftBlip)) return b; return window.pelagus || null; }
@@ -508,7 +517,7 @@
   }
   function refresh() {
     if (!WAL.acct) return Promise.resolve();
-    return Promise.all([rpc('quai_getBalance', [WAL.acct, 'latest']), call(CH.qoge, '0x70a08231' + pad(WAL.acct))]).then(function (r) { WAL.quai = big(r[0]); WAL.qoge = big(r[1]); walEmit(); }).catch(function () {});
+    return Promise.all([rpc('quai_getBalance', [WAL.acct, 'latest']), call(CHN.qoge, '0x70a08231' + pad(WAL.acct))]).then(function (r) { WAL.quai = big(r[0]); WAL.qoge = big(r[1]); walEmit(); }).catch(function () {});
   }
   function send(to, data, value) { return prov().request({ method: 'quai_sendTransaction', params: [{ from: WAL.acct, to: to, data: data, value: value || '0x0' }] }).then(function (h) { return typeof h === 'string' ? h : (h && h.hash) || ''; }); }
   function waitTx(h) {
@@ -546,15 +555,15 @@
       var $ = function (s) { return b.querySelector(s); };
       w.log = function (h, c) { $('.q-log').className = 'q-log ' + (c || ''); $('.q-log').innerHTML = h; };
       function side(x) { SWP.side = x; b.querySelectorAll('[data-s]').forEach(function (k) { k.classList.toggle('on', k.dataset.s === x); }); $('.q-pay').textContent = t('pay'); $('.q-u').textContent = x === 'buy' ? 'QUAI' : 'QOGE'; quote(); }
-      function path() { return SWP.side === 'buy' ? [CH.wq, CH.qoge] : [CH.qoge, CH.wq]; }
+      function path() { return SWP.side === 'buy' ? [CHN.wq, CHN.qoge] : [CHN.qoge, CHN.wq]; }
       function enc2() { var p = path(); return u(2) + pad(p[0]) + pad(p[1]); }
       function quote() {
         var amt = parseAmt($('.q-inp').value), id = ++SWP.n;
         if (!amt) { $('.q-out').textContent = $('.q-min').textContent = $('.q-imp').textContent = '—'; SWP.q = null; return; }
-        Promise.all([call(CH.router, '0xd06ca61f' + u(amt) + u(64) + enc2()), call(CH.pair, '0x0902f1ac'), call(CH.pair, '0x0dfe1681')]).then(function (r) {
+        Promise.all([call(CHN.router, '0xd06ca61f' + u(amt) + u(64) + enc2()), call(CHN.pair, '0x0902f1ac'), call(CHN.pair, '0x0dfe1681')]).then(function (r) {
           if (id !== SWP.n) return;
           var out = word(r[0], 3), r0 = word(r[1], 0), r1 = word(r[1], 1), t0 = '0x' + r[2].slice(-40).toLowerCase();
-          var rq = t0 === CH.wq.toLowerCase() ? r0 : r1, rt = t0 === CH.wq.toLowerCase() ? r1 : r0;   // reserves: QUAI, QOGE
+          var rq = t0 === CHN.wq.toLowerCase() ? r0 : r1, rt = t0 === CHN.wq.toLowerCase() ? r1 : r0;   // reserves: QUAI, QOGE
           var spot = SWP.side === 'buy' ? Number(rt) / Number(rq) : Number(rq) / Number(rt), got = Number(out) / Number(amt);
           var imp = Math.max(0, (1 - got / spot / 0.997) * 100);
           SWP.q = { amt: amt, out: out, min: out * 97n / 100n };
@@ -578,19 +587,19 @@
         go.then(function () {
           var amt = parseAmt($('.q-inp').value); if (!amt) throw new Error(t('sBad'));
           var dl = u(Math.floor(Date.now() / 1000) + 1200);
-          return call(CH.router, '0xd06ca61f' + u(amt) + u(64) + enc2()).then(function (r) {
+          return call(CHN.router, '0xd06ca61f' + u(amt) + u(64) + enc2()).then(function (r) {
             var min = word(r, 3) * 97n / 100n;
             if (SWP.side === 'buy') {
               if (WAL.quai != null && WAL.quai < amt) throw new Error(t('sLow'));
               w.log(t('sWait'), 'wait');
-              return send(CH.router, '0x7ff36ab5' + u(min) + u(128) + pad(WAL.acct) + dl + enc2(), '0x' + amt.toString(16));
+              return send(CHN.router, '0x7ff36ab5' + u(min) + u(128) + pad(WAL.acct) + dl + enc2(), '0x' + amt.toString(16));
             }
             if (WAL.qoge != null && WAL.qoge < amt) throw new Error(t('sLow'));
-            return call(CH.qoge, '0xdd62ed3e' + pad(WAL.acct) + pad(CH.router)).then(function (al) {
+            return call(CHN.qoge, '0xdd62ed3e' + pad(WAL.acct) + pad(CHN.router)).then(function (al) {
               if (big(al) >= amt) return;
               w.log(t('sApp'), 'wait');
-              return send(CH.qoge, '0x095ea7b3' + pad(CH.router) + u(amt)).then(function (h) { w.log(t('sConf') + txA(h), 'wait'); return waitTx(h); });
-            }).then(function () { w.log(t('sWait'), 'wait'); return send(CH.router, '0x18cbafe5' + u(amt) + u(min) + u(160) + pad(WAL.acct) + dl + enc2()); });
+              return send(CHN.qoge, '0x095ea7b3' + pad(CHN.router) + u(amt)).then(function (h) { w.log(t('sConf') + txA(h), 'wait'); return waitTx(h); });
+            }).then(function () { w.log(t('sWait'), 'wait'); return send(CHN.router, '0x18cbafe5' + u(amt) + u(min) + u(160) + pad(WAL.acct) + dl + enc2()); });
           });
         }).then(function (h) {
           if (!h) return;
@@ -625,7 +634,7 @@
       function stats() {
         $('.q-stats').innerHTML = '<div><span>' + t('best') + '</span><b>' + (st.best ? kmTxt(st.best) : '—') + '</b></div><div><span>' + t('mine') + '</span><b>' + (st.burned ? fq(BigInt(st.burned)) + ' QOGE' : '—') + '</b></div><div><span>' + t('all') + '</span><b>' + (deadBal != null ? fq(deadBal) + ' QOGE' : '…') + '</b></div>';
       }
-      function loadDead() { call(CH.qoge, '0x70a08231' + pad(CH.dead)).then(function (r) { deadBal = big(r); stats(); }).catch(function () {}); }
+      function loadDead() { call(CHN.qoge, '0x70a08231' + pad(CHN.dead)).then(function (r) { deadBal = big(r); stats(); }).catch(function () {}); }
       stats(); loadDead();
       b.querySelectorAll('[data-v]').forEach(function (k) { k.onclick = function () { if (k.dataset.v === 'max') { if (WAL.qoge != null) $('.q-inp').value = String(Number(WAL.qoge / 10n ** 12n) / 1e6); } else $('.q-inp').value = k.dataset.v; }; });
       $('.q-sw').onclick = function () { openSwap(); };
@@ -641,7 +650,7 @@
         (WAL.acct ? refresh() : connect()).then(function () {
           if (WAL.qoge != null && WAL.qoge < amt) throw new Error(t('sLow'));
           w.log(t('bWait'), 'wait');
-          return passTag().then(function (tg) { return send(CH.qoge, '0xa9059cbb' + pad(CH.dead) + u(amt + tg)); });   // + tag in the last wei links Discord (QOGE Pass)
+          return passTag().then(function (tg) { return send(CHN.qoge, '0xa9059cbb' + pad(CHN.dead) + u(amt + tg)); });   // + tag in the last wei links Discord (QOGE Pass)
         }).then(function (h) {
           w.log(t('bConf') + txA(h), 'wait');
           return waitTx(h).then(function () {
@@ -759,7 +768,7 @@
           var me = WAL.acct ? WAL.acct.toLowerCase() : '', rows = (d && d.rows) || [];
           $('.q-mis-tot').textContent = t('mTot')(d.leaders || 0, d.burners || 0, nf(d.total || 0));
           $('tbody').innerHTML = rows.length ? rows.map(function (r, i) {
-            return '<tr class="' + (r.has ? 'lead' : '') + (r.a === me ? ' me' : '') + '"><td>' + (i + 1) + '</td><td><a href="' + CH.scan + '/address/' + r.a + '" target="_blank" rel="noopener">' + esc(r.a.slice(0, 8) + '…' + r.a.slice(-6)) + '</a>' + (r.a === me ? ' <i>(' + t('mYou') + ')</i>' : '') + '</td>' +
+            return '<tr class="' + (r.has ? 'lead' : '') + (r.a === me ? ' me' : '') + '"><td>' + (i + 1) + '</td><td><a href="' + CHN.scan + '/address/' + r.a + '" target="_blank" rel="noopener">' + esc(r.a.slice(0, 8) + '…' + r.a.slice(-6)) + '</a>' + (r.a === me ? ' <i>(' + t('mYou') + ')</i>' : '') + '</td>' +
               '<td class="r">' + nf(r.q) + ' QOGE</td><td>' + (r.has ? '<span class="q-mis-pass">★ ' + t('mLead') + '</span>' : '<span class="q-mis-way"><span class="q-bar sm"><i style="width:' + Math.max(3, r.share * 100).toFixed(0) + '%"></i></span>' + Math.round(r.share * 100) + '%</span>') + '</td></tr>';
           }).join('') : '<tr><td colspan="4" class="q-mis-none">' + t('mNone') + '</td></tr>';
         }).catch(function () { $('.q-mis-tot').textContent = '—'; });
