@@ -1,1 +1,1 @@
-MARS-OS: default desktop with PASS.EXE, LAUNCH.EXE and MarsAmp open
+Main page: guard against the removeChild crash (auto-translate, extensions)

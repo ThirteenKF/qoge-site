@@ -1,6 +1,15 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script>
+/* Guard against the React "Failed to execute 'removeChild' on 'Node'" crash. It happens when something outside React
+   changes the page under it: browser auto-translate (Chrome/Yandex), extensions, or a late script. React then tries to
+   remove a node that has already moved. Ignore such stale removals/inserts instead of crashing the whole page. */
+(function(){if(typeof Node!=='function'||!Node.prototype||Node.prototype.__qGuard)return;Node.prototype.__qGuard=1;
+ var rc=Node.prototype.removeChild,ib=Node.prototype.insertBefore;
+ Node.prototype.removeChild=function(c){if(c&&c.parentNode!==this){if(c.parentNode)return rc.call(c.parentNode,c);return c}return rc.apply(this,arguments)};
+ Node.prototype.insertBefore=function(n,r){if(r&&r.parentNode!==this)return ib.call(this,n,null);return ib.apply(this,arguments)};})();
+</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>$QOGE — Local puppy accidentally colonizes Mars</title>
