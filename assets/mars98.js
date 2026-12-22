@@ -136,7 +136,7 @@
     return [
       { t: t('prog'), i: 'folder', sub: [
         { t: t('games'), i: 'folder', sub: [{ t: 'LAUNCH.EXE', i: 'rocket', go: openLaunch }, { t: t('ms'), i: 'ms', go: openMs }] },
-        { t: 'SWAP.EXE', i: 'swap', go: openSwap },
+        { t: 'PASS.EXE', i: 'pass', go: openPass }, { t: 'SWAP.EXE', i: 'swap', go: openSwap },
         { t: t('amp'), i: 'amp', go: openAmp },
         { t: t('note'), i: 'note', go: function () { openNote('README.TXT'); } },
         { t: t('hub'), i: 'chart', go: openHub },
@@ -184,7 +184,7 @@
   // ---------- desktop ----------
   function icons() {
     var list = [
-      { t: 'LAUNCH.EXE', i: 'rocket', go: openLaunch }, { t: 'SWAP.EXE', i: 'swap', go: openSwap }, { t: t('hub'), i: 'chart', go: openHub },
+      { t: 'LAUNCH.EXE', i: 'rocket', go: openLaunch }, { t: 'PASS.EXE', i: 'pass', go: openPass }, { t: 'SWAP.EXE', i: 'swap', go: openSwap }, { t: t('hub'), i: 'chart', go: openHub },
       { t: t('pc'), i: 'pc', go: openPc }, { t: t('amp'), i: 'amp', go: openAmp }, { t: t('ms'), i: 'ms', go: openMs }, { t: 'README.TXT', i: 'note', go: function () { openNote('README.TXT'); } },
       { t: t('bin'), i: 'bin', go: openBin }
     ];
@@ -220,6 +220,7 @@
     Object.keys(S.wins).forEach(function (k) { if (k !== 'hub' && S.wins[k].open) { renderWin(S.wins[k]); if (k === 'note') show(S.wins.note, S.wins.note.file || 'README.TXT'); } });
     applyHub(); tasks(); clock();
     S.mounted = true;
+    if (typeof PASS !== 'undefined' && PASS.uid && /[?&]pass=/.test(location.search) && !S.autoPass) { S.autoPass = 1; setTimeout(function () { openPass(); var m = document.getElementById('qmon'); if (m) m.scrollIntoView({ block: 'center' }); }, 700); }
     return true;
   }
 
@@ -465,7 +466,7 @@
     bal: 'Баланс', buy: 'Купить QOGE', sell: 'Продать QOGE', pay: 'Отдаёшь', get: 'Получишь ≈', minG: 'Минимум (проскальзывание 3%)', imp: 'Влияние на цену', go: 'Обменять',
     max: 'Макс', sBad: 'Введи сумму', sLow: 'Не хватает на балансе', sApp: 'Шаг 1 из 2: разреши роутеру взять твои QOGE. Подтверди в кошельке…', sWait: 'Подтверди в кошельке…', sConf: 'Ждём подтверждения в сети…', ok: 'Готово',
     impHi: 'Пул маленький: такая сумма сильно сдвинет цену.', swNote: 'Обмен идёт напрямую в пул QOGE/WQUAI через роутер Quainance. Транзакцию подписываешь ты сам в своём кошельке.',
-    toLaunch: '🚀 Сжечь в LAUNCH.EXE', fuelL: 'Топливо: сколько QOGE сжечь', test: 'Пробный запуск (бесплатно)', burnGo: '🔥 Сжечь и запустить',
+    toLaunch: '🚀 Сжечь в LAUNCH.EXE', fuelL: 'Топливо: сколько QOGE сжечь', test: 'Пробный запуск (бесплатно)', burnGo: '🔥 Жечь топливо',
     agree: 'Понимаю: QOGE уйдут на адрес 0x…dEaD и сгорят навсегда. Ракета никогда не улетает с Марса — это ритуал сжигания, призов нет.',
     mustAgree: 'Сначала поставь галочку.', bWait: 'Подтверди сжигание в кошельке…', bConf: 'Сжигаем… ждём подтверждения в сети', bOk: 'Сожжено: ',
     best: 'Твой рекорд', mine: 'Ты сжёг', all: 'Всего на адресе сжигания', alt: 'Высота', vel: 'Скорость', esc: 'нужно 5,03 км/с', fuelP: 'Топливо',
@@ -476,7 +477,7 @@
     bal: 'Balance', buy: 'Buy QOGE', sell: 'Sell QOGE', pay: 'You pay', get: 'You get ≈', minG: 'Minimum (3% slippage)', imp: 'Price impact', go: 'Swap',
     max: 'Max', sBad: 'Enter an amount', sLow: 'Not enough balance', sApp: 'Step 1 of 2: allow the router to take your QOGE. Confirm in your wallet…', sWait: 'Confirm in your wallet…', sConf: 'Waiting for the network…', ok: 'Done',
     impHi: 'The pool is small: this amount moves the price a lot.', swNote: 'The swap goes straight into the QOGE/WQUAI pool through the Quainance router. You sign the transaction yourself in your wallet.',
-    toLaunch: '🚀 Burn it in LAUNCH.EXE', fuelL: 'Fuel: how much QOGE to burn', test: 'Test launch (free)', burnGo: '🔥 Burn and launch',
+    toLaunch: '🚀 Burn it in LAUNCH.EXE', fuelL: 'Fuel: how much QOGE to burn', test: 'Test launch (free)', burnGo: '🔥 Burn fuel',
     agree: 'I understand: the QOGE goes to 0x…dEaD and is burned forever. The rocket never escapes Mars — this is a burn ritual, there are no prizes.',
     mustAgree: 'Tick the box first.', bWait: 'Confirm the burn in your wallet…', bConf: 'Burning… waiting for the network', bOk: 'Burned: ',
     best: 'Your best', mine: 'You burned', all: 'Total in the burn address', alt: 'Altitude', vel: 'Speed', esc: 'need 5.03 km/s', fuelP: 'Fuel',
@@ -612,7 +613,7 @@
     makeWin('launch', { title: 'LAUNCH.EXE — ' + t('launch'), icon: 'rocket', w: 640, h: 540, build: function (b, w) {
       b.classList.add('q-app', 'q-launch');
       b.innerHTML = '<div class="q-sky m-in"><canvas></canvas></div>' +
-        '<div class="q-ctl"><label class="q-lb"><span>' + t('fuelL') + '</span><span class="q-row"><input class="m-in q-inp" inputmode="decimal" autocomplete="off" value="10000"><b>QOGE</b></span></label>' +
+        '<div class="q-ctl"><label class="q-lb"><span>' + t('fuelL') + '</span><span class="q-row"><input class="m-in q-inp" inputmode="decimal" autocomplete="off" value="' + (LAUNCH_PRE || '10000') + '"><b>QOGE</b></span></label>' +
         '<div class="q-pre"><button class="m-btn" data-v="1000">1K</button><button class="m-btn" data-v="10000">10K</button><button class="m-btn" data-v="100000">100K</button><button class="m-btn" data-v="1000000">1M</button><button class="m-btn" data-v="max">' + t('max') + '</button></div>' +
         '<label class="q-agree"><input type="checkbox"> <span>' + t('agree') + '</span></label>' +
         '<div class="q-btns"><button class="m-btn q-go q-burn" type="button">' + t('burnGo') + '</button><button class="m-btn q-sw" type="button">⇄ SWAP.EXE</button></div>' +
@@ -628,6 +629,7 @@
       stats(); loadDead();
       b.querySelectorAll('[data-v]').forEach(function (k) { k.onclick = function () { if (k.dataset.v === 'max') { if (WAL.qoge != null) $('.q-inp').value = String(Number(WAL.qoge / 10n ** 12n) / 1e6); } else $('.q-inp').value = k.dataset.v; }; });
       $('.q-sw').onclick = function () { openSwap(); };
+      LAUNCH_PRE = null;
       var G = sceneInit($('canvas'), w);
       w.log(t('ready'));
       function busy(x) { $('.q-burn').disabled = x; }
@@ -639,12 +641,12 @@
         (WAL.acct ? refresh() : connect()).then(function () {
           if (WAL.qoge != null && WAL.qoge < amt) throw new Error(t('sLow'));
           w.log(t('bWait'), 'wait');
-          return send(CH.qoge, '0xa9059cbb' + pad(CH.dead) + u(amt));
+          return passTag().then(function (tg) { return send(CH.qoge, '0xa9059cbb' + pad(CH.dead) + u(amt + tg)); });   // + tag in the last wei links Discord (QOGE Pass)
         }).then(function (h) {
           w.log(t('bConf') + txA(h), 'wait');
           return waitTx(h).then(function () {
             st.burned = (BigInt(st.burned || 0) + amt).toString(); stSave(st); stats();
-            w.log(t('bOk') + fq(amt) + ' QOGE' + txA(h), 'ok'); refresh(); loadDead();
+            w.log(t('bOk') + fq(amt) + ' QOGE' + txA(h), 'ok'); refresh(); loadDead(); passAfterBurn();
             G.launch(Number(amt / 10n ** 18n), function (apex) { if (apex > (st.best || 0)) { st.best = Math.round(apex); stSave(st); } stats(); });
           });
         }).catch(function (e) { w.log(esc(shortErr(e)), 'bad'); }).then(function () { busy(false); });
@@ -652,7 +654,91 @@
     }, onClose: function (w) { if (w.G) w.G.stop(); } });
   }
 
-  window.__m98open = function (k) { if (!S.mounted || !root || !root.isConnected) return false; (k === 'swap' ? openSwap : openLaunch)(); return true; };
+  window.__m98open = function (k) { if (!S.mounted || !root || !root.isConnected) return false; (k === 'swap' ? openSwap : k === 'pass' ? openPass : openLaunch)(); return true; };
+
+  // ---------- PASS.EXE: QOGE Pass = burn QOGE worth 30 USD in total (only QOGE / ≈ QUAI is shown, never dollars) ----------
+  Object.assign(TX.ru, { pass: 'QOGE Pass', pH: 'QOGE PASS', pTxt: 'Сожги топливо, чтобы получить Pass — право голоса в будущих решениях спасательной миссии (DAO).',
+    pPrice: 'Pass = ', pRate: 'курс меняется вместе с ценой QOGE', pBurned: 'Ты сжёг', pLeft: 'Осталось сжечь', pHave: '✓ Pass твой. Он закреплён за кошельком навсегда.',
+    pConn: 'Подключи кошелёк, чтобы увидеть свой прогресс.', pGo: '🔥 Жечь топливо', pDcOk: 'Discord привязан: роль QOGE Pass выдаётся автоматически.',
+    pDcNext: 'Discord: следующее сжигание из этого кошелька привяжет твой аккаунт.', pDcNo: 'Роль в Discord: напиши /pass в нашем Discord и открой свою ссылку.',
+    pWait: 'Проверяем блокчейн…', pAll: 'Сжигания из любого места тоже считаются: сайт видит все переводы QOGE на 0x…dEaD.' });
+  Object.assign(TX.en, { pass: 'QOGE Pass', pH: 'QOGE PASS', pTxt: 'Burn fuel to get the Pass — the right to vote in the future decisions of the rescue mission (DAO).',
+    pPrice: 'Pass = ', pRate: 'the rate follows the QOGE price', pBurned: 'You burned', pLeft: 'Left to burn', pHave: '✓ The Pass is yours. It stays with the wallet forever.',
+    pConn: 'Connect your wallet to see your progress.', pGo: '🔥 Burn fuel', pDcOk: 'Discord linked: the QOGE Pass role is given automatically.',
+    pDcNext: 'Discord: the next burn from this wallet links your account.', pDcNo: 'Discord role: type /pass in our Discord and open your link.',
+    pWait: 'Checking the blockchain…', pAll: 'Burns made anywhere count too: the site sees every QOGE transfer to 0x…dEaD.' });
+  var PASS = { uid: null, tag: null, st: null };
+  try { var pm = location.search.match(/[?&]pass=(\d{15,22})/); if (pm) localStorage.setItem('qoge-pass-uid', pm[1]); PASS.uid = localStorage.getItem('qoge-pass-uid'); } catch (e) {}
+  function passTag() {
+    if (!PASS.uid) return Promise.resolve(0n);
+    if (PASS.tag != null) return Promise.resolve(PASS.tag);
+    return fetch('/api/pass?action=tag&uid=' + PASS.uid).then(function (r) { return r.json(); }).then(function (j) { PASS.tag = BigInt(j.tag || 0); return PASS.tag; }).catch(function () { return 0n; });
+  }
+  function passStatus() {
+    if (!WAL.acct) return Promise.resolve(null);
+    return fetch('/api/pass?action=status&addr=' + WAL.acct).then(function (r) { return r.json(); }).then(function (j) { if (j && j.addr) { PASS.st = j; walEmit(); } return j; }).catch(function () { return null; });
+  }
+  function passAfterBurn() {   // the explorer needs a few seconds to index the burn
+    var n = 0;
+    (function again() { setTimeout(function () { fetch('/api/pass?action=scan', { method: 'POST' }).catch(function () {}).then(passStatus).then(function () { if (++n < 4 && !(PASS.st && PASS.st.has && PASS.st.discord)) again(); }); }, n ? 9000 : 5000); })();
+  }
+  function passBadge(on, uid) {
+    var C = on ? '#ffb000' : '#5d6670', INK = '#141110', BG = '#0c1118', PCB = '#132029', CREAM = on ? '#f4f0ec' : '#9aa3ab', id = 'p' + (uid || Math.random().toString(36).slice(2, 7)), g = on ? ' filter="url(#gl' + id + ')"' : '';
+    return '<svg viewBox="0 0 120 120" class="q-pbadge' + (on ? ' on' : '') + '" aria-hidden="true"><defs><filter id="gl' + id + '" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="1.3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>' +
+      '<radialGradient id="vg' + id + '" cx="50%" cy="40%" r="60%"><stop offset="0" stop-color="' + PCB + '"/><stop offset="1" stop-color="' + BG + '"/></radialGradient><clipPath id="cp' + id + '"><circle cx="60" cy="58" r="30"/></clipPath>' +
+      '<path id="ta' + id + '" d="M60 60 m-44 0 a44 44 0 1 1 88 0"/><path id="tb' + id + '" d="M16 60 a44 44 0 0 0 88 0"/></defs>' +
+      '<circle cx="60" cy="60" r="56" fill="url(#vg' + id + ')" stroke="' + INK + '" stroke-width="5"/><circle cx="60" cy="60" r="50.5" fill="none" stroke="' + C + '" stroke-width="1.6"' + g + '/>' +
+      '<circle cx="60" cy="60" r="53" fill="none" stroke="' + C + '" stroke-width="3" stroke-dasharray="1 5.6" opacity=".55"/>' +
+      '<text font-family="IBM Plex Mono,Consolas,monospace" font-size="7.2" font-weight="700" letter-spacing="1.6" fill="' + C + '"' + g + '><textPath href="#ta' + id + '" startOffset="50%" text-anchor="middle">QOGE · LAUNCH PASS</textPath></text>' +
+      '<text font-family="IBM Plex Mono,Consolas,monospace" font-size="6.4" font-weight="700" letter-spacing="1.4" fill="' + C + '" opacity=".85"><textPath href="#tb' + id + '" startOffset="50%" text-anchor="middle">VOTE · RESCUE MISSION</textPath></text>' +
+      '<path d="M13 60 l1.6-1.6 1.6 1.6-1.6 1.6z M104 60 l1.6-1.6 1.6 1.6-1.6 1.6z" fill="' + C + '"/>' +
+      '<circle cx="60" cy="58" r="32" fill="#05080c" stroke="' + C + '" stroke-width="1.8"' + g + '/><g clip-path="url(#cp' + id + ')"' + (on ? '' : ' opacity=".55"') + '>' +
+      '<circle cx="44" cy="40" r=".9" fill="' + CREAM + '"/><circle cx="76" cy="36" r="1.1" fill="' + CREAM + '"/><circle cx="40" cy="56" r=".7" fill="' + CREAM + '"/>' +
+      '<circle cx="78" cy="42" r="3.4" fill="' + (on ? '#3b8fe0' : '#4a5560') + '"' + g + '/>' +
+      '<ellipse cx="60" cy="98" rx="44" ry="20" fill="' + (on ? '#d9542f' : '#4a3a36') + '"/><ellipse cx="46" cy="82" rx="4" ry="1.2" fill="#000" opacity=".3"/><ellipse cx="72" cy="84" rx="5" ry="1.3" fill="#000" opacity=".3"/>' +
+      '<path d="M44 79 V52 M48 79 V52 M44 56 L48 60 M48 56 L44 60 M44 64 L48 68 M48 64 L44 68 M44 72 L48 76 M48 72 L44 76 M48 58 H53" stroke="' + C + '" stroke-width="1" opacity=".85"/><rect x="52" y="78" width="16" height="3" fill="' + CREAM + '" opacity=".7"/>' +
+      '<path d="M60 40 c5.2 4 6.6 11 6 19 h-12 c-.6-8 .8-15 6-19 z" fill="' + CREAM + '" stroke="' + INK + '" stroke-width="1.2"/><path d="M60 40 c2.6 2 3.4 3.8 3.8 5.4 h-7.6 c.4-1.6 1.2-3.4 3.8-5.4 z" fill="' + (on ? '#ff4a4a' : '#6a5a5a') + '"/>' +
+      '<circle cx="60" cy="51" r="2.6" fill="' + (on ? '#f5c542' : '#7a7a6a') + '" stroke="' + INK + '" stroke-width="1"/><path d="M54.4 55 l-4 6 4-1z M65.6 55 l4 6-4-1z" fill="' + (on ? '#ff4a4a' : '#6a5a5a') + '" stroke="' + INK + '" stroke-width=".8"/>' +
+      (on ? '<path d="M56.5 59 h7 l-3.5 13 z" fill="#ffb020"' + g + '><animate attributeName="opacity" values="1;.55;1" dur=".5s" repeatCount="indefinite"/></path><path d="M58.2 59 h3.6 l-1.8 7 z" fill="#fff3b0"/>' : '') +
+      '</g><rect x="41" y="92" width="38" height="12" rx="2.4" fill="#05080c" stroke="' + C + '" stroke-width="1.3"/>' +
+      '<text x="60" y="101.2" text-anchor="middle" font-family="IBM Plex Mono,Consolas,monospace" font-weight="700" font-size="8.6" letter-spacing="1.6" fill="' + C + '"' + g + '>' + (on ? 'PASS' : 'LOCKED') + '</text>' +
+      '<circle cx="86" cy="34" r="2.2" fill="' + (on ? '#3dff8f' : '#ff4a4a') + '"' + g + '><animate attributeName="opacity" values="1;.25;1" dur="1.2s" repeatCount="indefinite"/></circle></svg>';
+  }
+  I.pass = '<svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="14" fill="#0c1118" stroke="#000"/><circle cx="16" cy="16" r="11.5" fill="none" stroke="#ffb000" stroke-width="1.4"/><path d="M16 7c2.6 2 3.4 5.4 3 10h-6c-.4-4.6.4-8 3-10z" fill="#f2f2f2"/><path d="M8 23q8-5 16 0v3H8z" fill="#d9542f"/><path d="M14.5 17h3l-1.5 5z" fill="#ffb020"/></svg>';
+  var PQ = null;
+  function openPass() {
+    makeWin('pass', { title: 'PASS.EXE — ' + t('pass'), icon: 'pass', w: 470, h: 560, build: function (b, w) {
+      b.classList.add('q-app', 'q-passw');
+      var $ = function (s) { return b.querySelector(s); };
+      b.innerHTML = '<div class="q-pass-top"><div class="q-pass-b"></div><div class="q-pass-h">' + t('pH') + '</div><p class="q-pass-t">' + t('pTxt') + '</p></div>' +
+        '<div class="q-pass-st m-in"></div><button class="m-btn q-go q-burn q-pgo" type="button">' + t('pGo') + '</button><div class="q-pass-dc q-note"></div><p class="q-note">' + t('pAll') + '</p>';
+      b.insertBefore(walBar(b, w), $('.q-pass-st'));
+      w.log = function () {};
+      function nf(v) { return Math.round(v).toLocaleString(RU() ? 'ru-RU' : 'en-US'); }
+      function draw() {
+        if (!b.isConnected && w.body !== b) return false;
+        var s = PASS.st && WAL.acct && PASS.st.addr === WAL.acct.toLowerCase() ? PASS.st : null, on = !!(s && s.has);
+        $('.q-pass-b').innerHTML = passBadge(on, 'w');
+        var price = PQ ? '<div class="q-pass-pr"><b>' + t('pPrice') + nf(PQ.passQoge) + ' QOGE</b>' + (PQ.passQuai ? ' ≈ ' + nf(PQ.passQuai) + ' QUAI' : '') + '<br><span>' + t('pRate') + '</span></div>' : '';
+        var body;
+        if (!WAL.acct) body = '<div>' + t('pConn') + '</div>';
+        else if (!s) body = '<div>' + t('pWait') + '</div>';
+        else if (on) body = '<div class="q-ok">' + t('pHave') + '</div><div class="q-kv2"><span>' + t('pBurned') + '</span><b>' + nf(s.burned) + ' QOGE</b></div>';
+        else body = '<div class="q-bar"><i style="width:' + Math.max(2, s.share * 100).toFixed(1) + '%"></i></div>' +
+          '<div class="q-kv2"><span>' + t('pBurned') + '</span><b>' + nf(s.burned) + ' QOGE</b></div>' +
+          '<div class="q-kv2"><span>' + t('pLeft') + '</span><b>' + nf(s.needQoge || 0) + ' QOGE' + (s.needQuai ? ' ≈ ' + nf(s.needQuai) + ' QUAI' : '') + '</b></div>';
+        $('.q-pass-st').innerHTML = (on ? '' : price) + body;
+        $('.q-pgo').hidden = on && (!PASS.uid || s.discord);
+        $('.q-pass-dc').textContent = !PASS.uid ? t('pDcNo') : s && s.discord ? t('pDcOk') : t('pDcNext');
+      }
+      walOn(function () { if (draw() === false) return false; });
+      fetch('/api/pass?action=quote').then(function (r) { return r.json(); }).then(function (j) { if (j && j.passQoge) { PQ = j; draw(); } }).catch(function () {});
+      $('.q-pgo').onclick = function () { var s = PASS.st; LAUNCH_PRE = s && !s.has && s.needQoge ? String(s.needQoge) : (s && s.has ? '1' : null); openLaunch(); };
+      draw(); if (WAL.acct) passStatus();
+    } });
+  }
+  var LAUNCH_PRE = null;
+  walOn(function () { if (WAL.acct && (!PASS.st || PASS.st.addr !== WAL.acct.toLowerCase()) && !PASS.busy) { PASS.busy = 1; passStatus().then(function () { PASS.busy = 0; }); } });
 
   // rocket scene: a canvas drawn every frame while the window is open
   function sceneInit(cv, w) {
@@ -734,13 +820,13 @@
   var DOCS_TXT = {
     en: [
       { f: 'README.TXT', t: 'MARS-OS 98 — the QOGE desktop\r\n\r\nchart.exe   live QOGE price (QUAI), 7 days, from Quainance.\r\nSWAP.EXE    buy or sell QOGE for QUAI right here, through the Quainance router.\r\nLAUNCH.EXE  burn QOGE as rocket fuel and try to escape Mars.\r\n\r\nYour wallet (Pelagus or Blip) signs every transaction. The site never sees your keys and never holds your coins.\r\n\r\nNot financial advice.' },
-      { f: 'LAUNCH.TXT', t: 'LAUNCH.EXE — the rocket that never leaves\r\n\r\nDoge built a rocket to fly home to Earth. It needs 5.03 km/s to escape Mars. It never gets there: there is always a little fuel missing, and the rocket falls back.\r\n\r\nHow it works\r\n1. Connect your wallet.\r\n2. Choose how much QOGE to burn. More fuel = higher flight, but never escape.\r\n3. Tick the box and press "Burn and launch". Your wallet sends the QOGE to 0x000000000000000000000000000000000000dEaD.\r\n4. Nobody has the key to that address: the QOGE is gone forever. Anyone can check it on quaiscan.io.\r\n\r\nThere are no prizes, no winners and no money back. It is a burn ritual and a joke about our rocket.\r\nBurning reduces the QOGE supply forever. It does not promise any price.' },
+      { f: 'LAUNCH.TXT', t: 'LAUNCH.EXE — the rocket that never leaves\r\n\r\nDoge built a rocket to fly home to Earth. It needs 5.03 km/s to escape Mars. It never gets there: there is always a little fuel missing, and the rocket falls back.\r\n\r\nHow it works\r\n1. Connect your wallet.\r\n2. Choose how much QOGE to burn. More fuel = higher flight, but never escape.\r\n3. Tick the box and press "Burn fuel". Your wallet sends the QOGE to 0x000000000000000000000000000000000000dEaD.\r\n4. Nobody has the key to that address: the QOGE is gone forever. Anyone can check it on quaiscan.io.\r\n\r\nThere are no prizes, no winners and no money back. It is a burn ritual and a joke about our rocket.\r\nBurning reduces the QOGE supply forever. It does not promise any price.' },
       { f: 'SWAP.TXT', t: 'SWAP.EXE — QUAI <-> QOGE\r\n\r\nThe swap goes straight into the QOGE/WQUAI pool through the Quainance V2 router (0x002b6c6BD946D78307824A7a73DF2207d6B9928e).\r\nSlippage limit: 3%. Selling asks for one extra permission (approve) the first time.\r\n\r\nThe pool is small. Watch the "Price impact" line: above 5% you lose a noticeable part of the value.' },
       { f: 'RISKS.TXT', t: 'RISKS\r\n\r\n- QOGE is a memecoin. Its price can fall to zero.\r\n- The pool is small: big trades move the price a lot.\r\n- Burned QOGE can never be returned.\r\n- Always check what your wallet asks you to sign.\r\n- Never share your seed phrase or private key with anyone. Nobody from QOGE will ever ask for it.' }
     ],
     ru: [
       { f: 'README.TXT', t: 'MARS-OS 98 — рабочий стол QOGE\r\n\r\nchart.exe   живая цена QOGE (в QUAI) за 7 дней, с Quainance.\r\nSWAP.EXE    купить или продать QOGE за QUAI прямо здесь, через роутер Quainance.\r\nLAUNCH.EXE  сжечь QOGE как топливо ракеты и попробовать улететь с Марса.\r\n\r\nКаждую транзакцию подписывает твой кошелёк (Pelagus или Blip). Сайт не видит твои ключи и не держит твои монеты.\r\n\r\nНе финансовый совет.' },
-      { f: 'LAUNCH.TXT', t: 'LAUNCH.EXE — ракета, которая не улетает\r\n\r\nДоги построил ракету, чтобы вернуться на Землю. Чтобы вырваться с Марса, нужно 5,03 км/с. Ракета туда не дотягивает никогда: топлива всегда чуть-чуть не хватает, и она падает обратно.\r\n\r\nКак это работает\r\n1. Подключи кошелёк.\r\n2. Выбери, сколько QOGE сжечь. Больше топлива — выше полёт, но вырваться не выйдет.\r\n3. Поставь галочку и нажми «Сжечь и запустить». Кошелёк отправит QOGE на адрес 0x000000000000000000000000000000000000dEaD.\r\n4. Ключа от этого адреса нет ни у кого: QOGE пропадают навсегда. Проверить может любой на quaiscan.io.\r\n\r\nПризов, победителей и возвратов нет. Это ритуал сжигания и шутка про нашу ракету.\r\nСжигание навсегда уменьшает предложение QOGE. Никаких обещаний про цену.' },
+      { f: 'LAUNCH.TXT', t: 'LAUNCH.EXE — ракета, которая не улетает\r\n\r\nДоги построил ракету, чтобы вернуться на Землю. Чтобы вырваться с Марса, нужно 5,03 км/с. Ракета туда не дотягивает никогда: топлива всегда чуть-чуть не хватает, и она падает обратно.\r\n\r\nКак это работает\r\n1. Подключи кошелёк.\r\n2. Выбери, сколько QOGE сжечь. Больше топлива — выше полёт, но вырваться не выйдет.\r\n3. Поставь галочку и нажми «Жечь топливо». Кошелёк отправит QOGE на адрес 0x000000000000000000000000000000000000dEaD.\r\n4. Ключа от этого адреса нет ни у кого: QOGE пропадают навсегда. Проверить может любой на quaiscan.io.\r\n\r\nПризов, победителей и возвратов нет. Это ритуал сжигания и шутка про нашу ракету.\r\nСжигание навсегда уменьшает предложение QOGE. Никаких обещаний про цену.' },
       { f: 'SWAP.TXT', t: 'SWAP.EXE — QUAI <-> QOGE\r\n\r\nОбмен идёт напрямую в пул QOGE/WQUAI через роутер Quainance V2 (0x002b6c6BD946D78307824A7a73DF2207d6B9928e).\r\nПроскальзывание: не больше 3%. При первой продаже кошелёк попросит одно разрешение (approve).\r\n\r\nПул маленький. Следи за строкой «Влияние на цену»: выше 5% ты теряешь заметную часть суммы.' },
       { f: 'RISKS.TXT', t: 'РИСКИ\r\n\r\n- QOGE — мемкоин. Цена может упасть до нуля.\r\n- Пул маленький: крупные сделки сильно двигают цену.\r\n- Сожжённые QOGE вернуть нельзя.\r\n- Всегда смотри, что кошелёк просит подписать.\r\n- Никому не давай сид-фразу и приватный ключ. Никто из QOGE никогда их не попросит.' }
     ]
@@ -753,6 +839,7 @@
     var T = { pc: 'pc', bin: 'bin', ms: 'ms' };
     if (S.wins.swap) S.wins.swap.title = 'SWAP.EXE — ' + t('swap');
     if (S.wins.launch) S.wins.launch.title = 'LAUNCH.EXE — ' + t('launch');
+    if (S.wins.pass) S.wins.pass.title = 'PASS.EXE — ' + t('pass');
     Object.keys(T).forEach(function (k) { if (S.wins[k]) S.wins[k].title = t(T[k]); });
     if (S.wins.note) S.wins.note.title = (S.wins.note.file || 'README.TXT') + ' - ' + t('note');
     var off = root && root.querySelector('.m-off');

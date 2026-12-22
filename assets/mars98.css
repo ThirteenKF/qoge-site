@@ -144,3 +144,15 @@
 .q-stats div{display:flex;flex-direction:column;min-width:0}.q-stats span{color:#404040;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #qmon .fh-scr{padding:6px !important;background:#141110}
 #qmon .fh-scr:after{display:none}
+/* PASS.EXE */
+.q-passw{gap:8px}
+.q-pass-top{display:flex;flex-direction:column;align-items:center;text-align:center;background:#0c1118;border:2px solid;border-color:#808080 #fff #fff #808080;padding:12px 10px 10px;color:#f4f0ec}
+.q-pass-b{width:150px;height:150px}.q-pass-b svg{width:100%;height:100%;display:block}
+.q-pbadge.on{filter:drop-shadow(0 0 14px rgba(255,176,0,.45))}
+.q-pass-h{font:900 18px/1 Archivo,Tahoma,sans-serif;letter-spacing:.12em;margin-top:8px;color:#ffb000}
+.q-pass-t{margin:6px 0 0;font-size:12px;line-height:1.45;max-width:360px;color:#cfc8c1}
+.q-pass-st{background:#fff;padding:7px 8px;display:flex;flex-direction:column;gap:5px;font-size:12px}
+.q-pass-pr{padding-bottom:5px;border-bottom:1px solid #c0c0c0}.q-pass-pr span{color:#606060;font-size:10.5px}
+.q-bar{height:12px;background:#fff;border:2px solid;border-color:#808080 #fff #fff #808080;padding:1px}.q-bar i{display:block;height:100%;background:repeating-linear-gradient(90deg,#000080 0 8px,transparent 8px 10px)}
+.q-kv2{display:flex;justify-content:space-between;gap:10px}.q-kv2 b{font-variant-numeric:tabular-nums}
+.q-ok{color:#006400;font-weight:700}

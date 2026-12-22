@@ -215,12 +215,14 @@ export default async function handler(req, ctx) {
   }
   if (u.searchParams.has('list')) {
     // The list takes ~5 s to build from the explorer. Serve the last good copy from Redis at once and rebuild it
-    // in the background when it is older than 4 min; build in the request only when there is no usable copy.
+    // in the background when it is older than 4 min; build in the request only when there is no copy younger than 2 days.
     const LIST_CC = 'public, max-age=60, s-maxage=300, stale-while-revalidate=86400';
     const c = await listFromCache(), age = c ? Date.now() - c.t : Infinity;
     const rebuild = () => screenerList().then(listToCache).catch(() => {});
-    if (c && age < 240000) return json(c.v, 200, LIST_CC);
-    if (c && age < 3 * 3600e3 && ctx && typeof ctx.waitUntil === 'function') { ctx.waitUntil(rebuild()); return json(c.v, 200, LIST_CC); }
+    if (c && age < 240000) return json({ ...c.v, cachedAt: c.t }, 200, LIST_CC);
+    // an older copy (up to 2 days, e.g. after a quiet night) is still served at once; the page asks again in a few
+    // seconds when cachedAt is old, and gets the copy rebuilt here in the background
+    if (c && age < 48 * 3600e3 && ctx && typeof ctx.waitUntil === 'function') { ctx.waitUntil(rebuild()); return json({ ...c.v, cachedAt: c.t }, 200, 'public, max-age=10, s-maxage=20'); }
     try { const v = await screenerList(); await listToCache(v); return json(v, 200, LIST_CC); }
     catch (e) {
       if (c) return json(c.v, 200, 'public, max-age=60, s-maxage=60');

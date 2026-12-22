@@ -27,6 +27,11 @@
 <style id="qmon-css">
 #tokenomics>*:not(.asm-bg){position:relative;z-index:1}
 .asm-bg{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+#qmon{max-width:1320px !important}
+#qmon .crt-scr{height:clamp(520px,82vh,880px) !important}
+#qmon .qm-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:6px 16px;padding:4px 2px 10px}
+#qmon .qm-head>div:first-child{flex-basis:100%}
+#qmon .qm-head a{font-size:10.5px !important}
 #qmon .qm-cards{display:grid !important;grid-template-columns:repeat(4,minmax(0,1fr)) !important;gap:6px !important;margin-bottom:6px}
 #qmon .qm-cards>div{display:contents !important}
 #qmon .qm-cards>div>div{border:1px solid #2a2523 !important;min-width:0}
@@ -561,25 +566,23 @@ button{font-family:inherit}
     <span style="background:#141110;color:oklch(0.88 0.17 95);padding:12px 18px;font-weight:900;font-size:16px;text-transform:uppercase;white-space:nowrap">{{ copyLabel }}</span>
   </button>
 </section>
-<section class="q-pr" id="tokenomics" data-screen-label="Tokenomics News" style="position:relative;overflow:hidden;background:#06080a;color:#f4f0ec;padding:clamp(48px,6vw,88px) clamp(16px,4vw,56px) 0;padding-right:clamp(112px,8vw,140px);display:flex;flex-direction:column;gap:28px;border-bottom:4px solid #141110">
+<section class="q-pr" id="tokenomics" data-screen-label="Tokenomics News" style="position:relative;overflow:hidden;background:#06080a;color:#f4f0ec;padding:clamp(14px,2vw,28px) clamp(16px,4vw,56px) 0;padding-right:clamp(112px,8vw,140px);display:flex;flex-direction:column;gap:0;border-bottom:4px solid #141110">
   <canvas class="asm-bg" id="asmbg" aria-hidden="true"></canvas>
   
-  <div style="display:flex;flex-direction:column;gap:20px;max-width:980px">
-    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
-      <span style="background:oklch(0.88 0.17 95);color:#141110;padding:6px 14px;font-weight:900;font-size:14px;text-transform:uppercase;white-space:nowrap;transform:skewX(-8deg)">{{ t.tkTag }}</span>
-      <span style="font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.1em;white-space:nowrap;color:#a59e97">{{ t.tkSub }}</span>
-    </div>
-    <h2 style="margin:0;font-weight:900;font-size:clamp(34px,4.8vw,76px);line-height:.95;letter-spacing:-.02em;text-transform:uppercase;text-wrap:balance">{{ t.tkH }}</h2>
-  </div>
   <div>{{ specTabs }}</div>
   <div>{{ specBridge }}</div>
-  <a href="{{ mSource }}" target="_blank" rel="noopener" style="align-self:flex-start;font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.1em;color:#a59e97;border-bottom:2px solid #3a3330;padding-bottom:2px" style-hover="color:oklch(0.62 0.21 25)">● {{ mLiveTxt }} · {{ t.mUpd }} {{ mUpdated }} ↗</a>
   <div class="crt" id="qmon" style="width:100%;align-self:center;margin-bottom:-4px">
    <div class="crt-body"><span class="crt-stk">PLUG &amp; PLAY · 15"</span>
    <div class="crt-bez"><div class="crt-tube"><div class="crt-scr">
    <div class="fh-win">
     <div class="fh-tb"><span class="ic">C:\</span><span class="t">C:\QOGE\chart.exe — QOGE / QUAI</span><span class="b">─</span><span class="b">☐</span><span class="b x">✕</span></div>
-    <div class="fh-scr"><div class="qm-cards" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:24px"><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px"><div style="background:#141110;color:#5bd16a;border:4px solid #141110;display:flex;flex-direction:column">
+    <div class="fh-scr"><div class="qm-head">
+    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+      <span style="background:oklch(0.88 0.17 95);color:#141110;padding:6px 14px;font-weight:900;font-size:14px;text-transform:uppercase;white-space:nowrap;transform:skewX(-8deg)">{{ t.tkTag }}</span>
+      <span style="font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.1em;white-space:nowrap;color:#a59e97">{{ t.tkSub }}</span>
+    </div>
+    <h2 style="margin:0;font-weight:900;font-size:clamp(20px,2.4vw,34px);line-height:1;letter-spacing:-.01em;text-transform:uppercase;color:#f4f0ec">{{ t.tkH }}</h2>
+  <a href="{{ mSource }}" target="_blank" rel="noopener" style="font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.1em;color:#a59e97;border-bottom:2px solid #3a3330;padding-bottom:2px" style-hover="color:oklch(0.62 0.21 25)">● {{ mLiveTxt }} · {{ t.mUpd }} {{ mUpdated }} ↗</a></div><div class="qm-cards" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:24px"><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px"><div style="background:#141110;color:#5bd16a;border:4px solid #141110;display:flex;flex-direction:column">
       <span style="background:#f4f0ec;color:#141110;padding:8px 12px;font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.1em;white-space:nowrap">{{ t.m1 }}</span>
       <span style="padding:18px 14px 22px;font-weight:900;font-size:clamp(20px,2.2vw,34px);line-height:1.05;font-variant-numeric:tabular-nums;overflow-wrap:anywhere">{{ mCap }}</span></div><div style="background:#141110;color:#5bd16a;border:4px solid #141110;display:flex;flex-direction:column">
       <span style="background:#f4f0ec;color:#141110;padding:8px 12px;font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.1em;white-space:nowrap">{{ t.m2 }}</span>

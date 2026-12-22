@@ -276,6 +276,15 @@ Posts for X/Telegram: always give EN + RU versions.
 - Rocket physics: share of escape speed burnFrac(q) = 0.993*(1-exp(-log10(1+q/200)/1.25)) < 1 always; apex from
   energy conservation with Mars R 3390 km.
 
+## QOGE Pass (burn for the vote; api/_passcore.mjs, api/pass.mjs, PASS.EXE in mars98.js)
+- A wallet gets the Pass forever when the QOGE it burned (sent to 0x…dEaD, from anywhere) is worth 30 USD in total,
+  valued at the QOGE price when each burn is first seen. The site never shows dollars: only QOGE and ≈ QUAI.
+- Burns are read from the explorer (token-transfers of the dEaD address), throttled; Redis pb:* keys (see the core file).
+- Discord: /pass gives https://www.qoge.fun/?pass=<uid>#qmon; the site stores the uid and adds a 9-digit tag
+  (sha256 of the uid) to the last wei of every burn from LAUNCH.EXE -> the burn links that wallet to the member, and the
+  bot gives the role "QOGE Pass" (falls back to an existing "Fuel Pass" role). /vote accepts the role or a linked Pass.
+- GET /api/pass?action=holders = the list for future DAO votes. The old Fuel Pass (30 days for Fuel) is gone.
+
 ## Supporters ("Supported the mission")
 - Project wallet for donations: 0x006CE5e5F93b7Ec7ED066F30fB586CA073945e77 (research tip boxes + main page strip).
   NEVER 0x004d46…1Dfe (leaked key).

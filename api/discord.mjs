@@ -3,8 +3,8 @@
 // POST /api/discord  <- Discord "Interactions Endpoint URL" (signed requests from Discord)
 //   /whitelist address:<0x00…>  register / replace your wallet (QOGE Holder role required)
 //   /whitelist-me                show your registered wallet
-//   /pass                        personal link to buy the QOGE Fuel Pass (role "Fuel Pass", opens #research)
-//   /vote start|end|status       polls where only Fuel Pass holders vote (Manage Server to start/end)
+//   /pass                        QOGE Pass status + personal link (burn QOGE worth 30 USD on qoge.fun -> role "QOGE Pass")
+//   /vote start|end|status       polls where only QOGE Pass holders vote (Manage Server to start/end)
 //   /wl-admin action:<status|export|close|open-next>   (only members with Manage Server;
 //                                                       export = CSV file, visible only to the admin)
 // GET  /api/discord?action=setup   registers the commands + finds the QOGE Holder role
@@ -17,6 +17,7 @@
 //   DISCORD_APP_ID, DISCORD_PUBLIC_KEY, DISCORD_BOT_TOKEN
 //   KV_REST_API_URL + KV_REST_API_TOKEN  (or UPSTASH_REDIS_REST_URL + UPSTASH_REDIS_REST_TOKEN)
 //   optional: DISCORD_GUILD_ID (default = QOGE server), HOLDER_ROLE_NAME (default "QOGE Holder")
+import { tagFor, uidStatus, grantRole } from './_passcore.mjs';
 import crypto from 'node:crypto';
 
 export const config = { runtime: 'nodejs' };
@@ -337,34 +338,41 @@ export async function POST(request) {
   }
 }
 
-// ---------- /pass: QOGE Fuel Pass (paid in Fuel on qoge.fun/fuel, role given by api/pass.mjs) ----------
+// ---------- /pass: QOGE Pass (burn QOGE worth 30 USD in total on qoge.fun; logic in api/_passcore.mjs) ----------
 async function passCmd(i) {
   const uid = i.member.user.id;
-  const until = Number(await redis('ZSCORE', 'pass:exp', uid)) || 0;
-  const link = `https://www.qoge.fun/fuel/?pass=${uid}#pass`;
-  const d = until > Date.now() ? new Date(until).toISOString().slice(0, 10) : null;
-  return reply(
-    (d ? `✅ Fuel Pass активен до **${d}**. Продлить можно по ссылке ниже: +30 дней.\n\n` : '') +
-    `⛽ **Fuel Pass** — поддержка QOGE на 30 дней за $3 в Fuel. Половина Fuel сгорает, половина уходит в реактор (покупает $QOGE). Роль **Fuel Pass** открывает канал #research.\n` +
-    `Твоя личная ссылка (оплати с неё, чтобы роль пришла этому аккаунту):\n${link}\n\n` +
-    (d ? `✅ Fuel Pass is active until **${d}**. Renew with the link: +30 days.\n\n` : '') +
-    `⛽ **Fuel Pass** supports QOGE for 30 days for $3 in Fuel. Half of the Fuel burns, half goes to the reactor (buys $QOGE). The **Fuel Pass** role opens #research.\n` +
-    `Your personal link (pay from it so the role goes to this account):\n${link}`);
+  await tagFor(uid);                                  // remember this member's tag so a burn from the site links the wallet
+  const st = await uidStatus(uid).catch(() => ({ linked: false }));
+  const link = `https://www.qoge.fun/?pass=${uid}#qmon`;
+  if (st.linked && st.has) {
+    let role = '';
+    try { role = (await grantRole(uid)) === 'given' ? '' : '\n⚠️ Роль пока не выдана: попроси админа проверить роль «QOGE Pass» у бота.'; } catch (e) { role = '\n⚠️ Не удалось выдать роль, попробуй позже.'; }
+    return reply(`✅ У тебя есть **QOGE Pass** (кошелёк ${st.addr.slice(0, 6)}…${st.addr.slice(-4)}). Роль **QOGE Pass** выдана: ты сможешь голосовать в решениях спасательной миссии.${role}\n\n` +
+      `✅ You have the **QOGE Pass** (wallet ${st.addr.slice(0, 6)}…${st.addr.slice(-4)}). The **QOGE Pass** role is yours: you can vote in the rescue mission decisions.`);
+  }
+  const how = st.linked
+    ? `Кошелёк ${st.addr.slice(0, 6)}…${st.addr.slice(-4)} привязан. Осталось сжечь ≈ **${Math.round(st.needQoge || 0).toLocaleString('ru-RU')} QOGE**.`
+    : 'Открой свою ссылку и сожги топливо из своего кошелька: так бот узнает твой кошелёк.';
+  return reply(`🔥 **QOGE Pass** — право голоса в будущих решениях спасательной миссии (DAO). Сожги топливо (QOGE) на qoge.fun, и Pass останется за кошельком навсегда.\n${how}\n` +
+    `Твоя личная ссылка (жги с неё, чтобы роль пришла этому аккаунту):\n${link}\n\n` +
+    `🔥 **QOGE Pass** is the right to vote in the future decisions of the rescue mission (DAO). Burn fuel (QOGE) on qoge.fun and the Pass stays with the wallet forever.\n` +
+    (st.linked ? `Wallet ${st.addr.slice(0, 6)}…${st.addr.slice(-4)} is linked. About **${Math.round(st.needQoge || 0).toLocaleString('en-US')} QOGE** left to burn.\n` : 'Open your link and burn fuel from your own wallet: that is how the bot learns your wallet.\n') +
+    `Your personal link (burn from it so the role goes to this account):\n${link}`);
 }
 
-// ---------- votes: only Fuel Pass holders can vote ----------
+// ---------- votes: only QOGE Pass holders can vote ----------
 // /vote start question options:"A | B | C" -> public card with one button per option (custom_id vt:<id>:<n>)
-// button -> Fuel Pass role (or an active pass in pass:exp) required; one vote per member, can be changed
+// button -> QOGE Pass role (or a Pass on the member's linked wallet) required; one vote per member, can be changed
 // the card shows live results; /vote end greys the buttons and shows the final result
 const VT = { cur: 'vt:current', q: id => `vt:${id}:q`, opts: id => `vt:${id}:opts`, votes: id => `vt:${id}:votes`, ended: id => `vt:${id}:ended`, msg: id => `vt:${id}:msg` };
 const AMBER = 0xffb000;
-const PASS_ROLE = env.PASS_ROLE_NAME || 'Fuel Pass';
+const PASS_ROLE = env.PASS_ROLE_NAME || 'QOGE Pass';
 
 async function passRoleId() {
   let id = await redis('GET', 'pass:role');
   if (id) return id;
   const roles = await discord(`/guilds/${GUILD_ID}/roles`);
-  const r = roles.find(x => x.name === PASS_ROLE);
+  const r = roles.find(x => x.name === PASS_ROLE) || roles.find(x => x.name === 'Fuel Pass');
   if (!r) return null;
   await redis('SET', 'pass:role', r.id, 'EX', '86400');
   return r.id;
@@ -380,7 +388,7 @@ function voteCard(id, q, opts, counts, ended) {
   }).join('\n\n');
   const foot = ended
     ? `⏹ Голосование завершено · голосов: **${total}**\n⏹ Vote ended · votes: **${total}**`
-    : `🗳 Голосов / Votes: **${total}**\n🔒 Голосуют только владельцы **Fuel Pass** (/pass). Голос можно изменить.\n🔒 Only **Fuel Pass** holders vote (/pass). You can change your vote.`;
+    : `🗳 Голосов / Votes: **${total}**\n🔒 Голосуют только владельцы **QOGE Pass** (/pass). Голос можно изменить.\n🔒 Only **QOGE Pass** holders vote (/pass). You can change your vote.`;
   return {
     embeds: [{ color: ended ? 0x5b5b66 : AMBER, title: (ended ? '🗳 Итог / Result: ' : '🗳 ') + q, description: lines + '\n\n' + foot }],
     components: [{ type: 1, components: opts.map((o, n) => ({
@@ -435,9 +443,9 @@ async function voteClick(i) {
   if (!q || !(n >= 0 && n < opts.length)) return reply('⚠️ Голосование не найдено / Vote not found.');
   if (await redis('GET', VT.ended(id))) return reply('⏹ Голосование завершено.\n\n⏹ This vote has ended.');
   const rid = await passRoleId();
-  const until = Number(await redis('ZSCORE', 'pass:exp', uid)) || 0;
-  if (!((rid && i.member.roles.includes(rid)) || until > Date.now()))
-    return reply('🔒 Голосовать могут только владельцы **Fuel Pass**. Напиши `/pass`, чтобы получить его ($3 в Fuel на 30 дней).\n\n🔒 Only **Fuel Pass** holders can vote. Type `/pass` to get one ($3 in Fuel for 30 days).');
+  const ok = (rid && i.member.roles.includes(rid)) || !!(await uidStatus(uid).then(x => x.has).catch(() => false));
+  if (!ok)
+    return reply('🔒 Голосовать могут только владельцы **QOGE Pass**. Напиши `/pass`: Pass получают за сжигание топлива (QOGE) на qoge.fun.\n\n🔒 Only **QOGE Pass** holders can vote. Type `/pass`: the Pass is earned by burning fuel (QOGE) on qoge.fun.');
   const prev = await redis('HGET', VT.votes(id), uid);
   await redis('HSET', VT.votes(id), uid, String(n));
   if (i.message?.id) await redis('SET', VT.msg(id), `${i.channel_id}/${i.message.id}`);
@@ -489,11 +497,11 @@ const COMMANDS = [
   },
   {
     name: 'pass', type: 1, contexts: [0],
-    description: 'Fuel Pass: поддержать QOGE и открыть #research / Support QOGE and open #research',
+    description: 'QOGE Pass: право голоса за сжигание топлива / Voting pass for burning fuel',
   },
   {
     name: 'vote', type: 1, contexts: [0], default_member_permissions: MANAGE_GUILD,
-    description: 'Голосование для Fuel Pass / Vote for Fuel Pass holders',
+    description: 'Голосование для QOGE Pass / Vote for QOGE Pass holders',
     options: [
       { type: 1, name: 'start', description: 'Начать голосование / Start a vote', options: [
         { type: 3, name: 'question', required: true, max_length: 200, description: 'Вопрос / Question' },
