@@ -220,6 +220,16 @@
     Object.keys(S.wins).forEach(function (k) { if (k !== 'hub' && S.wins[k].open) { renderWin(S.wins[k]); if (k === 'note') show(S.wins.note, S.wins.note.file || 'README.TXT'); } });
     applyHub(); tasks(); clock();
     S.mounted = true;
+    // MarsAmp sits open in the bottom-right corner from the start (music still starts only on ▶)
+    // default desktop: PASS.EXE bottom-left, MarsAmp bottom-right, LAUNCH.EXE in the middle on top
+    if (!S.autoAmp && !small()) {
+      S.autoAmp = 1;
+      var A1 = area(), place = function (id, x, y) { var w0 = S.wins[id]; if (!w0) return; w0.x = Math.max(2, Math.min(Math.round(x), A1.w - 60)); w0.y = Math.max(2, Math.min(Math.round(y), A1.h - 40)); renderWin(w0); };
+      openPass(); place('pass', A1.w * 0.015, A1.h * 0.57);
+      openAmp(); var wa = S.wins.amp; if (wa) place('amp', A1.w - wa.w - 8, A1.h - wa.h - 8);
+      openLaunch(); place('launch', A1.w * 0.265, A1.h * 0.27);
+      focus('pass'); focus('amp'); focus('launch');
+    }
     if (typeof PASS !== 'undefined' && PASS.uid && /[?&]pass=/.test(location.search) && !S.autoPass) { S.autoPass = 1; setTimeout(function () { openPass(); var m = document.getElementById('qmon'); if (m) m.scrollIntoView({ block: 'center' }); }, 700); }
     return true;
   }
@@ -354,19 +364,20 @@
   // each song: tempo, chord per bar [root midi, kind], lead motif (scale-step offsets per 8th, null = rest), drum pattern
   // MarsAmp plays audio files from assets/music (free licences; credits in the playlist). Music starts only on ▶.
   var SONGS = [
-    { t: 'bertsz - Drum and bass', src: 'assets/music/drum-and-bass.ogg', lic: 'CC0', url: 'https://opengameart.org/content/drum-and-bass' }
+    { t: 'bertsz - Drum and bass', src: 'assets/music/drum-and-bass.ogg', kbps: 121, khz: 48, lic: 'CC0', url: 'https://opengameart.org/content/drum-and-bass' }
   ];
   var AMP = { el: null, ac: null, an: null, gain: null, cur: 0, playing: false, vol: 0.7, dur: {} };
   function ampInit() {
     if (AMP.el) return;
     AMP.el = new Audio(); AMP.el.preload = 'none'; AMP.el.crossOrigin = 'anonymous';
-    AMP.el.addEventListener('ended', function () { ampNext(1); });
+    AMP.el.addEventListener('ended', function () { if (AMP.rep === false && !AMP.shuf && AMP.cur === SONGS.length - 1) { ampStop(true); return; } AMP.playing = true; ampNext(AMP.shuf && SONGS.length > 1 ? 1 + Math.floor(Math.random() * (SONGS.length - 1)) : 1); });
     AMP.el.addEventListener('loadedmetadata', function () { AMP.dur[AMP.cur] = AMP.el.duration; ampUi(); });
     AMP.el.addEventListener('error', function () { AMP.playing = false; ampUi('err'); });
     try {
       var AC = window.AudioContext || window.webkitAudioContext; AMP.ac = new AC();
       var srcN = AMP.ac.createMediaElementSource(AMP.el); AMP.gain = AMP.ac.createGain(); AMP.an = AMP.ac.createAnalyser(); AMP.an.fftSize = 64;
-      srcN.connect(AMP.gain); AMP.gain.connect(AMP.an); AMP.an.connect(AMP.ac.destination); AMP.gain.gain.value = AMP.vol;
+      AMP.pan = AMP.ac.createStereoPanner ? AMP.ac.createStereoPanner() : null;
+      srcN.connect(AMP.gain); if (AMP.pan) { AMP.gain.connect(AMP.pan); AMP.pan.connect(AMP.an); } else AMP.gain.connect(AMP.an); AMP.an.connect(AMP.ac.destination); AMP.gain.gain.value = AMP.vol;
     } catch (e) { AMP.ac = null; AMP.el.volume = AMP.vol; }
   }
   function ampLoad(i) { AMP.cur = (i + SONGS.length) % SONGS.length; AMP.el.src = SONGS[AMP.cur].src; }
@@ -380,23 +391,37 @@
   function mmss(s) { s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
   function ampUi(st) {
     var w = S.wins.amp; if (!w || !w.body) return;
-    var b = w.body, so = SONGS[AMP.cur], d = AMP.dur[AMP.cur];
-    b.querySelector('.ttl span').textContent = (st === 'err' ? '⚠ ' + (RU() ? 'файл не найден' : 'file not found') + ' — ' : '') + (AMP.cur + 1) + '. ' + so.t + (d ? ' (' + mmss(d) + ')' : '') + '  ***  ' + so.lic + '  ***  ';
+    var b = w.body, so = SONGS[AMP.cur], d = AMP.dur[AMP.cur], sp = b.querySelector('.ma-ttl span'); if (!sp) return;
+    sp.textContent = (st === 'err' ? '⚠ ' + (RU() ? 'файл не найден' : 'file not found') + ' — ' : '') + (AMP.cur + 1) + '. ' + so.t + (d ? ' (' + mmss(d) + ')' : '') + '  ***  ' + so.lic + '  ***  ';
     b.querySelectorAll('.pl div').forEach(function (x, i) { x.classList.toggle('cur', i === AMP.cur); });
-    b.querySelector('[data-a=play]').textContent = AMP.playing ? '❚❚' : '▶';
+    b.querySelector('.ma').classList.toggle('playing', !!AMP.playing);
+    b.querySelector('.kb').textContent = so.kbps || 128; b.querySelector('.kh').textContent = so.khz || 44;
   }
 
+
   function openAmp() {
-    makeWin('amp', { title: 'MarsAmp', icon: 'amp', w: 320, h: 260, fixed: true, build: function (b, w) {
-      b.style.background = '#22232b';
-      b.innerHTML = '<div class="m-amp"><div class="disp"><div class="time">0:00</div><div style="flex:1;min-width:0"><div class="ttl"><span></span></div><canvas width="200" height="30"></canvas><div class="info">OGG · 44 kHz · STEREO</div></div></div>' +
-        '<div class="ctl"><button data-a="prev">⏮</button><button data-a="play">▶</button><button data-a="stop">⏹</button><button data-a="next">⏭</button><input type="range" min="0" max="100" value="' + Math.round(AMP.vol * 100) + '" aria-label="volume"></div>' +
-        '<div class="pl">' + SONGS.map(function (s, i) { return '<div data-i="' + i + '"><span>' + (i + 1) + '. ' + esc(s.t) + '</span><a href="' + s.url + '" target="_blank" rel="noopener" title="' + s.lic + '" style="color:#7fd17f;text-decoration:none">' + s.lic + '</a></div>'; }).join('') + '</div></div>';
-      b.querySelector('[data-a=prev]').onclick = function () { ampNext(-1); };
-      b.querySelector('[data-a=next]').onclick = function () { ampNext(1); };
-      b.querySelector('[data-a=stop]').onclick = function () { ampStop(true); };
-      b.querySelector('[data-a=play]').onclick = function () { if (AMP.playing) ampStop(false); else ampPlay(); };
-      b.querySelector('input').oninput = function (e) { AMP.vol = e.target.value / 100; if (AMP.gain) AMP.gain.gain.value = AMP.vol; else if (AMP.el) AMP.el.volume = AMP.vol; };
+    makeWin('amp', { title: 'MarsAmp', icon: 'amp', w: 300, h: 236, fixed: true, build: function (b, w) {
+      b.style.background = '#1a1210'; b.style.padding = '0';
+      b.innerHTML = '<div class="ma">' +
+        '<div class="ma-main"><div class="ma-brand"><svg viewBox="0 0 16 16" width="12" height="12"><path d="M8 1c3 2.4 3.8 6 3.4 10H4.6C4.2 7 5 3.4 8 1z" fill="#f2d9b6"/><path d="M6 11h4l-2 4z" fill="#ff8a2a"/></svg>MARSAMP<span>v0.98</span></div>' +
+          '<div class="ma-lcd"><div class="ma-left"><div class="ma-time">0:00</div><canvas width="76" height="22"></canvas></div>' +
+          '<div class="ma-right"><div class="ma-ttl"><span></span></div><div class="ma-meta"><b class="kb">' + (SONGS[AMP.cur].kbps || 128) + '</b>kbps <b class="kh">' + (SONGS[AMP.cur].khz || 44) + '</b>kHz <i class="mo">MONO</i><i class="st">STEREO</i></div></div></div>' +
+          '<input class="ma-seek" type="range" min="0" max="1000" value="0" aria-label="seek">' +
+          '<div class="ma-row"><div class="ma-btns"><button data-a="prev" aria-label="previous">⏮</button><button data-a="play" aria-label="play">▶</button><button data-a="pause" aria-label="pause">❚❚</button><button data-a="stop" aria-label="stop">■</button><button data-a="next" aria-label="next">⏭</button></div>' +
+          '<button class="ma-tg" data-a="shuf" aria-label="shuffle">SHUF</button><button class="ma-tg on" data-a="rep" aria-label="repeat">REP</button></div>' +
+          '<div class="ma-row ma-sl"><label>VOL<input class="ma-vol" type="range" min="0" max="100" value="' + Math.round(AMP.vol * 100) + '"></label><label>BAL<input class="ma-bal" type="range" min="-100" max="100" value="0"></label></div></div>' +
+        '<div class="ma-pl"><div class="ma-plh">PLAYLIST</div><div class="pl">' + SONGS.map(function (s, i) { return '<div data-i="' + i + '"><span>' + (i + 1) + '. ' + esc(s.t) + '</span><a href="' + s.url + '" target="_blank" rel="noopener" title="' + s.lic + '">' + s.lic + '</a></div>'; }).join('') + '</div></div></div>';
+      var q = function (s) { return b.querySelector(s); };
+      q('[data-a=prev]').onclick = function () { ampNext(-1); };
+      q('[data-a=next]').onclick = function () { ampNext(1); };
+      q('[data-a=stop]').onclick = function () { ampStop(true); };
+      q('[data-a=play]').onclick = function () { ampPlay(); };
+      q('[data-a=pause]').onclick = function () { if (AMP.playing) ampStop(false); else if (AMP.el && AMP.el.src) ampPlay(); };
+      q('[data-a=shuf]').onclick = function () { AMP.shuf = !AMP.shuf; this.classList.toggle('on', AMP.shuf); };
+      q('[data-a=rep]').onclick = function () { AMP.rep = AMP.rep === false; this.classList.toggle('on', AMP.rep !== false); };
+      q('.ma-vol').oninput = function (e) { AMP.vol = e.target.value / 100; if (AMP.gain) AMP.gain.gain.value = AMP.vol; else if (AMP.el) AMP.el.volume = AMP.vol; };
+      q('.ma-bal').oninput = function (e) { AMP.bal = e.target.value / 100; if (AMP.pan) AMP.pan.pan.value = AMP.bal; };
+      q('.ma-seek').oninput = function (e) { if (AMP.el && AMP.el.duration) AMP.el.currentTime = AMP.el.duration * e.target.value / 1000; };
       b.querySelectorAll('.pl div').forEach(function (d) { d.ondblclick = d.onclick = function (e) { if (e.target.closest('a')) return; ampStop(true); ampPlay(+d.dataset.i); }; });
       ampUi(); ampDraw();
     }, onClose: function () { ampStop(true); } });
@@ -404,14 +429,19 @@
   function ampDraw() {
     var w = S.wins.amp; if (!w || !w.body) return;
     requestAnimationFrame(ampDraw);
-    var c = w.body.querySelector('canvas'), x = c.getContext('2d'), tm = w.body.querySelector('.time');
-    x.fillStyle = '#000'; x.fillRect(0, 0, c.width, c.height);
-    if (AMP.an && AMP.playing) {
-      var a = new Uint8Array(AMP.an.frequencyBinCount); AMP.an.getByteFrequencyData(a);
-      var n = 19, bw = c.width / n;
-      for (var i = 0; i < n; i++) { var v = a[i + 1] / 255, h = Math.round(v * c.height); for (var y = 0; y < h; y += 2) { x.fillStyle = y > c.height * .72 ? '#e33' : y > c.height * .45 ? '#e3d23c' : '#1fd31f'; x.fillRect(i * bw + 1, c.height - y - 2, bw - 2, 1); } }
+    var c = w.body.querySelector('canvas'); if (!c) return;
+    var x = c.getContext('2d'), tm = w.body.querySelector('.ma-time'), sk = w.body.querySelector('.ma-seek');
+    x.fillStyle = '#050302'; x.fillRect(0, 0, c.width, c.height);
+    var n = 16, bw = c.width / n, a = null;
+    if (AMP.an && AMP.playing) { a = new Uint8Array(AMP.an.frequencyBinCount); AMP.an.getByteFrequencyData(a); }
+    for (var i = 0; i < n; i++) {
+      var v = a ? a[i + 1] / 255 : 0, h = Math.max(1, Math.round(v * c.height));
+      for (var y = 0; y < h; y += 2) { x.fillStyle = y > c.height * .7 ? '#ff5a2a' : y > c.height * .4 ? '#ffb347' : '#ffd98a'; x.fillRect(i * bw + .5, c.height - y - 1, bw - 1.5, 1); }
+      AMP.pk = AMP.pk || []; AMP.pk[i] = Math.max(h, (AMP.pk[i] || 0) - .4); x.fillStyle = '#fff2d6'; x.fillRect(i * bw + .5, c.height - AMP.pk[i] - 2, bw - 1.5, 1);
     }
-    tm.textContent = mmss(AMP.el ? AMP.el.currentTime : 0);
+    var t = AMP.el ? AMP.el.currentTime : 0, d = AMP.el && AMP.el.duration;
+    tm.textContent = mmss(t);
+    if (d && document.activeElement !== sk) sk.value = Math.round(t / d * 1000);
   }
 
   // ---------- shutdown ----------

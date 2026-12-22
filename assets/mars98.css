@@ -173,3 +173,41 @@
 .q-mis-way{display:inline-flex;align-items:center;gap:5px;color:#404040}
 .q-bar.sm{display:inline-block;width:60px;height:9px;vertical-align:middle}
 .q-mis-none{text-align:center;color:#606060;padding:16px !important;white-space:normal !important}
+
+/* MarsAmp: an original late-90s desktop player look (rust-metal body, amber LCD) */
+.ma{width:300px;font:10px Tahoma,Arial,sans-serif;color:#e8c9a0;user-select:none}
+.ma-main{background:linear-gradient(180deg,#5a3a2a 0,#3a241a 45%,#2a1912 100%);border:1px solid #0d0806;box-shadow:inset 1px 1px #8a6048,inset -1px -1px #170d09;padding:5px 6px 6px}
+.ma-brand{display:flex;align-items:center;gap:4px;font:900 9px/1 Tahoma,Arial,sans-serif;letter-spacing:.22em;color:#f2d9b6;text-shadow:0 1px #000;margin-bottom:4px}
+.ma-brand span{margin-left:auto;letter-spacing:.05em;color:#b0896a;font-weight:400}
+.ma-lcd{display:flex;gap:5px;background:#050302;border:1px solid #000;box-shadow:inset 0 0 0 1px #2b1a12,inset 0 2px 6px rgba(0,0,0,.8);padding:4px}
+.ma-left{width:78px;flex:none}
+.ma-time{font:700 22px/22px "Courier New",Consolas,monospace;color:#ffb347;text-shadow:0 0 6px rgba(255,160,60,.65);text-align:right;padding-right:2px;letter-spacing:1px}
+.ma:not(.playing) .ma-time{opacity:.75}
+.ma-lcd canvas{display:block;width:76px;height:22px;margin-top:2px}
+.ma-right{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:space-between}
+.ma-ttl{overflow:hidden;white-space:nowrap;color:#ffd98a;font:11px "Courier New",Consolas,monospace;background:#0b0604;border:1px solid #2b1a12;padding:2px 3px}
+.ma-ttl span{display:inline-block;padding-left:100%;animation:mAmpScroll 10s linear infinite}
+.ma-meta{font:9px Tahoma,Arial,sans-serif;color:#8a6a52;display:flex;gap:4px;align-items:center;flex-wrap:wrap}
+.ma-meta b{font:700 10px "Courier New",monospace;color:#ffb347;background:#0b0604;border:1px solid #2b1a12;padding:0 3px}
+.ma-meta i{font-style:normal;font-weight:700;color:#3a2a20}
+.ma.playing .ma-meta .st{color:#ffb347;text-shadow:0 0 4px rgba(255,160,60,.7)}
+.ma-seek,.ma-sl input{-webkit-appearance:none;appearance:none;height:8px;background:#120a07;border:1px solid #000;box-shadow:inset 0 1px 2px #000;outline:0;cursor:pointer}
+.ma-seek{width:100%;margin:6px 0 4px;display:block}
+.ma-seek::-webkit-slider-thumb,.ma-sl input::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:10px;background:linear-gradient(#e8b07a,#8a5232);border:1px solid #1a0d07;box-shadow:inset 1px 1px #ffd9b0}
+.ma-seek::-moz-range-thumb,.ma-sl input::-moz-range-thumb{width:22px;height:10px;background:linear-gradient(#e8b07a,#8a5232);border:1px solid #1a0d07;border-radius:0}
+.ma-row{display:flex;align-items:center;gap:4px}
+.ma-btns{display:flex;gap:1px;margin-right:auto}
+.ma button{height:17px;min-width:22px;padding:0 3px;font:9px/1 Tahoma,Arial,sans-serif;color:#2a1912;background:linear-gradient(#d8b08c,#8a6046);border:1px solid #140a06;box-shadow:inset 1px 1px #f6d8bc,inset -1px -1px #5a3a28;cursor:pointer}
+.ma button:active{box-shadow:inset 1px 1px #5a3a28;background:linear-gradient(#8a6046,#d8b08c)}
+.ma .ma-tg{font-weight:700;letter-spacing:.05em;color:#5a3a28}
+.ma .ma-tg.on{color:#ffb347;background:linear-gradient(#3a241a,#1a100b);text-shadow:0 0 4px rgba(255,160,60,.7);box-shadow:inset 1px 1px #000}
+.ma-sl{margin-top:4px;gap:8px}.ma-sl label{display:flex;align-items:center;gap:4px;font-size:8.5px;letter-spacing:.1em;color:#b0896a;flex:1}
+.ma-sl input{flex:1;min-width:0}.ma-sl label:last-child{flex:.7}
+.ma-pl{margin-top:2px;background:#24160f;border:1px solid #0d0806;box-shadow:inset 1px 1px #6a4634;padding:3px 5px 5px}
+.ma-plh{font:900 8px Tahoma,Arial,sans-serif;letter-spacing:.3em;color:#c9a07a;margin-bottom:3px}
+.ma .pl{background:#050302;border:1px solid #000;max-height:70px;overflow:auto}
+.ma .pl div{padding:2px 5px;color:#d9a86a;font:11px "Courier New",monospace;cursor:pointer;display:flex;justify-content:space-between;gap:6px}
+.ma .pl div.cur{color:#fff2d6;background:#6a2a10}
+.ma .pl div:hover{color:#fff2d6}
+.ma .pl a{color:#ffb347;text-decoration:none}
+@media (max-width:767px){.ma{width:100%}}
