@@ -285,17 +285,14 @@ Posts for X/Telegram: always give EN + RU versions.
   bot gives the role "QOGE Pass" (falls back to an existing "Fuel Pass" role). /vote accepts the role or a linked Pass.
 - GET /api/pass?action=holders = the list for future DAO votes. The old Fuel Pass (30 days for Fuel) is gone.
 
-## @Pay — DRAFT, NOT LIVE (owner paused it 2026-12-22). Draft files: tools/pay-draft/ (see README there).
-  Live now: /gift/ is still the old QR gift; api/handles.mjs is a 404 stub; api/_handles.mjs and gift/qr/ are pre-placed.
-- Plan: @Pay (/gift/): pay anyone on Quai by their @handle (api/_handles.mjs, api/handles.mjs)
-- /gift/ is @Pay now (own design: lime/ink/coral, Unbounded + Space Mono). The old QR gift maker moved to
-  /gift/qr/ (same file + <base href="/gift/">, so its files still load from /gift/). /gift/#k=… and #my redirect
-  there, so printed QR postcards keep working. /g (gshare.js) lands on /gift/qr/.
-- Non-custodial directory: Redis hd:<net>:<handle> -> {a,h,id,t}. Proof of handle = signed ticket (HMAC, 2 h):
-  X via OAuth 1.0a "Log in with X" (env X_API_KEY / X_API_SECRET; callback https://www.qoge.fun/api/handles?action=x_cb),
-  Discord via the bot's /paylink (member id + username). Proof of wallet = personal_sign of linkText() (EIP-191,
-  verified with @noble/curves). The browser sends QUAI / a token straight to the resolved address.
-- New Discord command /paylink: re-register commands with /api/discord?action=setup after deploy.
+## Quai Gift (/gift/): QR gifts only, restyled 2026-12-23
+- /gift/index.html = the old QR gift logic (create, fund via Pelagus/Blip/any wallet, claim by #k=…, My gifts, take back,
+  thank-you note) in a light design: Inter / Inter Tight / JetBrains Mono, ink #0F1419, coral #FF5A36. No characters,
+  no snow, no themes, no QOGE branding; new gifts are QUAI only (old $QOGE gifts still claim). EN/RU in D + Object.assign overrides.
+  Card = drawCard() (canvas 1200x800: dark band with a QR motif + amount, name, wish, QR). og.jpg = new preview.
+- /gift/qr/ only redirects to /gift/ (keeps #k=). Header link on the main page: "QR gift" / "QR-подарок", plain style.
+- Pay-by-@handle (@Pay / X Handle) was dropped: it worked only on our site and Pelagus has no names. Leftovers that
+  do nothing: api/handles.mjs (404 stub), api/_handles.mjs, tools/pay-draft/.
 
 ## Supporters ("Supported the mission")
 - Project wallet for donations: 0x006CE5e5F93b7Ec7ED066F30fB586CA073945e77 (research tip boxes + main page strip).
