@@ -1,1 +1,1 @@
-Gift: sender pays the old 1.5x fee again (Pelagus send was failing)
+Gift: fee reserve back to 1.5x (was 3x by mistake)

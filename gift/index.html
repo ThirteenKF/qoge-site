@@ -430,7 +430,7 @@ var QOGE='0x0048848cA70eA1560577B4725A84b23B6bC589e2';
 var RPC='https://rpc.quai.network/cyprus1';
 var SCAN='https://quaiscan.io';
 var CHAIN=9n;
-var GAS_BOOST=30n; // pays 3x the network gas price (x10) so the transaction is picked up fast; each retry of a claim adds +1.5x
+var GAS_BOOST=15n; // claim pays 1.5x the network gas price (x10); each retry of a claim adds +0.5x so it replaces a stuck one
 var GAS_Q=60000n, GAS_T=95000n;           // fallback gas limits (measured: ~55k QUAI to a new address, ~76k QOGE transfer)
 var LS='qoge-gifts';
 var $=function(id){return document.getElementById(id)};
@@ -502,7 +502,7 @@ cardTo:'ТЕБЕ ПОДАРОК С МАРСА',cardToP:'ПОЧТА МАРСА ·
 gasUnk:'считаем…',foot:'Не финансовый совет. Подарки идут из кошелька в кошелёк в сети Quai.',
 errAmt:'Введи сумму.',errBal:'На кошельке не хватает.',leave:'Ссылка на подарок ещё не сохранена. Всё равно уйти?'}};
 /* Quai Gift wording (overrides the old festive texts) */
-Object.assign(D.en,{pvL:'Preview',cSlow:'The network is confirming slower than usual. Keep this page open, it keeps checking.',cSlowEnd:'The transfer is sent but not confirmed yet. Check your wallet in a few minutes, or press “Take the gift” again: the new try goes with a higher fee and replaces the stuck one.',cardBelow:'Take it below ↓',blipTopT:'On a phone? Make the gift inside the Blip wallet app.',blipClT:'Have Blip on this phone? Open the gift in it.',kick:'Quai · Blip · Pelagus',h1:'Give QUAI in one QR code',
+Object.assign(D.en,{pvL:'Preview',cSlow:'The network is confirming slower than usual. Keep this page open, it keeps checking.',cSlowEnd:'The transfer is sent but not confirmed yet. Check your wallet in a few minutes, or press “Take the gift” again: the new try goes with a slightly higher fee and replaces the stuck one.',cardBelow:'Take it below ↓',blipTopT:'On a phone? Make the gift inside the Blip wallet app.',blipClT:'Have Blip on this phone? Open the gift in it.',kick:'Quai · Blip · Pelagus',h1:'Give QUAI in one QR code',
 sub:'Put QUAI into a card with a QR code. Print it or send the link. They scan it in Blip and the coins go to their wallet. Until it is claimed, you can take it back in My gifts.',
 f1:'Gift',f2:'Total',shareTxt:'A QUAI gift for you 🎁 Open the link to take it:',msgPh:'A gift for you! Welcome to Quai',nmPh:'Anna',
 s1p:'Pick the amount, write who it is for and a wish.',
@@ -511,7 +511,7 @@ xSent:'I just sent a QUAI gift in a QR card, no sign-up. Make one for a friend:'
 tkP:'A short note for the sender. Only they can read it: it is locked with the key from this card.',
 cardTo:'A GIFT FOR YOU',cardName:'For ',cardScan:'Scan with your phone camera to take it',
 foot:'Quai Gift · gifts go wallet to wallet on Quai Network · not financial advice'});
-Object.assign(D.ru,{pvL:'Превью',cSlow:'Сеть подтверждает дольше обычного. Не закрывай страницу, она продолжает проверять.',cSlowEnd:'Перевод отправлен, но ещё не подтверждён. Проверь кошелёк через пару минут или нажми «Забрать подарок» ещё раз: новая попытка пойдёт с комиссией выше и заменит зависшую.',cardBelow:'Забери его ниже ↓',blipTopT:'С телефона? Сделай подарок прямо в приложении Blip.',blipClT:'Есть Blip на этом телефоне? Открой подарок в нём.',kick:'Quai · Blip · Pelagus',h1:'Подари QUAI одним QR-кодом',
+Object.assign(D.ru,{pvL:'Превью',cSlow:'Сеть подтверждает дольше обычного. Не закрывай страницу, она продолжает проверять.',cSlowEnd:'Перевод отправлен, но ещё не подтверждён. Проверь кошелёк через пару минут или нажми «Забрать подарок» ещё раз: новая попытка пойдёт с чуть большей комиссией и заменит зависшую.',cardBelow:'Забери его ниже ↓',blipTopT:'С телефона? Сделай подарок прямо в приложении Blip.',blipClT:'Есть Blip на этом телефоне? Открой подарок в нём.',kick:'Quai · Blip · Pelagus',h1:'Подари QUAI одним QR-кодом',
 sub:'Положи QUAI в открытку с QR-кодом. Распечатай или отправь ссылку. Получатель сканирует её в Blip, и монеты приходят на его кошелёк. Пока подарок не забрали, его можно вернуть себе в «Моих подарках».',
 f1:'Подарок',f2:'Итого',shareTxt:'Тебе подарок в QUAI 🎁 Открой ссылку, чтобы забрать:',msgPh:'Это тебе подарок! Добро пожаловать в Quai',nmPh:'Аня',
 s1p:'Выбери сумму, напиши, кому подарок, и пожелание.',
@@ -628,7 +628,7 @@ var IS_MOB=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
 var BLIP_OPEN='https://blippay.me/browser?url='+encodeURIComponent('https://www.qoge.fun/gift/');
 var S={sym:'QUAI',t:'q',gp:null,acct:null,balQ:null,balT:null,gift:null,saved:false,timer:null};
 var CHIPS={QUAI:['10','50','100','500'],QOGE:['10000','100000','500000','1000000']};
-function feeFor(sym,gp){if(gp==null)return null;var f=(sym==='QOGE'?(GAS_T+GAS_Q):GAS_Q)*gp*3n,st=10n**17n;return (f+st-1n)/st*st}
+function feeFor(sym,gp){if(gp==null)return null;var f=(sym==='QOGE'?(GAS_T+GAS_Q):GAS_Q)*gp*3n/2n,st=10n**17n;return (f+st-1n)/st*st}
 function curForm(){var a=parseAmt($('amt').value),x=S.sym==='QOGE'?(parseAmt($('extra').value)||0n):0n,f=feeFor(S.sym,S.gp);return{a:a,x:x,f:f,msg:$('msg').value.trim().slice(0,80),nm:$('nm').value.trim().slice(0,24)}}
 function renderForm(){
  document.querySelectorAll('#seg button').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-s')===S.sym)});
@@ -782,7 +782,7 @@ $('bClaim').onclick=function(){
  C.busy=true;clearTimeout(C.timer);$('bClaim').disabled=true;$('to').disabled=true;
  var w=C.w,a=w.address,hs=[],gp;
  var gp0,tr=BigInt(C.tries++),slow=setTimeout(function(){var e=$('cStat');if(C.busy&&e)e.insertAdjacentHTML('beforeend','<div style="margin-top:6px">'+T('cSlow')+'</div>')},45000);
- gasPrice().then(function(g){gp0=g*11n/10n;gp=g*(GAS_BOOST+15n*tr)/10n;return Promise.all([qBal(a),tBal(a)])}).then(function(r){
+ gasPrice().then(function(g){gp0=g*11n/10n;gp=g*(GAS_BOOST+5n*tr)/10n;return Promise.all([qBal(a),tBal(a)])}).then(function(r){
   var bq=r[0],bt=r[1],p=Promise.resolve();
   if(bt>0n){p=p.then(function(){stat('cStat','wait','<span class="spin"></span>'+T('c1'));var data=trData(to,bt);
    return est({from:a,to:QOGE,data:data},GAS_T).then(function(gl){gl=gl*12n/10n;if(bq<(gl+GAS_Q)*gp)gp=gp0;if(bq<gl*gp)throw {fee:true};return sendFromEnv(w,{to:QOGE,data:data,gasLimit:gl,gasPrice:gp})})
