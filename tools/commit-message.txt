@@ -1,1 +1,1 @@
-Gift: "Open in Blip" on phones (create and claim)
+Gift: 3x claim fee, retries replace a stuck transfer, wait up to 10 min; Open in Blip on phones

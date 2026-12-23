@@ -30,7 +30,11 @@ a{color:inherit}
 .disp{font-family:'Inter Tight',Inter,sans-serif;font-weight:900;letter-spacing:-.035em}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .hide{display:none!important}
-button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,[contenteditable]:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid #1D6FE0;outline-offset:3px}
+input:focus,input:focus-visible,[contenteditable]:focus,[contenteditable]:focus-visible{outline:none}
+input,textarea,select,button,a{-webkit-tap-highlight-color:transparent}
+.inp:focus,.inp:focus-visible{border-color:var(--ink);box-shadow:0 0 0 3px rgba(15,20,25,.12)}
+.inp.err,.inp.err:focus{border-color:var(--bad);box-shadow:0 0 0 3px rgba(196,50,27,.15)}
 input,select,textarea{font:inherit;color:inherit}
 /* header */
 .hd{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.92);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
@@ -426,7 +430,7 @@ var QOGE='0x0048848cA70eA1560577B4725A84b23B6bC589e2';
 var RPC='https://rpc.quai.network/cyprus1';
 var SCAN='https://quaiscan.io';
 var CHAIN=9n;
-var GAS_BOOST=15n; // claim pays 1.5x the network gas price (x10) - faster pick-up by miners
+var GAS_BOOST=30n; // pays 3x the network gas price (x10) so the transaction is picked up fast; each retry of a claim adds +1.5x
 var GAS_Q=60000n, GAS_T=95000n;           // fallback gas limits (measured: ~55k QUAI to a new address, ~76k QOGE transfer)
 var LS='qoge-gifts';
 var $=function(id){return document.getElementById(id)};
@@ -498,7 +502,7 @@ cardTo:'ТЕБЕ ПОДАРОК С МАРСА',cardToP:'ПОЧТА МАРСА ·
 gasUnk:'считаем…',foot:'Не финансовый совет. Подарки идут из кошелька в кошелёк в сети Quai.',
 errAmt:'Введи сумму.',errBal:'На кошельке не хватает.',leave:'Ссылка на подарок ещё не сохранена. Всё равно уйти?'}};
 /* Quai Gift wording (overrides the old festive texts) */
-Object.assign(D.en,{pvL:'Preview',cardBelow:'Take it below ↓',blipTopT:'On a phone? Make the gift inside the Blip wallet app.',blipClT:'Have Blip on this phone? Open the gift in it.',kick:'Quai · Blip · Pelagus',h1:'Give QUAI in one QR code',
+Object.assign(D.en,{pvL:'Preview',cSlow:'The network is confirming slower than usual. Keep this page open, it keeps checking.',cSlowEnd:'The transfer is sent but not confirmed yet. Check your wallet in a few minutes, or press “Take the gift” again: the new try goes with a higher fee and replaces the stuck one.',cardBelow:'Take it below ↓',blipTopT:'On a phone? Make the gift inside the Blip wallet app.',blipClT:'Have Blip on this phone? Open the gift in it.',kick:'Quai · Blip · Pelagus',h1:'Give QUAI in one QR code',
 sub:'Put QUAI into a card with a QR code. Print it or send the link. They scan it in Blip and the coins go to their wallet. Until it is claimed, you can take it back in My gifts.',
 f1:'Gift',f2:'Total',shareTxt:'A QUAI gift for you 🎁 Open the link to take it:',msgPh:'A gift for you! Welcome to Quai',nmPh:'Anna',
 s1p:'Pick the amount, write who it is for and a wish.',
@@ -507,7 +511,7 @@ xSent:'I just sent a QUAI gift in a QR card, no sign-up. Make one for a friend:'
 tkP:'A short note for the sender. Only they can read it: it is locked with the key from this card.',
 cardTo:'A GIFT FOR YOU',cardName:'For ',cardScan:'Scan with your phone camera to take it',
 foot:'Quai Gift · gifts go wallet to wallet on Quai Network · not financial advice'});
-Object.assign(D.ru,{pvL:'Превью',cardBelow:'Забери его ниже ↓',blipTopT:'С телефона? Сделай подарок прямо в приложении Blip.',blipClT:'Есть Blip на этом телефоне? Открой подарок в нём.',kick:'Quai · Blip · Pelagus',h1:'Подари QUAI одним QR-кодом',
+Object.assign(D.ru,{pvL:'Превью',cSlow:'Сеть подтверждает дольше обычного. Не закрывай страницу, она продолжает проверять.',cSlowEnd:'Перевод отправлен, но ещё не подтверждён. Проверь кошелёк через пару минут или нажми «Забрать подарок» ещё раз: новая попытка пойдёт с комиссией выше и заменит зависшую.',cardBelow:'Забери его ниже ↓',blipTopT:'С телефона? Сделай подарок прямо в приложении Blip.',blipClT:'Есть Blip на этом телефоне? Открой подарок в нём.',kick:'Quai · Blip · Pelagus',h1:'Подари QUAI одним QR-кодом',
 sub:'Положи QUAI в открытку с QR-кодом. Распечатай или отправь ссылку. Получатель сканирует её в Blip, и монеты приходят на его кошелёк. Пока подарок не забрали, его можно вернуть себе в «Моих подарках».',
 f1:'Подарок',f2:'Итого',shareTxt:'Тебе подарок в QUAI 🎁 Открой ссылку, чтобы забрать:',msgPh:'Это тебе подарок! Добро пожаловать в Quai',nmPh:'Аня',
 s1p:'Выбери сумму, напиши, кому подарок, и пожелание.',
@@ -624,7 +628,7 @@ var IS_MOB=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
 var BLIP_OPEN='https://blippay.me/browser?url='+encodeURIComponent('https://www.qoge.fun/gift/');
 var S={sym:'QUAI',t:'q',gp:null,acct:null,balQ:null,balT:null,gift:null,saved:false,timer:null};
 var CHIPS={QUAI:['10','50','100','500'],QOGE:['10000','100000','500000','1000000']};
-function feeFor(sym,gp){if(gp==null)return null;var f=(sym==='QOGE'?(GAS_T+GAS_Q):GAS_Q)*gp*3n/2n,st=10n**17n;return (f+st-1n)/st*st}
+function feeFor(sym,gp){if(gp==null)return null;var f=(sym==='QOGE'?(GAS_T+GAS_Q):GAS_Q)*gp*3n,st=10n**17n;return (f+st-1n)/st*st}
 function curForm(){var a=parseAmt($('amt').value),x=S.sym==='QOGE'?(parseAmt($('extra').value)||0n):0n,f=feeFor(S.sym,S.gp);return{a:a,x:x,f:f,msg:$('msg').value.trim().slice(0,80),nm:$('nm').value.trim().slice(0,24)}}
 function renderForm(){
  document.querySelectorAll('#seg button').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-s')===S.sym)});
@@ -733,7 +737,7 @@ function watchFund(){
 window.addEventListener('beforeunload',function(e){if(S.gift&&!S.saved&&!vis('made')){return}if(S.gift&&!S.saved){e.preventDefault();e.returnValue=T('leave');return T('leave')}});
 
 /* ---------------- claim view ---------------- */
-var C={w:null,o:null,bq:0n,bt:0n,busy:false,timer:null};
+var C={w:null,o:null,bq:0n,bt:0n,busy:false,timer:null,tries:0};
 function dustOf(gp){return GAS_Q*(gp||0n)*12n/10n}
 function giftState(bq,bt,nonce,gp){if(bt>0n||bq>dustOf(gp))return 'ready';return nonce>0?'gone':'empty'}
 function claimInit(o){
@@ -758,40 +762,44 @@ function refreshClaim(){
    if(gs==='gone')showTaken(false);else{stat('cStat','wait',T('cEmpty'));C.timer=setTimeout(refreshClaim,8000)}
   }else{$('cLead').textContent=T('cLead');$('cForm').classList.remove('hide');$('cStat').className='stat hide'}
  }).catch(function(e){stat('cStat','bad',T('cErr')+esc(shortErr(e)));C.timer=setTimeout(refreshClaim,10000)})}
-$('bPaste').onclick=function(){if(navigator.clipboard&&navigator.clipboard.readText)navigator.clipboard.readText().then(function(t){$('to').value=t.trim();$('to').classList.remove('err')}).catch(function(){$('to').focus()});else $('to').focus()};
+$('bPaste').onclick=function(){if(navigator.clipboard&&navigator.clipboard.readText)navigator.clipboard.readText().then(function(t){$('to').value=cleanAddr(t);$('to').classList.remove('err')}).catch(function(){$('to').focus()});else $('to').focus()};
 $('bPel2').onclick=function(){window.pelagus.request({method:'quai_requestAccounts'}).then(function(a){if(a&&a[0]){$('to').value=a[0];$('to').classList.remove('err')}}).catch(function(e){stat('cStat','bad',esc(shortErr(e)))})};
-function sendFromEnv(w,tx){ // sign locally, broadcast raw
- return nonceOf(w.address).then(function(n){
+function sendFromEnv(w,tx){ // sign locally, broadcast raw; 'latest' nonce, so a retry with a higher fee replaces a stuck transfer
+ return rpc('quai_getTransactionCount',[w.address,'latest']).then(function(h){return Number(big(h))}).then(function(n){
   var base={type:0,chainId:CHAIN,from:w.address,to:tx.to,value:tx.value||0n,nonce:n,gasLimit:tx.gasLimit,gasPrice:tx.gasPrice};
   if(tx.data)base.data=tx.data;
   var al=tx.data?rpc('quai_createAccessList',[{from:w.address,to:tx.to,data:tx.data,value:'0x0'},'latest']).then(function(r){return r&&r.accessList||[]}).catch(function(){return []}):Promise.resolve(null);
   return al.then(function(list){if(list)base.accessList=list;return w.signTransaction(q.QuaiTransaction.from(base))});
  }).then(function(raw){return rpc('quai_sendRawTransaction',[raw])})}
+function cleanAddr(v){var m=String(v||'').replace(/[\s\u200b-\u200d\ufeff]/g,'').match(/0x[0-9a-fA-F]{40}/);return m?m[0]:String(v||'').trim()}
+$('to').addEventListener('input',function(){this.classList.remove('err')});
 $('bClaim').onclick=function(){
- var to=$('to').value.trim();
+ var to=cleanAddr($('to').value);$('to').value=to;
  if(isQi(to)){$('to').classList.add('err');stat('cStat','bad',T('cQi'));return}
  if(!isCyprusQuai(to)){$('to').classList.add('err');stat('cStat','bad',T('cAddr'));return}
  if(to.toLowerCase()===C.w.address.toLowerCase())return;
  to=q.getAddress(to);
  C.busy=true;clearTimeout(C.timer);$('bClaim').disabled=true;$('to').disabled=true;
  var w=C.w,a=w.address,hs=[],gp;
- var gp0;gasPrice().then(function(g){gp0=g*11n/10n;gp=g*GAS_BOOST/10n;return Promise.all([qBal(a),tBal(a)])}).then(function(r){
+ var gp0,tr=BigInt(C.tries++),slow=setTimeout(function(){var e=$('cStat');if(C.busy&&e)e.insertAdjacentHTML('beforeend','<div style="margin-top:6px">'+T('cSlow')+'</div>')},45000);
+ gasPrice().then(function(g){gp0=g*11n/10n;gp=g*(GAS_BOOST+15n*tr)/10n;return Promise.all([qBal(a),tBal(a)])}).then(function(r){
   var bq=r[0],bt=r[1],p=Promise.resolve();
   if(bt>0n){p=p.then(function(){stat('cStat','wait','<span class="spin"></span>'+T('c1'));var data=trData(to,bt);
    return est({from:a,to:QOGE,data:data},GAS_T).then(function(gl){gl=gl*12n/10n;if(bq<(gl+GAS_Q)*gp)gp=gp0;if(bq<gl*gp)throw {fee:true};return sendFromEnv(w,{to:QOGE,data:data,gasLimit:gl,gasPrice:gp})})
-   .then(function(h){hs.push(h);stat('cStat','wait','<span class="spin"></span>'+T('c1')+txLink(h));return waitTx(h)})})}
+   .then(function(h){hs.push(h);stat('cStat','wait','<span class="spin"></span>'+T('c1')+txLink(h));return waitTx(h,600000)})})}
   return p.then(function(){return qBal(a)}).then(function(b){
    return est({from:a,to:to,value:'0x1'},GAS_Q).then(function(gl){gl=gl*115n/100n;var fee=gl*gp;
     if(b<=fee*11n/10n){if(bt>0n)return null;throw {fee:true}}
     stat('cStat','wait','<span class="spin"></span>'+T('c2')+hs.map(function(h,i){return txLink(h,hs.length>1?i:null)}).join(''));
-    return sendFromEnv(w,{to:to,value:b-fee,gasLimit:gl,gasPrice:gp}).then(function(h){hs.push(h);return waitTx(h)})})
+    return sendFromEnv(w,{to:to,value:b-fee,gasLimit:gl,gasPrice:gp}).then(function(h){hs.push(h);return waitTx(h,600000)})})
   }).then(function(){return bt});
  }).then(function(bt){
-  C.busy=false;$('cForm').classList.add('hide');$('cLead').textContent='';$('cHelp').classList.add('hide');
+  clearTimeout(slow);C.busy=false;$('cForm').classList.add('hide');$('cLead').textContent='';$('cHelp').classList.add('hide');
   var html=T('cOk')+hs.map(function(h,i){return txLink(h,hs.length>1?i:null)}).join('');
   stat('cStat','ok',html);confetti();gotAdd(a);markClaimed(a);report('claimed',a);$('xRow2').classList.remove('hide');thxInit();if(bt>0n){$('qGuide').classList.remove('hide');$('qgD').open=true;$('qgA').value=to;checkQ()}setTimeout(refreshClaimSilent,4000);
  }).catch(function(e){
-  C.busy=false;$('bClaim').disabled=false;$('to').disabled=false;
+  clearTimeout(slow);C.busy=false;$('bClaim').disabled=false;$('to').disabled=false;
+  if(e&&e.message==='timeout'&&hs.length){stat('cStat','wait',T('cSlowEnd')+hs.map(function(h,i){return txLink(h,hs.length>1?i:null)}).join(''));setTimeout(refreshClaimSilent,5000);return}
   if(e&&e.fee&&!hs.length){
    // the envelope may have been emptied by someone else a moment ago - say so instead of "not enough fee"
    stat('cStat','wait','<span class="spin"></span>');
