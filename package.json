@@ -4,6 +4,7 @@
   "description": "Dependencies for the Vercel functions in api/ (the site itself is static, no build step).",
   "dependencies": {
     "@vercel/og": "^0.6.0",
-    "@noble/hashes": "1.4.0"
+    "@noble/hashes": "1.4.0",
+    "@noble/curves": "1.4.0"
   }
 }
