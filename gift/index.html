@@ -240,6 +240,9 @@ details.man summary{cursor:pointer;color:var(--ink);font-weight:600}
 .lrow:focus-within{border-color:var(--ink);background:#fff}
 .lrow .at{font-weight:800;font-size:20px;color:var(--acc)}
 .lrow input{border:0;outline:0;background:transparent;font-size:18px;font-weight:600;width:100%;min-width:0}
+.blipbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:#0F1419;color:#fff;border-radius:16px;padding:14px 16px;margin-top:20px;font-size:15px;line-height:1.4}
+.blipbar .pill{background:#fff;color:#0F1419;border-color:#fff}
+.cl .blipbar{margin:0 0 16px}
 .ptxt{margin-top:12px;background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:14px 16px;font-size:15px;line-height:1.5;overflow-wrap:anywhere}
 footer.foot{border-top:1px solid var(--line)}
 footer.foot .wrap{padding-top:24px;padding-bottom:24px;display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between;font-size:13px;color:var(--mut)}
@@ -268,6 +271,7 @@ footer.foot .wrap{padding-top:24px;padding-bottom:24px;display:flex;gap:16px;fle
     <span class="eyebrow" data-t="kick"></span>
     <h2 data-t="h1"></h2>
     <p class="lead2" data-t="sub"></p>
+    <div class="blipbar hide" id="blipTop"><span data-t="blipTopT"></span><a class="pill blipA" href="#" data-t="openBlip"></a></div>
    </div>
    <div class="cnt hide" id="cnt"><b id="cntA">0</b><span data-t="cntA"></span><i></i><b id="cntB">0</b><span data-t="cntB"></span></div>
   </div>
@@ -352,6 +356,7 @@ footer.foot .wrap{padding-top:24px;padding-bottom:24px;display:flex;gap:16px;fle
   <div class="cardbox"><canvas id="cv3" width="1200" height="800"></canvas><div class="taken hide" id="cTaken"><span data-t="takenSt"></span></div></div>
   <h2 id="cH"></h2>
   <p class="lead" id="cLead"></p>
+  <div class="blipbar hide" id="blipClaim"><span data-t="blipClT"></span><a class="pill blipA" href="#" data-t="openBlip"></a></div>
   <div id="cForm" class="hide">
    <input class="inp t" id="to" autocomplete="off" spellcheck="false">
    <div class="row" style="margin-top:10px"><button class="btn gh sm" id="bPaste"></button><button class="btn gh sm hide" id="bPel2"></button></div>
@@ -493,7 +498,7 @@ cardTo:'ТЕБЕ ПОДАРОК С МАРСА',cardToP:'ПОЧТА МАРСА ·
 gasUnk:'считаем…',foot:'Не финансовый совет. Подарки идут из кошелька в кошелёк в сети Quai.',
 errAmt:'Введи сумму.',errBal:'На кошельке не хватает.',leave:'Ссылка на подарок ещё не сохранена. Всё равно уйти?'}};
 /* Quai Gift wording (overrides the old festive texts) */
-Object.assign(D.en,{pvL:'Preview',kick:'Quai · Blip · Pelagus',h1:'Give QUAI in one QR code',
+Object.assign(D.en,{pvL:'Preview',cardBelow:'Take it below ↓',blipTopT:'On a phone? Make the gift inside the Blip wallet app.',blipClT:'Have Blip on this phone? Open the gift in it.',kick:'Quai · Blip · Pelagus',h1:'Give QUAI in one QR code',
 sub:'Put QUAI into a card with a QR code. Print it or send the link. They scan it in Blip and the coins go to their wallet. Until it is claimed, you can take it back in My gifts.',
 f1:'Gift',f2:'Total',shareTxt:'A QUAI gift for you 🎁 Open the link to take it:',msgPh:'A gift for you! Welcome to Quai',nmPh:'Anna',
 s1p:'Pick the amount, write who it is for and a wish.',
@@ -502,7 +507,7 @@ xSent:'I just sent a QUAI gift in a QR card, no sign-up. Make one for a friend:'
 tkP:'A short note for the sender. Only they can read it: it is locked with the key from this card.',
 cardTo:'A GIFT FOR YOU',cardName:'For ',cardScan:'Scan with your phone camera to take it',
 foot:'Quai Gift · gifts go wallet to wallet on Quai Network · not financial advice'});
-Object.assign(D.ru,{pvL:'Превью',kick:'Quai · Blip · Pelagus',h1:'Подари QUAI одним QR-кодом',
+Object.assign(D.ru,{pvL:'Превью',cardBelow:'Забери его ниже ↓',blipTopT:'С телефона? Сделай подарок прямо в приложении Blip.',blipClT:'Есть Blip на этом телефоне? Открой подарок в нём.',kick:'Quai · Blip · Pelagus',h1:'Подари QUAI одним QR-кодом',
 sub:'Положи QUAI в открытку с QR-кодом. Распечатай или отправь ссылку. Получатель сканирует её в Blip, и монеты приходят на его кошелёк. Пока подарок не забрали, его можно вернуть себе в «Моих подарках».',
 f1:'Подарок',f2:'Итого',shareTxt:'Тебе подарок в QUAI 🎁 Открой ссылку, чтобы забрать:',msgPh:'Это тебе подарок! Добро пожаловать в Quai',nmPh:'Аня',
 s1p:'Выбери сумму, напиши, кому подарок, и пожелание.',
@@ -606,6 +611,7 @@ function drawCard(cv,o){ // o:{amount,sym,extra,msg,name,link}
   var qs=o.link?300:0,tx=56,tw=W-112-(qs?qs+40:0),y=bh+84;
   if(o.name){c.fillStyle='#0F1419';c.font='800 46px Inter,sans-serif';var nmT=T('cardName')+o.name;while(c.measureText(nmT).width>tw&&nmT.length>4)nmT=nmT.slice(0,-1);c.fillText(nmT,tx,y);y+=26}
   if(o.msg){c.fillStyle='#536471';fitMsg(c,o.msg,tx,y-6,tw,'400 {f}px Inter,sans-serif',32,20,1.35,o.link?H-120:H-50)}
+  if(!o.link){c.fillStyle='#536471';c.font='600 40px Inter,sans-serif';c.fillText(T('cardBelow'),tx,H-62)}
   if(o.link){c.fillStyle='#536471';c.font='500 22px Inter,sans-serif';c.fillText(T('cardScan'),tx,H-58);
    c.fillStyle='#0F1419';c.font='600 18px "JetBrains Mono",monospace';c.textAlign='right';c.fillText('QOGE.FUN/GIFT',W-56-qs-40,H-58);c.textAlign='left';
    var qx=W-56-qs,qy=bh+(H-bh-qs)/2;drawQR(c,o.link,qx,qy,qs,null,'#0F1419');c.strokeStyle='#E6E9EB';c.lineWidth=2;rr(c,qx,qy,qs,qs,qs*.08);c.stroke()}
@@ -923,6 +929,8 @@ function route(){
 }
 function renderAll(){if(vis('create'))renderForm();if(vis('made'))renderMade();if(vis('claim')&&C.o){$('cH').textContent=T('cTitle');refreshClaim()}if(vis('my'))renderMy()}
 window.addEventListener('hashchange',route);
+function blipLinks(){var on=IS_MOB&&!blipP(),u='https://blippay.me/browser?url='+encodeURIComponent(location.href);document.querySelectorAll('.blipA').forEach(function(x){x.href=u});$('blipTop').classList.toggle('hide',!on);$('blipClaim').classList.toggle('hide',!on||!vis('claim'))}
+window.addEventListener('hashchange',function(){setTimeout(blipLinks,0)});
 
 /* ---------------- full screen postcard ---------------- */
 document.querySelectorAll('.cardbox').forEach(function(bx){bx.style.cursor='zoom-in';bx.addEventListener('click',function(){
@@ -936,7 +944,7 @@ document.querySelectorAll('.cardbox').forEach(function(bx){bx.style.cursor='zoom
  var close=function(){lb.remove();document.removeEventListener('keydown',esc)};var esc=function(e){if(e.key==='Escape')close()};
  lb.onclick=close;document.addEventListener('keydown',esc)})});
 $('amt').value=CHIPS.QUAI[1];
-applyLang();route();loadGas();checkOld();checkThx();(backfill()||Promise.resolve()).then(loadStats,loadStats);setInterval(loadGas,60000);
+applyLang();route();blipLinks();loadGas();checkOld();checkThx();(backfill()||Promise.resolve()).then(loadStats,loadStats);setInterval(loadGas,60000);
 if(window.pelagus&&!blipP())window.pelagus.request({method:'quai_accounts'}).then(function(a){if(a&&a[0]){S.acct=a[0];refreshBal().then(function(){if(vis('create'))renderForm()})}}).catch(function(){});
 })();
 </script>
