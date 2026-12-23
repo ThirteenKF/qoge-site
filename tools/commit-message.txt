@@ -1,1 +1,1 @@
-Gift: 3x claim fee, retries replace a stuck transfer, wait up to 10 min; Open in Blip on phones
+Gift: sender pays the old 1.5x fee again (Pelagus send was failing)

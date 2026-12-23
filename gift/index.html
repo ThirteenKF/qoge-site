@@ -718,7 +718,7 @@ $('bFund').onclick=function(){
   stat('fStat','wait','<span class="spin"></span>'+T('w1'));
   var bp=new q.BrowserProvider(window.pelagus);
   return bp.getSigner(acct).then(function(signer){
-   var p=Promise.resolve(),hs=[],ov=S.gp?{gasPrice:S.gp*GAS_BOOST/10n}:{};
+   var p=Promise.resolve(),hs=[],ov=S.gp?{gasPrice:S.gp*15n/10n}:{};   // sender's own wallet: same 1.5x as before (Pelagus)
    if(g.sym==='QOGE'){p=p.then(function(){var c=new q.Contract(QOGE,['function transfer(address to,uint256 amount) returns (bool)'],signer);return c.transfer(g.a,BigInt(g.amt),ov)}).then(function(tx){hs.push(tx.hash)})}
    return p.then(function(){return signer.sendTransaction(Object.assign({from:acct,to:g.a,value:giftQTotal(g)},ov))}).then(function(tx){hs.push(tx.hash);return hs})});
  }).then(function(hs){stat('fStat','wait','<span class="spin"></span>'+T('w2')+hs.map(function(h,i){return txLink(h,hs.length>1?i:null)}).join(''));watchFund()})
