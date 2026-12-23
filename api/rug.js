@@ -222,7 +222,10 @@ export default async function handler(req, ctx) {
     if (c && age < 240000) return json({ ...c.v, cachedAt: c.t }, 200, LIST_CC);
     // an older copy (up to 2 days, e.g. after a quiet night) is still served at once; the page asks again in a few
     // seconds when cachedAt is old, and gets the copy rebuilt here in the background
-    if (c && age < 48 * 3600e3 && ctx && typeof ctx.waitUntil === 'function') { ctx.waitUntil(rebuild()); return json({ ...c.v, cachedAt: c.t }, 200, 'public, max-age=10, s-maxage=20'); }
+    // keep the function alive for the background rebuild: ctx.waitUntil when given, else Vercel's request context
+    // (what @vercel/functions' waitUntil uses); without either, fall through and build in the request as before
+    const wu = ctx && typeof ctx.waitUntil === 'function' ? p => ctx.waitUntil(p) : (() => { try { const rc = globalThis[Symbol.for('@vercel/request-context')]; const w = rc && rc.get && rc.get(); return w && typeof w.waitUntil === 'function' ? p => w.waitUntil(p) : null; } catch (e) { return null; } })();
+    if (c && age < 48 * 3600e3 && wu) { wu(rebuild()); return json({ ...c.v, cachedAt: c.t }, 200, 'public, max-age=10, s-maxage=20'); }
     try { const v = await screenerList(); await listToCache(v); return json(v, 200, LIST_CC); }
     catch (e) {
       if (c) return json(c.v, 200, 'public, max-age=60, s-maxage=60');

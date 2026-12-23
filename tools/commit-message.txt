@@ -1,1 +1,1 @@
-Gift: fee reserve back to 1.5x (was 3x by mistake)
+Screener: circulating vs max bar, max supply card, FDV by max supply; list refresh in background
