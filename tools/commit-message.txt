@@ -1,1 +1,1 @@
-Quai dashboard: fix "by about over 50%" wording in the liquidity note
+Quai dashboard audit: clearer burn vs revenue wording, grants in Hashference funding, labels, hide broken exchange depth

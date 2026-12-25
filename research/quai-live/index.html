@@ -434,9 +434,9 @@ var T = {
 evBurn:'Last burn', evBurnV:function(b,d){return date(b.t)+' · '+num(b.quai)+' QUAI · '+ago(d);},
   evUnl:'Next unlock', evUnlV:function(u,d){return date(u.t)+' · '+num(u.quai)+' QUAI · '+inDays(d);},
   evLeak:'Transfers out of SOAP not burned', evLeakV:function(t){return t?'none since '+date(t):'none';},
-  vBuy:'SOAP buyback: share of its revenue burned', vInf:'Supply growth, 12 months', vLiq:'Liquidity in order books', vDem:'Demand: Hashference',
+  vBuy:'SOAP buyback: share of its revenue burned', vInf:'Supply growth, next 12 months', vLiq:'Liquidity in order books', vDem:'Demand: Hashference',
   stGood:'Working', stWarn:'Watch', stBad:'Risk', stUp:'Growing', stFlat:'Flat', stDown:'Falling',
-  vBuyP:function(r,c){return 'In 30 days, '+usd(r.last30.burnedUsd)+' of the '+usd(r.last30.revenue)+' revenue went to burns (all time: '+pct(r.burnShare)+').'+(c!=null?' That is money, not coins: burns offset only '+pct(c)+' of the new QUAI, see “New coins offset by burns”.':'');},
+  vBuyP:function(r,c){return 'In 30 days, burns were worth '+usd(r.last30.burnedUsd)+' against '+usd(r.last30.revenue)+' of revenue'+(r.last30.burnedUsd>r.last30.revenue?', more than the period brought in':'')+' (all time: '+pct(r.burnShare)+').'+(c!=null?' That is money, not coins: burns offset only '+pct(c)+' of the new QUAI, see “New coins offset by burns”.':'');},
   vInfP:function(n,u){return 'Mining minus burns gives '+pctS(n)+', genesis unlocks add '+pctS(u)+' over 12 months.';},
   vLiqP:function(m){ var ir=m.impactReal&&m.impactReal[1], dl=m.depthLive;
     var s='This is how much sellers have placed for sale right next to the price (within +2%) on all exchanges combined'+(m.mcap?' — <b>'+pct2(m.depthUp/m.mcap)+'</b> of the market cap':'')+'. The bigger it is, the calmer the price stays on large trades. ';
@@ -509,10 +509,10 @@ evBurn:'Last burn', evBurnV:function(b,d){return date(b.t)+' · '+num(b.quai)+' 
   tkSrc:'source', tkLess:'Hide', tkMore:function(n){return 'Show '+n+' more';}, tkTile:'may be out of date: tokenomics change',
   shr:'Share', shrX:'Post on X', shrImg:'Download picture', shrCopy:'Copy link', shrCopied:'Link copied ✓', shrTail:'Live Quai data by QNN',
   hfReq:'Hashference requests, 30 d', hf7:'Last 7 full days', hf7D:function(b){return 'requests vs '+num(b)+' the week before';},
-  hfDevT:'Devices paying with mining', hfDevD:function(h){return (h.devicesConnected!=null?'connected now: '+num(h.devicesConnected)+' · ':'')+'mining shares in 30 d: '+num(h.shares30);},
+  hfDevT:'Devices paying with mining, 7 d', hfDevD:function(h){return (h.devicesConnected!=null?'connected now: '+num(h.devicesConnected)+' · ':'')+'mining shares in 30 d: '+num(h.shares30);},
   hfLongSub:function(f,n){return 'our day archive since '+dayLabel(f)+' + hashference.com · '+n+' days · today partial';},
   hfModel:'Model', hfApp:'App', hfReqs:'Requests', hfToks:'Tokens', hfShare:'Share', hfSharesT:'shares', hfDevs:'devices', hfX4:'x402 payments',
-  hfStakeWait:function(d){return 'Recording since '+d+' — the chart appears after 3 days.';}, hfAt:function(t){return 'hashference.com data from '+new Date(t).toLocaleString(loc(),{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});}, hfTok:'AI tokens processed', hfTokD:'by Hashference, last 30 days', hfDev:function(n){return n+' active devices in 7 days';}, hfFund:'Hashference credit from staking', hfFundD:function(f){return 'QUAI staking '+pct(f.staking)+' · QUAI/Qi deposits '+pct(f.deposits)+' · mining '+pct(f.mining);},
+  hfStakeWait:function(d){return 'Recording since '+d+' — the chart appears after 3 days.';}, hfAt:function(t){return 'hashference.com data from '+new Date(t).toLocaleString(loc(),{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});}, hfTok:'AI tokens processed', hfTokD:'by Hashference, last 30 days', hfDev:function(n){return n+' active devices in 7 days';}, hfFund:'Hashference credit from staking', hfFundD:function(f){return (f.grants!=null?'free grants '+pct(f.grants)+' · ':'')+'QUAI staking '+pct(f.staking)+' · QUAI/Qi deposits '+pct(f.deposits)+' · mining '+pct(f.mining);},
   stk:'Staked in Hashference', stkD:function(p){return 'QUAI locked for AI credit ('+p+')';},
   x402:'x402 Work payments, 30 d', x402D:function(x){return 'of them Hashference: '+x.hashference+' · services: '+x.services;},
   txs:'Transactions today', txsAll:'Transactions, all time', addrD:function(n){return [n.addresses?'Quai addresses: '+num(n.addresses):'',n.qiAddresses?'Qi addresses: '+num(n.qiAddresses):''].filter(Boolean).join(' · ');}, txsD:function(n){return 'all time: '+num(n.totalTx)+(n.addresses?' · addresses: '+num(n.addresses):'');},
@@ -530,9 +530,9 @@ evBurn:'Last burn', evBurnV:function(b,d){return date(b.t)+' · '+num(b.quai)+' 
 evBurn:'Последнее сжигание', evBurnV:function(b,d){return date(b.t)+' · '+num(b.quai)+' QUAI · '+ago(d);},
   evUnl:'Следующий разлок', evUnlV:function(u,d){return date(u.t)+' · '+num(u.quai)+' QUAI · '+inDays(d);},
   evLeak:'Переводы с SOAP не на сжигание', evLeakV:function(t){return t?'нет с '+date(t):'нет';},
-  vBuy:'Выкуп SOAP: сколько выручки сожжено', vInf:'Рост предложения за год', vLiq:'Ликвидность в стаканах', vDem:'Спрос: Hashference',
+  vBuy:'Выкуп SOAP: сколько выручки сожжено', vInf:'Рост предложения за следующие 12 месяцев', vLiq:'Ликвидность в стаканах', vDem:'Спрос: Hashference',
   stGood:'Работает', stWarn:'Внимание', stBad:'Риск', stUp:'Растёт', stFlat:'Стоит', stDown:'Падает',
-  vBuyP:function(r,c){return 'За 30 дней на сжигание ушло '+usd(r.last30.burnedUsd)+' из '+usd(r.last30.revenue)+' выручки (за всё время — '+pct(r.burnShare)+').'+(c!=null?' Это про деньги, а не про монеты: новых QUAI сжигание перекрывает только '+pct(c)+' — см. «Сколько новых монет сгорает».':'');},
+  vBuyP:function(r,c){return 'За 30 дней сожжено QUAI на '+usd(r.last30.burnedUsd)+' при выручке '+usd(r.last30.revenue)+(r.last30.burnedUsd>r.last30.revenue?', то есть больше, чем пришло за этот период':'')+' (за всё время — '+pct(r.burnShare)+').'+(c!=null?' Это про деньги, а не про монеты: новых QUAI сжигание перекрывает только '+pct(c)+' — см. «Сколько новых монет сгорает».':'');},
   vInfP:function(n,u){return 'Майнинг за вычетом сжигания даёт '+pctS(n)+', разлоки генезиса ещё '+pctS(u)+' за 12 месяцев.';},
   vLiqP:function(m){ var ir=m.impactReal&&m.impactReal[1], dl=m.depthLive;
     var s='Столько денег продавцы выставили на продажу совсем рядом с ценой (до +2%) на всех биржах вместе'+(m.mcap?' — это <b>'+pct2(m.depthUp/m.mcap)+'</b> капитализации':'')+'. Чем больше эта сумма, тем спокойнее цена переносит крупные сделки. ';
@@ -605,10 +605,10 @@ evBurn:'Последнее сжигание', evBurnV:function(b,d){return date(
   tkSrc:'источник', tkLess:'Свернуть', tkMore:function(n){return 'Ещё '+n;}, tkTile:'может быть устаревшим: изменилась токеномика',
   shr:'Поделиться', shrX:'Опубликовать в X', shrImg:'Скачать картинку', shrCopy:'Скопировать ссылку', shrCopied:'Ссылка скопирована ✓', shrTail:'Живые данные Quai от QNN',
   hfReq:'Запросы к Hashference, 30 дн.', hf7:'7 полных дней', hf7D:function(b){return 'запросов против '+num(b)+' неделей раньше';},
-  hfDevT:'Устройства, платящие майнингом', hfDevD:function(h){return (h.devicesConnected!=null?'подключено сейчас: '+num(h.devicesConnected)+' · ':'')+'майнинговых шар за 30 дн.: '+num(h.shares30);},
+  hfDevT:'Устройства, платящие майнингом, 7 дн.', hfDevD:function(h){return (h.devicesConnected!=null?'подключено сейчас: '+num(h.devicesConnected)+' · ':'')+'майнинговых шар за 30 дн.: '+num(h.shares30);},
   hfLongSub:function(f,n){return 'наш архив по дням с '+dayLabel(f)+' + hashference.com · '+n+' дн. · сегодня неполный';},
   hfModel:'Модель', hfApp:'Приложение', hfReqs:'Запросы', hfToks:'Токены', hfShare:'Доля', hfSharesT:'шар', hfDevs:'устройств', hfX4:'оплат x402',
-  hfStakeWait:function(d){return 'Запись идёт с '+d+' — график появится через 3 дня.';}, hfAt:function(t){return 'данные hashference.com на '+new Date(t).toLocaleString(loc(),{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});}, hfTok:'Обработано ИИ-токенов', hfTokD:'Hashference за 30 дней', hfDev:function(n){return 'активных устройств за 7 дней: '+n;}, hfFund:'Кредиты Hashference из стейкинга', hfFundD:function(f){return 'стейкинг QUAI '+pct(f.staking)+' · пополнения QUAI/Qi '+pct(f.deposits)+' · майнинг '+pct(f.mining);},
+  hfStakeWait:function(d){return 'Запись идёт с '+d+' — график появится через 3 дня.';}, hfAt:function(t){return 'данные hashference.com на '+new Date(t).toLocaleString(loc(),{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});}, hfTok:'Обработано ИИ-токенов', hfTokD:'Hashference за 30 дней', hfDev:function(n){return 'активных устройств за 7 дней: '+n;}, hfFund:'Кредиты Hashference из стейкинга', hfFundD:function(f){return (f.grants!=null?'бесплатные гранты '+pct(f.grants)+' · ':'')+'стейкинг QUAI '+pct(f.staking)+' · пополнения QUAI/Qi '+pct(f.deposits)+' · майнинг '+pct(f.mining);},
   stk:'В стейкинге Hashference', stkD:function(p){return 'QUAI заблокировано ради ИИ-кредитов ('+p+')';},
   x402:'Оплаты x402 Work, 30 дн.', x402D:function(x){return 'из них Hashference: '+x.hashference+' · сервисов: '+x.services;},
   txs:'Транзакций сегодня', txsAll:'Транзакций за всё время', addrD:function(n){return [n.addresses?'адресов Quai: '+num(n.addresses):'',n.qiAddresses?'адресов Qi: '+num(n.qiAddresses):''].filter(Boolean).join(' · ');}, txsD:function(n){return 'всего: '+num(n.totalTx)+(n.addresses?' · адресов: '+num(n.addresses):'');},
@@ -1045,7 +1045,7 @@ function render(){
     if(m.depthLive) h4+=tile(t('depthFar'),usd(m.depthLive.up10),T[L].depthFarD(m.depthLive,m.booksEx||[]));
     $('impactTiles').innerHTML=h4;
     $('exTable').innerHTML='<table><thead><tr><th>'+t('ex')+'</th><th>'+t('pair')+'</th><th>'+t('vol')+'</th><th>'+t('spread')+'</th><th>'+t('dUp')+'</th><th>'+t('dDn')+'</th></tr></thead><tbody>'+
-      m.tickers.slice().sort(function(a,b){return b.vol-a.vol;}).map(function(k){return '<tr><td>'+esc(k.ex)+'</td><td class="mono">'+esc(k.pair)+'</td><td>'+usd(k.vol)+'</td><td>'+(k.spread!=null?dc(k.spread.toFixed(2))+'%':'—')+'</td><td>'+usd(k.up)+'</td><td>'+usd(k.down)+'</td></tr>';}).join('')+
+      m.tickers.slice().sort(function(a,b){return b.vol-a.vol;}).map(function(k){return '<tr><td>'+esc(k.ex)+'</td><td class="mono">'+esc(k.pair)+'</td><td>'+usd(k.vol)+'</td><td>'+(k.spread!=null?dc(k.spread.toFixed(2))+'%':'—')+'</td><td>'+(k.up!=null&&k.up<1?'—':usd(k.up))+'</td><td>'+(k.down!=null&&k.down<1?'—':usd(k.down))+'</td></tr>';}).join('')+
       (D.dex?'<tr><td>Quainance (DEX)</td><td class="mono">QUAI/USDT</td><td>—</td><td>'+(L==='ru'?'комиссия 0,30%':'0.30% fee')+'</td><td>'+usd(D.dex.depthUp)+'</td><td>'+usd(D.dex.depthDown)+'</td></tr>':'')+'</tbody></table>'; }
   var dx=D.dex;
   if(dx){ var h6='';
