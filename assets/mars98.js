@@ -630,7 +630,7 @@
       b.querySelectorAll('[data-v]').forEach(function (k) { k.onclick = function () { if (k.dataset.v === 'max') { if (WAL.qoge != null) $('.q-inp').value = String(Number(WAL.qoge / 10n ** 12n) / 1e6); } else $('.q-inp').value = k.dataset.v; }; });
       $('.q-sw').onclick = function () { openSwap(); };
       LAUNCH_PRE = null;
-      var G = sceneInit($('canvas'), w);
+      var G = sceneInit($('canvas'), w); G.best = st.best || 0;
       w.log(t('ready'));
       function busy(x) { $('.q-burn').disabled = x; }
       $('.q-burn').onclick = function () {
@@ -647,7 +647,7 @@
           return waitTx(h).then(function () {
             st.burned = (BigInt(st.burned || 0) + amt).toString(); stSave(st); stats();
             w.log(t('bOk') + fq(amt) + ' QOGE' + txA(h), 'ok'); refresh(); loadDead(); passAfterBurn(); setTimeout(function () { var m = S.wins.mission; if (m && m.reload) m.reload(); }, 15000);
-            G.launch(Number(amt / 10n ** 18n), function (apex) { if (apex > (st.best || 0)) { st.best = Math.round(apex); stSave(st); } stats(); });
+            G.launch(Number(amt / 10n ** 18n), function (apex) { if (apex > (st.best || 0)) { st.best = Math.round(apex); stSave(st); } G.best = st.best || 0; stats(); });
           });
         }).catch(function (e) { w.log(esc(shortErr(e)), 'bad'); }).then(function () { busy(false); });
       };
@@ -811,18 +811,42 @@
       var a = c.alt, la = Math.log10(1 + a / 20) / Math.log10(1 + 120000 / 20);   // 0 on the ground .. 1 at ~120 000 km
       // sky: dusty butterscotch on the ground, black in space
       var sky = x.createLinearGradient(0, 0, 0, H), k = Math.min(1, la * 1.8);
-      sky.addColorStop(0, 'rgb(' + Math.round(196 * (1 - k) + 4) + ',' + Math.round(120 * (1 - k) + 4) + ',' + Math.round(80 * (1 - k) + 12) + ')');
-      sky.addColorStop(1, 'rgb(' + Math.round(232 * (1 - k) + 10) + ',' + Math.round(160 * (1 - k) + 8) + ',' + Math.round(110 * (1 - k) + 16) + ')');
+      var mix = function (g, sp) { return 'rgb(' + g.map(function (v, i) { return Math.round(v * (1 - k) + sp[i] * k); }).join(',') + ')'; };
+      sky.addColorStop(0, mix([27, 20, 48], [4, 4, 12])); sky.addColorStop(.55, mix([107, 58, 74], [6, 6, 16])); sky.addColorStop(1, mix([200, 116, 74], [10, 8, 18]));
       x.fillStyle = sky; x.fillRect(0, 0, W, H);
-      x.fillStyle = '#fff'; G.stars.forEach(function (p) { x.globalAlpha = Math.min(1, k * 1.3) * (.4 + .6 * Math.abs(Math.sin(now / 900 + p[0] * 20))); x.fillRect(p[0] * W, p[1] * H, p[2], p[2]); }); x.globalAlpha = 1;
+      x.fillStyle = '#fff'; G.stars.forEach(function (p) { if (p[1] > .62 && k < .3) return; x.globalAlpha = Math.min(1, .25 + k * 1.1) * (.4 + .6 * Math.abs(Math.sin(now / 900 + p[0] * 20))); x.fillRect(p[0] * W, p[1] * H, p[2], p[2]); }); x.globalAlpha = 1;
       // Earth: a blue dot that grows a little near the top of the flight
       var er = 3 + 5 * la; x.fillStyle = '#3aa6d9'; x.globalAlpha = .35 + .65 * k; x.beginPath(); x.arc(W * .84, H * .16, er, 0, 7); x.fill(); x.fillStyle = '#fff'; x.globalAlpha *= .6; x.beginPath(); x.arc(W * .84 - er * .3, H * .16 - er * .3, er * .3, 0, 7); x.fill(); x.globalAlpha = 1;
       x.fillStyle = 'rgba(255,255,255,.55)'; x.font = '10px Tahoma,Arial'; x.fillText(RU() ? 'Земля' : 'Earth', W * .84 + er + 4, H * .16 + 3);
       // Mars below: a huge disc that shrinks with altitude
       var R = W * 3 / (1 + a / 300), top = Math.max(H * .38 + 44, H - 34 - Math.min(H * .55, la * H * .9));
-      var my = top + R; var mg = x.createRadialGradient(W / 2, my - R * .2, R * .2, W / 2, my, R);
-      mg.addColorStop(0, '#d0643a'); mg.addColorStop(1, '#8a2f17'); x.fillStyle = mg; x.beginPath(); x.arc(W / 2, my, R, 0, 7); x.fill();
-      if (a < 40) { x.fillStyle = 'rgba(70,25,10,.35)'; for (var q = 0; q < 7; q++) { x.beginPath(); x.ellipse((q * 137 % 100) / 100 * W, top + 12 + (q % 3) * 7, 22 + q * 3, 4, 0, 0, 7); x.fill(); } x.fillStyle = '#5a5a5a'; x.fillRect(W / 2 - 26, top - 4, 52, 6); }
+      var my = top + R, low = Math.max(0, 1 - a / 60);   // 1 at the pad, 0 above ~60 km
+      if (low > 0) {
+        // Martian sunsets are blue: a small pale sun with a blue glow just above the hills
+        var sx = W * .76, sy = top - 26, sg = x.createRadialGradient(sx, sy, 0, sx, sy, 70);
+        sg.addColorStop(0, 'rgba(232,244,255,' + low + ')'); sg.addColorStop(.25, 'rgba(143,196,255,' + (.8 * low) + ')'); sg.addColorStop(1, 'rgba(74,127,208,0)');
+        x.fillStyle = sg; x.beginPath(); x.arc(sx, sy, 70, 0, 7); x.fill();
+        x.fillStyle = 'rgba(244,250,255,' + low + ')'; x.beginPath(); x.arc(sx, sy, 6, 0, 7); x.fill();
+        // far hills
+        x.globalAlpha = low; x.fillStyle = '#7a3a26'; x.beginPath(); x.moveTo(0, top + 2);
+        [[.1, -16], [.2, -8], [.3, -40], [.4, -12], [.53, -20], [.68, -4], [.84, -18], [1, -2]].forEach(function (h) { x.lineTo(W * h[0], top + h[1]); });
+        x.lineTo(W, top + 30); x.lineTo(0, top + 30); x.closePath(); x.fill(); x.globalAlpha = 1;
+      }
+      var mg = x.createRadialGradient(W / 2, my - R * .2, R * .2, W / 2, my, R);
+      mg.addColorStop(0, '#c8602e'); mg.addColorStop(1, '#8a2f17'); x.fillStyle = mg; x.beginPath(); x.arc(W / 2, my, R, 0, 7); x.fill();
+      if (a < 40) {
+        x.fillStyle = 'rgba(70,25,10,.35)'; for (var q = 0; q < 7; q++) { x.beginPath(); x.ellipse((q * 137 % 100) / 100 * W, top + 12 + (q % 3) * 7, 22 + q * 3, 4, 0, 0, 7); x.fill(); }
+        x.fillStyle = '#3a2420'; x.fillRect(W / 2 - 34, top - 4, 68, 6);
+        // launch tower: a lattice to the left of the pad
+        var tx = W / 2 - 30, th = 78; x.strokeStyle = '#2b1a18'; x.lineWidth = 2; x.beginPath();
+        x.moveTo(tx - 10, top - 4); x.lineTo(tx - 10, top - 4 - th); x.moveTo(tx, top - 4); x.lineTo(tx, top - 4 - th);
+        for (var z = 0; z < th - 6; z += 13) { x.moveTo(tx - 10, top - 4 - z); x.lineTo(tx, top - 17 - z); x.moveTo(tx, top - 4 - z); x.lineTo(tx - 10, top - 17 - z); }
+        if (!G.running || s < 1.2) { x.moveTo(tx, top - 4 - th * .72); x.lineTo(tx + 12, top - 4 - th * .72); x.moveTo(tx, top - 4 - th * .35); x.lineTo(tx + 12, top - 4 - th * .35); }
+        x.stroke();
+        // exhaust smoke at the pad
+        var sm = G.running ? Math.min(1, s / 1.2) * Math.max(0, 1 - Math.max(0, s - 3) / 4) : .35;
+        if (sm > 0) { x.fillStyle = 'rgba(233,220,203,' + (.85 * sm) + ')'; [[-22, 0, 26, 8], [20, 2, 24, 7], [0, -5, 18, 8], [-46, 4, 18, 5], [44, 5, 18, 5]].forEach(function (c2) { var gr = G.running ? 1 + Math.min(2, s * .6) : 1; x.beginPath(); x.ellipse(W / 2 + c2[0] * gr, top + c2[1], c2[2] * gr, c2[3] * gr, 0, 0, 7); x.fill(); }); }
+      }
       // rocket position: rises from the pad to ~35% of the height, then stays while the world moves
       var ry = top - 28 - Math.min(1, a / 15) * (top - 28 - H * .38), ang = c.flip ? Math.PI : (G.running && !c.landed && !c.thrust && s > c.T1 + 1.6 && false ? 0 : 0);
       if (G.running && !c.landed && curve(s).flip) ang = Math.PI;
@@ -830,6 +854,13 @@
       if (c.landed && G.running) { var ls = s - (c.T1 + 1.6 + 2 * G.f + 2.4); if (ls < 1.4) { x.fillStyle = 'rgba(180,90,50,' + (0.6 * (1 - ls / 1.4)) + ')'; x.beginPath(); x.ellipse(W / 2, top, 20 + ls * 60, 6 + ls * 14, 0, 0, 7); x.fill(); } }
       if (c.landed && G.running) { ang = .5; ry = top - 12; }
       rocket(W / 2 + shake, ry, Math.max(.8, Math.min(1.25, H / 260)), ang, c.thrust, now / 1000);
+      // altitude scale on the right edge: log scale, the record is a gold mark
+      var y0 = H - 40, y1 = 24, sc = function (km) { return y0 - (y0 - y1) * Math.log10(1 + km / 20) / Math.log10(1 + 120000 / 20); };
+      x.strokeStyle = 'rgba(230,211,184,.45)'; x.lineWidth = 1; x.beginPath(); x.moveTo(W - 12, y1); x.lineTo(W - 12, y0); x.stroke();
+      x.fillStyle = 'rgba(230,211,184,.8)'; x.font = '9px Tahoma,Arial'; x.textAlign = 'right';
+      [[100, '100'], [1000, '1 000'], [10000, '10 000'], [100000, '100 000']].forEach(function (m) { var yy = sc(m[0]); x.fillRect(W - 16, yy, 8, 1); x.fillText(m[1] + ' ' + t('km'), W - 20, yy + 3); });
+      if (G.best > 0) { var yb = sc(G.best); x.fillStyle = '#ffd27a'; x.fillRect(W - 20, yb - 1, 16, 2); x.fillText((RU() ? 'рекорд ' : 'best ') + kmTxt(G.best), W - 24, yb - 4); }
+      x.fillStyle = '#5bd16a'; var ya = sc(a); x.beginPath(); x.moveTo(W - 13, ya); x.lineTo(W - 21, ya - 4); x.lineTo(W - 21, ya + 4); x.closePath(); x.fill(); x.textAlign = 'left';
       // HUD
       x.fillStyle = 'rgba(0,0,0,.55)'; x.fillRect(8, 8, 172, 62); x.fillStyle = '#5bd16a'; x.font = 'bold 12px "IBM Plex Mono",Consolas,monospace';
       x.fillText(t('alt') + ': ' + kmTxt(a), 14, 24); x.fillText(t('vel') + ': ' + c.v.toFixed(2) + ' km/s', 14, 40);
