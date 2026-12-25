@@ -468,7 +468,7 @@
     impHi: 'Пул маленький: такая сумма сильно сдвинет цену.', swNote: 'Обмен идёт напрямую в пул QOGE/WQUAI через роутер Quainance. Транзакцию подписываешь ты сам в своём кошельке.',
     toLaunch: '🚀 Сжечь в LAUNCH.EXE', fuelL: 'Топливо: сколько QOGE сжечь', test: 'Пробный запуск (бесплатно)', burnGo: '🔥 Жечь топливо',
     agree: 'Понимаю: QOGE уйдут на адрес 0x…dEaD и сгорят навсегда. Ракета никогда не улетает с Марса — это ритуал сжигания, призов нет.',
-    mustAgree: 'Сначала поставь галочку.', bWait: 'Подтверди сжигание в кошельке…', bConf: 'Сжигаем… ждём подтверждения в сети', bOk: 'Сожжено: ',
+    mustAgree: 'Сначала поставь галочку.', bWait: 'Подтверди сжигание в кошельке…', bConf: 'Старт! Сеть подтверждает сжигание', bOk: 'Сожжено: ',
     best: 'Твой рекорд', mine: 'Ты сжёг', all: 'Всего на адресе сжигания', alt: 'Высота', vel: 'Скорость', esc: 'нужно 5,03 км/с', fuelP: 'Топливо',
     out: 'ТОПЛИВО КОНЧИЛОСЬ', apex: 'Высшая точка: ', km: 'км', back: 'Ракета вернулась на Марс.',
     fails: ['Не хватило совсем чуть-чуть…', 'Гравитация Марса: 1, Доги: 0', 'Нужно больше топлива!', 'Почти! Марс не отпускает.', 'Доги машет Земле из иллюминатора и летит обратно.', 'Ещё немного — и было бы на Землю…'],
@@ -479,7 +479,7 @@
     impHi: 'The pool is small: this amount moves the price a lot.', swNote: 'The swap goes straight into the QOGE/WQUAI pool through the Quainance router. You sign the transaction yourself in your wallet.',
     toLaunch: '🚀 Burn it in LAUNCH.EXE', fuelL: 'Fuel: how much QOGE to burn', test: 'Test launch (free)', burnGo: '🔥 Burn fuel',
     agree: 'I understand: the QOGE goes to 0x…dEaD and is burned forever. The rocket never escapes Mars — this is a burn ritual, there are no prizes.',
-    mustAgree: 'Tick the box first.', bWait: 'Confirm the burn in your wallet…', bConf: 'Burning… waiting for the network', bOk: 'Burned: ',
+    mustAgree: 'Tick the box first.', bWait: 'Confirm the burn in your wallet…', bConf: 'Liftoff! The network is confirming the burn', bOk: 'Burned: ',
     best: 'Your best', mine: 'You burned', all: 'Total in the burn address', alt: 'Altitude', vel: 'Speed', esc: 'need 5.03 km/s', fuelP: 'Fuel',
     out: 'OUT OF FUEL', apex: 'Highest point: ', km: 'km', back: 'The rocket fell back to Mars.',
     fails: ['So close…', 'Mars gravity: 1, Doge: 0', 'Need more fuel!', 'Almost! Mars will not let go.', 'Doge waves at Earth through the window and falls back.', 'A bit more and it would reach Earth…'],
@@ -517,7 +517,7 @@
       return rpc('quai_getTransactionReceipt', [h]).catch(function () { return null; }).then(function (r) {
         if (r) { if (r.status === '0x1' || r.status === 1) return r; throw new Error(RU() ? 'Транзакция не прошла' : 'Transaction failed'); }
         if (Date.now() > end) throw new Error(RU() ? 'Сеть долго не подтверждает. Проверь транзакцию в обозревателе.' : 'The network is slow. Check the transaction in the explorer.');
-        return new Promise(function (ok) { setTimeout(ok, 3000); }).then(poll);
+        return new Promise(function (ok) { setTimeout(ok, 1500); }).then(poll);
       });
     })();
   }
@@ -644,11 +644,18 @@
           return passTag().then(function (tg) { return send(CHN.qoge, '0xa9059cbb' + pad(CHN.dead) + u(amt + tg)); });   // + tag in the last wei links Discord (QOGE Pass)
         }).then(function (h) {
           w.log(t('bConf') + txA(h), 'wait');
+          // The rocket starts right after the wallet signs; the network confirms in the background.
+          // The record and "you burned" count only once the burn is confirmed on chain.
+          var landed = null, ok = null, finish = function () {
+            if (ok && landed != null && landed > (st.best || 0)) { st.best = Math.round(landed); stSave(st); }
+            G.best = st.best || 0; stats();
+          };
+          G.launch(Number(amt / 10n ** 18n), function (apex) { landed = apex; finish(); });
           return waitTx(h).then(function () {
-            st.burned = (BigInt(st.burned || 0) + amt).toString(); stSave(st); stats();
+            ok = true;
+            st.burned = (BigInt(st.burned || 0) + amt).toString(); stSave(st); finish();
             w.log(t('bOk') + fq(amt) + ' QOGE' + txA(h), 'ok'); refresh(); loadDead(); passAfterBurn(); setTimeout(function () { var m = S.wins.mission; if (m && m.reload) m.reload(); }, 15000);
-            G.launch(Number(amt / 10n ** 18n), function (apex) { if (apex > (st.best || 0)) { st.best = Math.round(apex); stSave(st); } G.best = st.best || 0; stats(); });
-          });
+          }, function (e) { ok = false; throw e; });
         }).catch(function (e) { w.log(esc(shortErr(e)), 'bad'); }).then(function () { busy(false); });
       };
     }, onClose: function (w) { if (w.G) w.G.stop(); } });

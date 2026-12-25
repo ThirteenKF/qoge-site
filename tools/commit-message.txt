@@ -1,1 +1,1 @@
-Quai dashboard audit: clearer burn vs revenue wording, grants in Hashference funding, labels, hide broken exchange depth
+LAUNCH.EXE: rocket starts right after signing, burn confirms in the background
