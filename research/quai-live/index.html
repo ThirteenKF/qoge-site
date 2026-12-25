@@ -440,7 +440,7 @@ evBurn:'Last burn', evBurnV:function(b,d){return date(b.t)+' · '+num(b.quai)+' 
   vInfP:function(n,u){return 'Mining minus burns gives '+pctS(n)+', genesis unlocks add '+pctS(u)+' over 12 months.';},
   vLiqP:function(m){ var ir=m.impactReal&&m.impactReal[1], dl=m.depthLive;
     var s='This is how much sellers have placed for sale right next to the price (within +2%) on all exchanges combined'+(m.mcap?' — <b>'+pct2(m.depthUp/m.mcap)+'</b> of the market cap':'')+'. The bigger it is, the calmer the price stays on large trades. ';
-    if(ir&&ir.buyAll&&ir.sellAll) s+=(m.depthUp<1e4?'Right now it is small: ':'')+'a $5,000 buy would lift the price by about <b>'+mv(ir.buyAll)+'</b>, and a sale of the same size would drop it by about <b>'+mv(ir.sellAll)+'</b>. ';
+    if(ir&&ir.buyAll&&ir.sellAll) s+=(m.depthUp<1e4?'Right now it is small: ':'')+'a $5,000 buy would lift the price by '+(ir.buyAll.beyond?'':'about ')+'<b>'+mv(ir.buyAll)+'</b>, and a sale of the same size would drop it by '+(ir.sellAll.beyond?'':'about ')+'<b>'+mv(ir.sellAll)+'</b>. ';
     else s+='A $5,000 buy moves the price '+pct1(m.impact[1].allEx)+'–'+pct1(m.impact[1].oneEx)+'. ';
     if(dl) s+='Further from the price: '+usd(dl.up5)+' up to +5%, '+usd(dl.up10)+' up to +10%.';
     return s; },
@@ -536,7 +536,7 @@ evBurn:'Последнее сжигание', evBurnV:function(b,d){return date(
   vInfP:function(n,u){return 'Майнинг за вычетом сжигания даёт '+pctS(n)+', разлоки генезиса ещё '+pctS(u)+' за 12 месяцев.';},
   vLiqP:function(m){ var ir=m.impactReal&&m.impactReal[1], dl=m.depthLive;
     var s='Столько денег продавцы выставили на продажу совсем рядом с ценой (до +2%) на всех биржах вместе'+(m.mcap?' — это <b>'+pct2(m.depthUp/m.mcap)+'</b> капитализации':'')+'. Чем больше эта сумма, тем спокойнее цена переносит крупные сделки. ';
-    if(ir&&ir.buyAll&&ir.sellAll) s+=(m.depthUp<1e4?'Сейчас её мало: ':'')+'покупка на $5 000 поднимет цену примерно на <b>'+mv(ir.buyAll)+'</b>, а продажа на ту же сумму опустит её примерно на <b>'+mv(ir.sellAll)+'</b>. ';
+    if(ir&&ir.buyAll&&ir.sellAll) s+=(m.depthUp<1e4?'Сейчас её мало: ':'')+'покупка на $5 000 поднимет цену '+(ir.buyAll.beyond?'':'примерно на ')+'<b>'+mv(ir.buyAll)+'</b>, а продажа на ту же сумму опустит её '+(ir.sellAll.beyond?'':'примерно на ')+'<b>'+mv(ir.sellAll)+'</b>. ';
     else s+='Покупка на $5 000 сдвинет цену на '+pct1(m.impact[1].allEx)+'–'+pct1(m.impact[1].oneEx)+'. ';
     if(dl) s+='Дальше от цены: до +5% стоит '+usd(dl.up5)+', до +10% — '+usd(dl.up10)+'.';
     return s; },
