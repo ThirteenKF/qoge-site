@@ -230,6 +230,31 @@ async function addCurve(r, a, k) {
     r.curve = { pct: Math.max(0, Math.min(100, Number(bps) / 100)), quai: col != null ? Number(col) : null };
   } catch (e) {}
 }
+// Portfolio import: tokens come from the address's token transfers (explorer), balances straight from the contracts.
+async function walletTokens(w) {
+  const seen = new Map();
+  let cursor = null, more = false;
+  for (let i = 0; i < 8; i++) {
+    const j = await get(`${EXP}/address/${w}/token-transfers?limit=100${cursor ? '&cursor=' + encodeURIComponent(cursor) : ''}`, 7000);
+    for (const x of j && j.items || []) {
+      if (/721|1155/.test(String(x.token_type || ''))) continue;
+      const ta = lc(x.token_address);
+      if (/^0x[0-9a-f]{40}$/.test(ta) && !seen.has(ta)) seen.set(ta, { d: Number(x.token_decimals) || 18, s: x.token_symbol || '' });
+    }
+    more = !!(j && j.hasMore && j.nextCursor);
+    if (!more) break;
+    cursor = j.nextCursor;
+  }
+  const list = [...seen].slice(0, 200), out = [];
+  for (let i = 0; i < list.length; i += 10) {
+    await Promise.all(list.slice(i, i + 10).map(async ([ta, m]) => {
+      const b = big(await call(ta, '0x70a08231' + pad(w)).catch(() => null));
+      if (b > 0n) out.push({ a: ta, s: m.s, bal: units(b.toString(), m.d) });
+    }));
+  }
+  const q = await rpc('quai_getBalance', [checksum(w), 'latest']).catch(() => null);
+  return { w, quai: q != null ? units(big(q).toString(), 18) : null, tokens: out, partial: more, at: Date.now() };
+}
 async function addMax(r, a) {
   const S = r && r.supply;
   if (!S) return;
@@ -264,6 +289,12 @@ export default async function handler(req, ctx) {
     const a = g('info'), m = g('m'), t = g('t'), q = g('q'), k = (u.searchParams.get('k') || 'AMM').toUpperCase();
     if (!A.test(a) || (m && (!A.test(m) || !A.test(t) || !A.test(q))) || !/^(AMM|CURVE|FUEL)$/.test(k)) return json({ error: 'bad_request' }, 400, 'no-store');
     try { const r = await screenerInfo({ a, m: m || null, t, q, k, inv: u.searchParams.get('inv') === '1' }); await Promise.all([addMax(r, a), addLp(r, m, k), addCreator(r, a, m), addCurve(r, a, k)]); return json(r, 200, 'public, max-age=60, s-maxage=120, stale-while-revalidate=600'); }
+    catch (e) { return json({ error: 'sources_down' }, 502, 'no-store'); }
+  }
+  if (u.searchParams.has('wallet')) {   // portfolio: every ERC-20 a Quai address holds now (read-only, nothing is stored)
+    const w = lc(u.searchParams.get('wallet') || '');
+    if (!/^0x[0-9a-f]{40}$/.test(w)) return json({ error: 'bad_request' }, 400, 'no-store');
+    try { return json(await walletTokens(w), 200, 'public, max-age=30, s-maxage=60, stale-while-revalidate=300'); }
     catch (e) { return json({ error: 'sources_down' }, 502, 'no-store'); }
   }
   if (u.searchParams.has('sparks')) {

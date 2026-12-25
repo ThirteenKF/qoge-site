@@ -1,1 +1,1 @@
-Screener: LP lock, creator activity, launch curve progress, Qi rate, favorites
+Screener: Rug Radar summary, watchlist, portfolio (wallet import + transactions, P&L)
