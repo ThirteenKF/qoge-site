@@ -1,1 +1,1 @@
-Screener: buy/sell on Quainance button in the token card
+Screener: remove duplicate Quainance button at the bottom of the card

@@ -376,3 +376,15 @@ Posts for X/Telegram: always give EN + RU versions.
 - Optional cover image: add "image" (https URL, e.g. /assets/xxx.png on the site)
   and "title" (short caption shown on the photo) to the draft JSON. Published as
   photo + text pair; the image survives text corrections from the owner.
+
+## Ideas for later (not built)
+- **QOGE utility: trade inside the screener with a fee that burns QOGE** (discussed 2026-12-25, owner said "not now,
+  remember for when we do token utility"). A contract `QogeSwap`: buy/sell any token with a Quainance V2 WQUAI pool
+  (factory 0x004658A54bFb73Db3cFDc40b0e087dbD9ab1A9A3) from the screener; fee taken only in QUAI (0.3–0.5%, hard cap 1%),
+  kept as WQUAI; anyone calls `buyback()` once per hour -> buys QOGE in the QOGE/WQUAI pool and sends it to 0x…dEaD.
+  No owner, no withdraw, no upgrade; buyback capped at 0.5% of the pool, skipped if price is >5% off TWAP (same idea as
+  Fuel ReactorV2). UNTESTED draft: `C:\Users\0x13kf\Desktop\qoge-fuel\drafts\QogeSwap.sol` (outside contracts/, so it
+  is not compiled). Before use: tests (hardhat + @uniswap/v2-core, like test/V2.test.js), rehearsal with small sums,
+  owner deploys from a NEW wallet. Reality check at the time: whole Quai token volume ≈ $823/day, so fees would be
+  cents-to-dollars per day — mostly a marketing story. No price promises in marketing.
+- Screener now has a plain "Buy / sell on Quainance" link instead (no fee, no contract).
