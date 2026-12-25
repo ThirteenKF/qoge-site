@@ -1,1 +1,1 @@
-Screener: Quainance link fixed for USDT and wrapped coins; readable Rug Radar warnings
+Screener: trade button for WQI, WQUAI, USDT; clear label when a token has no market
