@@ -1,1 +1,1 @@
-Screener: remove duplicate Quainance button at the bottom of the card
+Screener: Quainance link fixed for USDT and wrapped coins; readable Rug Radar warnings
