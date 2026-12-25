@@ -17,6 +17,21 @@ async function getJson(path) {
 }
 
 const num = v => (v == null || v === '' ? null : Number(v));
+// QOGE burned forever: balance of 0x…dEaD plus 0x0 (read from the chain, not from Quainance).
+const RPC = 'https://rpc.quai.network/cyprus1';
+const BURN_ADDRS = ['0x000000000000000000000000000000000000dEaD', '0x0000000000000000000000000000000000000000'];
+async function burned(token) {
+  let sum = 0n;
+  for (const a of BURN_ADDRS) {
+    const r = await fetch(RPC, { method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'quai_call', params: [{ to: token, data: '0x70a08231' + a.slice(2).toLowerCase().padStart(64, '0') }, 'latest'] }) });
+    const j = await r.json();
+    if (j.error || !j.result || j.result === '0x') throw new Error('burn balance: ' + (j.error && j.error.message || 'empty'));
+    sum += BigInt(j.result);
+  }
+  return Number(sum / 10n ** 12n) / 1e6;
+}
+
 
 async function fetchCandles(market) {
   const now = Math.floor(Date.now() / 1000);
@@ -42,9 +57,15 @@ try {
     liquidityUsd: num(m.liquidityUsd),
     holders: num(t.holder_count),
     totalSupply: num(t.total_supply) / 10 ** (t.decimals ?? 18),
+    burned: null,
     candles: [],
   };
   if (metrics.marketCapUsd == null && metrics.holders == null) throw new Error('empty response');
+  try { metrics.burned = await burned(TOKEN); } catch (err) {
+    console.warn('Burn balance unavailable, keeping previous:', err.message);
+    const prev = JSON.parse(await readFile(OUT, 'utf8').catch(() => '{}'));
+    metrics.burned = prev.burned ?? null;
+  }
   try {
     metrics.candles = await fetchCandles(m);
   } catch (err) {

@@ -511,6 +511,23 @@
     return Promise.all([rpc('quai_getBalance', [WAL.acct, 'latest']), call(CHN.qoge, '0x70a08231' + pad(WAL.acct))]).then(function (r) { WAL.quai = big(r[0]); WAL.qoge = big(r[1]); walEmit(); }).catch(function () {});
   }
   function send(to, data, value) { return prov().request({ method: 'quai_sendTransaction', params: [{ from: WAL.acct, to: to, data: data, value: value || '0x0' }] }).then(function (h) { return typeof h === 'string' ? h : (h && h.hash) || ''; }); }
+  // A burn is confirmed when the receipt arrives, or when the wallet's QOGE balance has dropped by the amount
+  // (some wallets return a hash the node does not index the same way).
+  function waitBurn(h, before, amt) {
+    var end = Date.now() + 240000;
+    return (function poll() {
+      return Promise.all([
+        h ? rpc('quai_getTransactionReceipt', [h]).catch(function () { return null; }) : Promise.resolve(null),
+        before != null ? call(CHN.qoge, '0x70a08231' + pad(WAL.acct)).then(big).catch(function () { return null; }) : Promise.resolve(null)
+      ]).then(function (x) {
+        var r = x[0], bal = x[1];
+        if (r) { if (r.status === '0x1' || r.status === 1) return r; throw new Error(RU() ? 'Транзакция не прошла' : 'Transaction failed'); }
+        if (bal != null && bal <= before - amt) return { status: '0x1' };
+        if (Date.now() > end) throw new Error(RU() ? 'Сеть долго не подтверждает. Проверь транзакцию в обозревателе.' : 'The network is slow. Check the transaction in the explorer.');
+        return new Promise(function (ok) { setTimeout(ok, 1500); }).then(poll);
+      });
+    })();
+  }
   function waitTx(h) {
     var end = Date.now() + 240000;
     return (function poll() {
@@ -637,9 +654,10 @@
         if (G.running) return;
         var amt = parseAmt($('.q-inp').value); if (!amt) { w.log(t('sBad'), 'bad'); return; }
         if (!$('.q-agree input').checked) { w.log(t('mustAgree'), 'bad'); return; }
-        busy(true);
+        busy(true); var before = null;
         (WAL.acct ? refresh() : connect()).then(function () {
           if (WAL.qoge != null && WAL.qoge < amt) throw new Error(t('sLow'));
+          before = WAL.qoge;
           w.log(t('bWait'), 'wait');
           return passTag().then(function (tg) { return send(CHN.qoge, '0xa9059cbb' + pad(CHN.dead) + u(amt + tg)); });   // + tag in the last wei links Discord (QOGE Pass)
         }).then(function (h) {
@@ -651,7 +669,7 @@
             G.best = st.best || 0; stats();
           };
           G.launch(Number(amt / 10n ** 18n), function (apex) { landed = apex; finish(); });
-          return waitTx(h).then(function () {
+          return waitBurn(h, before, amt).then(function () {
             ok = true;
             st.burned = (BigInt(st.burned || 0) + amt).toString(); stSave(st); finish();
             w.log(t('bOk') + fq(amt) + ' QOGE' + txA(h), 'ok'); refresh(); loadDead(); passAfterBurn(); setTimeout(function () { var m = S.wins.mission; if (m && m.reload) m.reload(); }, 15000);
