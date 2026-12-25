@@ -159,6 +159,37 @@ function selectors(hex) {
 // EIP-1167 minimal proxy -> implementation address
 const cloneOf = hex => { const m = /^0x363d3d373d3d3d363d73([0-9a-f]{40})5af43d82803e903d91602b57fd5bf3$/i.exec(hex || ''); return m ? '0x' + lc(m[1]) : null; };
 
+// Max supply for the screener, read from the contract itself:
+//   cap() / maxSupply() / MAX_SUPPLY() set -> that number ('cap')
+//   no mint function in the code            -> the supply can never grow: max = total ('fixed')
+//   mint function, owner renounced, no roles -> nobody can mint any more: max = total ('renounced')
+//   mint function and someone can call it    -> no limit ('mint');  EIP-1967 upgradeable proxy -> can change ('proxy')
+const MINT_IDS = Object.keys(SIGS).filter(id => /^M:/.test(SIGS[id]));
+const CAP_IDS = ['355274ea', 'd5abeb01', '32cb6b0c'];   // cap(), maxSupply(), MAX_SUPPLY()
+const SLOT_1967 = '0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc';
+async function maxSupplyOf(a, total, dec) {
+  const [hex0, slot, own] = await Promise.all([code(a), rpc('quai_getStorageAt', [checksum(a), SLOT_1967, 'latest']).catch(() => null),
+    call(a, '0x8da5cb5b').catch(() => null)]);
+  if (!hex0 || hex0 === '0x') return null;
+  if (slot && big(slot) !== 0n) return { k: 'proxy' };
+  const impl = cloneOf(hex0), hex = impl ? (await code(impl).catch(() => null)) || hex0 : hex0;
+  const ids = new Set(selectors(hex));
+  for (const id of CAP_IDS) if (ids.has(id)) {
+    const v = big(await call(a, '0x' + id).catch(() => null));
+    if (v > 0n) return { v: units(v.toString(), dec), k: 'cap' };
+  }
+  if (!MINT_IDS.some(id => ids.has(id))) return { v: total, k: 'fixed' };
+  if (!ids.has('2f2ff15d') && own && own !== '0x' && big(own) === 0n) return { v: total, k: 'renounced' };
+  return { k: 'mint' };
+}
+async function addMax(r, a) {
+  const S = r && r.supply;
+  if (!S) return;
+  if (S.max) { S.maxK = 'cap'; return; }
+  const x = await maxSupplyOf(a, S.total, r.meta && r.meta.dec || 18).catch(() => null);
+  if (x) { S.max = x.v || null; S.maxK = x.k; }
+}
+
 async function search(q) {
   // official explorer first (Quaiscan sometimes refuses Vercel), Quaiscan as a backup
   try {
@@ -184,7 +215,7 @@ export default async function handler(req, ctx) {
     const A = /^0x[0-9a-f]{40}$/, g = n => lc(u.searchParams.get(n) || '');
     const a = g('info'), m = g('m'), t = g('t'), q = g('q'), k = (u.searchParams.get('k') || 'AMM').toUpperCase();
     if (!A.test(a) || (m && (!A.test(m) || !A.test(t) || !A.test(q))) || !/^(AMM|CURVE|FUEL)$/.test(k)) return json({ error: 'bad_request' }, 400, 'no-store');
-    try { return json(await screenerInfo({ a, m: m || null, t, q, k, inv: u.searchParams.get('inv') === '1' }), 200, 'public, max-age=60, s-maxage=120, stale-while-revalidate=600'); }
+    try { const r = await screenerInfo({ a, m: m || null, t, q, k, inv: u.searchParams.get('inv') === '1' }); await addMax(r, a); return json(r, 200, 'public, max-age=60, s-maxage=120, stale-while-revalidate=600'); }
     catch (e) { return json({ error: 'sources_down' }, 502, 'no-store'); }
   }
   if (u.searchParams.has('sparks')) {

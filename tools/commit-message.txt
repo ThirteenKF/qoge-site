@@ -1,1 +1,1 @@
-MARS-OS: CRT noise over windows; gift page: subtle grid background
+Screener: max supply read from the contract (cap, fixed, renounced, mintable, proxy)
