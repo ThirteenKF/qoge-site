@@ -1,1 +1,1 @@
-Screener: Rug Radar summary, watchlist, portfolio (wallet import + transactions, P&L)
+Portfolio: value LP positions, hide dust, 24h for QUAI and flat tokens

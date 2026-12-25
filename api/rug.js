@@ -249,7 +249,20 @@ async function walletTokens(w) {
   for (let i = 0; i < list.length; i += 10) {
     await Promise.all(list.slice(i, i + 10).map(async ([ta, m]) => {
       const b = big(await call(ta, '0x70a08231' + pad(w)).catch(() => null));
-      if (b > 0n) out.push({ a: ta, s: m.s, bal: units(b.toString(), m.d) });
+      if (b <= 0n) return;
+      const row = { a: ta, s: m.s, bal: units(b.toString(), m.d) };
+      // an AMM pair (LP token): its share of both reserves, so the page can value it
+      const t0 = await call(ta, '0x0dfe1681').catch(() => null);
+      if (t0 && t0.length >= 66) {
+        const [t1, res, ts] = await Promise.all([call(ta, '0xd21220a7').catch(() => null), call(ta, '0x0902f1ac').catch(() => null), call(ta, '0x18160ddd').catch(() => null)]);
+        const A0 = lc(addrOf(t0)), A1 = t1 ? lc(addrOf(t1)) : null, tot = big(ts);
+        if (A1 && res && tot > 0n) {
+          const [d0, d1] = await Promise.all([A0, A1].map(x => call(x, '0x313ce567').then(v => Number(big(v))).catch(() => 18)));
+          const sh = Number(b * 1000000000n / tot) / 1e9;
+          row.lp = { share: sh, t0: A0, t1: A1, a0: units(big(word(res, 0)).toString(), d0) * sh, a1: units(big(word(res, 1)).toString(), d1) * sh };
+        }
+      }
+      out.push(row);
     }));
   }
   const q = await rpc('quai_getBalance', [checksum(w), 'latest']).catch(() => null);
