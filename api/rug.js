@@ -182,6 +182,54 @@ async function maxSupplyOf(a, total, dec) {
   if (!ids.has('2f2ff15d') && own && own !== '0x' && big(own) === 0n) return { v: total, k: 'renounced' };
   return { k: 'mint' };
 }
+// Screener extras (all read-only, each one optional: a failure just leaves the field out)
+// LP lock: how much of the pool's LP tokens is burned, and how much one wallet (the creator?) can pull out.
+async function addLp(r, m, k) {
+  if (!m || k === 'CURVE') return;
+  try {
+    const [ts, b0, bd, lp] = await Promise.all([call(m, '0x18160ddd'), call(m, '0x70a08231' + pad(ZERO)).catch(() => null),
+      call(m, '0x70a08231' + pad('0x000000000000000000000000000000000000dead')).catch(() => null), get(`${EXP}/token/${m}`, 5000).catch(() => null)]);
+    const tot = big(ts);
+    if (tot <= 0n) return;
+    const cr = r.meta && r.meta.creator;
+    const lph = (lp && lp.holders || []).map(h => ({ a: lc(h.address), raw: toBig(h.balance) })).filter(h => !BURN.has(h.a) && h.raw > 0n);
+    const crRaw = lph.filter(h => h.a === cr).reduce((x, h) => x + h.raw, 0n);
+    r.lp = { burned: pct(big(b0) + big(bd), tot), top: lph[0] ? pct(lph[0].raw, tot) : 0, topA: lph[0] ? lph[0].a : null,
+      topIsCreator: !!(lph[0] && lph[0].a === cr), creator: pct(crRaw, tot), providers: lph.length };
+  } catch (e) {}
+}
+// Creator: what the deployer wallet got, sold into the pool, sent elsewhere, holds now, and when it last moved.
+async function addCreator(r, a, m) {
+  const cr = r.meta && r.meta.creator, dec = r.meta && r.meta.dec || 18, total = r.supply && r.supply.total;
+  if (!cr) return;
+  try {
+    const [j, bal] = await Promise.all([get(`${EXP}/address/${cr}/token-transfers?limit=100&token=${a}`, 6000), call(a, '0x70a08231' + pad(cr)).catch(() => null)]);
+    const it = (j && j.items || []).filter(x => lc(x.token_address) === a);
+    const pools = new Set([lc(m), lc(r.meta.market)].filter(Boolean));
+    const ts = x => { const v = x.timestamp; const n = Number(v); return isFinite(n) && n > 0 ? (n > 1e12 ? n / 1000 : n) : Date.parse(v) / 1000 || 0; };
+    let got = 0, sold = 0, bought = 0, sent = 0, last = 0;
+    for (const x of it) {
+      const v = units(x.value, dec), f = lc(x.from_addr), t = lc(x.to_addr);
+      if (t === cr && f !== cr) { if (pools.has(f)) bought += v; else got += v; }
+      if (f === cr && t !== cr) { if (pools.has(t)) sold += v; else sent += v; }
+      last = Math.max(last, ts(x));
+    }
+    const now = bal != null ? units(big(bal).toString(), dec) : null;
+    r.creator = { a: cr, now, nowPct: now != null && total ? now / total * 100 : null, got, bought, sold, sent, last: last || null, n: it.length, more: !!(j && j.hasMore) };
+  } catch (e) {}
+}
+// Launch curve (Quainance): how far the token is from moving into a normal pool.
+async function addCurve(r, a, k) {
+  if (k !== 'CURVE') return;
+  try {
+    const j = await get(`${QNC}/quai-explorer/trade-zone/token?address=${a}&view=summary`, 6000);
+    const t = j && j.token || {}, mk = t.market || {};
+    const bps = [mk.graduationProgressBps, t.graduationProgressBps, j && j.graduationProgressBps].find(v => v != null);
+    const col = [mk.collateralQuai, t.collateralQuai].find(v => v != null);
+    if (bps == null) return;
+    r.curve = { pct: Math.max(0, Math.min(100, Number(bps) / 100)), quai: col != null ? Number(col) : null };
+  } catch (e) {}
+}
 async function addMax(r, a) {
   const S = r && r.supply;
   if (!S) return;
@@ -215,7 +263,7 @@ export default async function handler(req, ctx) {
     const A = /^0x[0-9a-f]{40}$/, g = n => lc(u.searchParams.get(n) || '');
     const a = g('info'), m = g('m'), t = g('t'), q = g('q'), k = (u.searchParams.get('k') || 'AMM').toUpperCase();
     if (!A.test(a) || (m && (!A.test(m) || !A.test(t) || !A.test(q))) || !/^(AMM|CURVE|FUEL)$/.test(k)) return json({ error: 'bad_request' }, 400, 'no-store');
-    try { const r = await screenerInfo({ a, m: m || null, t, q, k, inv: u.searchParams.get('inv') === '1' }); await addMax(r, a); return json(r, 200, 'public, max-age=60, s-maxage=120, stale-while-revalidate=600'); }
+    try { const r = await screenerInfo({ a, m: m || null, t, q, k, inv: u.searchParams.get('inv') === '1' }); await Promise.all([addMax(r, a), addLp(r, m, k), addCreator(r, a, m), addCurve(r, a, k)]); return json(r, 200, 'public, max-age=60, s-maxage=120, stale-while-revalidate=600'); }
     catch (e) { return json({ error: 'sources_down' }, 502, 'no-store'); }
   }
   if (u.searchParams.has('sparks')) {

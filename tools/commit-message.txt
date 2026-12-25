@@ -1,1 +1,1 @@
-Screener: max supply read from the contract (cap, fixed, renounced, mintable, proxy)
+Screener: LP lock, creator activity, launch curve progress, Qi rate, favorites
