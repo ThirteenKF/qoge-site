@@ -288,6 +288,13 @@ button{font-family:inherit}
 @keyframes crtG{0%{transform:translateX(0)}20%{transform:translateX(-7px) skewX(2deg);filter:brightness(1.4) hue-rotate(-12deg)}40%{transform:translateX(5px)}60%{transform:translateX(-2px) skewX(-1deg)}100%{transform:none;filter:none}}
 @keyframes crtRoll{0%{top:-12%}100%{top:105%}}
 .crt-roll{position:absolute;left:0;right:0;height:9%;top:-12%;z-index:3;pointer-events:none;background:linear-gradient(transparent,rgba(255,255,255,.07),transparent)}
+/* CRT glass, noise, glitch strips and the rolling bar sit on top of every MARS-OS window (windows use z-index up to 9800) */
+.crt-tube{isolation:isolate}
+.crt-glass{z-index:99990 !important}
+.crt-roll{z-index:99991 !important}
+.crt-band{z-index:99992 !important}
+.crt-tube::after{z-index:99993 !important}
+
 @media (max-width:767px){.crt-body{border-radius:0 0 16px 16px;padding:12px 10px 50px}.crt-bez{border-radius:12px;padding:6px}.crt-tube{border-radius:12px/16px}.crt-scr{height:78vh;padding:4px 4px 0}.crt-stk,.crt-sub,.crt-ctl i{display:none}.crt-brand{font-size:12px}.crt-neck{height:22px}.w98-task{display:none}.w98-bar{margin:6px -4px 0}}
 /* Fuel hub: same cmd-window look as /fuel */
 @keyframes qbl{50%{opacity:0}}

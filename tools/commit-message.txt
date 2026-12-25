@@ -1,1 +1,1 @@
-Screener: circulating vs max bar, max supply card, FDV by max supply; list refresh in background
+MARS-OS: CRT noise over windows; gift page: subtle grid background
