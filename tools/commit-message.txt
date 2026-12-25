@@ -1,1 +1,1 @@
-Portfolio: value LP positions, hide dust, 24h for QUAI and flat tokens
+Screener: buy/sell on Quainance button in the token card
