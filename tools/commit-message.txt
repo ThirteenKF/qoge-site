@@ -1,1 +1,1 @@
-Metrics: fall back to on-chain price and burned count when Quainance is down; keep last snapshot in Redis
+Portfolio: name and value unlisted pool tokens, open QUAI chart, QUAI icon, explorer link for unlisted tokens

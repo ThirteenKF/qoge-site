@@ -231,6 +231,15 @@ async function addCurve(r, a, k) {
   } catch (e) {}
 }
 // Portfolio import: tokens come from the address's token transfers (explorer), balances straight from the contracts.
+// ABI string (or bytes32) return value -> text
+function strOf(h) {
+  if (!h || h.length < 66) return '';
+  const hex = h.slice(2);
+  let bytes = hex;
+  if (hex.length >= 192 && parseInt(hex.slice(0, 64), 16) === 32) { const n = parseInt(hex.slice(64, 128), 16); bytes = hex.slice(128, 128 + n * 2); }
+  else bytes = hex.slice(0, 64).replace(/(00)+$/, '');
+  try { return decodeURIComponent(bytes.replace(/../g, '%$&')).replace(/[^\x20-\x7e]/g, '').slice(0, 16); } catch (e) { return ''; }
+}
 async function walletTokens(w) {
   const seen = new Map();
   let cursor = null, more = false;
@@ -260,6 +269,8 @@ async function walletTokens(w) {
           const [d0, d1] = await Promise.all([A0, A1].map(x => call(x, '0x313ce567').then(v => Number(big(v))).catch(() => 18)));
           const sh = Number(b * 1000000000n / tot) / 1e9;
           row.lp = { share: sh, t0: A0, t1: A1, a0: units(big(word(res, 0)).toString(), d0) * sh, a1: units(big(word(res, 1)).toString(), d1) * sh };
+          const [s0, s1] = await Promise.all([A0, A1].map(x => (seen.get(x) || {}).s || call(x, '0x95d89b41').then(strOf).catch(() => '')));
+          row.lp.s0 = s0; row.lp.s1 = s1;
         }
       }
       out.push(row);
