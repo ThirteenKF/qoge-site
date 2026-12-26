@@ -1,1 +1,1 @@
-LAUNCH.EXE: confirm burns by receipt or balance (no reload needed); burned QOGE counter in tokenomics and ticker
+Metrics: fall back to on-chain price and burned count when Quainance is down; keep last snapshot in Redis
