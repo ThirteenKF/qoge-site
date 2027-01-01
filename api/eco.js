@@ -172,11 +172,16 @@ async function caps() {
 }
 
 // ---------- mood on X (DeFi Geek News) ----------
+function prevMood(c, at) {   // the last mood before today's, at most 4 days old
+  const today = String(at || '').slice(0, 10), h = (c.history_30d || []).filter(x => x.day < today && x.human != null && Date.parse(today) - Date.parse(x.day) <= 4 * 86400000);
+  const l = h[h.length - 1]; return l ? { pm: l.human, pd: l.day } : {};
+}
 async function buzz() {
   const j = await json(DGN + '/sentiment.json');
   const coins = (j.coins || []).filter(c => c.ticker !== 'FUEL' && c.human_score != null)   // FUEL there is another project, not QOGE Fuel
     .map(c => ({ t: String(c.ticker).slice(0, 8), mood: +c.human_score, bots: c.bots ? c.bots.level_code : null, botIdx: c.bots ? c.bots.index : null,
-      x: c.noise ? c.noise.multiplier : null, posts: c.noise ? c.noise.posts_24h : null, few: !!(c.noise && (c.noise.low_sample || c.noise.posts_24h < 150)) }));
+      x: c.noise ? c.noise.multiplier : null, posts: c.noise ? c.noise.posts_24h : null, few: !!(c.noise && (c.noise.low_sample || c.noise.posts_24h < 150)),
+      w: c.noise && Array.isArray(c.noise.series_7d) ? c.noise.series_7d.slice(-7).map(Number) : null, ...prevMood(c, j.updated_at) }));
   if (!coins.length) throw new Error('buzz: empty');
   return { at: j.updated_at, coins, src: 'defigeek' };
 }
@@ -195,6 +200,18 @@ const WHALES = [   // selection by DeFi Geek News, 2027-01-01
     '0x92cbb22a9b9fc01da9914c9b39ed904dd61b859c', '0xcc76b68ad97dc2516bdbb27d0e04c363037a28a4', '0x482b0f4dad512fe086e121882a81e34c374acae4',
     '0xf29c6bc1147a841519b382459a6d7a373c6b9971'].map(a => [a, null]),
 ];
+// one record per day (the last reading of the day): total and per-coin long / short, so the site can show how the lean changes
+async function whaleHist(got, coins) {
+  const M = v => Math.round(v / 1e4) / 100, d = new Date().toISOString().slice(0, 10), c = {};
+  Object.values(coins).sort((x, y) => y.l + y.s - x.l - x.s).slice(0, 15).forEach(x => { c[x.c] = [M(x.l), M(x.s)]; });
+  const rec = { l: M(got.reduce((t, w) => t + w.l, 0)), s: M(got.reduce((t, w) => t + w.s, 0)), n: got.length, c };
+  try {
+    await redis('HSET', 'eco:whist', d, JSON.stringify(rec));
+    const flat = await redis('HGETALL', 'eco:whist') || [], all = {};
+    for (let i = 0; i < flat.length; i += 2) all[flat[i]] = JSON.parse(flat[i + 1]);
+    return Object.keys(all).sort().slice(-60).map(k => ({ d: k, l: all[k].l, s: all[k].s }));
+  } catch (e) { return [{ d, l: rec.l, s: rec.s }]; }
+}
 async function whales() {
   const got = [], coins = {}; let failed = 0;
   for (let i = 0; i < WHALES.length; i += 6) {
@@ -212,10 +229,11 @@ async function whales() {
     }));
   }
   if (failed > WHALES.length * 0.15) throw new Error('hyperliquid: ' + failed + ' wallets failed');   // a partial sum would mislead
+  const hist = await whaleHist(got, coins);
   const r = Math.round, sum = k => r(got.reduce((t, w) => t + w[k], 0));
   return { at: new Date().toISOString(), wallets: got.length, failed, long: sum('l'), short: sum('s'),
     coins: Object.values(coins).sort((x, y) => y.l + y.s - x.l - x.s).slice(0, 12).map(c => ({ c: c.c, l: r(c.l), s: r(c.s) })),
-    funds: got.filter(w => w.name).sort((x, y) => y.l + y.s - x.l - x.s).map(w => ({ a: w.a, name: w.name, l: r(w.l), s: r(w.s), n: w.n })), src: 'hyperliquid' };
+    funds: got.filter(w => w.name).sort((x, y) => y.l + y.s - x.l - x.s).map(w => ({ a: w.a, name: w.name, l: r(w.l), s: r(w.s), n: w.n })), src: 'hyperliquid', hist };
 }
 
 // ---------- X posts collected by DeFi Geek News (the public page carries them as data) ----------
@@ -245,15 +263,15 @@ module.exports = async (req, res) => {
     const f = await cached('feed', 30 * 60000, feed), h = Math.min(240, Math.max(1, Number(q.get('h')) || 36)), from = Date.now() - h * 3600000;
     const coin = String(q.get('coin') || '').toLowerCase(), all = (f.posts || []).filter(p => Date.parse(p.at) > from && (!coin || p.coins.includes(coin)));
     res.setHeader('Cache-Control', 'public, s-maxage=900, stale-while-revalidate=1800'); res.setHeader('X-Robots-Tag', 'noindex');
-    return res.status(200).json({ at: f.at || null, stale: !!f.stale, error: f.error, hours: h, count: all.length, credit: 'Collected by DeFi Geek News, ' + DGN, posts: all.slice(0, 150) });
+    return res.status(200).json({ at: f.at || null, stale: !!f.stale, error: f.error, hours: h, count: all.length, credit: 'Collected by DeFi Geek News, ' + DGN, posts: all.slice(0, 260).map(p => h > 72 && p.text.length > 240 ? { ...p, text: p.text.slice(0, 240) + '…' } : p) });   // a whole week must fit in one read
   }
   const [d, u, qt, c, bz, wh] = await Promise.all([
     dev().catch(e => ({ error: String(e.message || e) })),
     cached('usdt', 3 * 3600000, usdt),
     cached('qtc', 3600000, qtc),
     cached('caps', 30 * 60000, caps),
-    cached('buzz', 3600000, buzz),
-    cached('whales', 3600000, whales),
+    cached('buzz2', 3600000, buzz),
+    cached('whales2', 3600000, whales),
   ]);
   res.setHeader('Cache-Control', 'public, s-maxage=1800, stale-while-revalidate=7200');
   res.status(200).json({ at: new Date().toISOString(), dev: d, usdt: u, qtc: qt, caps: c, buzz: bz, whales: wh,
