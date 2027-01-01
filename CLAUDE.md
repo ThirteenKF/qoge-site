@@ -391,3 +391,8 @@ Posts for X/Telegram: always give EN + RU versions.
   owner deploys from a NEW wallet. Reality check at the time: whole Quai token volume ≈ $823/day, so fees would be
   cents-to-dollars per day — mostly a marketing story. No price promises in marketing.
 - Screener now has a plain "Buy / sell on Quainance" link instead (no fee, no contract).
+
+## DeFi Geek News (partner source, permission given 2027-01-01, always credited with a link)
+- `/api/eco`: `buzz` (sentiment.json: mood, chatter, bots), `whales` (positions read by us from api.hyperliquid.xyz, wallet list = his selection),
+  `?feed=1&h=36` = X posts parsed from his public page (author, text, link). Never use his "pre-pump" signals. His `_serverFn` calls answer 403: do not use.
+- /news boxes: #sdB "Who said what" (daily field `said`), #bzB mood, #whB whales. Rules for the issues: tools/qnn-daily.md 3а, tools/qnn-weekly.md 3.12.

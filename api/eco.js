@@ -5,6 +5,9 @@
 //   usdt  — USDT on Quai (contract 0x0049f7…f8b5, the one in the Quainance WQUAI/USDT pool): supply now,
 //           in the pool, and a weekly history for a year, read from the chain (quai_call at past blocks).
 //   qtc   — QTC (Quantus) on NEAR: NEAR Intents / Rhea pools / Omni Bridge (Solana) / other wallets, read from the NEAR chain.
+//   buzz  — mood and chatter on X per coin, from DeFi Geek News (sentiment.json), with the author's permission.
+//   whales— open perp positions of large Hyperliquid wallets; the wallet list is from DeFi Geek News, positions are read from Hyperliquid.
+//   GET /api/eco?feed=1[&h=36] — X posts collected by DeFi Geek News (author, time, link to the post): raw material for QNN Daily / Weekly.
 //   caps  — market caps (CoinGecko) + QOGE circulating supply for the calculator.
 // Every part is cached in Upstash Redis; if a source fails, the last good value is served with stale:true.
 // Optional env GITHUB_TOKEN (a read-only token, no scopes) lifts the GitHub search limit from 10 to 30 per minute.
@@ -168,14 +171,92 @@ async function caps() {
   return { at: new Date().toISOString(), qogeSupply: units(ts, 18) - burned, coins: list.map(c => ({ id: c.id, symbol: String(c.symbol).toUpperCase(), name: c.name, cap: c.market_cap, price: c.current_price, image: c.image })) };
 }
 
+// ---------- mood on X (DeFi Geek News) ----------
+async function buzz() {
+  const j = await json(DGN + '/sentiment.json');
+  const coins = (j.coins || []).filter(c => c.ticker !== 'FUEL' && c.human_score != null)   // FUEL there is another project, not QOGE Fuel
+    .map(c => ({ t: String(c.ticker).slice(0, 8), mood: +c.human_score, bots: c.bots ? c.bots.level_code : null, botIdx: c.bots ? c.bots.index : null,
+      x: c.noise ? c.noise.multiplier : null, posts: c.noise ? c.noise.posts_24h : null, few: !!(c.noise && (c.noise.low_sample || c.noise.posts_24h < 150)) }));
+  if (!coins.length) throw new Error('buzz: empty');
+  return { at: j.updated_at, coins, src: 'defigeek' };
+}
+
+// ---------- large wallets on Hyperliquid ----------
+const HL = 'https://api.hyperliquid.xyz/info';
+const WHALES = [   // selection by DeFi Geek News, 2027-01-01
+  ['0x7fdafde5cfb5465924316eced2d3715494c517d1', 'Fasanara Capital'], ['0xecb63caa47c7c4e77f60f1ce858cf28dc2b82b00', 'Wintermute'],
+  ['0xfc667adba8d4837586078f4fdcdc29804337ca06', 'Cumberland (DRW)'], ['0xff4cd3826ecee12acd4329aada4a2d3419fc463c', 'Selini Capital'],
+  ...['0xdf954bbe619273a56e0cfa90dad8382195dc7d72', '0xf517639a8872e756ac98d3c65507d2ebc25cc032', '0x45d26f28196d226497130c4bac709d808fed4029',
+    '0xfc27136e42af1732ddc9ce2605ea9bff1b959d9d', '0x64b766b07362405a9cc19c2226490f3015929da9', '0x212dce60dcd9aba27b8f3ee21940129fe468f28c',
+    '0x469e9a7f624b04c24f0e64edf8d8a277e6bf58a5', '0xf08193e61aedd3139bcb0c95c773e3c65de9e39e', '0xb1ec7febea4f841d525785955b7fe0e812d6e86a',
+    '0xf17ee7727b73d356efcca6156f96e0be27de1332', '0xcbe39c8dc2d3f34da8cb37466395f5ea3c7341b2', '0x007d76eec0ba411ce873a8819df50dd443d967a0',
+    '0xd4c1f7e8d876c4749228d515473d36f919583d1d', '0x77375a8c9d13bf79afb2a87f1b0ac1dfd5f5bf66', '0x1ee7a73cb5b0b6b056d8138085b2009e6a6bedf5',
+    '0x7717a7a245d9f950e586822b8c9b46863ed7bd7e', '0x2d23b731e5f04996a2dfdbe434c7d922afdb5e00', '0x3655be48481aaba776cc8f9e7503791cc3ee80f1',
+    '0x92cbb22a9b9fc01da9914c9b39ed904dd61b859c', '0xcc76b68ad97dc2516bdbb27d0e04c363037a28a4', '0x482b0f4dad512fe086e121882a81e34c374acae4',
+    '0xf29c6bc1147a841519b382459a6d7a373c6b9971'].map(a => [a, null]),
+];
+async function whales() {
+  const got = [], coins = {}; let failed = 0;
+  for (let i = 0; i < WHALES.length; i += 6) {
+    await Promise.all(WHALES.slice(i, i + 6).map(async ([a, name]) => {
+      try {
+        const j = await json(HL, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ type: 'clearinghouseState', user: a }) });
+        if (!Array.isArray(j.assetPositions)) throw new Error('shape');
+        const w = { a, name, l: 0, s: 0, n: j.assetPositions.length };
+        for (const { position: p } of j.assetPositions) {
+          const v = Math.abs(+p.positionValue) || 0, k = +p.szi >= 0 ? 'l' : 's'; w[k] += v;
+          const c = coins[p.coin] || (coins[p.coin] = { c: p.coin, l: 0, s: 0 }); c[k] += v;
+        }
+        if (w.l + w.s > 1e5) got.push(w);
+      } catch (e) { failed++; }
+    }));
+  }
+  if (failed > WHALES.length * 0.15) throw new Error('hyperliquid: ' + failed + ' wallets failed');   // a partial sum would mislead
+  const r = Math.round, sum = k => r(got.reduce((t, w) => t + w[k], 0));
+  return { at: new Date().toISOString(), wallets: got.length, failed, long: sum('l'), short: sum('s'),
+    coins: Object.values(coins).sort((x, y) => y.l + y.s - x.l - x.s).slice(0, 12).map(c => ({ c: c.c, l: r(c.l), s: r(c.s) })),
+    funds: got.filter(w => w.name).sort((x, y) => y.l + y.s - x.l - x.s).map(w => ({ a: w.a, name: w.name, l: r(w.l), s: r(w.s), n: w.n })), src: 'hyperliquid' };
+}
+
+// ---------- X posts collected by DeFi Geek News (the public page carries them as data) ----------
+function parseFeed(html) {
+  const out = [], seen = new Set(), str = (b, k) => { const m = b.match(new RegExp('[{,]' + k + ':("(?:[^"\\\\]|\\\\.)*")')); if (!m) return null; try { return JSON.parse(m[1].replace(/\\x([0-9a-fA-F]{2})/g, '\\u00$1')); } catch (e) { return null; } };
+  for (const b of html.split(/\{id:(?="x-)/).slice(1)) {
+    const url = str(b, 'url'), at = str(b, 'publishedAt'), who = str(b, 'source');
+    if (!url || !/^https:\/\/(x|twitter)\.com\/\w+\/status\/\d+$/.test(url) || !at || seen.has(url)) continue;
+    seen.add(url);
+    const list = k => { const m = b.match(new RegExp('[{,]' + k + ':(?:\\$R\\[\\d+\\]=)?\\[([^\\]]*)\\]')); return m ? (m[1].match(/"[^"]*"/g) || []).map(x => x.slice(1, -1)) : []; };
+    const text = (str(b, 'originalText') || str(b, 'enLede') || str(b, 'enTitle') || str(b, 'lede') || '').replace(/\s+/g, ' ').trim();
+    out.push({ at, who, url, coins: list('coins'), tags: list('tags').filter(t => t !== 'digest'), text: text.length > 400 ? text.slice(0, 400) + '…' : text });
+  }
+  return out.sort((x, y) => x.at < y.at ? 1 : -1);
+}
+async function feed() {
+  const r = await timed(DGN + '/?lang=en', { headers: { 'user-agent': 'qoge-site (+https://www.qoge.fun)' } });
+  if (!r.ok) throw new Error('feed -> HTTP ' + r.status);
+  const posts = parseFeed(await r.text());
+  if (!posts.length) throw new Error('feed: no posts found, the page format may have changed');
+  return { at: new Date().toISOString(), posts: posts.slice(0, 400), src: 'defigeek' };
+}
+
 module.exports = async (req, res) => {
-  const [d, u, q, c] = await Promise.all([
+  const q = new URL(req.url, 'http://x').searchParams;
+  if (q.get('feed')) {
+    const f = await cached('feed', 30 * 60000, feed), h = Math.min(240, Math.max(1, Number(q.get('h')) || 36)), from = Date.now() - h * 3600000;
+    const coin = String(q.get('coin') || '').toLowerCase(), all = (f.posts || []).filter(p => Date.parse(p.at) > from && (!coin || p.coins.includes(coin)));
+    res.setHeader('Cache-Control', 'public, s-maxage=900, stale-while-revalidate=1800'); res.setHeader('X-Robots-Tag', 'noindex');
+    return res.status(200).json({ at: f.at || null, stale: !!f.stale, error: f.error, hours: h, count: all.length, credit: 'Collected by DeFi Geek News, ' + DGN, posts: all.slice(0, 150) });
+  }
+  const [d, u, qt, c, bz, wh] = await Promise.all([
     dev().catch(e => ({ error: String(e.message || e) })),
     cached('usdt', 3 * 3600000, usdt),
     cached('qtc', 3600000, qtc),
     cached('caps', 30 * 60000, caps),
+    cached('buzz', 3600000, buzz),
+    cached('whales', 3600000, whales),
   ]);
   res.setHeader('Cache-Control', 'public, s-maxage=1800, stale-while-revalidate=7200');
-  res.status(200).json({ at: new Date().toISOString(), dev: d, usdt: u, qtc: q, caps: c,
-    sources: { defigeek: DGN, github: 'https://docs.github.com/en/rest/search/search#search-commits', coingecko: 'https://www.coingecko.com', chain: RPC } });
+  res.status(200).json({ at: new Date().toISOString(), dev: d, usdt: u, qtc: qt, caps: c, buzz: bz, whales: wh,
+    sources: { defigeek: DGN, hyperliquid: 'https://app.hyperliquid.xyz', github: 'https://docs.github.com/en/rest/search/search#search-commits', coingecko: 'https://www.coingecko.com', chain: RPC } });
 };
+module.exports._test = { parseFeed, whales, buzz };

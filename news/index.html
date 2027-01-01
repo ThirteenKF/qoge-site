@@ -241,8 +241,11 @@ html.dk .mode a.on{color:#fff}
   <div class="box" id="stB" style="display:none"><h3 id="stH"></h3><div class="sub" id="stS"></div><div id="st"></div></div>
   <div class="box" id="nxB"><h3 id="nxH"></h3><div class="sub" id="nxS"></div><div id="nx"></div></div>
   <div class="box" id="plB"><h3 id="plH"></h3><div class="sub" id="plS"></div><div id="players"></div></div>
+  <div class="box" id="sdB" style="display:none"><h3 id="sdH"></h3><div class="sub" id="sdS"></div><div id="said"></div></div>
   <div class="box" id="wlB"><h3>Watchlist</h3><div class="sub" id="wlS"></div><div class="wl" id="wl"></div></div>
   <div class="box" id="dvB" style="display:none"></div>
+  <div class="box" id="bzB" style="display:none"></div>
+  <div class="box" id="whB" style="display:none"></div>
   <div class="box" id="pnB" style="display:none"></div>
   <div class="box rule" id="rule"></div>
 </aside>
@@ -256,7 +259,7 @@ var T={
   what:'What happened:',why:'Why it matters:',view:'Our view',src:'Source',copy:'Copy for Telegram',copied:'Copied',bk:'Breaking',
   cats:{all:'All',market:'Market',reg:'Regulators',sec:'Security',players:'Big players',wl:'Watchlist',quai:'Quai'},
   quai:'<b>Quai:</b> a quiet day, nothing important. We only write here when there is something to say.',
-  plH:'Big players',plS:'What the large holders did',wlS:'24h, sample data',
+  plH:'Big players',plS:'What the large holders did',sdH:'Who said what',sdS:'Posts on X, in our words. Collected by ',wlS:'24h, sample data',
   rule:'<b>Only what matters.</b> A story makes it here if it changes money, technology or regulation. Facts first, then why it matters; our view is always labelled. Not financial advice.',
   foot:'QNN Daily by QOGE · short summaries in our own words, full story at the source'},
  ru:{date:'Суббота, 5 декабря 2026',pd:'4 дек',nd:'6 дек',h1:'Рынок страха: квантовые предупреждения обвалили крипту',meta:function(n,m){return n+' новостей · '+m+' мин чтения · обновлено 08:00 (UTC+4)'},tlL:'За 20 секунд',
@@ -264,7 +267,7 @@ var T={
   what:'Что случилось:',why:'Почему важно:',view:'Наш взгляд',src:'Источник',copy:'Скопировать для Telegram',copied:'Скопировано',bk:'Срочно',
   cats:{all:'Все',market:'Рынок',reg:'Регуляторы',sec:'Безопасность',players:'Главные игроки',wl:'Watchlist',quai:'Quai'},
   quai:'<b>Quai:</b> тихий день, важных новостей нет. Этот блок появляется, только когда есть что сказать.',
-  plH:'Главные игроки',plS:'Что делали крупные держатели',wlS:'24 ч, пример данных',
+  plH:'Главные игроки',plS:'Что делали крупные держатели',sdH:'Кто что сказал',sdS:'Посты из X, своими словами. Ленту собирает ',wlS:'24 ч, пример данных',
   rule:'<b>Только важное.</b> Новость попадает сюда, если влияет на деньги, технологии или регулирование. Сначала факты, потом почему это важно; наше мнение всегда подписано. Не финансовый совет.',
   foot:'QNN Daily от QOGE · короткие пересказы своими словами, полный текст — у источника'}
 };
@@ -298,7 +301,7 @@ function wkHTML(t){var lines=String(t||'').split('\n');lines.shift();var out='',
   out+='<p>'+md(x)+'</p>'});if(ul)out+='</ul>';return out}
 function renderWeek(){var t=T[L],w=wkWant();$('mD').className='';$('mW').className='on';
  ['chips','items','quai'].forEach(function(k){$(k).innerHTML='';$(k).style.display='none'});$('tgB').style.display='';
- ['nxB','plB','wlB'].forEach(function(k){$(k).style.display='none'});
+ ['nxB','plB','sdB','wlB'].forEach(function(k){$(k).style.display='none'});
  $('wkB').style.display='';$('wkS').textContent=t.wkAll;$('wkC').className='wl2';
  $('wkC').innerHTML=WK.slice(0,30).map(function(x){return'<a href="?w='+x.n+'"'+(x===w?' class="on"':'')+'>'+t.iss+' #'+x.n+'<small>'+fdate(x.date,{day:'numeric',month:'short',year:'numeric'})+'</small></a>'}).join('');
  if(!w){$('h1').textContent=t.wkNone;$('wk').innerHTML='';$('tldrb').style.display='none';$('meta').textContent='';return}
@@ -360,7 +363,9 @@ function render(){var t=T[L];document.documentElement.lang=L;if(WMODE){document.
    '<h2>'+esc(o.h)+'</h2><p class="txt"><b>'+t.what+'</b>'+esc(o.w)+'</p><div class="why"><p class="txt"><b>'+t.why+'</b>'+esc(o.m)+'</p></div>'+(o.v?'<p class="view"><b>'+t.view+'</b>'+esc(o.v)+'</p>':'')+
    '<div class="ft"><span>'+t.src+': '+(x.s||[]).map(function(s){return'<a href="'+esc(s[1])+'" target="_blank" rel="noopener">'+esc(s[0])+' ↗</a>'}).join(', ')+'</span><span><button class="lk" data-k="'+(ix+1)+'">'+t.link+'</button><button class="cp" data-i="'+ix+'">'+t.copy+'</button></span></div></article>'}).join('');
  $('quai').innerHTML=hasQ?'<b>Quai:</b> '+esc(DAY.quai[L]):t.quai;$('quai').style.display=(CAT==='all'||CAT==='quai')?'':'none';
- $('players').innerHTML=(DAY.players||[]).map(function(p){return'<div class="pl"><div class="h"><span><b>'+esc(p.n)+'</b><small>'+esc(p.k)+'</small></span><span class="act '+p.a+'">'+ACT[L][p.a]+'</span></div><p>'+esc(p[L]||p.en)+(p.s?' <a href="'+esc(p.s)+'" target="_blank" rel="noopener">↗</a>':'')+'</p></div>'}).join('')}
+ $('players').innerHTML=(DAY.players||[]).map(function(p){return'<div class="pl"><div class="h"><span><b>'+esc(p.n)+'</b><small>'+esc(p.k)+'</small></span><span class="act '+p.a+'">'+ACT[L][p.a]+'</span></div><p>'+esc(p[L]||p.en)+(p.s?' <a href="'+esc(p.s)+'" target="_blank" rel="noopener">↗</a>':'')+'</p></div>'}).join('')
+ var SD=(DAY.said||[]).filter(function(p){return p&&/^https:\/\//.test(p.s||'')}).slice(0,5);$('sdB').style.display=SD.length?'':'none';$('sdH').textContent=t.sdH;$('sdS').innerHTML=esc(t.sdS)+'<a href="https://defigeeknews.grok.me/?lang='+L+'" target="_blank" rel="noopener" style="color:inherit">DeFi Geek News</a>';
+ $('said').innerHTML=SD.map(function(p){return'<div class="pl"><div class="h"><span><b>'+esc(p.n)+'</b><small>'+esc(p.k||'')+'</small></span></div><p>'+esc(p[L]||p.en)+' <a href="'+esc(p.s)+'" target="_blank" rel="noopener nofollow">↗</a></p></div>'}).join('')}
 document.addEventListener('click',function(e){var bb=e.target.closest('#bkbar');if(bb){var h=bb.getAttribute('href').split('#')[1],el=h&&document.getElementById(h);if(el){e.preventDefault();CAT='all';render();el=document.getElementById(h);el.classList.remove('hl');void el.offsetWidth;el.classList.add('hl');el.scrollIntoView({behavior:'smooth',block:'start'})}return}var b=e.target.closest('button');if(!b)return;
  if(b.dataset.l){L=b.dataset.l;try{localStorage.setItem('qoge-lang',L)}catch(x){}render()}
  else if(b.dataset.c){CAT=b.dataset.c;render()}
@@ -469,6 +474,44 @@ fetch('https://api.alternative.me/fng/?limit=1').then(function(r){return r.json(
     '#dvB .dv-n{margin-top:10px;font-size:12.5px;line-height:1.5;color:#6b6676}#dvB .dv-n a{color:inherit}html.dk #dvB .dv-n{color:#a4a1a9}';
   document.head.appendChild(st);
   if(location.protocol!=='file:'&&!/github\.io$/.test(location.hostname)) fetch('/api/eco').then(function(r){return r.ok?r.json():null}).then(function(j){ if(j){ E=j; draw(); if(location.hash==='#dvB') document.getElementById('dvB').scrollIntoView(); } }).catch(function(){});
+  new MutationObserver(draw).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+})();
+</script>
+<script>
+/* Mood on X (DeFi Geek News) and large Hyperliquid wallets (our count, wallet list by DeFi Geek News): /api/eco buzz, whales. */
+(function(){
+  var E=null, G='https://defigeeknews.grok.me/';
+  var T={ru:{loc:'ru-RU',bh:'О чём шумят в X',bs:'Настроение людей от 0 до 100 и шум к обычному уровню',c:['Монета','Настроение','Шум','Боты'],bot:{low:'мало',rising:'растёт',high:'много'},few:'* меньше 150 постов за сутки, оценка грубая.',bn:'Данные ',bd:'Это разговоры, а не прогноз цены.',posts:'постов за сутки',
+      wh:'Что держат киты',ws:function(n,d){return n+' крупных счетов на Hyperliquid · '+d;},lg:'на рост',sh:'на падение',m:'\u00a0млн',f:'Фонды',wn:'Позиции читаем с Hyperliquid, список кошельков — ',wd:'Это не сигнал: крупные игроки часто страхуют одну позицию другой, и здесь видна только часть их денег.'},
+    en:{loc:'en-US',bh:'What X is loud about',bs:'Mood of people, 0 to 100, and chatter vs the usual level',c:['Coin','Mood','Chatter','Bots'],bot:{low:'low',rising:'rising',high:'high'},few:'* under 150 posts a day, a rough estimate.',bn:'Data by ',bd:'This is talk, not a price forecast.',posts:'posts a day',
+      wh:'What whales hold',ws:function(n,d){return n+' large accounts on Hyperliquid · '+d;},lg:'long',sh:'short',m:'M',f:'Funds',wn:'Positions are read from Hyperliquid, the wallet list is by ',wd:'Not a signal: large players often hedge one position with another, and only part of their money is visible here.'}};
+  function L(){return document.documentElement.lang==='ru'?'ru':'en'}
+  function esc(x){return String(x==null?'':x).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+  function draw(){
+    var t=T[L()], n=function(v,d){return Number(v).toLocaleString(t.loc,{maximumFractionDigits:d||0});}, mln=function(v){v=v/1e6;return '$'+n(v,v<10?1:0)+t.m;};
+    var when=function(x){return new Date(x).toLocaleString(t.loc,{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});};
+    var wk=/[?&]w(&|=|$)/.test(location.search), b=document.getElementById('bzB'), B=E&&E.buzz, w=document.getElementById('whB'), W=E&&E.whales;
+    if(b){ if(wk||!B||!B.coins||!B.coins.length||Date.now()-Date.parse(B.at)>72*36e5) b.style.display='none'; else {
+      var C=B.coins.slice().sort(function(x,y){return (y.x||0)-(x.x||0);}), few=C.some(function(c){return c.few;});
+      b.innerHTML='<h3>'+t.bh+'</h3><div class="sub">'+t.bs+'</div><div class="bz-r hd">'+t.c.map(function(x){return '<span>'+x+'</span>';}).join('')+'</div>'+C.map(function(c){ var k=c.mood>=60?'g':c.mood<=40?'r':'n';
+        return '<div class="bz-r" title="'+n(c.posts||0)+' '+t.posts+'"><span>'+esc(c.t)+(c.few?'*':'')+'</span><span class="bz-m"><i><u class="'+k+'" style="width:'+Math.max(2,Math.min(100,c.mood))+'%"></u></i><b>'+n(c.mood)+'</b></span><em'+(c.x>=1.3?' class="hot"':'')+'>×'+n(c.x||0,1)+'</em><small>'+(t.bot[c.bots]||'—')+'</small></div>';}).join('')+
+        '<div class="ec-n">'+t.bn+'<a href="'+G+'?desk=sentiment&lang='+L()+'" target="_blank" rel="noopener">DeFi Geek News</a> · '+when(B.at)+'. '+t.bd+(few?' '+t.few:'')+'</div>'; b.style.display=''; } }
+    if(w){ var S=W&&W.long+W.short; if(wk||!(S>0)||Date.now()-Date.parse(W.at)>24*36e5) w.style.display='none'; else {
+      var row=function(name,l,s,mx,a){return '<div class="wh-r"><span>'+(a?'<a href="https://app.hyperliquid.xyz/explorer/address/'+esc(a)+'" target="_blank" rel="noopener">'+esc(name)+'</a>':esc(name))+'</span><em><b class="up">'+mln(l)+'</b> / <b class="dn">'+mln(s)+'</b></em><div><i class="l" style="width:'+(l/mx*100).toFixed(1)+'%"></i><i class="s" style="width:'+(s/mx*100).toFixed(1)+'%"></i></div></div>';};
+      var Q=W.coins.slice(0,7), mx=Math.max.apply(0,Q.map(function(c){return c.l+c.s;}));
+      w.innerHTML='<h3>'+t.wh+'</h3><div class="sub">'+t.ws(W.wallets,when(W.at))+'</div><div class="wh-t"><span class="up">▲ '+t.lg+' '+mln(W.long)+'</span><span class="dn">▼ '+t.sh+' '+mln(W.short)+'</span></div><div class="wh-b"><i class="l" style="flex:'+(W.long/S).toFixed(4)+'"></i><i class="s" style="flex:'+(W.short/S).toFixed(4)+'"></i></div>'+
+        Q.map(function(c){return row(c.c,c.l,c.s,mx);}).join('')+(W.funds.length?'<div class="wh-f">'+t.f+'</div>'+W.funds.map(function(f){return row(f.name,f.l,f.s,Math.max.apply(0,W.funds.map(function(z){return z.l+z.s;})),f.a);}).join(''):'')+
+        '<div class="ec-n">'+t.wn+'<a href="'+G+'?desk=whales&lang='+L()+'" target="_blank" rel="noopener">DeFi Geek News</a>. '+t.wd+'</div>'; w.style.display=''; } }
+  }
+  var st=document.createElement('style');
+  st.textContent='.bz-r{display:grid;grid-template-columns:52px minmax(0,1fr) 44px 58px;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);font:600 13px "IBM Plex Mono",monospace}.bz-r.hd{font-size:10.5px;font-weight:500;color:var(--mut);padding-bottom:4px}.bz-r em,.bz-r small,.bz-r.hd span:nth-child(n+3){font-style:normal;text-align:right;font-size:12.5px}.bz-r.hd span:nth-child(n+3){font-size:10.5px}.bz-r small{font-weight:500;color:var(--mut)}'+
+    '.bz-m{display:flex;align-items:center;gap:8px}.bz-m i{flex:1;height:8px;border-radius:4px;background:var(--line);overflow:hidden}.bz-m u{display:block;height:100%;border-radius:4px;background:#9a94a3}.bz-m u.g{background:#2f9e5b}.bz-m u.r{background:#d2452f}.bz-m b{width:22px;text-align:right}.bz-r .hot{color:#e0642b}'+
+    '.ec-n{margin-top:10px;font-size:12.5px;line-height:1.5;color:#6b6676}.ec-n a,.wh-r a{color:inherit}html.dk .ec-n{color:#a4a1a9}#bzB .sub,#whB .sub{margin-bottom:8px}'+
+    '.wh-t{display:flex;justify-content:space-between;gap:8px;white-space:nowrap;font:600 11px "IBM Plex Mono",monospace;margin-bottom:6px}.wh-b{display:flex;gap:2px;height:12px;border-radius:6px;overflow:hidden;margin-bottom:8px}.wh-b .l,.wh-r .l{background:#2f9e5b}.wh-b .s,.wh-r .s{background:#d2452f}'+
+    '.wh-r{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 10px;padding:7px 0;border-bottom:1px solid var(--line);font:600 13px "IBM Plex Mono",monospace}.wh-r div{grid-column:1/-1;display:flex;gap:1px;height:5px;border-radius:3px;overflow:hidden}.wh-r em{font-style:normal;font-weight:500;color:var(--mut);white-space:nowrap}.wh-f{margin-top:12px;font:600 11px "IBM Plex Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}'+
+    '#whB .up{color:#1f7a45}#whB .dn{color:#c0392b}html.dk #whB .up{color:#6dda9a}html.dk #whB .dn{color:#ff8a78}';
+  document.head.appendChild(st);
+  if(location.protocol!=='file:'&&!/github\.io$/.test(location.hostname)) fetch('/api/eco').then(function(r){return r.ok?r.json():null}).then(function(j){ if(j){ E=j; draw(); } }).catch(function(){});
   new MutationObserver(draw).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
 })();
 </script>

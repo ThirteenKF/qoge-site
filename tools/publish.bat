@@ -1,7 +1,7 @@
 @echo off
 chcp 65001 >nul
 cd /d "%~dp0.."
-echo === QOGE: publish changes ===
+git config gc.auto 0              
 set QOGE_PUBLISH=1
 echo.
 echo --- files that will be published ---
