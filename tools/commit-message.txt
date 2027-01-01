@@ -1,1 +1,1 @@
-Phone: 4:3 monitor, tap to enter full screen; start menu stays inside the screen
+Phone monitor: fix black screen in the Blip wallet browser

@@ -85,7 +85,7 @@
     if (calm() || !r.width || !document.body.animate) { done(); return; }
     var f = FLY = el('div', 'm-fly'), c = el('div', 'm-cover', coverHTML()); f.appendChild(c); document.body.appendChild(f);
     f.style.cssText = 'left:' + r.left + 'px;top:' + r.top + 'px;width:' + r.width + 'px;height:' + r.height + 'px';
-    var k = Math.max(innerWidth / r.width, innerHeight / r.height) * 1.12, dx = innerWidth / 2 - (r.left + r.width / 2), dy = innerHeight / 2 - (r.top + r.height / 2);
+    var k = Math.max(BOX.w / r.width, BOX.h / r.height) * 1.12, dx = BOX.w / 2 - (r.left + r.width / 2), dy = BOX.top + BOX.h / 2 - (r.top + r.height / 2);
     var far = { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(' + k + ')' }, near = { transform: 'none' };
     var a = f.animate(into ? [near, far] : [far, near], { duration: into ? 480 : 380, easing: into ? 'cubic-bezier(.6,0,.8,.4)' : 'cubic-bezier(.2,.6,.3,1)', fill: 'forwards' });
     var end = function () {
@@ -95,16 +95,28 @@
     };
     a.onfinish = end; setTimeout(end, 700);
   }
+  // The area the open screen covers, in px. Built-in wallet browsers can report a page height that is 0 or far taller than
+  // the phone; "position:fixed + 100vh" is then empty or off screen, so the box is placed around the tapped monitor instead.
+  var BOX = null, boxCss = document.createElement('style'); document.head.appendChild(boxCss);
+  function setBox(r) {
+    var pr = el('div'); pr.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;visibility:hidden;pointer-events:none'; document.body.appendChild(pr);
+    var q = pr.getBoundingClientRect(); pr.remove();   // measured, because Blip's browser reports 100vh as 0
+    var sh = screen.height || 740, h = Math.round(q.height) || innerHeight, odd = h > sh * 1.25 || h < 200, H = odd ? Math.round(sh * .78) : h;
+    var top = odd ? Math.round(r.top + r.height / 2 - H / 2) : 0; if (odd) top = Math.max(0, h > H ? Math.min(h - H, top) : top);
+    BOX = { odd: odd, top: top, w: Math.round(q.width) || innerWidth, h: H };
+    boxCss.textContent = 'html.m98-in #qmon .crt-tube{top:' + top + 'px;left:0;width:' + BOX.w + 'px;height:' + H + 'px}';
+  }
+  function wallet() { try { return !!prov(); } catch (e) { return false; } }
   function replace() { Object.keys(S.wins).forEach(function (k) { place(S.wins[k]); }); }
   function setIn(v) { var y = v ? (S.pageY = window.scrollY) : S.pageY; IN = v; document.documentElement.classList.toggle('m98-in', v); if (!v) closeMenu(); replace();
     if (Math.abs(window.scrollY - y) > 2) window.scrollTo({ top: y, behavior: 'instant' }); }
   function enter(then) {
     var tb = tube(); if (IN || !phone() || !tb) { if (then) then(); return; }
     if (S.entering) { if (then) then(); return; }
-    S.entering = true;
+    S.entering = true; setBox(tb.getBoundingClientRect());
     fly(tb.getBoundingClientRect(), true, function () {
       S.entering = false; setIn(true);
-      try { history.pushState({ m98: 1 }, ''); } catch (e) {}   // the phone's Back button returns to the page
+      if (!wallet()) try { history.pushState({ m98: 1 }, ''); } catch (e) {}   // the phone's Back button returns to the page
       if (then) then(); else { var h = S.wins.hub; if (h && (!h.open || h.min) && !S.active) openHub(); }
     });
   }
@@ -114,6 +126,7 @@
     setIn(false); var tb = tube(); if (!tb || !phone()) return;
     fly(tb.getBoundingClientRect(), false, function () {});
   }
+  addEventListener('resize', function () { if (IN && BOX && !BOX.odd) { setBox({ top: 0, height: 0 }); replace(); } });
   addEventListener('popstate', function () { if (IN) leave(true); });
   addEventListener('keydown', function (e) { if (e.key === 'Escape' && IN) leave(); });
   function applyHub() {
