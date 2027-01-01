@@ -278,6 +278,7 @@ html.dk tbody tr:hover td{background:#1e1d21}
 html.dk tbody tr.sel td{background:#44321f}
 html.dk .n{color:#757382}
 html.dk .ic{background:#28282d}
+@media (max-width:700px){.oddb{font-size:0}.oddb::before{content:"⚠";font-size:11px}}
 html.dk .copyb{background:#4c2c22;color:#e8835e}
 html.dk .quiet{color:#6f6d7b}
 html.dk .spl{background:linear-gradient(90deg,#2c2b31,#242327,#2c2b31)}
@@ -373,7 +374,7 @@ var D={en:{
  h1:'Every token on Quai Network',
  lead:'Price, liquidity, 24h volume, trades and holders of every Quai token. Check any token in Rug Radar. Independent, free, updated every 5 minutes.',
  mkLiq:'Pool liquidity on Quai',mkMk:'markets',mkAct:'traded in 24h',mkTok:'Tokens',mkIn7:'in 7 days',mkVol:'Volume 24h',mkVs:'24h',mkQuai:'QUAI price',
- mkG:'Gainers',mkL:'Losers',mkV:'Volume',mkAll:'all',mkNone:'No token moved in the last 24 hours',mkBr:'Traded in 24h',mkBrOf:'of',mkUp:'up',mkFlat:'flat',mkDn:'down',mkNew:'New launches',mkD7:'7 days',mkHold:'holders',
+ mkG:'Gainers',mkL:'Losers',mkV:'Volume',mkAll:'all',mkNone:'No token moved in the last 24 hours',mkBr:'Traded in 24h',mkBrOf:'of',mkUp:'up',mkFlat:'flat',mkDn:'down',mkNew:'New launches',mkD7:'7 days',mkHold:'holders',mkHold1:'holder',
  mkSt:{pool:'in a pool',curve:'launch curve',none:'no market yet'},mkPulse:'Quai market pulse',mkPulseSub:'trades, volume and new launches',mkYest:'yesterday',mkWeek:'week ago',
  mkZone:['Quiet','Calm','Active','Hot'],mkRange:{d1:'24H',d7:'7D',d30:'30D'},
  mkPulseTip:'Our own 0–100 index, not advice. 30%: share of tokens traded in 24h that went up (smoothed, so 1–2 trades do not swing it). 25%: how many tokens traded (20+ = full). 30%: 24h volume vs pool liquidity (20%+ = full). 15%: new tokens in 7 days (10+ = full).',
@@ -385,6 +386,7 @@ var D={en:{
  cTok:'Token',cPrice:'Price',c24:'24h',c30:'30d',cSp:'30 days',cLiq:'Liquidity',cVol:'Volume 24h',cHold:'Holders',cMc:'Mkt cap',cSup:'Total supply',fdvTip:'fully diluted (price × total supply)',cRisk:'Risk',
  more:'Show more',empty:'Nothing found',
  rk:{ok:'low',warn:'medium',bad:'high',info:'on curve'},
+ odd:'suspicious name',oddNote:'The name or ticker of this token contains code, which is usually done to probe websites for holes. Here it is shown as plain text.',
  copy:'copy',
  vk:{wrapped:'Original wrapped token of the network',bridged:'Original USDT bridged to Quai',project:'Original contract of the project'},
  copyNote:'This token copies the ticker of a well-known token but has a different address. Almost certainly a fake — check it in Rug Radar.',
@@ -407,6 +409,8 @@ var D={en:{
 var L='en';
 function T(k){return D[L][k]}
 function $(i){return document.getElementById(i)}
+/* a name or ticker with markup or template code in it: shown as plain text everywhere, kept out of New launches */
+function odd(t){return/[<>]|\{\{|\$\{|javascript:/i.test((t.s||'')+' '+(t.n||''))}
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 var DATA=null,TAB='all',SORT=null,DIR=-1,SHOW=60,SEL=null,Q='';
 var TABS=['all','fav','pf','act','vol','up','new','no'];
@@ -454,7 +458,7 @@ function list(){if(!DATA)return[];var q=Q.trim().toLowerCase(),now=Date.now()/10
  return r}
 function rowsHTML(){var r=list(),h='';
  r.slice(0,SHOW).forEach(function(t,i){
-  h+='<tr data-a="'+t.a+'"'+(SEL&&SEL.a===t.a?' class="sel"':'')+'><td class="n">'+(i+1)+'</td><td><div class="tk"><button class="fv'+(FAV[t.a]?' on':'')+'" type="button" data-fav="'+t.a+'" title="'+esc(T(FAV[t.a]?'favRm':'favAdd'))+'" aria-label="'+esc(T(FAV[t.a]?'favRm':'favAdd'))+'">'+(FAV[t.a]?'★':'☆')+'</button>'+icon(t)+'<div class="nm"><b>'+esc(t.s)+'</b>'+(t.copy?'<span class="copyb">'+T('copy')+'</span>':'')+'<small>'+esc(t.n)+'</small></div></div></td>'+
+  h+='<tr data-a="'+t.a+'"'+(SEL&&SEL.a===t.a?' class="sel"':'')+'><td class="n">'+(i+1)+'</td><td><div class="tk"><button class="fv'+(FAV[t.a]?' on':'')+'" type="button" data-fav="'+t.a+'" title="'+esc(T(FAV[t.a]?'favRm':'favAdd'))+'" aria-label="'+esc(T(FAV[t.a]?'favRm':'favAdd'))+'">'+(FAV[t.a]?'★':'☆')+'</button>'+icon(t)+'<div class="nm"><b>'+esc(t.s)+'</b>'+(t.copy?'<span class="copyb">'+T('copy')+'</span>':odd(t)?'<span class="copyb oddb" title="'+esc(T('oddNote'))+'">'+T('odd')+'</span>':'')+'<small>'+esc(t.n)+'</small></div></div></td>'+
   '<td class="num">'+price(t.p)+'</td><td class="num" title="'+esc(t.cl==null&&!t.ver?T('noTr'):T('clTip'))+'">'+pct(t.cl)+'</td><td class="num c-30" data-c30="'+t.a+'">'+(t.a in SPK||!t.c?pct(t.c30):'')+'</td><td class="c-sp" data-sp="'+t.a+'">'+spCell(t)+'</td>'+
   '<td class="num c-l">'+usd(t.l,0)+'</td><td class="num c-v">'+(t.v?usd(t.v,0):'—')+'</td>'+
   '<td class="num c-mc"'+(t.mc==null&&t.mcx!=null?' title="'+esc(T('fdvTip'))+'"':'')+'>'+(t.mcx!=null?usd(t.mcx,0)+(t.mc==null?'<sup style="color:var(--mut);font-size:9px;margin-left:2px">FDV</sup>':''):'—')+'</td><td class="num c-sup">'+(t.sup?famt(t.sup):'—')+'</td><td class="num c-h">'+num(t.h)+'</td></tr>'});
@@ -489,7 +493,7 @@ function skeleton(){var h='';for(var i=0;i<12;i++)h+='<tr class="skel"><td class
 /* ---------- side ---------- */
 function side(t){var s=$('side');if(!t){s.innerHTML='<div class="empty">'+T('pick')+'</div>';return}
  var now=Date.now()/1000,qp=t.p!=null&&DATA.quaiUsd?t.p/DATA.quaiUsd:null;
- var vn=t.copy?'<div class="vnote bad">⚠ '+esc(T('copyNote'))+'</div>':'';
+ var vn=t.copy?'<div class="vnote bad">⚠ '+esc(T('copyNote'))+'</div>':odd(t)?'<div class="vnote bad">⚠ '+esc(T('oddNote'))+'</div>':'';
  var why=t.why&&t.why.length?'<ul>'+t.why.map(function(w){return'<li>'+esc(T('why')[w]||w)+'</li>'}).join('')+'</ul>':'<div>'+esc(T('okWhy'))+'</div>';
  var buy='';   // trading button lives at the top of the card (Buy / sell on Quainance)
  s.innerHTML='<button class="close" id="xclose" aria-label="close">×</button><div class="sh">'+icon(t,'ic',128)+'<div><h2>'+esc(t.s)+'</h2><small>'+esc(t.n)+(t.q?' · '+esc(t.s)+' / '+esc(t.q):'')+'</small></div></div>'+vn+
@@ -713,9 +717,9 @@ function breadth(){var mv=DATA.tokens.filter(function(t){return t.tr}),u=0,d=0;m
  return'<div class="mk-br"><div class="mk-brh"><span class="cap">'+T('mkBr')+'</span><span class="n">'+num(mv.length)+' '+T('mkBrOf')+' '+num(DATA.stats.traded)+'</span></div><div class="mk-bar">'+
   (u?'<i style="width:'+(u/n*100)+'%;background:var(--g)"></i>':'')+(f?'<i style="width:'+(f/n*100)+'%;background:var(--line)"></i>':'')+(d?'<i style="width:'+(d/n*100)+'%;background:var(--r)"></i>':'')+'</div>'+
   '<div class="mk-brl"><span class="up">▲ '+u+' '+T('mkUp')+'</span><span>'+f+' '+T('mkFlat')+'</span><span class="dn">▼ '+d+' '+T('mkDn')+'</span></div></div>'}
-function launches(){var now=Date.now()/1000,a=DATA.tokens.filter(function(t){return t.ts}).sort(function(x,y){return y.ts-x.ts}).slice(0,4);
+function launches(){var now=Date.now()/1000,a=DATA.tokens.filter(function(t){return t.ts&&!odd(t)}).sort(function(x,y){return y.ts-x.ts}).slice(0,4);
  return a.map(function(t){var st=t.ph==='bonding-curve'?'curve':t.p!=null?'pool':'none';
-  return'<button class="mk-nc" type="button" data-a="'+t.a+'"><span class="h">'+icon(t,'ic',44)+'<b>'+esc(t.s)+'</b></span><span class="m" style="display:block">'+T('ago')(now-t.ts)+' · '+num(t.h)+' '+T('mkHold')+'</span><span class="mk-st '+st+'">'+T('mkSt')[st]+'</span></button>'}).join('')}
+  return'<button class="mk-nc" type="button" data-a="'+t.a+'"><span class="h">'+icon(t,'ic',44)+'<b>'+esc(t.s)+'</b></span><span class="m" style="display:block">'+T('ago')(now-t.ts)+' · '+num(t.h)+' '+(t.h===1?T('mkHold1'):T('mkHold'))+'</span><span class="mk-st '+st+'">'+T('mkSt')[st]+'</span></button>'}).join('')}
 function pulseCalc(s,toks){if(s.pulse!=null)return s.pulse;var mv=toks.filter(function(t){return t.tr&&t.cl!=null}),up=mv.filter(function(t){return t.cl>0.05}).length,act=toks.filter(function(t){return t.tr}).length;
  return Math.round(100*(0.3*((up+2.5)/(mv.length+5))+0.25*Math.min(1,act/20)+0.3*(s.liquidity>0?Math.min(1,s.volume24h/s.liquidity/0.2):0)+0.15*Math.min(1,(s.new7d||0)/10)))}
 function gauge(v){var z=v<25?0:v<50?1:v<75?2:3,col=['var(--r)','#e5a50a','#7cc46a','var(--g)'][z],an=Math.PI*(1-v/100),x=64+52*Math.cos(an),y=66-52*Math.sin(an),nx=64+38*Math.cos(an),ny=66-38*Math.sin(an);

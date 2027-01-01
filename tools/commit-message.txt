@@ -1,1 +1,1 @@
-Developer activity: only Quai on Quai Live, full comparison moved to /news; QTC box counted from the NEAR chain
+Screener: flag token names with code; QNN Weekly: AI of the week line
