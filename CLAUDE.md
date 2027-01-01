@@ -62,7 +62,7 @@ Posts for X/Telegram: always give EN + RU versions.
   To add news: append to both arrays in news.js.
 - Vercel Hobby LIMIT: max 12 Node functions per deployment (files in api/ without `_` and without edge runtime).
   All 12 are in use (2027-01-01); a 13th makes the whole deploy fail. New endpoint = edge runtime or a route in an existing file.
-- `api/eco.js` (GET /api/eco): dev activity, USDT on Quai, QTC holders (DeFi Geek News, credited), market caps for #qcap.
+- `api/eco.js` (GET /api/eco): dev activity, USDT on Quai, QTC on NEAR (own count, NEAR RPC), market caps for #qcap.
 - Vercel: `api/metrics.js` is a serverless function (GET /api/metrics, edge-cached
   10 min) with the same JSON as metrics.json; the page fetches it when not on
   github.io and falls back to assets/metrics.js. `.vercelignore` hides tools/,

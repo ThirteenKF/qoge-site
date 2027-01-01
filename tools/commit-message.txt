@@ -1,1 +1,1 @@
-Cap calculator: recalculate the multiplier when live price arrives
+Developer activity: only Quai on Quai Live, full comparison moved to /news; QTC box counted from the NEAR chain

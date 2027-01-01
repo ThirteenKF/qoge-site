@@ -4,7 +4,7 @@
 //           NEAR, Injective, Algorand, Zcash, Chainlink, Avalanche from DeFi Geek News (dev-activity.json).
 //   usdt  — USDT on Quai (contract 0x0049f7…f8b5, the one in the Quainance WQUAI/USDT pool): supply now,
 //           in the pool, and a weekly history for a year, read from the chain (quai_call at past blocks).
-//   qtc   — QTC (Quantus) holders snapshot by DeFi Geek News: buyers / pool / team, supply passport.
+//   qtc   — QTC (Quantus) on NEAR: NEAR Intents / Rhea pools / Omni Bridge (Solana) / other wallets, read from the NEAR chain.
 //   caps  — market caps (CoinGecko) + QOGE circulating supply for the calculator.
 // Every part is cached in Upstash Redis; if a source fails, the last good value is served with stale:true.
 // Optional env GITHUB_TOKEN (a read-only token, no scopes) lifts the GitHub search limit from 10 to 30 per minute.
@@ -13,7 +13,6 @@ const USDT = '0x0049f7cbca3556c2dfae62aafa7015f99de1b8f5';
 const USDT_POOL = '0x0021f5cc862ebb0252ba209266f2fabbc7592e83'; // Quainance V2 WQUAI/USDT
 const QOGE = '0x0048848ca70ea1560577b4725a84b23b6bc589e2';
 const DGN = 'https://defigeeknews.grok.me';
-const DGN_QTC = DGN + '/_serverFn/5358f5a82b9b5740ce0ee0f8651c27d7e2bdc64f4b12370e4e4a5788193d9259';
 const OURS = [ // counted by us: every commit on the default branches of the organisation's public repos
   { id: 'quai', ticker: 'QUAI', name: 'Quai Network', org: 'dominant-strategies' },
   { id: 'qrl', ticker: 'QRL', name: 'QRL', org: 'theQRL' },
@@ -135,28 +134,30 @@ async function usdt() {
     series, filling: done >= 6, at: new Date(tHead * 1000).toISOString() };
 }
 
-// ---------- QTC snapshot (DeFi Geek News, seroval-encoded server function) ----------
-function seroval(n) {
-  if (!n || typeof n !== 'object') return null;
-  switch (n.t) {
-    case 0: return Number(n.s);
-    case 1: return String(n.s).replace(/\\x([0-9a-f]{2})/gi, (m, h) => String.fromCharCode(parseInt(h, 16)));
-    case 2: return ({ 0: null, 1: null, 2: true, 3: false })[n.s] ?? null;
-    case 9: return (n.a || []).map(seroval);
-    case 10: { const o = {}; (n.p.k || []).forEach((k, i) => { o[k] = seroval(n.p.v[i]); }); return o; }
-    default: return null;
+// ---------- QTC on NEAR: where the coins are (our own count, read from the NEAR chain) ----------
+const NEAR_RPCS = ['https://free.rpc.fastnear.com', 'https://rpc.mainnet.near.org'];
+const QTC_T = 'qtc.omft.near', USDC_N = '17208628f84f5d6ad33f0da3bbbeb27ffcb398eac501a31bd6ad2011e36133a1';
+async function nearView(acc, method, args) {
+  let err;
+  for (const url of NEAR_RPCS) {
+    try {
+      const j = await json(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'query',
+        params: { request_type: 'call_function', finality: 'final', account_id: acc, method_name: method, args_base64: Buffer.from(JSON.stringify(args || {})).toString('base64') } }) });
+      if (j.error || !j.result || !j.result.result) throw new Error('near ' + method + ': ' + JSON.stringify(j.error || j.result).slice(0, 80));
+      return JSON.parse(Buffer.from(j.result.result).toString('utf8'));
+    } catch (e) { err = e; }
   }
+  throw err;
 }
 async function qtc() {
-  const j = await json(DGN_QTC, { headers: { accept: 'application/json' } });
-  const r = (seroval(j) || {}).result;
-  if (!r || !(r.buyers > 0)) throw new Error('qtc: unexpected format');
-  const p = r.passport || {};
-  return { at: r.takenAt, priceUsd: r.priceUsd, buyers: r.buyers, pool: r.pool, team: r.team, undistributed: r.undistributed,
-    circulating: p.circulating ?? null, cap: p.cap ?? null, marketCap: p.marketCap ?? null, minedDay: p.minedDay ?? null,
-    cliff: p.cliff ?? null, vesting: p.vesting ?? null,
-    baskets: (r.baskets || []).map(b => ({ id: b.id, wallets: b.wallets, qtc: b.qtc, netWeek: b.netWeek })),
-    url: DGN + '/?desk=quantum&coin=qtc' };
+  const b = a => nearView(QTC_T, 'ft_balance_of', { account_id: a }).then(v => Number(v) / 1e12);
+  const [sup, intents, pool, bridge, p] = await Promise.all([nearView(QTC_T, 'ft_total_supply').then(v => Number(v) / 1e12),
+    b('intents.near'), b('dclv2.ref-labs.near'), b('omni.bridge.near'),
+    nearView('dclv2.ref-labs.near', 'get_pool', { pool_id: USDC_N + '|' + QTC_T + '|2000' }).catch(() => null)]);
+  if (!(sup > 0) || intents + pool + bridge > sup * 1.001) throw new Error('qtc: balances do not add up');
+  // pool price: 1.0001^point = raw QTC (12 decimals) per raw USDC (6 decimals)
+  const priceUsd = p && isFinite(p.current_point) ? 1e6 / Math.pow(1.0001, p.current_point) : null;
+  return { at: new Date().toISOString(), src: 'near', onNear: sup, intents, pool, bridge, other: Math.max(0, sup - intents - pool - bridge), cap: 21000000, priceUsd };
 }
 
 // ---------- caps for the calculator ----------

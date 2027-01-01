@@ -60,9 +60,9 @@ https://www.qoge.fun/api/telegram?action=issues&limit=4
      листинги, хешрейт сети, взломы или проблемы моста. Сейчас торгуется на Bitrue, BigONE, SafeTrade.
    - Без прогнозов «будет листинг»: слухи о листинге — только в 🔎 Слух недели с вердиктом.
    - Цифры: WebFetch https://www.qoge.fun/api/eco —
-     `qtc` — срез держателей QTC от DeFi Geek News (buyers / pool / team, circulating, marketCap, at): подпись
-     «по данным [DeFi Geek News](https://defigeeknews.grok.me/?desk=quantum&coin=qtc)»; изменение за неделю считай
-     против прошлого выпуска, если цифры там были;
+     `qtc` — где лежат QTC в сети NEAR, наш подсчёт по блокчейну (intents = кошельки в NEAR Intents, pool = пулы Rhea,
+     bridge = через мост в Solana и др., onNear = всего в NEAR): подпись «по нашему подсчёту»; изменение за неделю
+     считай против прошлого выпуска, если цифры там были;
      `dev.projects` — коммиты за 30 дней (QRL и Quai — наш подсчёт GitHub, NEAR/INJ/ALGO/ZEC/LINK/AVAX — DeFi Geek News).
      Если у части есть `stale:true` или `error` — эти цифры не публикуй.
 10. Quai из нашего дашборда: WebFetch https://www.qoge.fun/api/quai (JSON; попроси вытащить именно эти поля):
