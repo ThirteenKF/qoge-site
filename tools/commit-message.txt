@@ -1,1 +1,0 @@
-Ecosystem data: /api/eco (dev activity, USDT on Quai, QTC holders via DeFi Geek News, caps); Quai Live blocks, QOGE cap calculator, partner box on /news
