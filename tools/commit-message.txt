@@ -1,1 +1,1 @@
-QNN Weekly: permanent QRL / QTC line (listings, QRL 2.0 status, QTC bridges)
+Mobile fixes: header fits 360px (news, radar), chart.exe grows to fit on phones, Quai Live labels and values, bigger EN/RU on /start

@@ -187,12 +187,13 @@ details.t{margin-top:8px}details.t summary{cursor:pointer;font-size:13px;color:v
 .wfc .plot{position:relative;height:260px;border-bottom:1px solid #333333}
 .wfc .bar{position:absolute;left:16%;right:16%;border-radius:4px}
 .wfc .val{position:absolute;left:0;right:0;text-align:center;font-weight:900;font-size:16px}
-.wfc .nm{font-size:12px;line-height:1.35;color:var(--txt2);text-align:center}
+.wfc .nm{font-size:12px;line-height:1.35;color:var(--txt2);text-align:center;overflow-wrap:anywhere;hyphens:auto}
+@media (max-width:420px){.wfc{gap:3px}.wfc .val{font-size:13px}.wfc .nm{font-size:10.5px}.wfc .bar{left:12%;right:12%}}
 .cov .big2{font-weight:900;font-size:52px;line-height:1;margin-top:8px}
 .cov .bar2{display:flex;gap:2px;height:14px;margin:14px 0}
 .cov .kvs{margin:4px 0 14px;border-top:1px solid #232323}
 .cov .kv{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #232323;font-size:14px;color:var(--txt2)}
-.cov .kv b{font-family:'JetBrains Mono',monospace;font-weight:600;color:var(--txt,#f2f2f2);text-align:right;min-width:0;overflow-wrap:anywhere}
+.cov .kv b{font-family:'JetBrains Mono',monospace;font-weight:600;color:var(--txt,#f2f2f2);text-align:right;flex:0 0 auto;max-width:58%;overflow-wrap:break-word}
 .cov .kv span{min-width:0}
 .cov p{margin:0 0 10px;font-size:14px;line-height:1.5;color:var(--txt2)}
 .mix{display:flex;height:36px;gap:2px;margin:8px 0 14px}
@@ -727,6 +728,7 @@ function barChart(host,labels,series,fmtY,fmtTip,labelEvery){
   if(W<560) labelEvery=Math.max(labelEvery,Math.ceil(labels.length/4)); var max=0; series.forEach(function(s){ s.vals.forEach(function(v){ if(v>max) max=v; }); });
   max=niceMax(max*1.05); var svg=frame(host,W,H,max,fmtY,pad); var iw=W-pad.l-pad.r, ih=H-pad.t-pad.b;
   var n=labels.length, slot=iw/n, gap=2, bw=Math.max(2,(slot*0.72-gap*(series.length-1))/series.length);
+  var lw=Math.max.apply(null,labels.map(function(l){return String(l).length;}))*6.4+10; labelEvery=Math.max(labelEvery||1,Math.ceil(lw/slot));
   labels.forEach(function(lb,i){
     var x0=pad.l+slot*i+(slot-(bw*series.length+gap*(series.length-1)))/2;
     series.forEach(function(s,j){ var v=s.vals[i]||0, h=ih*v/max, x=x0+j*(bw+gap), y=pad.t+ih-h;
@@ -744,7 +746,7 @@ function renderWaterfall(s,m){ var d=s.d30; if(d.unlocked==null){ $('waterfall')
   var cur=0, top=0, lo=0, segs=[]; steps.forEach(function(st){ var a=cur, b=cur+st[3]*st[1]; segs.push([st[0],st[3]*st[1],Math.min(a,b),Math.max(a,b),st[2]]); cur=b; top=Math.max(top,a,b); lo=Math.min(lo,a,b); });
   segs.push([t('wNet'),cur,Math.min(0,cur),Math.max(0,cur),'#f2f2f2']); top=top*1.12; var Hp=260, k=Hp/(top-lo);
   $('waterfall').innerHTML=segs.map(function(sg){ var y=Hp-(sg[3]-lo)*k, hh=Math.max(2,(sg[3]-sg[2])*k);
-    return '<div class="col"><div class="plot"><div class="val" style="top:'+(y-24).toFixed(0)+'px">'+(sg[1]>=0?'+':'−')+num(Math.abs(sg[1]))+'</div><div class="bar" style="top:'+y.toFixed(0)+'px;height:'+hh.toFixed(0)+'px;background:'+sg[4]+'" data-tip="'+esc('<b>'+sg[0]+'</b><br>'+(sg[1]>=0?'+':'−')+num(Math.abs(sg[1]))+' QUAI')+'"></div></div><div class="nm">'+sg[0]+'</div></div>'; }).join('');
+    return '<div class="col"><div class="plot"><div class="val" style="top:'+(y-24).toFixed(0)+'px">'+(sg[1]>=0?'+':'−')+dc((Math.abs(sg[1])/1e6).toFixed(1))+'</div><div class="bar" style="top:'+y.toFixed(0)+'px;height:'+hh.toFixed(0)+'px;background:'+sg[4]+'" data-tip="'+esc('<b>'+sg[0]+'</b><br>'+(sg[1]>=0?'+':'−')+num(Math.abs(sg[1]))+' QUAI')+'"></div></div><div class="nm">'+sg[0]+'</div></div>'; }).join('');
   var newS=d.mined+d.unlocked+Math.max(0,conv), cov=newS?d.burned/newS:null, need=newS/d.days, now=d.burned/d.days, pr=m?m.price:null;
   var u=s.unlocks||{}, big=u.last&&u.next&&d.unlocked>u.next.quai*1.5, typNeed=(d.mined+Math.max(0,conv))/d.days+(u.next?u.next.quai/30:0);
   var row=function(k,v,c){ return '<div class="kv"><span>'+k+'</span><b'+(c?' style="color:'+c+'"':'')+'>'+v+'</b></div>'; };

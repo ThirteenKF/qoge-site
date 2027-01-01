@@ -50,8 +50,17 @@
   // ---------- chart.exe window (the page template's .fh-win with the live price chart) ----------
   var hubCss = document.createElement('style'); hubCss.id = 'm98-hub'; document.head.appendChild(hubCss);
   function hubEl() { return scr && scr.querySelector('.fh-win'); }
+  // Phones: grow the monitor to fit chart.exe, so its price chart is not hidden in a scroll-inside-a-scroll
+  function fitPhone() {
+    if (!scr) return; var w = S.wins.hub, el = hubEl();
+    if (innerWidth >= 768 || !w || !w.open || w.min || !el) { scr.style.removeProperty('height'); return; }
+    var sc = el.querySelector('.fh-scr'), tb = el.querySelector('.fh-tb'); if (!sc) return;
+    var need = Math.ceil((tb ? tb.offsetHeight : 32) + sc.scrollHeight + 2 + 30 + (parseFloat(getComputedStyle(scr).paddingTop) || 0));
+    if (Math.abs(need - scr.getBoundingClientRect().height) > 3) scr.style.setProperty('height', Math.max(460, need) + 'px', 'important');
+  }
   function applyHub() {
     var w = S.wins.hub; if (!w) return;
+    fitPhone();
     var g = w.max || small() ? { x: 0, y: 0, w: area().w, h: area().h } : w;
     hubCss.textContent = '#qmon .crt-scr .fh-win{left:' + g.x + 'px !important;top:' + g.y + 'px !important;width:' + g.w + 'px !important;height:' + g.h + 'px !important;z-index:' + w.z + ' !important;display:' + (w.open && !w.min ? 'flex' : 'none') + ' !important}' +
       (S.active === 'hub' ? '' : '#qmon .crt-scr .fh-win .fh-tb{filter:grayscale(1) brightness(.92)}');
@@ -940,6 +949,7 @@
     if (RU() !== lang) { lang = RU(); if (root && root.isConnected) relang(); }
     if (!root || !root.isConnected || !root.querySelector('.m-bar') || s !== scr) mount();
     clock();
+    if (innerWidth < 768) applyHub();
   }
   setInterval(alive, 1000);
   try { new MutationObserver(function () { setTimeout(alive, 50); }).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] }); } catch (e) {}
