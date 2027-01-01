@@ -1,1 +1,1 @@
-Screener: flag token names with code; QNN Weekly: AI of the week line
+Headers: remove extra links from news, screener and Quai dashboard
