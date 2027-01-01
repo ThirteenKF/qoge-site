@@ -1847,6 +1847,8 @@ class Component extends DCLogic {
    '#qcalc .qc-w{margin-top:10px;font-size:14px;color:#ffb3a8}#qcalc .qc-n{margin-top:12px;font-family:"IBM Plex Mono",monospace;font-size:12px;color:#a59e97}'+
    '@media (max-width:767px){#qcalc{grid-template-columns:minmax(0,1fr);padding:18px;box-shadow:5px 5px 0 #141110}}';
   document.head.appendChild(st);
+  // assets/metrics.js (an old snapshot) may arrive before /api/metrics: recalculate whenever the numbers change
+  var seenM=''; setInterval(function(){ var M=m(); if(!M||!document.getElementById('qcOut')) return; var k=M.updatedAt+'|'+M.priceQuai; if(k!==seenM){ seenM=k; calc(); } },1000);
   var tries=0, iv=setInterval(function(){build(); if(++tries>40) clearInterval(iv)},500);
   new MutationObserver(function(){if(!document.getElementById('qcalc')||document.getElementById('qcalc').dataset.l!==lang()) build(); else calc();}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
   new MutationObserver(function(){if(!document.getElementById('qcalc')) build()}).observe(document.body,{childList:true,subtree:true});
