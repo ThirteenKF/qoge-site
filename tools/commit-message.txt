@@ -1,1 +1,1 @@
-Fix Vercel build (12 Node functions limit): handles stub to edge; QUAI to QOGE calculator recalculates on live prices
+Cap calculator: recalculate the multiplier when live price arrives

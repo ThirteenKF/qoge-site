@@ -2012,7 +2012,9 @@ class Component extends DCLogic {
    '@media (max-width:767px){#qcap{padding-right:clamp(16px,4vw,56px)}#qcap .qk-out{grid-template-columns:minmax(0,1fr)}#qcap .qk-own{flex:1 1 100%}#qcap .qk-own input{flex:1;width:auto;min-width:0}#qcap .qk-chips button{padding:0 12px;font-size:14px}}';
   document.head.appendChild(st);
   if(location.protocol!=='file:'&&!/github\.io$/.test(location.hostname)) fetch('/api/eco').then(function(r){return r.ok?r.json():null}).then(function(j){ if(j&&j.caps&&j.caps.coins){ E=j; var o=document.getElementById('qcap'); if(o) o.remove(); build(); } }).catch(function(){});
-  var tries=0, iv=setInterval(function(){ build(); var xx=document.querySelector('#qkOut .qk-x'); if(xx&&!xx.textContent&&window.QOGE_METRICS&&window.QOGE_METRICS.priceUsd) calc(); if(++tries>60) clearInterval(iv); },500);
+  // the old snapshot (assets/metrics.js) may come before /api/metrics: recalculate whenever the price changes
+  var seenP=''; setInterval(function(){ var M=window.QOGE_METRICS; if(!M||!document.getElementById('qkOut')) return; var k=M.updatedAt+'|'+M.priceUsd; if(k!==seenP){ seenP=k; calc(); } },1000);
+  var tries=0, iv=setInterval(function(){ build(); if(++tries>60) clearInterval(iv); },500);
   new MutationObserver(function(){ var o=document.getElementById('qcap'); if(!o||o.dataset.l!==L()) build(); }).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
   new MutationObserver(function(){ if(!document.getElementById('qcap')&&document.getElementById('tokenomics')) build(); }).observe(document.body,{childList:true,subtree:true});
 })();
