@@ -211,3 +211,33 @@
 .ma .pl div:hover{color:#fff2d6}
 .ma .pl a{color:#ffb347;text-decoration:none}
 @media (max-width:767px){.ma{width:100%}}
+/* Phones: the monitor keeps a normal 4:3 shape and shows the main numbers; a tap flies into the screen (html.m98-in) */
+.m-exit{display:none}
+.m-cover{display:none;position:absolute;inset:0;z-index:9900;flex-direction:column;align-items:stretch;width:100%;margin:0;padding:12px 14px 12px;border:0;background:#0b0d0c;color:#f4f0ec;text-align:left;cursor:pointer;font-family:Archivo,Arial,sans-serif;-webkit-tap-highlight-color:transparent}
+.m-cover .c-top{display:flex;justify-content:space-between;align-items:center;font:12px 'IBM Plex Mono',monospace;color:#8f8a84}
+.m-cover .c-top b{color:#ffd83a;font-size:14px;letter-spacing:.04em}.m-cover .c-top i{font-style:normal}
+.m-cover .c-p{font-weight:900;font-size:clamp(26px,9vw,44px);line-height:1.1;margin-top:4px;color:#5bd16a;font-variant-numeric:tabular-nums;white-space:nowrap}
+.m-cover .c-p small{font-size:.45em;margin-left:.35em;color:#f4f0ec}
+.m-cover .c-ch{font:600 13px 'IBM Plex Mono',monospace}.m-cover .c-ch.dn{color:#ff6b5e}.m-cover .c-ch.up{color:#5bd16a}
+.m-cover .c-g{flex:1;min-height:0;margin:6px -14px 10px;position:relative}.m-cover .c-g svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.m-cover .c-go{align-self:center;background:#ffd83a;color:#141110;font-weight:800;font-size:13px;letter-spacing:.04em;text-transform:uppercase;padding:8px 14px;white-space:nowrap;animation:mGo 1.3s steps(2,jump-none) infinite}
+@keyframes mGo{0%{opacity:1}100%{opacity:.45}}
+.m-fly{position:fixed;z-index:2147483640;background:#0b0d0c;border-radius:12px;box-shadow:0 0 0 3px #3a352b,0 0 0 9px #c9bea1,0 0 0 24px #ddd2b6;overflow:visible;pointer-events:none;transform-origin:50% 50%;will-change:transform}
+.m-fly .m-cover{display:flex;border-radius:12px}
+@media (max-width:767px){
+html:not(.m98-in) #qmon .crt-scr{height:auto !important;aspect-ratio:4/3}
+html:not(.m98-in) .m98-root>.m-cover{display:flex}
+html:not(.m98-in) #qmon .crt-glass{background:repeating-linear-gradient(0deg,rgba(0,0,0,.12) 0 1px,transparent 1px 3px),radial-gradient(ellipse 60% 40% at 26% 12%,rgba(255,255,255,.1),transparent 60%)}
+}
+html.m98-in{overflow:hidden !important;overscroll-behavior:none}
+html.m98-in #qmon{z-index:2147483600}   /* above the sticky header and the chat button */
+.m-menu .m-menu li{color:#000}.m-menu .m-menu li:hover,.m-menu .m-menu li.hov{color:#fff}
+html.m98-in #qmon .crt-tube{position:fixed;inset:0;z-index:2147483000;border-radius:0;box-shadow:none}
+html.m98-in #qmon .crt-scr{height:100vh !important;height:100dvh !important;padding:0}
+html.m98-in #qmon .crt-glass{background:repeating-linear-gradient(0deg,rgba(0,0,0,.1) 0 1px,transparent 1px 3px);box-shadow:none}
+html.m98-in #qmon .fh-scr{overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-bottom:20px !important}
+html.m98-in #m98 textarea{white-space:pre-wrap !important;overflow-x:hidden}
+html.m98-in #qmon .m-exit{display:flex;align-items:center;height:23px;padding:0 9px;font-weight:700;color:#a01010;flex:none}
+html.m98-in #qmon .m-tray img{display:none}
+html.m98-in .m-menu li{padding-top:8px;padding-bottom:8px}
+@media (prefers-reduced-motion:reduce){.m-cover .c-go{animation:none}}

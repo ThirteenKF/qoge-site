@@ -10,11 +10,13 @@
   var TX = {
     ru: { start: 'Пуск', prog: 'Программы', games: 'Игры', docs: 'Документы', site: 'Сайт QOGE', run: 'chart.exe', off: 'Завершение работы…',
       pc: 'Мой компьютер', hub: 'График QOGE', amp: 'MarsAmp', ms: 'Сапёр', note: 'Блокнот', bin: 'Корзина', miner: 'Майнер Fuel', disk: 'Диск C: (MARS-BASE)',
+      tap: 'Нажми, чтобы войти', exit: 'Выйти', d7: '7 дней',
       offT: 'Теперь питание компьютера можно отключить.', offS: 'Нажми, чтобы включить снова', binE: 'Корзина пуста. Здесь могли бы лежать rug-токены — проверяй их в Rug Radar.',
       file: 'Файл', edit: 'Правка', view: 'Вид', help: '?', lvl: ['Новичок', 'Любитель', 'Профессионал'], win: 'Победа!', obj: 'объектов: ', open: 'Открыть', loading: 'Загрузка…',
       scr: 'Скринер', rug: 'Rug Radar', res: 'Research', news: 'Новости', rigs: 'QOGE RIGS (NFT)', dc: 'Discord', x: 'X (Twitter)', tg: 'Telegram' },
     en: { start: 'Start', prog: 'Programs', games: 'Games', docs: 'Documents', site: 'QOGE site', run: 'chart.exe', off: 'Shut Down…',
       pc: 'My Computer', hub: 'QOGE chart', amp: 'MarsAmp', ms: 'Minesweeper', note: 'Notepad', bin: 'Recycle Bin', miner: 'Fuel miner', disk: 'Drive C: (MARS-BASE)',
+      tap: 'Tap to enter', exit: 'Exit', d7: '7 days',
       offT: 'It is now safe to turn off your computer.', offS: 'Click to switch it on again', binE: 'The Recycle Bin is empty. Rug tokens would belong here: check them in Rug Radar.',
       file: 'File', edit: 'Edit', view: 'View', help: '?', lvl: ['Beginner', 'Intermediate', 'Expert'], win: 'You win!', obj: 'objects: ', open: 'Open', loading: 'Loading…',
       scr: 'Screener', rug: 'Rug Radar', res: 'Research', news: 'News', rigs: 'QOGE RIGS (NFT)', dc: 'Discord', x: 'X (Twitter)', tg: 'Telegram' }
@@ -50,17 +52,72 @@
   // ---------- chart.exe window (the page template's .fh-win with the live price chart) ----------
   var hubCss = document.createElement('style'); hubCss.id = 'm98-hub'; document.head.appendChild(hubCss);
   function hubEl() { return scr && scr.querySelector('.fh-win'); }
-  // Phones: grow the monitor to fit chart.exe, so its price chart is not hidden in a scroll-inside-a-scroll
-  function fitPhone() {
-    if (!scr) return; var w = S.wins.hub, el = hubEl();
-    if (innerWidth >= 768 || !w || !w.open || w.min || !el) { scr.style.removeProperty('height'); return; }
-    var sc = el.querySelector('.fh-scr'), tb = el.querySelector('.fh-tb'); if (!sc) return;
-    var need = Math.ceil((tb ? tb.offsetHeight : 32) + sc.scrollHeight + 2 + 30 + (parseFloat(getComputedStyle(scr).paddingTop) || 0));
-    if (Math.abs(need - scr.getBoundingClientRect().height) > 3) scr.style.setProperty('height', Math.max(460, need) + 'px', 'important');
+  // ---------- phones: a monitor of normal shape with the main numbers; a tap flies into the screen ----------
+  // While inside, <html> has the class m98-in and the picture tube covers the whole phone (see mars98.css).
+  var IN = false, FLY = null, coverKey = '';
+  function phone() { return innerWidth < 768; }
+  function calm() { return window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches; }
+  function tube() { return scr && scr.closest('.crt-tube'); }
+  function coverHTML() {
+    var M = window.QOGE_METRICS || {}, c = (M.candles || []).slice(-168).map(function (x) { return +x[1]; }).filter(function (v) { return v > 0; });
+    var p = +M.priceQuai || c[c.length - 1] || 0; if (c.length && p) c.push(p);
+    var ch = c.length > 1 ? (p / c[0] - 1) * 100 : null, W = 300, H = 100, svg = '';
+    if (c.length > 1) {
+      var lo = Math.min.apply(0, c), hi = Math.max.apply(0, c), k = hi > lo ? (H - 14) / (hi - lo) : 0;
+      var pts = c.map(function (v, i) { return (i / (c.length - 1) * W).toFixed(1) + ' ' + (H - 7 - (v - lo) * k).toFixed(1); }).join('L');
+      svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" aria-hidden="true"><path d="M' + pts + 'L' + W + ' ' + H + 'L0 ' + H + 'Z" fill="rgba(91,209,106,.16)"/><path d="M' + pts + '" fill="none" stroke="#5bd16a" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>';
+    }
+    return '<span class="c-top"><b>$QOGE</b><i>chart.exe</i></span>' +
+      '<span class="c-p">' + (p ? p.toPrecision(3).replace(/e.*/, '') + '<small>QUAI</small>' : '…') + '</span>' +
+      (ch == null ? '' : '<span class="c-ch ' + (ch < 0 ? 'dn' : 'up') + '">' + (ch < 0 ? '▼ −' : '▲ +') + Math.abs(ch).toFixed(1) + '% · ' + t('d7') + '</span>') +
+      '<span class="c-g">' + svg + '</span><span class="c-go">▶ ' + esc(t('tap')) + '</span>';
   }
+  function cover() {
+    if (!root || !phone()) return;
+    var M = window.QOGE_METRICS || {}, k = (RU() ? 'r' : 'e') + M.updatedAt + M.priceQuai, c = root.querySelector('.m-cover');
+    if (c && k === coverKey) return;
+    if (!c) { c = el('button', 'm-cover'); c.type = 'button'; c.addEventListener('click', function (e) { e.stopPropagation(); enter(); }); root.appendChild(c); }
+    coverKey = k; c.setAttribute('aria-label', '$QOGE: ' + t('tap')); c.innerHTML = coverHTML();
+  }
+  // a copy of the screen with its beige frame, scaled around the middle of the phone: the camera goes in (or out)
+  function fly(r, into, done) {
+    if (FLY) { FLY.remove(); FLY = null; }
+    if (calm() || !r.width || !document.body.animate) { done(); return; }
+    var f = FLY = el('div', 'm-fly'), c = el('div', 'm-cover', coverHTML()); f.appendChild(c); document.body.appendChild(f);
+    f.style.cssText = 'left:' + r.left + 'px;top:' + r.top + 'px;width:' + r.width + 'px;height:' + r.height + 'px';
+    var k = Math.max(innerWidth / r.width, innerHeight / r.height) * 1.12, dx = innerWidth / 2 - (r.left + r.width / 2), dy = innerHeight / 2 - (r.top + r.height / 2);
+    var far = { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(' + k + ')' }, near = { transform: 'none' };
+    var a = f.animate(into ? [near, far] : [far, near], { duration: into ? 480 : 380, easing: into ? 'cubic-bezier(.6,0,.8,.4)' : 'cubic-bezier(.2,.6,.3,1)', fill: 'forwards' });
+    var end = function () {
+      if (f.ended) return; f.ended = true; done();
+      var o = f.animate([{ opacity: 1 }, { opacity: 0 }], { duration: into ? 260 : 120, fill: 'forwards' }), rm = function () { f.remove(); if (FLY === f) FLY = null; };
+      o.onfinish = rm; setTimeout(rm, 400);
+    };
+    a.onfinish = end; setTimeout(end, 700);
+  }
+  function replace() { Object.keys(S.wins).forEach(function (k) { place(S.wins[k]); }); }
+  function setIn(v) { var y = v ? (S.pageY = window.scrollY) : S.pageY; IN = v; document.documentElement.classList.toggle('m98-in', v); if (!v) closeMenu(); replace();
+    if (Math.abs(window.scrollY - y) > 2) window.scrollTo({ top: y, behavior: 'instant' }); }
+  function enter(then) {
+    var tb = tube(); if (IN || !phone() || !tb) { if (then) then(); return; }
+    if (S.entering) { if (then) then(); return; }
+    S.entering = true;
+    fly(tb.getBoundingClientRect(), true, function () {
+      S.entering = false; setIn(true);
+      try { history.pushState({ m98: 1 }, ''); } catch (e) {}   // the phone's Back button returns to the page
+      if (then) then(); else { var h = S.wins.hub; if (h && (!h.open || h.min) && !S.active) openHub(); }
+    });
+  }
+  function leave(fromBack) {
+    if (!IN) return;
+    if (!fromBack && history.state && history.state.m98) { history.back(); setTimeout(function () { leave(true); }, 350); return; }   // popstate finishes it
+    setIn(false); var tb = tube(); if (!tb || !phone()) return;
+    fly(tb.getBoundingClientRect(), false, function () {});
+  }
+  addEventListener('popstate', function () { if (IN) leave(true); });
+  addEventListener('keydown', function (e) { if (e.key === 'Escape' && IN) leave(); });
   function applyHub() {
     var w = S.wins.hub; if (!w) return;
-    fitPhone();
     var g = w.max || small() ? { x: 0, y: 0, w: area().w, h: area().h } : w;
     hubCss.textContent = '#qmon .crt-scr .fh-win{left:' + g.x + 'px !important;top:' + g.y + 'px !important;width:' + g.w + 'px !important;height:' + g.h + 'px !important;z-index:' + w.z + ' !important;display:' + (w.open && !w.min ? 'flex' : 'none') + ' !important}' +
       (S.active === 'hub' ? '' : '#qmon .crt-scr .fh-win .fh-tb{filter:grayscale(1) brightness(.92)}');
@@ -171,8 +228,9 @@
       if (it === '-') { ul.appendChild(el('hr')); return; }
       var li = el('li', (it.sub ? 'sub' : '') + (top ? '' : ' sm'), ico(it.i) + '<span>' + esc(it.t) + '</span>');
       if (it.sub) {
-        var open = function () { ul.querySelectorAll(':scope>li').forEach(function (x) { x.classList.remove('hov'); var s = x.querySelector('.m-menu'); if (s) s.remove(); }); li.classList.add('hov'); var s = buildMenu(it.sub, false); li.appendChild(s); keepIn(s); };
-        li.addEventListener('mouseenter', open); li.addEventListener('click', function (e) { if (e.target.closest('.m-menu') !== m && e.target.closest('li') !== li) return; e.stopPropagation(); open(); });
+        var open = function () { if (li.classList.contains('hov') && li.querySelector('.m-menu')) return;   // a tap fires mouseenter and click: do not rebuild what is already open
+          ul.querySelectorAll(':scope>li').forEach(function (x) { x.classList.remove('hov'); var s = x.querySelector('.m-menu'); if (s) s.remove(); }); li.classList.add('hov'); var s = buildMenu(it.sub, false); li.appendChild(s); keepIn(s); };
+        li.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') open(); }); li.addEventListener('click', function (e) { if (e.target.closest('.m-menu') !== m && e.target.closest('li') !== li) return; e.stopPropagation(); open(); });
       } else li.addEventListener('click', function (e) { e.stopPropagation(); closeMenu(); it.go(); });
       ul.appendChild(li);
     });
@@ -180,7 +238,14 @@
   }
   function keepIn(s) { // keep a submenu inside the screen
     var r = s.getBoundingClientRect(), R = scr.getBoundingClientRect();
-    if (r.right > R.right) { s.style.left = 'auto'; s.style.right = '100%'; }
+    if (r.right > R.right) {
+      if (r.left - 2 * r.width > R.left) { s.style.left = 'auto'; s.style.right = '100%'; }   // room on the left: open there
+      else {   // phone: no room on either side, so lay it over the parent menu and leave a strip of the parent to go back
+        var P = s.parentNode.getBoundingClientRect(); s.style.maxWidth = (R.width - 40) + 'px';
+        s.style.left = (Math.max(R.left + 34, R.right - 4 - s.offsetWidth) - P.left) + 'px';
+      }
+      r = s.getBoundingClientRect();
+    }
     if (r.bottom > R.bottom - 30) s.style.top = Math.max(-r.top + R.top, -(r.bottom - (R.bottom - 30)) - 3) + 'px';
   }
   function toggleMenu() {
@@ -220,8 +285,9 @@
     root.innerHTML = '';
     root.appendChild(icons());
     bar = el('div', 'm-bar');
-    bar.innerHTML = '<button class="m-btn m-start">' + FUEL_IMG + '<span>' + esc(t('start')) + '</span></button><div class="m-tasks"></div><div class="m-tray">' + FUEL_IMG + '<span class="m-clock"></span></div>';
-    root.appendChild(bar); tasksEl = bar.querySelector('.m-tasks');
+    bar.innerHTML = '<button class="m-btn m-start">' + FUEL_IMG + '<span>' + esc(t('start')) + '</span></button><div class="m-tasks"></div><div class="m-tray">' + FUEL_IMG + '<span class="m-clock"></span></div><button type="button" class="m-btn m-exit">✕ ' + esc(t('exit')) + '</button>';
+    root.appendChild(bar); tasksEl = bar.querySelector('.m-tasks'); cover();
+    bar.querySelector('.m-exit').addEventListener('click', function (e) { e.stopPropagation(); leave(); });
     bar.querySelector('.m-start').addEventListener('click', function (e) { e.stopPropagation(); toggleMenu(); });
     root.addEventListener('pointerdown', function (e) { if (S.menu && !e.target.closest('.m-menu') && !e.target.closest('.m-start')) closeMenu(); if (!e.target.closest('.m-ic')) root.querySelectorAll('.m-ic.sel').forEach(function (x) { x.classList.remove('sel'); }); });
     if (!S.wins.hub) { var A0 = area(); S.wins.hub = { id: 'hub', title: 'chart.exe', icon: 'chart', open: true, min: false, max: false, z: ++S.z, x: 92, y: 6, w: Math.max(300, A0.w - 98), h: Math.max(240, A0.h - 12) }; }
@@ -239,7 +305,7 @@
       openLaunch(); place('launch', A1.w * 0.265, A1.h * 0.27);
       focus('pass'); focus('amp'); focus('launch');
     }
-    if (typeof PASS !== 'undefined' && PASS.uid && /[?&]pass=/.test(location.search) && !S.autoPass) { S.autoPass = 1; setTimeout(function () { openPass(); var m = document.getElementById('qmon'); if (m) m.scrollIntoView({ block: 'center' }); }, 700); }
+    if (typeof PASS !== 'undefined' && PASS.uid && /[?&]pass=/.test(location.search) && !S.autoPass) { S.autoPass = 1; setTimeout(function () { var m = document.getElementById('qmon'); if (m) m.scrollIntoView({ block: 'center' }); enter(openPass); }, 700); }
     return true;
   }
 
@@ -247,6 +313,7 @@
   document.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('#qmon .fh-tb .b'); if (!b) return;
     var all = Array.prototype.slice.call(b.parentNode.querySelectorAll('.b')), i = all.indexOf(b);
+    if (i === 2 && IN) { leave(); return; }   // phone: the cross of chart.exe goes back to the page
     act('hub', i === 0 ? 'min' : i === 1 ? 'max' : 'close');
   });
   document.addEventListener('pointerdown', function (e) {
@@ -455,7 +522,7 @@
 
   // ---------- shutdown ----------
   function shutdown() {
-    ampStop(true);
+    ampStop(true); if (IN) { leave(); return; }
     Object.keys(S.wins).forEach(function (k) { if (k !== 'hub') act(k, 'close'); });
     S.wins.hub.min = true; applyHub(); tasks();
     var o = el('div', 'm-off', '<b>' + esc(t('offT')) + '</b><span>' + esc(t('offS')) + '</span>');
@@ -688,7 +755,7 @@
     }, onClose: function (w) { if (w.G) w.G.stop(); } });
   }
 
-  window.__m98open = function (k) { if (!S.mounted || !root || !root.isConnected) return false; (k === 'swap' ? openSwap : k === 'pass' ? openPass : k === 'mission' ? openMission : openLaunch)(); return true; };
+  window.__m98open = function (k) { if (!S.mounted || !root || !root.isConnected) return false; enter(k === 'swap' ? openSwap : k === 'pass' ? openPass : k === 'mission' ? openMission : openLaunch); return true; };
 
   // ---------- PASS.EXE: QOGE Pass = burn QOGE worth 30 USD in total (only QOGE / ≈ QUAI is shown, never dollars) ----------
   Object.assign(TX.ru, { pass: 'QOGE Pass', pH: 'QOGE PASS', pTxt: 'Сожги топливо, чтобы получить Pass — право голоса в будущих решениях спасательной миссии (DAO).',
@@ -949,7 +1016,8 @@
     if (RU() !== lang) { lang = RU(); if (root && root.isConnected) relang(); }
     if (!root || !root.isConnected || !root.querySelector('.m-bar') || s !== scr) mount();
     clock();
-    if (innerWidth < 768) applyHub();
+    if (IN && !phone()) leave(); cover();
+    if (phone()) applyHub();
   }
   setInterval(alive, 1000);
   try { new MutationObserver(function () { setTimeout(alive, 50); }).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] }); } catch (e) {}
