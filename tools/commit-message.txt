@@ -1,1 +1,0 @@
-Phone monitor: fix black screen in the Blip wallet browser
