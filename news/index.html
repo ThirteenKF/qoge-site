@@ -242,6 +242,7 @@ html.dk .mode a.on{color:#fff}
   <div class="box" id="nxB"><h3 id="nxH"></h3><div class="sub" id="nxS"></div><div id="nx"></div></div>
   <div class="box" id="plB"><h3 id="plH"></h3><div class="sub" id="plS"></div><div id="players"></div></div>
   <div class="box" id="wlB"><h3>Watchlist</h3><div class="sub" id="wlS"></div><div class="wl" id="wl"></div></div>
+  <div class="box" id="pnB" style="display:none"></div>
   <div class="box rule" id="rule"></div>
 </aside>
 </div>
@@ -409,5 +410,43 @@ fetch('https://api.alternative.me/fng/?limit=1').then(function(r){return r.json(
  document.getElementById('bgc').innerHTML='<svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="xMidYMid slice"><g>'+out+'</g></svg>'})();
 </script>
 <script src="/assets/qoge-ai.js" defer></script>
+<script>
+/* Partner box: DeFi Geek News. QTC holders snapshot (their data, credited and linked) + links to their desks. Data via /api/eco. */
+(function(){
+  var E=null, D='https://defigeeknews.grok.me/';
+  var T={ru:{k:'Партнёр',h:'QTC: кто держит',s:function(x){return 'Срез DeFi Geek News на '+x;},b:'Покупатели',p:'В пулах',t:'Команда',circ:function(c,cap){return 'В обращении '+c+' из '+cap+' QTC';},mc:'капа',cl:'Клифф вестинга',
+      more:'Ещё у них',desks:[['quantum','Квантовая угроза'],['near','NEAR'],['privacy','Privacy'],['devs','Разработчики']],loc:'ru-RU',go:'Открыть DeFi Geek News ↗'},
+    en:{k:'Partner',h:'QTC: who holds it',s:function(x){return 'DeFi Geek News snapshot, '+x;},b:'Buyers',p:'In pools',t:'Team',circ:function(c,cap){return 'Circulating '+c+' of '+cap+' QTC';},mc:'market cap',cl:null,
+      more:'More from them',desks:[['quantum','Quantum threat'],['near','NEAR'],['privacy','Privacy'],['devs','Developers']],loc:'en-US',go:'Open DeFi Geek News ↗'}};
+  function L(){return document.documentElement.lang==='ru'?'ru':'en'}
+  function n(v,d){ return v==null?'—':Number(v).toLocaleString(T[L()].loc,{maximumFractionDigits:d==null?0:d}); }
+  function usdC(v){ if(v==null) return '—'; return v>=1e6?'$'+(v/1e6).toLocaleString(T[L()].loc,{maximumFractionDigits:1})+(L()==='ru'?' млн':'M'):'$'+n(v); }
+  function draw(){
+    var box=document.getElementById('pnB'); if(!box) return; var q=E&&E.qtc;
+    if(!q||!(q.buyers>0)){ box.style.display='none'; return; }
+    var t=T[L()], l=L(), tot=q.buyers+q.pool+q.team, seg=function(v,c){return '<i style="flex:'+(v/tot).toFixed(4)+';background:'+c+'"></i>';};
+    var when=q.at?new Date(q.at).toLocaleString(t.loc,{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'';
+    var row=function(c,lab,v){return '<div class="pn-r"><span><i style="background:'+c+'"></i>'+lab+'</span><b>'+n(v)+' <small>'+n(v/tot*100,1)+'%</small></b></div>';};
+    box.innerHTML='<div class="pn-k">'+t.k+' · <a href="'+D+'?lang='+l+'" target="_blank" rel="noopener">DeFi Geek News</a></div><h3>'+t.h+'</h3><div class="sub">'+t.s(when)+'</div>'+
+      '<div class="pn-bar">'+seg(q.buyers,'#2e97ca')+seg(q.pool,'#d6b42a')+seg(q.team,'#e0457b')+'</div>'+
+      row('#2e97ca',t.b,q.buyers)+row('#d6b42a',t.p,q.pool)+row('#e0457b',t.t,q.team)+
+      '<div class="pn-m">'+(q.circulating?t.circ(n(q.circulating),n(q.cap))+' · ':'')+(q.marketCap?t.mc+' '+usdC(q.marketCap):'')+(q.priceUsd?' · $'+n(q.priceUsd,2):'')+(l==='ru'&&q.cliff?'<br>'+t.cl+': '+q.cliff:'')+'</div>'+
+      '<div class="pn-d"><span>'+t.more+':</span> '+t.desks.map(function(d){return '<a href="'+D+'?desk='+d[0]+'&lang='+l+'" target="_blank" rel="noopener">'+d[1]+'</a>';}).join(' · ')+'</div>'+
+      '<a class="pn-go" href="'+(q.url||D)+'&lang='+l+'" target="_blank" rel="noopener">'+t.go+'</a>';
+    box.style.display='';
+  }
+  var st=document.createElement('style');
+  st.textContent='#pnB .pn-k{font:600 11px "IBM Plex Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:#e0642b;margin-bottom:6px}#pnB .pn-k a{color:inherit}'+
+    '#pnB .pn-bar{display:flex;gap:2px;height:12px;border-radius:6px;overflow:hidden;margin:12px 0 8px}#pnB .pn-bar i{display:block}'+
+    '#pnB .pn-r{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}#pnB .pn-r span{display:inline-flex;align-items:center;gap:7px}#pnB .pn-r span i{width:10px;height:10px;border-radius:3px;display:inline-block}'+
+    '#pnB .pn-r b{font:600 13px "IBM Plex Mono",monospace;white-space:nowrap}#pnB .pn-r small{color:#8a8490;font-weight:500}#pnB .pn-m{margin-top:10px;font-size:13px;line-height:1.5;color:#6b6676}'+
+    '#pnB .pn-d{margin-top:10px;font-size:13px;line-height:1.6}#pnB .pn-d span{color:#6b6676}#pnB .pn-d a{color:inherit;text-decoration:underline}'+
+    '#pnB .pn-go{display:inline-block;margin-top:12px;font:600 12px "IBM Plex Mono",monospace;text-transform:uppercase;letter-spacing:.06em;color:#e0642b;text-decoration:none}'+
+    'html.dk #pnB .pn-m,html.dk #pnB .pn-d span{color:#a4a1a9}';
+  document.head.appendChild(st);
+  if(location.protocol!=='file:'&&!/github\.io$/.test(location.hostname)) fetch('/api/eco').then(function(r){return r.ok?r.json():null}).then(function(j){ if(j){ E=j; draw(); } }).catch(function(){});
+  new MutationObserver(draw).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+})();
+</script>
 </body>
 </html>

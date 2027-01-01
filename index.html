@@ -1946,5 +1946,74 @@ class Component extends DCLogic {
 </script>
 <script src="assets/mars98.js" defer></script>
 <script src="assets/backers.js" defer></script>
+<script>
+/* QOGE at the market cap of another coin: plain arithmetic (cap / QOGE in circulation), not a forecast.
+   Data: /api/eco caps (CoinGecko market caps + QOGE supply minus burned, read from the chain). Re-mounts if React re-renders. */
+(function(){
+  var Y='oklch(0.88 0.17 95)', E=null, pick=null;
+  var T={ru:{k:'Калькулятор · не прогноз',h:'QOGE с капой другой монеты',s:'Что было бы с ценой QOGE, если бы его капитализация стала как у другой монеты. Это арифметика: капа ÷ QOGE в обращении. Не прогноз и не совет.',
+      own:'Своя капа, $',price:'1 QOGE стоил бы',x:'к текущей цене',bag:'Мои QOGE',bagV:'стоили бы',now:'Сейчас',src:'Капы: CoinGecko · QOGE в обращении: блокчейн Quai, без сожжённых',share:'Поделиться в X',
+      tw:function(c,p,x){return 'Если бы у $QOGE была капа '+c+', 1 QOGE стоил бы '+p+' ('+x+' к сегодня). Просто арифметика, не прогноз 🐶🚀';},loc:'ru-RU',wait:'Загружаю капы…'},
+    en:{k:'Calculator · not a forecast',h:'QOGE at another coin’s market cap',s:'What the QOGE price would be if its market cap matched another coin. Plain arithmetic: market cap ÷ QOGE in circulation. Not a forecast, not advice.',
+      own:'Custom cap, $',price:'1 QOGE would cost',x:'vs today',bag:'My QOGE',bagV:'would be worth',now:'Now',src:'Caps: CoinGecko · QOGE in circulation: Quai chain, burned excluded',share:'Share on X',
+      tw:function(c,p,x){return 'If $QOGE had the market cap of '+c+', 1 QOGE would cost '+p+' ('+x+' vs today). Just arithmetic, not a forecast 🐶🚀';},loc:'en-US',wait:'Loading market caps…'}};
+  function L(){return document.documentElement.lang==='ru'?'ru':'en'}
+  function fmtUsd(v){ if(v==null||!isFinite(v)) return '—'; var t=T[L()]; if(v>=1) return '$'+v.toLocaleString(t.loc,{maximumFractionDigits:v>=1000?0:2});
+    var d=Math.max(2,Math.ceil(-Math.log10(v))+2); return '$'+v.toLocaleString(t.loc,{minimumFractionDigits:Math.min(d,12),maximumFractionDigits:Math.min(d,12)}); }
+  function big(v){ var t=T[L()]; if(v>=1e12) return '$'+(v/1e12).toLocaleString(t.loc,{maximumFractionDigits:2})+(L()==='ru'?' трлн':'T'); if(v>=1e9) return '$'+(v/1e9).toLocaleString(t.loc,{maximumFractionDigits:2})+(L()==='ru'?' млрд':'B');
+    if(v>=1e6) return '$'+(v/1e6).toLocaleString(t.loc,{maximumFractionDigits:1})+(L()==='ru'?' млн':'M'); if(v>=1e3) return '$'+(v/1e3).toLocaleString(t.loc,{maximumFractionDigits:1})+(L()==='ru'?' тыс.':'K'); return '$'+Math.round(v); }
+  function mult(x){ var t=T[L()]; if(!isFinite(x)) return '—'; return '×'+(x>=100?Math.round(x).toLocaleString(t.loc):x.toLocaleString(t.loc,{maximumFractionDigits:x>=10?0:1})); }
+  function esc(x){ return String(x).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]}); }
+  function build(){
+    var tk=document.getElementById('tokenomics'); if(!tk||!E) return;
+    var old=document.getElementById('qcap'), l=L(); if(old&&old.dataset.l===l&&old.dataset.d===(E?'1':'0')) return; if(old) old.remove();
+    var t=T[l], sec=document.createElement('section'); sec.id='qcap'; sec.className='q-pr'; sec.dataset.l=l; sec.dataset.d=E?'1':'0';
+    var coins=E&&E.caps&&E.caps.coins?E.caps.coins.filter(function(c){return c.cap>0;}).sort(function(a,b){return a.cap-b.cap;}):[];
+    if(!pick&&coins.length) pick=(coins.filter(function(c){return c.symbol==='DOGE';})[0]||coins[0]).symbol;
+    sec.innerHTML='<div class="qk-k">'+t.k+'</div><h2 class="qk-h">'+t.h+'</h2><p class="qk-s">'+t.s+'</p>'+
+      (coins.length?'<div class="qk-chips">'+coins.map(function(c){return '<button type="button" data-s="'+esc(c.symbol)+'" aria-pressed="'+(c.symbol===pick)+'">'+(c.image?'<img src="'+esc(c.image)+'" alt="" width="18" height="18" loading="lazy">':'')+esc(c.symbol)+'</button>';}).join('')+
+        '<label class="qk-own"><span>'+t.own+'</span><input id="qkOwn" type="text" inputmode="numeric" placeholder="1 000 000 000"></label></div>'+
+        '<div class="qk-out" id="qkOut"></div><div class="qk-src">'+t.src+'</div>':'<div class="qk-s">'+t.wait+'</div>');
+    tk.parentNode.insertBefore(sec,tk.nextSibling);
+    sec.querySelectorAll('.qk-chips button').forEach(function(b){ b.onclick=function(){ pick=b.dataset.s; var o=document.getElementById('qkOwn'); if(o) o.value=''; sec.querySelectorAll('.qk-chips button').forEach(function(x){x.setAttribute('aria-pressed',x===b)}); calc(); }; });
+    var own=document.getElementById('qkOwn'); if(own) own.oninput=function(){ var v=own.value.replace(/[^\d]/g,''); if(v){ pick='__own'; sec.querySelectorAll('.qk-chips button').forEach(function(x){x.setAttribute('aria-pressed','false')}); } calc(); };
+    calc();
+  }
+  function bagGet(){ try{ return Number(localStorage.getItem('qoge-cap-bag'))||1000000; }catch(e){ return 1000000; } }
+  function calc(){
+    var out=document.getElementById('qkOut'); if(!out||!E||!E.caps) return; var t=T[L()], M=window.QOGE_METRICS||{}, sup=E.caps.qogeSupply||M.totalSupply||1e9;
+    var own=document.getElementById('qkOwn'), cap=null, name='';
+    if(pick==='__own'&&own&&own.value.replace(/[^\d]/g,'')){ cap=Number(own.value.replace(/[^\d]/g,'')); name=big(cap); }
+    else { var c=(E.caps.coins||[]).filter(function(x){return x.symbol===pick;})[0]; if(c){ cap=c.cap; name='$'+c.symbol; } }
+    if(!cap){ out.innerHTML=''; return; }
+    var price=cap/sup, now=M.priceUsd||null, x=now?price/now:null, bag=bagGet();
+    out.innerHTML='<div class="qk-main"><div class="qk-l">'+t.price+'</div><div class="qk-p">'+fmtUsd(price)+'</div><div class="qk-x">'+(x?mult(x)+' '+t.x:'')+'</div>'+
+      '<div class="qk-n">'+name+' · '+big(cap)+(now?' · '+t.now+': '+fmtUsd(now):'')+'</div></div>'+
+      '<div class="qk-bag"><label class="qk-l" for="qkBag">'+t.bag+'</label><input id="qkBag" type="text" inputmode="numeric" value="'+bag.toLocaleString(t.loc)+'"><div class="qk-l">'+t.bagV+'</div><div class="qk-bv" id="qkBv">'+fmtUsd(bag*price)+'</div>'+
+      '<a class="qk-share" id="qkShare" target="_blank" rel="noopener" href="#">'+t.share+' ↗</a></div>';
+    var bi=document.getElementById('qkBag'); bi.oninput=function(){ var v=Number(bi.value.replace(/[^\d]/g,''))||0; try{localStorage.setItem('qoge-cap-bag',String(v))}catch(e){} document.getElementById('qkBv').textContent=fmtUsd(v*price); };
+    document.getElementById('qkShare').href='https://x.com/intent/post?text='+encodeURIComponent(t.tw(name,fmtUsd(price),x?mult(x):'—'))+'&url='+encodeURIComponent('https://www.qoge.fun/#qcap');
+  }
+  var st=document.createElement('style');
+  st.textContent='#qcap{background:#141110;color:#f4f0ec;padding:clamp(48px,7vw,96px) clamp(16px,4vw,56px);padding-right:clamp(112px,8vw,140px);border-bottom:4px solid #141110}'+
+   '#qcap *{box-sizing:border-box}#qcap .qk-k{font:600 13px "IBM Plex Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:'+Y+'}'+
+   '#qcap .qk-h{font:900 clamp(32px,5vw,64px)/1 Archivo,sans-serif;text-transform:uppercase;margin:12px 0 0;letter-spacing:-.01em}#qcap .qk-s{margin-top:14px;max-width:760px;font-size:16px;line-height:1.5;color:#cfc8c1}'+
+   '#qcap .qk-chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px;align-items:center}#qcap .qk-chips button{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 16px;border:3px solid #f4f0ec;background:transparent;color:#f4f0ec;font:900 15px Archivo,sans-serif;cursor:pointer}'+
+   '#qcap .qk-chips button img{border-radius:50%}#qcap .qk-chips button[aria-pressed=true]{background:'+Y+';color:#141110;border-color:'+Y+'}#qcap .qk-chips button:hover{border-color:'+Y+'}'+
+   '#qcap .qk-own{display:inline-flex;align-items:center;gap:8px;height:44px;border:3px solid #5a524d;padding:0 0 0 12px;font:600 13px "IBM Plex Mono",monospace;color:#cfc8c1}#qcap .qk-own input{width:170px;height:100%;border:0;background:#f4f0ec;color:#141110;font:700 15px "IBM Plex Mono",monospace;padding:0 10px;outline:0}'+
+   '#qcap .qk-out{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:16px;margin-top:22px}#qcap .qk-main,#qcap .qk-bag{border:3px solid #f4f0ec;padding:20px 22px;background:#1d1917;min-width:0}'+
+   '#qcap .qk-l{font:600 13px "IBM Plex Mono",monospace;text-transform:uppercase;color:#cfc8c1;letter-spacing:.06em}#qcap .qk-p{font:900 clamp(34px,5.4vw,72px)/1.05 Archivo,sans-serif;color:'+Y+';margin-top:8px;overflow-wrap:anywhere}'+
+   '#qcap .qk-x{font:900 22px Archivo,sans-serif;color:#5bd16a;margin-top:6px}#qcap .qk-n{margin-top:10px;font:500 14px "IBM Plex Mono",monospace;color:#a59e97}'+
+   '#qcap .qk-bag input{display:block;width:100%;height:48px;margin:8px 0 14px;border:3px solid #f4f0ec;background:#f4f0ec;color:#141110;font:700 18px "IBM Plex Mono",monospace;padding:0 12px;outline:0}'+
+   '#qcap .qk-bv{font:900 clamp(26px,3.4vw,40px)/1.1 Archivo,sans-serif;margin-top:6px;overflow-wrap:anywhere}#qcap .qk-share{display:inline-block;margin-top:16px;background:'+Y+';color:#141110;border:3px solid #141110;padding:11px 16px;font:900 15px Archivo,sans-serif;text-transform:uppercase;text-decoration:none}'+
+   '#qcap .qk-src{margin-top:14px;font:500 12px "IBM Plex Mono",monospace;color:#8d857f}'+
+   '@media (max-width:767px){#qcap{padding-right:clamp(16px,4vw,56px)}#qcap .qk-out{grid-template-columns:minmax(0,1fr)}#qcap .qk-own{flex:1 1 100%}#qcap .qk-own input{flex:1;width:auto;min-width:0}#qcap .qk-chips button{padding:0 12px;font-size:14px}}';
+  document.head.appendChild(st);
+  if(location.protocol!=='file:'&&!/github\.io$/.test(location.hostname)) fetch('/api/eco').then(function(r){return r.ok?r.json():null}).then(function(j){ if(j&&j.caps&&j.caps.coins){ E=j; var o=document.getElementById('qcap'); if(o) o.remove(); build(); } }).catch(function(){});
+  var tries=0, iv=setInterval(function(){ build(); var xx=document.querySelector('#qkOut .qk-x'); if(xx&&!xx.textContent&&window.QOGE_METRICS&&window.QOGE_METRICS.priceUsd) calc(); if(++tries>60) clearInterval(iv); },500);
+  new MutationObserver(function(){ var o=document.getElementById('qcap'); if(!o||o.dataset.l!==L()) build(); }).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+  new MutationObserver(function(){ if(!document.getElementById('qcap')&&document.getElementById('tokenomics')) build(); }).observe(document.body,{childList:true,subtree:true});
+})();
+</script>
 </body>
 </html>

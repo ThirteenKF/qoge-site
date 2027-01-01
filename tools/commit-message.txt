@@ -1,1 +1,1 @@
-Mobile fixes: header fits 360px (news, radar), chart.exe grows to fit on phones, Quai Live labels and values, bigger EN/RU on /start
+Ecosystem data: /api/eco (dev activity, USDT on Quai, QTC holders via DeFi Geek News, caps); Quai Live blocks, QOGE cap calculator, partner box on /news

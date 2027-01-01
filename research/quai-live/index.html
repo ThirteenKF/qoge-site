@@ -409,6 +409,7 @@ footer.q .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12p
   <h2 data-en="Ecosystem" data-ru="Экосистема">Ecosystem</h2>
   <p class="k" data-en="Hashference is an AI API you can pay for with mining, QUAI or Qi; x402 Work lets apps pay for requests with a few seconds of computation. Both are built by the Quai team." data-ru="Hashference — ИИ-API с оплатой майнингом, QUAI или Qi; x402 Work позволяет платить за запросы несколькими секундами вычислений. Оба сделаны командой Quai.">Ecosystem.</p>
   <div class="tiles" id="ecoTiles"></div>
+  <div id="ecoMore" style="display:none"><div class="panel" id="devPanel"></div><div class="panel cov" id="usdtPanel"></div></div>
 </section>
 
 <section class="src" id="method">
@@ -455,6 +456,8 @@ evBurn:'Last burn', evBurnV:function(b,d){return date(b.t)+' · '+num(b.quai)+' 
   dHf:'Hashference, last 7 full days', dHfS:function(b){return 'requests vs '+num(b)+' the week before';}, dHfC:'requests per day, 30 days (today partial, not counted)', dHfI:'AI API requests paid with mining, QUAI or Qi',
   ofRev:'of revenue',
   wMined:'Mined', wUnl:'Genesis unlock', wConv:'Qi→QUAI & other (residual)', wBurn:'Burned by SOAP', wNet:'Net change',
+  devT:'Developer activity, 30 days', devS:'Commits to the default branches of public GitHub repositories. Low numbers do not mean a team stopped: work in other branches and private repos is not counted.', devP:'Project', devC7:'Commits, 7 d', devC30:'Commits, 30 d', devMom:'vs previous 30 d', devN:'Developers', devSrc:'Data', devOurs:'GitHub = our count via the GitHub API.', devDgn:'DeFi Geek News', devAt:function(x){return 'DeFi Geek News data as of '+x+'.';},
+  usT:'USDT on Quai', usS:'Tether USD contract on Quai Network, the one traded in the Quainance WQUAI/USDT pool. Read from the chain.', usNow:'In circulation now', usPool:'In the Quainance pool', usD7:'7 days', usD30:'30 days', usNote:'Other contracts named USDT or USDC on Quai are copies with 1–8 holders and are not counted. DefiLlama does not track Quai yet.', usFill:'The year history is still loading, a few weeks per hour.', usCh:'USDT supply on Quai, weekly',
   covT:'New coins offset by burns', covP:function(b,n){return 'In 30 days '+num(n)+' new QUAI appeared; SOAP burned '+num(b)+' of them.';},
   covNow:'Burned per day', covNeed:'Needed for zero growth', covRev:'SOAP revenue per day', covTyp:'Month without a big unlock', covTeam:'Team metric “SOAP offset” (burned / mined only, no unlocks)',
   covTypV:function(c){return '~'+pct(c)+' of new coins burned';},
@@ -552,6 +555,8 @@ evBurn:'Последнее сжигание', evBurnV:function(b,d){return date(
   ofRev:'от выручки',
   wMined:'Намайнено', wUnl:'Разлок генезиса', wConv:'Qi→QUAI и прочее (остаток)', wBurn:'Сожжено SOAP', wNet:'Итого',
   covT:'Сколько новых монет сгорает', covP:function(b,n){return 'За 30 дней появилось '+num(n)+' новых QUAI, SOAP сжёг из них '+num(b)+'.';},
+  devT:'Активность разработчиков, 30 дней', devS:'Коммиты в основные ветки публичных репозиториев GitHub. Низкие цифры не значат, что команда остановилась: работа в других ветках и закрытых репозиториях не считается.', devP:'Проект', devC7:'Коммиты, 7 д', devC30:'Коммиты, 30 д', devMom:'к прошлым 30 д', devN:'Разработчики', devSrc:'Данные', devOurs:'GitHub — наш подсчёт через API GitHub.', devDgn:'DeFi Geek News', devAt:function(x){return 'Данные DeFi Geek News на '+x+'.';},
+  usT:'USDT на Quai', usS:'Контракт Tether USD в сети Quai — тот, что торгуется в пуле Quainance WQUAI/USDT. Читаем из блокчейна.', usNow:'В обращении сейчас', usPool:'В пуле Quainance', usD7:'7 дней', usD30:'30 дней', usNote:'Другие контракты с названием USDT или USDC в сети Quai — копии с 1–8 держателями, их не считаем. DefiLlama сеть Quai пока не отслеживает.', usFill:'История за год ещё догружается, по несколько недель в час.', usCh:'Выпуск USDT на Quai, по неделям',
   covNow:'Сжигается в день', covNeed:'Нужно для нулевого роста', covRev:'Выручка SOAP в день', covTyp:'В месяц без крупного разлока', covTeam:'Показатель команды «SOAP offset» (сожжено / только намайнено, без разлоков)',
   covTypV:function(c){return 'сгорит ~'+pct(c)+' новых монет';},
   covQ:function(q,u){return num(q)+' QUAI'+(u!=null?' ≈ '+usd(u):'');},
@@ -1069,6 +1074,7 @@ function render(){
   renderWhales();
   markShare();
   renderWatch();
+  renderEco();
   $('srcList').innerHTML=T[L].src.map(function(s){return '<li>'+s+'</li>';}).join('');
 }
 
@@ -1093,6 +1099,28 @@ var redraw; addEventListener('resize',function(){ clearTimeout(redraw); redraw=s
 
 setLang(getLang(),false);
 
+// ---------- ecosystem extras: developer activity + USDT on Quai (/api/eco) ----------
+var ECO=null;
+function renderEco(){ var E=ECO, box=$('ecoMore'); if(!box) return; if(!E){ box.style.display='none'; return; }
+  var dv=E.dev&&E.dev.projects, us=E.usdt&&E.usdt.supply!=null?E.usdt:null; box.style.display=(dv&&dv.length)||us?'':'none';
+  var mom=function(q){ if(q==null||!isFinite(q)) return '—'; var c=q>=0?'#5bd16a':'#e3262b', v=q>=3?'×'+dc((1+q).toFixed(0)):(q>=0?'+':'−')+pct1(Math.abs(q)*100); return '<span style="color:'+c+'">'+v+'</span>'; };
+  if(dv&&dv.length){ var rows=dv.slice().sort(function(a,b){ return (a.id==='quai'?-1:0)-(b.id==='quai'?-1:0)||(b.commits_30d||0)-(a.commits_30d||0); });
+    $('devPanel').innerHTML='<h3>'+t('devT')+'</h3><div class="sub">'+t('devS')+'</div><div class="tbl"><table><thead><tr><th>'+t('devP')+'</th><th>'+t('devC30')+'</th><th>'+t('devMom')+'</th><th>'+t('devN')+'</th><th>'+t('devSrc')+'</th></tr></thead><tbody>'+
+      rows.map(function(p){ var src=p.src==='github'?'<a href="'+esc(p.url||'https://github.com')+'" target="_blank" rel="noopener">'+'GitHub</a>':'<a href="https://defigeeknews.grok.me/?desk=devs" target="_blank" rel="noopener">DeFi Geek News</a>';
+        return '<tr'+(p.id==='quai'?' style="font-weight:700"':'')+'><td>'+esc(p.name||p.ticker)+' <span class="mono" style="color:var(--mute)">'+esc(p.ticker)+'</span></td><td>'+num(p.commits_30d)+'</td><td>'+mom(p.delta_mom)+'</td><td>'+(p.devs_30d==null?'—':num(p.devs_30d)+(p.devs_min?'+':''))+'</td><td>'+src+'</td></tr>'; }).join('')+'</tbody></table></div>'+
+      '<p class="note">'+t('devOurs')+(E.dev.dgnAt?' '+T[L].devAt(new Date(E.dev.dgnAt).toLocaleString(loc(),{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})):'')+'</p>';
+  } else $('devPanel').innerHTML='';
+  if(us){ var ch=function(v){ return v==null?'—':'<span style="color:'+(v>=0?'#5bd16a':'#e3262b')+'">'+(v>=0?'+':'−')+usd(Math.abs(v))+'</span>'; };
+    $('usdtPanel').innerHTML='<h3>'+t('usT')+'</h3><div class="sub">'+t('usS')+'</div><div class="kvs" style="margin-top:12px">'+
+      '<div class="kv"><span>'+t('usNow')+'</span><b>'+usd(us.supply)+'</b></div><div class="kv"><span>'+t('usPool')+'</span><b>'+usd(us.inPool)+'</b></div>'+
+      '<div class="kv"><span>'+t('usD7')+'</span><b>'+ch(us.d7)+'</b></div><div class="kv"><span>'+t('usD30')+'</span><b>'+ch(us.d30)+'</b></div></div>'+
+      '<div class="sub mono" style="margin-top:6px">'+t('usCh')+'</div><div class="chart" id="usdtChart"></div><p class="note">'+t('usNote')+(us.filling?' '+t('usFill'):'')+' <a class="mono" href="https://quaiscan.io/token/'+esc(us.contract)+'" target="_blank" rel="noopener">'+esc(us.contract.slice(0,8)+'…'+us.contract.slice(-4))+' ↗</a></p>';
+    var pts=(us.series||[]).map(function(p){ return [new Date(p[0]*1000).toISOString().slice(0,10),p[1]]; });
+    if(pts.length>1) lineChart($('usdtChart'),pts,'#2e97ca',function(v){return usd(v);},function(v){ return usd(v)+' USDT'; });
+    else $('usdtChart').style.display='none';
+  } else $('usdtPanel').innerHTML='';
+}
+
 // ---------- live data: the site's own function (Vercel). github.io / file:// keep the snapshot ----------
 if(location.protocol!=='file:' && !/github\.io$/.test(location.hostname)){
   fetch('/api/quai').then(function(r){ return r.ok?r.json():null; }).then(function(j){
@@ -1103,6 +1131,7 @@ if(location.protocol!=='file:' && !/github\.io$/.test(location.hostname)){
     try{ var keep={}; for(var k2 in j) if(k2!=='history') keep[k2]=j[k2]; localStorage.setItem('quai-last',JSON.stringify(keep)); }catch(e){}
   }).catch(function(){});
   fetch('/api/quai-whales').then(function(r){ return r.ok?r.json():null; }).then(function(j){ if(j&&Array.isArray(j.moves)&&!j.error){ WH=j; renderWhales(); renderFeed(); } }).catch(function(){});
+  fetch('/api/eco').then(function(r){ return r.ok?r.json():null; }).then(function(j){ if(j&&!j.error){ ECO=j; renderEco(); } }).catch(function(){});
   fetch('/api/quai-watch').then(function(r){ return r.ok?r.json():null; }).then(function(j){ if(j&&Array.isArray(j.events)){ WATCH=j; renderWatch(); } }).catch(function(){});
 }
 })();

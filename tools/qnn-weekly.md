@@ -59,6 +59,12 @@ https://www.qoge.fun/api/telegram?action=issues&limit=4
    - QTC (Quantus): новые мосты и площадки (Solana через Sunrise/NEAR Intents с 04.12.2026, GMGN 21.12, Backpack 24.12),
      листинги, хешрейт сети, взломы или проблемы моста. Сейчас торгуется на Bitrue, BigONE, SafeTrade.
    - Без прогнозов «будет листинг»: слухи о листинге — только в 🔎 Слух недели с вердиктом.
+   - Цифры: WebFetch https://www.qoge.fun/api/eco —
+     `qtc` — срез держателей QTC от DeFi Geek News (buyers / pool / team, circulating, marketCap, at): подпись
+     «по данным [DeFi Geek News](https://defigeeknews.grok.me/?desk=quantum&coin=qtc)»; изменение за неделю считай
+     против прошлого выпуска, если цифры там были;
+     `dev.projects` — коммиты за 30 дней (QRL и Quai — наш подсчёт GitHub, NEAR/INJ/ALGO/ZEC/LINK/AVAX — DeFi Geek News).
+     Если у части есть `stale:true` или `error` — эти цифры не публикуй.
 10. Quai из нашего дашборда: WebFetch https://www.qoge.fun/api/quai (JSON; попроси вытащить именно эти поля):
    - `soap.last7`, `soap.last30`, `soap.prev30` — выручка выкупа SOAP, $ (за 7 дней, 30 дней и 30 дней до этого);
    - `recon.last30.burnedUsd` / `recon.last30.revenue` — сколько выручки ушло на сжигание за 30 дней;
