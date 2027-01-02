@@ -171,6 +171,19 @@ async function caps() {
   return { at: new Date().toISOString(), qogeSupply: units(ts, 18) - burned, coins: list.map(c => ({ id: c.id, symbol: String(c.symbol).toUpperCase(), name: c.name, cap: c.market_cap, price: c.current_price, image: c.image })) };
 }
 
+// ---------- spare prices: watchlist coins that CoinGecko stopped updating (ABEL: delisted from MEXC on 2026-12-23) ----------
+const CMC = { ABEL: 25232 };   // CoinMarketCap ids; keyless public API, documented at coinmarketcap.com/api
+async function px() {
+  const j = await json('https://pro-api.coinmarketcap.com/public-api/v3/cryptocurrency/quotes/latest?id=' + Object.values(CMC).join(','), { headers: { accept: 'application/json' } });
+  const list = Array.isArray(j.data) ? j.data : Object.values(j.data || {}), coins = {};
+  for (const [t, id] of Object.entries(CMC)) {
+    const c = list.find(x => x && x.id === id), q = c && (Array.isArray(c.quote) ? c.quote.find(x => x.symbol === 'USD') : (c.quote || {}).USD);
+    if (q && q.price > 0) coins[t] = { usd: q.price, ch: q.percent_change_24h, vol: q.volume_24h, at: q.last_updated || c.last_updated };
+  }
+  if (!Object.keys(coins).length) throw new Error('px: empty');
+  return { at: new Date().toISOString(), coins, src: 'coinmarketcap' };
+}
+
 // ---------- mood on X (DeFi Geek News) ----------
 function prevMood(c, at) {   // the last mood before today's, at most 4 days old
   const today = String(at || '').slice(0, 10), h = (c.history_30d || []).filter(x => x.day < today && x.human != null && Date.parse(today) - Date.parse(x.day) <= 4 * 86400000);
@@ -276,16 +289,17 @@ module.exports = async (req, res) => {
     res.setHeader('Cache-Control', 'public, s-maxage=900, stale-while-revalidate=1800'); res.setHeader('X-Robots-Tag', 'noindex');
     return res.status(200).json({ at: f.at || null, stale: !!f.stale, error: f.error, hours: h, count: all.length, credit: 'Collected by DeFi Geek News, ' + DGN, posts: all.slice(0, 260).map(p => h > 72 && p.text.length > 240 ? { ...p, text: p.text.slice(0, 240) + '…' } : p) });   // a whole week must fit in one read
   }
-  const [d, u, qt, c, bz, wh] = await Promise.all([
+  const [d, u, qt, c, bz, wh, sp] = await Promise.all([
     dev().catch(e => ({ error: String(e.message || e) })),
     cached('usdt', 3 * 3600000, usdt),
     cached('qtc', 3600000, qtc),
     cached('caps', 30 * 60000, caps),
     cached('buzz2', 3600000, buzz),
     cached('whales2', 3600000, whales),
+    cached('px', 15 * 60000, px),
   ]);
   res.setHeader('Cache-Control', 'public, s-maxage=1800, stale-while-revalidate=7200');
-  res.status(200).json({ at: new Date().toISOString(), dev: d, usdt: u, qtc: qt, caps: c, buzz: bz, whales: wh,
+  res.status(200).json({ at: new Date().toISOString(), dev: d, usdt: u, qtc: qt, caps: c, buzz: bz, whales: wh, px: sp,
     sources: { defigeek: DGN, hyperliquid: 'https://app.hyperliquid.xyz', github: 'https://docs.github.com/en/rest/search/search#search-commits', coingecko: 'https://www.coingecko.com', chain: RPC } });
 };
-module.exports._test = { parseFeed, whales, buzz, shifts };
+module.exports._test = { parseFeed, whales, buzz, shifts, px };

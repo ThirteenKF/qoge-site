@@ -259,7 +259,7 @@ var T={
   what:'What happened:',why:'Why it matters:',view:'Our view',src:'Source',copy:'Copy for Telegram',copied:'Copied',bk:'Breaking',
   cats:{all:'All',market:'Market',reg:'Regulators',sec:'Security',players:'Big players',wl:'Watchlist',quai:'Quai'},
   quai:'<b>Quai:</b> a quiet day, nothing important. We only write here when there is something to say.',
-  plH:'Big players',plS:'What the large holders did',sdH:'Who said what',sdS:'Posts on X, in our words. Collected by ',wlS:'24h, sample data',
+  plH:'Big players',plS:'What the large holders did',sdH:'Who said what',sdS:'Posts on X, in our words. Collected by ',noTr:'no live price',star:'* Price by CoinMarketCap: CoinGecko stopped updating it. Very little trading, treat it as a rough guide.',wlS:'24h, sample data',
   rule:'<b>Only what matters.</b> A story makes it here if it changes money, technology or regulation. Facts first, then why it matters; our view is always labelled. Not financial advice.',
   foot:'QNN Daily by QOGE · short summaries in our own words, full story at the source'},
  ru:{date:'Суббота, 5 декабря 2026',pd:'4 дек',nd:'6 дек',h1:'Рынок страха: квантовые предупреждения обвалили крипту',meta:function(n,m){return n+' новостей · '+m+' мин чтения · обновлено 08:00 (UTC+4)'},tlL:'За 20 секунд',
@@ -267,7 +267,7 @@ var T={
   what:'Что случилось:',why:'Почему важно:',view:'Наш взгляд',src:'Источник',copy:'Скопировать для Telegram',copied:'Скопировано',bk:'Срочно',
   cats:{all:'Все',market:'Рынок',reg:'Регуляторы',sec:'Безопасность',players:'Главные игроки',wl:'Watchlist',quai:'Quai'},
   quai:'<b>Quai:</b> тихий день, важных новостей нет. Этот блок появляется, только когда есть что сказать.',
-  plH:'Главные игроки',plS:'Что делали крупные держатели',sdH:'Кто что сказал',sdS:'Посты из X, своими словами. Ленту собирает ',wlS:'24 ч, пример данных',
+  plH:'Главные игроки',plS:'Что делали крупные держатели',sdH:'Кто что сказал',sdS:'Посты из X, своими словами. Ленту собирает ',noTr:'нет цены',star:'* Цена CoinMarketCap: CoinGecko её не обновляет. Торгов очень мало, это ориентир.',wlS:'24 ч, пример данных',
   rule:'<b>Только важное.</b> Новость попадает сюда, если влияет на деньги, технологии или регулирование. Сначала факты, потом почему это важно; наше мнение всегда подписано. Не финансовый совет.',
   foot:'QNN Daily от QOGE · короткие пересказы своими словами, полный текст — у источника'}
 };
@@ -330,6 +330,10 @@ window.QNN_INDEX=function(a){IDX=(a||[]).slice().sort().reverse()};
 window.QNN_DAY=function(d){DAY=d};
 function want(){var m=location.search.match(/[?&]d=(\d{4}-\d\d-\d\d)/);return m&&IDX.indexOf(m[1])>=0?m[1]:IDX[0]}
 function words(){return DAY.items.reduce(function(s,x){var o=x[L]||x.en;return s+(o.h+' '+o.w+' '+o.m+' '+(o.v||'')).split(/\s+/).length},0)}
+/* a coin that CoinGecko has not updated for a day: take CoinMarketCap's price from /api/eco, or say there is no trading */
+var SP={};
+function old(p){return !!(p&&p.last_updated_at&&Date.now()/1000-p.last_updated_at>86400)}
+function spare(){if(location.protocol==='file:')return;fetch('/api/eco').then(function(r){return r.ok?r.json():null}).then(function(j){if(j&&j.px&&j.px.coins){SP=j.px.coins;strip()}}).catch(function(){})}
 function strip(){var t=T[L],h='';
  if(PX.bitcoin)h+='<div class="mk"><b>BTC</b><span>'+usd(PX.bitcoin.usd)+'</span>'+pc(PX.bitcoin.usd_24h_change)+'</div>';
  if(PX.ethereum)h+='<div class="mk"><b>ETH</b><span>'+usd(PX.ethereum.usd)+'</span>'+pc(PX.ethereum.usd_24h_change)+'</div>';
@@ -337,8 +341,8 @@ function strip(){var t=T[L],h='';
  if(FG){var v=+FG.value,w=t.fgw[v<25?0:v<45?1:v<56?2:v<75?3:4];h+='<div class="mk"><b>'+t.fg+'</b><span>'+v+' · '+w+'</span></div>'}
  if(GL){h+='<div class="mk"><b>'+t.mkt+'</b><span>'+usd(GL.total_market_cap.usd)+'</span>'+pc(GL.market_cap_change_percentage_24h_usd)+'</div><div class="mk"><b>'+t.dom+'</b><span>'+GL.market_cap_percentage.btc.toFixed(1)+'%</span></div>'}
  $('strip').innerHTML=h;$('strip').style.display=h?'':'none';
- var rows=WL.filter(function(x){return PX[x[1]]}).map(function(x){return[x[0],PX[x[1]].usd,PX[x[1]].usd_24h_change]}).sort(function(a,b){return(b[2]||0)-(a[2]||0)});
- $('wl').innerHTML=rows.length?rows.map(function(x){return'<span>'+x[0]+'</span><span>'+usd(x[1])+'</span>'+(pc(x[2])||'<i></i>')}).join(''):'<span>—</span><span></span><span></span>'}
+ var rows=WL.filter(function(x){return PX[x[1]]}).map(function(x){var p=PX[x[1]],s=SP[x[0]];if(!old(p))return[x[0],p.usd,p.usd_24h_change];return s&&Date.now()-Date.parse(s.at)<864e5?[x[0],s.usd,s.ch,1]:[x[0],null,null,2]}).sort(function(a,b){return(a[3]===2)-(b[3]===2)||(b[2]||0)-(a[2]||0)}),star=rows.some(function(x){return x[3]===1});
+ $('wl').innerHTML=rows.length?rows.map(function(x){return'<span>'+x[0]+(x[3]===1?'*':'')+'</span><span>'+(x[3]===2?t.noTr:usd(x[1]))+'</span>'+(pc(x[2])||'<i></i>')}).join('')+(star?'<small style="grid-column:1/-1;margin-top:8px;font-size:11.5px;line-height:1.45;color:var(--mut)">'+t.star+'</small>':''):'<span>—</span><span></span><span></span>'}
 function render(){var t=T[L];document.documentElement.lang=L;if(WMODE){document.querySelectorAll('.lang button').forEach(function(b){b.classList.toggle('on',b.dataset.l===L)});$('tgA').innerHTML=$('tgB').innerHTML=TGI+'<span><b>'+t.tgT+'</b><small>'+t.tgS+'</small></span>';$('rule').innerHTML=t.rule;$('foot').textContent=t.foot;renderWeek();return}$('mD').className='on';$('mW').className='';wkCard();
  document.querySelectorAll('.lang button').forEach(function(b){b.classList.toggle('on',b.dataset.l===L)});
  $('tgA').innerHTML=$('tgB').innerHTML=TGI+'<span><b>'+t.tgT+'</b><small>'+t.tgS+'</small></span>';$('nxH').textContent=t.nxH;$('nxS').textContent=t.nxS;$('plH').textContent=t.plH;$('plS').textContent=t.plS;$('wlS').textContent=t.wlS;$('rule').innerHTML=t.rule;$('foot').textContent=t.foot;strip();
@@ -405,7 +409,7 @@ function bootDaily(){
 }
 if(WMODE){render()}else bootDaily();
 var ids=['bitcoin','ethereum'].concat(WL.map(function(x){return x[1]})).join(',');
-fetch('https://api.coingecko.com/api/v3/simple/price?ids='+ids+'&vs_currencies=usd&include_24hr_change=true').then(function(r){return r.json()}).then(function(j){if(j&&j.bitcoin){PX=j;savePx()}strip()}).catch(function(){});
+fetch('https://api.coingecko.com/api/v3/simple/price?ids='+ids+'&vs_currencies=usd&include_24hr_change=true&include_last_updated_at=true').then(function(r){return r.json()}).then(function(j){if(j&&j.bitcoin){PX=j;savePx()}strip();if(WL.some(function(x){return old(PX[x[1]])}))spare()}).catch(function(){});
 fetch('https://api.coingecko.com/api/v3/global').then(function(r){return r.json()}).then(function(j){if(j&&j.data){GL=j.data;savePx()}strip()}).catch(function(){});
 fetch('https://api.alternative.me/fng/?limit=1').then(function(r){return r.json()}).then(function(j){if(j&&j.data&&j.data[0]){FG=j.data[0];savePx()}strip()}).catch(function(){});
 // faint candles behind the page head (static, generated once)
