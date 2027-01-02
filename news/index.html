@@ -318,7 +318,9 @@ function renderWeek(){var t=T[L],w=wkWant();$('mD').className='';$('mW').classNa
 function wkCard(){var t=T[L],w=WK[0];if(WMODE)return;$('wkB').style.display=w?'':'none';if(!w)return;$('wkS').textContent=t.wkS;$('wkC').className='';
  $('wkC').innerHTML='<a class="wkc" href="?w='+w.n+'"><b>QNN Weekly #'+w.n+' →</b><small>'+fdate(w.date,{day:'numeric',month:'long'})+(L==='en'&&!w.t_en?' · RU':'')+'</small></a>'}
 var WL=[['QUAI','quai-network'],['INJ','injective-protocol'],['STRK','starknet'],['NEAR','near'],['QRL','quantum-resistant-ledger'],['QTC','quantus'],['ABEL','abelian'],['CKB','nervos-network'],['AVAX','avalanche-2'],['ICP','internet-computer'],['ALGO','algorand'],['ZEC','zcash'],['LINK','chainlink'],['DASH','dash'],['ATOM','cosmos'],['KSM','kusama'],['DOT','polkadot'],['LTC','litecoin'],['RUNE','thorchain']];
-var IDX=[],DAY=null,CAT='all',PX={},GL=null,FG=null;try{var _c=JSON.parse(localStorage.getItem('qnn-px')||'{}');PX=_c.px||{};GL=_c.gl||null;FG=_c.fg||null}catch(e){}
+var IDX=[],DAY=null,CAT='all',PX={},GL=null,FG=null;try{var _c=JSON.parse(localStorage.getItem('qnn-px')||'{}');PX=_c.px||{};GL=okGL(_c.gl)?_c.gl:null;FG=_c.fg||null}catch(e){}
+/* CoinGecko sometimes answers with zero market cap and no dominance: ignore such data */
+function okGL(g){return !!(g&&g.total_market_cap&&g.total_market_cap.usd>0&&g.market_cap_percentage&&g.market_cap_percentage.btc>0)}
 function savePx(){try{localStorage.setItem('qnn-px',JSON.stringify({px:PX,gl:GL,fg:FG}))}catch(e){}}
 function $(i){return document.getElementById(i)}
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
@@ -334,7 +336,9 @@ function words(){return DAY.items.reduce(function(s,x){var o=x[L]||x.en;return s
 var SP={};
 function old(p){return !!(p&&p.last_updated_at&&Date.now()/1000-p.last_updated_at>86400)}
 function spare(){if(location.protocol==='file:')return;fetch('/api/eco').then(function(r){return r.ok?r.json():null}).then(function(j){if(j&&j.px&&j.px.coins){SP=j.px.coins;strip()}}).catch(function(){})}
-function strip(){var t=T[L],h='';
+/* market data must never stop the news from rendering */
+function strip(){try{strip0()}catch(e){if(window.console)console.warn('strip',e)}}
+function strip0(){var t=T[L],h='';
  if(PX.bitcoin)h+='<div class="mk"><b>BTC</b><span>'+usd(PX.bitcoin.usd)+'</span>'+pc(PX.bitcoin.usd_24h_change)+'</div>';
  if(PX.ethereum)h+='<div class="mk"><b>ETH</b><span>'+usd(PX.ethereum.usd)+'</span>'+pc(PX.ethereum.usd_24h_change)+'</div>';
  if(PX['quai-network'])h+='<div class="mk"><b>QUAI</b><span>'+usd(PX['quai-network'].usd)+'</span>'+pc(PX['quai-network'].usd_24h_change)+'</div>';
@@ -410,7 +414,7 @@ function bootDaily(){
 if(WMODE){render()}else bootDaily();
 var ids=['bitcoin','ethereum'].concat(WL.map(function(x){return x[1]})).join(',');
 fetch('https://api.coingecko.com/api/v3/simple/price?ids='+ids+'&vs_currencies=usd&include_24hr_change=true&include_last_updated_at=true').then(function(r){return r.json()}).then(function(j){if(j&&j.bitcoin){PX=j;savePx()}strip();if(WL.some(function(x){return old(PX[x[1]])}))spare()}).catch(function(){});
-fetch('https://api.coingecko.com/api/v3/global').then(function(r){return r.json()}).then(function(j){if(j&&j.data){GL=j.data;savePx()}strip()}).catch(function(){});
+fetch('https://api.coingecko.com/api/v3/global').then(function(r){return r.json()}).then(function(j){if(j&&okGL(j.data)){GL=j.data;savePx()}strip()}).catch(function(){});
 fetch('https://api.alternative.me/fng/?limit=1').then(function(r){return r.json()}).then(function(j){if(j&&j.data&&j.data[0]){FG=j.data[0];savePx()}strip()}).catch(function(){});
 // faint candles behind the page head (static, generated once)
 (function(){var W=1600,H=470,n=80,cw=W/n,p=260,r=7,out='';

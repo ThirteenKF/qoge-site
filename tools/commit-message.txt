@@ -1,1 +1,1 @@
-News watchlist: live ABEL price, no stale prices; QNN rules
+Fix empty Daily page when CoinGecko returns broken market data
