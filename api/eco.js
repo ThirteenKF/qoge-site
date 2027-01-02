@@ -209,8 +209,19 @@ async function whaleHist(got, coins) {
     await redis('HSET', 'eco:whist', d, JSON.stringify(rec));
     const flat = await redis('HGETALL', 'eco:whist') || [], all = {};
     for (let i = 0; i < flat.length; i += 2) all[flat[i]] = JSON.parse(flat[i + 1]);
-    return Object.keys(all).sort().slice(-60).map(k => ({ d: k, l: all[k].l, s: all[k].s }));
-  } catch (e) { return [{ d, l: rec.l, s: rec.s }]; }
+    const days = Object.keys(all).sort(), pd = days[days.length - 2];
+    return { hist: days.slice(-60).map(k => ({ d: k, l: all[k].l, s: all[k].s })), shifts: pd ? shifts(all[pd], rec, pd) : [] };
+  } catch (e) { return { hist: [{ d, l: rec.l, s: rec.s }], shifts: [] }; }
+}
+// coins where the share of money short moved by 15 points or more since the previous recorded day (only coins with $10M+ on both days)
+function shifts(was, now, since) {
+  const out = [], sh = x => Math.round(x[1] / (x[0] + x[1]) * 100), W = was.c || {};
+  if (Date.parse(now.d || new Date()) - Date.parse(since) > 3 * 86400000 || Math.abs((was.n || 0) - now.n) > 3) return out;
+  for (const k of Object.keys(now.c)) {
+    const a = W[k], b = now.c[k]; if (!a || a[0] + a[1] < 10 || b[0] + b[1] < 10) continue;
+    if (Math.abs(sh(b) - sh(a)) >= 15) out.push({ c: k, since, shortWas: sh(a), shortNow: sh(b), longM: [a[0], b[0]], shortM: [a[1], b[1]] });
+  }
+  return out.sort((x, y) => Math.abs(y.shortNow - y.shortWas) - Math.abs(x.shortNow - x.shortWas));
 }
 async function whales() {
   const got = [], coins = {}; let failed = 0;
@@ -229,11 +240,11 @@ async function whales() {
     }));
   }
   if (failed > WHALES.length * 0.15) throw new Error('hyperliquid: ' + failed + ' wallets failed');   // a partial sum would mislead
-  const hist = await whaleHist(got, coins);
+  const { hist, shifts: moved } = await whaleHist(got, coins);
   const r = Math.round, sum = k => r(got.reduce((t, w) => t + w[k], 0));
   return { at: new Date().toISOString(), wallets: got.length, failed, long: sum('l'), short: sum('s'),
     coins: Object.values(coins).sort((x, y) => y.l + y.s - x.l - x.s).slice(0, 12).map(c => ({ c: c.c, l: r(c.l), s: r(c.s) })),
-    funds: got.filter(w => w.name).sort((x, y) => y.l + y.s - x.l - x.s).map(w => ({ a: w.a, name: w.name, l: r(w.l), s: r(w.s), n: w.n })), src: 'hyperliquid', hist };
+    funds: got.filter(w => w.name).sort((x, y) => y.l + y.s - x.l - x.s).map(w => ({ a: w.a, name: w.name, l: r(w.l), s: r(w.s), n: w.n })), src: 'hyperliquid', hist, shifts: moved };
 }
 
 // ---------- X posts collected by DeFi Geek News (the public page carries them as data) ----------
@@ -277,4 +288,4 @@ module.exports = async (req, res) => {
   res.status(200).json({ at: new Date().toISOString(), dev: d, usdt: u, qtc: qt, caps: c, buzz: bz, whales: wh,
     sources: { defigeek: DGN, hyperliquid: 'https://app.hyperliquid.xyz', github: 'https://docs.github.com/en/rest/search/search#search-commits', coingecko: 'https://www.coingecko.com', chain: RPC } });
 };
-module.exports._test = { parseFeed, whales, buzz };
+module.exports._test = { parseFeed, whales, buzz, shifts };
